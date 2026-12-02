@@ -556,6 +556,79 @@ EXE_SYMBOL(
 	"83 EC 08 53 56 ?? ?? 83 CE FF 89 73 10 89 73 14 E8"
 )
 
+// ---- cvTerrainSampler (MapGlobals::g_TerrainSampler): the terrain's texel
+// data, in two pools of 16x16-texel blocks (2 bytes and 1 byte per texel).
+// Civ5App::SetupIndependentSystems reserves both pools at startup, before
+// the DLL loads, for the largest supported map (MAX_SUPPORTED_MAP_X/Y, by
+// default 152 x 96 plots: 243200 blocks, about 178 MB). StartupGame grows
+// them when a map needs more blocks and fills one block per 16x16 texels;
+// nothing shrinks them. ShutdownGame empties them (size 0) but keeps the
+// memory.
+EXE_SYMBOL(
+	g_cvTerrainSampler,
+	EXE_DATA, 0x00c16820, 0x00c06680, 0x00c19820,
+	NULL
+)
+
+// cvTerrainSampler::Startup: thiscall, (unsigned int blocks). Grows both
+// pools to that many blocks.
+EXE_SYMBOL(
+	cvTerrainSampler_Startup,
+	EXE_FUNCTION, 0x00511030, 0x005412c0, 0x00510d90,
+	"56 8B 74 24 08 57 ?? ?? 8D 4F 28 89 B7 9C 00 00 00 3B 71 08 76 06 56 E8"
+	" ?? ?? ?? ?? 3B 77 70 8D 4F 68 76 06 56 E8 ?? ?? ?? ?? 5F 5E C2 04 00"
+)
+
+// In SetupIndependentSystems: mov ecx, offset g_TerrainSampler; call
+// cvTerrainSampler::Startup
+EXE_SYMBOL(
+	SetupIndependentSystems_TerrainSamplerStartup,
+	EXE_CODE, 0x00498c88, 0x004ca468, 0x00498898,
+	"B9 ?? ?? ?? ?? E8"
+)
+
+// The pools: { block array, size, capacity }, in blocks
+EXE_SYMBOL(
+	cvTerrainSampler_WordBlocks,
+	EXE_OFFSET, 0x00000028, 0x00000028, 0x00000028,
+	NULL
+)
+
+EXE_SYMBOL(
+	cvTerrainSampler_ByteBlocks,
+	EXE_OFFSET, 0x00000068, 0x00000068, 0x00000068,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockPool_Size,
+	EXE_OFFSET, 0x00000004, 0x00000004, 0x00000004,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockPool_Capacity,
+	EXE_OFFSET, 0x00000008, 0x00000008, 0x00000008,
+	NULL
+)
+
+// thiscall on a pool, (unsigned int blocks): moves it to a new array of
+// exactly that many blocks, keeping the first min(size, blocks); 0 frees the
+// array. Same bytes for both pools except the block size (shl 9 / shl 8).
+EXE_SYMBOL(
+	TerrainBlockPool_ResizeWords,
+	EXE_FUNCTION, 0x0050d400, 0x0053d690, 0x0050d160,
+	"53 55 56 ?? ?? 8B 6E 04 57 8B 7C 24 14 ?? ?? ?? ?? 72 02 ?? ?? ?? ?? 89 46"
+	" 04 ?? ?? 76 5B 68 0A 01 00 00 6A 2B 6A 55 68 ?? ?? ?? ?? ?? ?? C1 E0 09"
+)
+
+EXE_SYMBOL(
+	TerrainBlockPool_ResizeBytes,
+	EXE_FUNCTION, 0x0050d110, 0x0053d3a0, 0x0050ce70,
+	"53 55 56 ?? ?? 8B 6E 04 57 8B 7C 24 14 ?? ?? ?? ?? 72 02 ?? ?? ?? ?? 89 46"
+	" 04 ?? ?? 76 5B 68 0A 01 00 00 6A 2B 6A 55 68 ?? ?? ?? ?? ?? ?? C1 E0 08"
+)
+
 #endif
 
 #ifdef EXE_CHECK
@@ -1044,6 +1117,62 @@ EXE_CHECK(
 	cvCityBuildingSim_CreateNewCity,
 	0x10F,
 	CityData_Hex
+)
+
+EXE_CHECK(
+	EXE_ABS32,
+	SetupIndependentSystems_TerrainSamplerStartup,
+	0x1,
+	g_cvTerrainSampler
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	SetupIndependentSystems_TerrainSamplerStartup,
+	0x5,
+	cvTerrainSampler_Startup
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	cvTerrainSampler_Startup,
+	0xA,
+	cvTerrainSampler_WordBlocks
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	cvTerrainSampler_Startup,
+	0x13,
+	TerrainBlockPool_Capacity
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	cvTerrainSampler_Startup,
+	0x17,
+	TerrainBlockPool_ResizeWords
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	cvTerrainSampler_Startup,
+	0x21,
+	cvTerrainSampler_ByteBlocks
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	cvTerrainSampler_Startup,
+	0x25,
+	TerrainBlockPool_ResizeBytes
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainBlockPool_ResizeWords,
+	0x7,
+	TerrainBlockPool_Size
 )
 
 #endif

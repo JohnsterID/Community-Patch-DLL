@@ -78,6 +78,15 @@ namespace Exe
 	//! REASON_BUSY: the engine is not taking changes now, try again later.
 	Reason CanRepairCityArt();
 	Reason TryRepairCityArt(const CvCity& kCity);
+
+	//! The engine reserves the terrain's texel memory at startup for the
+	//! largest map it supports (152 x 96 plots, about 178 MB), before the DLL
+	//! loads, and never gives it back. TryReleaseTerrainReserve frees it
+	//! while no map uses it; the engine then allocates what the next map
+	//! needs when it builds that map. Call before a game is set up or loaded.
+	//! REASON_OK: freed, or nothing to free; REASON_BUSY: a map still uses it.
+	Reason CanReleaseTerrainReserve();
+	Reason TryReleaseTerrainReserve();
 }
 
 #endif // CV_EXE_H

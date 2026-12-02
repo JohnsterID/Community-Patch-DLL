@@ -127,6 +127,17 @@ const int CITY_ART_DIRTY_PALACE = 13;
 // Buildings with this PreferredDisplayPosition go to the Palace position
 const int CITY_ART_PALACE_POSITION = 32;
 
+const ExeSymbol TERRAIN_RESERVE_SYMBOLS[] =
+{
+	EXE_g_cvTerrainSampler,
+	EXE_cvTerrainSampler_WordBlocks,
+	EXE_cvTerrainSampler_ByteBlocks,
+	EXE_TerrainBlockPool_Size,
+	EXE_TerrainBlockPool_Capacity,
+	EXE_TerrainBlockPool_ResizeWords,
+	EXE_TerrainBlockPool_ResizeBytes,
+};
+
 bool HasSymbols(const ExeSymbol* aSymbols, unsigned int uiCount)
 {
 	for (unsigned int i = 0; i < uiCount; ++i)
@@ -514,6 +525,80 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 
 	CUSTOMLOG("Exe: TryRepairCityArt: removed art entry %d from %s's Palace position (record %u)",
 		iArtEntry, kCity.getName().c_str(), uiSlot);
+
+	return REASON_OK;
+}
+
+//------------------------------------------------------------------------------
+Exe::Reason Exe::CanReleaseTerrainReserve()
+{
+	if (!MOD_BIN_HOOKS)
+	{
+		return REASON_BIN_HOOKS_OFF;
+	}
+
+	if (
+		!HasSymbols(
+			TERRAIN_RESERVE_SYMBOLS,
+			_countof(TERRAIN_RESERVE_SYMBOLS)
+		)
+	)
+	{
+		return REASON_UNSUPPORTED_EXE;
+	}
+
+	return REASON_OK;
+}
+
+Exe::Reason Exe::TryReleaseTerrainReserve()
+{
+	const Reason eReason = CanReleaseTerrainReserve();
+
+	if (eReason != REASON_OK)
+	{
+		return Refuse("TryReleaseTerrainReserve", eReason);
+	}
+
+	const DWORD dwSampler =
+		reinterpret_cast<DWORD>(ExeApi::g_cvTerrainSampler());
+	const DWORD dwWordPool =
+		dwSampler + ExeApi::cvTerrainSampler_WordBlocks();
+	const DWORD dwBytePool =
+		dwSampler + ExeApi::cvTerrainSampler_ByteBlocks();
+
+	const DWORD dwSize = ExeApi::TerrainBlockPool_Size();
+	const DWORD dwCapacity = ExeApi::TerrainBlockPool_Capacity();
+
+	// A map still holds blocks: the engine has not shut the last game's
+	// terrain down yet
+	if (
+		ReadDword(dwWordPool + dwSize) != 0
+		|| ReadDword(dwBytePool + dwSize) != 0
+	)
+	{
+		return Refuse("TryReleaseTerrainReserve", REASON_BUSY);
+	}
+
+	const DWORD dwWords = ReadDword(dwWordPool + dwCapacity);
+	const DWORD dwBytes = ReadDword(dwBytePool + dwCapacity);
+
+	if (dwWords == 0 && dwBytes == 0)
+	{
+		return REASON_OK;
+	}
+
+	ExeApi::TerrainBlockPool_ResizeWords(
+		reinterpret_cast<void*>(dwWordPool), 0);
+	ExeApi::TerrainBlockPool_ResizeBytes(
+		reinterpret_cast<void*>(dwBytePool), 0);
+
+	// 16x16 texels per block, 2 bytes and 1 byte per texel
+	CUSTOMLOG("Exe: TryReleaseTerrainReserve: freed %u + %u blocks (%u KB), now %u + %u",
+		(unsigned int)dwWords, (unsigned int)dwBytes,
+		(unsigned int)((dwWords * 512 + dwBytes * 256) / 1024),
+		(unsigned int)ReadDword(dwWordPool + dwCapacity),
+		(unsigned int)ReadDword(dwBytePool + dwCapacity)
+	);
 
 	return REASON_OK;
 }
