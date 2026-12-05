@@ -31,6 +31,12 @@
 #define MAX_MAJOR_CIVS										(22)
 #endif
 #define MAX_MINOR_CIVS										(MAX_CIV_PLAYERS - MAX_MAJOR_CIVS)
+// Room in the per-civ arrays: MAX_MAJOR_CIVS and MAX_MINOR_CIVS must stay within these
+#define MAX_MAJOR_CIVS_CAPACITY								(MAX_MAJOR_CIVS)
+#define MAX_MINOR_CIVS_CAPACITY								(MAX_MINOR_CIVS)
+// The number of major civs of the standard version
+#define STANDARD_MAJOR_CIVS									(22)
+inline bool IsStandardMajorCivCount() { return MAX_MAJOR_CIVS == STANDARD_MAJOR_CIVS; }
 
 #define MAX_PLAYERS											(MAX_CIV_PLAYERS + 1)
 #define MAX_TEAMS											(MAX_PLAYERS)

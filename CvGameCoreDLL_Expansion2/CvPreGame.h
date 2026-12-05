@@ -294,9 +294,9 @@ int										 getActiveSlotCount();
 
 int readActiveSlotCountFromSaveGame(FDataStream& loadFrom, bool bReadVersion);
 
-#if MAX_MAJOR_CIVS <= 32
+#if MAX_MAJOR_CIVS_CAPACITY <= 32
 typedef uint32 KnownPlayersBitArray;
-#elif MAX_MAJOR_CIVS <= 64
+#elif MAX_MAJOR_CIVS_CAPACITY <= 64
 typedef uint64 KnownPlayersBitArray;
 #else
 // In the highly unlikely event...

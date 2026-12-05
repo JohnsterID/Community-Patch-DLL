@@ -683,7 +683,7 @@ void CvGame::InitPlayers()
 	}
 
 	// Determine player colors and don't allow duplicates.
-	PlayerColorTypes aePlayerColors[MAX_MAJOR_CIVS];
+	PlayerColorTypes aePlayerColors[MAX_MAJOR_CIVS_CAPACITY];
 	vector<PlayerColorTypes> vColorsAlreadyUsed;
 	for (int iI = 0; iI < MAX_MAJOR_CIVS; iI++)
 	{
