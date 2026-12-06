@@ -108,6 +108,12 @@ namespace ExeApi
 	DWORD TerrainBlockPool_Capacity();
 	void TerrainBlockPool_ResizeWords(void* pPool, unsigned int uiBlocks);
 	void TerrainBlockPool_ResizeBytes(void* pPool, unsigned int uiBlocks);
+	DWORD TerrainBlockGrid_BlocksW();
+	DWORD TerrainBlockGrid_BlocksH();
+	DWORD TerrainBlockGrid_Entries();
+	DWORD TerrainBlockGrid_FreeHead();
+	DWORD TerrainBlockGrid_Live();
+	DWORD TerrainBlockGrid_Blocks();
 }
 
 #endif // CV_EXE_API_H

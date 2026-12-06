@@ -240,6 +240,36 @@ void ExeApi::TerrainBlockPool_ResizeBytes(void* pPool, unsigned int uiBlocks)
 	ThisCall<void>(EXE_TerrainBlockPool_ResizeBytes, pPool, uiBlocks);
 }
 
+DWORD ExeApi::TerrainBlockGrid_BlocksW()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_BlocksW);
+}
+
+DWORD ExeApi::TerrainBlockGrid_BlocksH()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_BlocksH);
+}
+
+DWORD ExeApi::TerrainBlockGrid_Entries()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_Entries);
+}
+
+DWORD ExeApi::TerrainBlockGrid_FreeHead()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_FreeHead);
+}
+
+DWORD ExeApi::TerrainBlockGrid_Live()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_Live);
+}
+
+DWORD ExeApi::TerrainBlockGrid_Blocks()
+{
+	return ExeSymbols::Get(EXE_TerrainBlockGrid_Blocks);
+}
+
 //------------------------------------------------------------------------------
 void** ExeApi::cvLuaScriptSystem_ms_apSingletonInstance()
 {

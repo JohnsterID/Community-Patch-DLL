@@ -87,6 +87,18 @@ namespace Exe
 	//! REASON_OK: freed, or nothing to free; REASON_BUSY: a map still uses it.
 	Reason CanReleaseTerrainReserve();
 	Reason TryReleaseTerrainReserve();
+
+	//! The engine keeps the terrain's texels (heights, and a byte per texel
+	//! for the terrain kind) in blocks of 16x16 texels, and gives every block
+	//! of the map its own memory when it builds the map, even a block whose
+	//! texels all hold one value (open sea, flat land), which its format can
+	//! store in place. TryCompactTerrain stores those blocks in place and
+	//! frees their memory; every texel keeps its value. Call on the main
+	//! thread after the engine has built the map's terrain and before play
+	//! starts. REASON_OK: compacted; REASON_UNAVAILABLE: no freshly built
+	//! terrain (nothing changed).
+	Reason CanCompactTerrain();
+	Reason TryCompactTerrain();
 }
 
 #endif // CV_EXE_H

@@ -629,6 +629,90 @@ EXE_SYMBOL(
 	" 04 ?? ?? 76 5B 68 0A 01 00 00 6A 2B 6A 55 68 ?? ?? ?? ?? ?? ?? C1 E0 08"
 )
 
+// Each pool belongs to a block grid that starts TerrainBlockGrid_Blocks
+// before it: an 8-byte entry per block (BlocksW x BlocksH), { WORD state,
+// WORD, DWORD }. State 1 keeps the block inline: every texel has the value
+// in the DWORD, and no pool block is used. State 0 means the DWORD is the
+// index of the block's pool block. Released pool blocks are chained from
+// FreeHead (0x0FFFFFFF: none); Live counts the pool blocks in use.
+EXE_SYMBOL(
+	TerrainBlockGrid_BlocksW,
+	EXE_OFFSET, 0x00000008, 0x00000008, 0x00000008,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockGrid_BlocksH,
+	EXE_OFFSET, 0x0000000c, 0x0000000c, 0x0000000c,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockGrid_Entries,
+	EXE_OFFSET, 0x00000010, 0x00000010, 0x00000010,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockGrid_FreeHead,
+	EXE_OFFSET, 0x00000014, 0x00000014, 0x00000014,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockGrid_Live,
+	EXE_OFFSET, 0x00000018, 0x00000018, 0x00000018,
+	NULL
+)
+
+EXE_SYMBOL(
+	TerrainBlockGrid_Blocks,
+	EXE_OFFSET, 0x0000001c, 0x0000001c, 0x0000001c,
+	NULL
+)
+
+// Word grid init, called by StartupGame for every map: thiscall
+// (const int* piTexels, const WORD* pValue, unsigned int uiReserve). Every
+// entry becomes inline with *pValue, the pool is emptied and grown to
+// uiReserve blocks if it holds fewer. StartupGame then gives every block a
+// pool block of its own, whatever its texels.
+EXE_SYMBOL(
+	TerrainWordGrid_Init,
+	EXE_FUNCTION, 0x00510f50, 0x005411e0, 0x00510cb0,
+	"53 56 ?? ?? 8B 46 10 57 ?? ?? 50 89 1E 89 5E 04 E8 ?? ?? ?? ?? 8B 44 24"
+	" 1C 89 5E 10 83 C4 04 C7 46 14 FF FF FF 0F 89 5E 20 89 5E 18 83 F8 FF"
+	" 74 0E 3B 46 24 8D 4E 1C 76 06 50 E8 ?? ?? ?? ?? 8B 44 24 10 8B 08 89"
+	" 0E 8B 50 04 ?? ?? 8D 48 FF 83 E1 0F ?? ?? 8D 48 0F ?? ?? 8D 50 FF 83"
+	" E2 0F ?? ?? 83 C0 0F 89 46 04 C1 E8 04 89 0E C1 E9 04 89 46 0C 0F AF"
+	" C1"
+)
+
+// Byte grid texel setter: thiscall (const BYTE* pValue,
+// const unsigned int* puiTexel). An inline block gets a pool block first
+// (from FreeHead, else appended, the pool doubling when full). The
+// engine's marsh handlers write the byte grid through it during play.
+EXE_SYMBOL(
+	TerrainByteGrid_SetTexel,
+	EXE_FUNCTION, 0x00509d00, 0x00539f90, 0x00509a00,
+	"81 EC 04 01 00 00 53 55 8B AC 24 14 01 00 00 8B 45 04 56 C1 E8 04 57"
+	" ?? ?? 0F AF 47 08 8B 4D 00 8B 57 10 C1 E9 04 ?? ?? 8D 1C C2 8A 43 04"
+	" 88 44 24 10 0F B7 03 ?? ?? ?? ?? 74 4A 83 E8 01 75 4E ?? ?? 68 00 01"
+	" 00 00 51 8D 54 24 1C 52 66 89 0B E8 ?? ?? ?? ?? 83 C4 0C 8D 44 24 14"
+	" 50 8D 4F 14 E8 ?? ?? ?? ?? 8B 4C 24 10 89 43 04 C1 E0 08 03 47 1C"
+)
+
+// The marsh stamp's texel loop, the only code that writes the byte grid
+// during play. It skips a texel unless 0x32C8 < its height < 0x4650 (the
+// height is read from the word grid, same block and texel), then calls
+// TerrainByteGrid_SetTexel.
+EXE_SYMBOL(
+	cvMarshSimSystem_StampTexel,
+	EXE_CODE, 0x0064ea48, 0x0067e6a8, 0x0064edb8,
+	"B9 C8 32 00 00 66 ?? ?? 76 3C BA 50 46 00 00 66 ?? ?? 73 32 8B 75 0C"
+	" 8A 46 04 8B 4C 24 44 8B 54 24 40 8B 1E 51 88 44 24 14 52 8D 44 24 70"
+	" 50 ?? ?? E8 ?? ?? ?? ?? 50 8D 4C 24 14 51 8D 4B 4C E8"
+)
+
 #endif
 
 #ifdef EXE_CHECK
@@ -1173,6 +1257,83 @@ EXE_CHECK(
 	TerrainBlockPool_ResizeWords,
 	0x7,
 	TerrainBlockPool_Size
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainWordGrid_Init,
+	0x06,
+	TerrainBlockGrid_Entries
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainWordGrid_Init,
+	0x21,
+	TerrainBlockGrid_FreeHead
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainWordGrid_Init,
+	0x2B,
+	TerrainBlockGrid_Live
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainWordGrid_Init,
+	0x36,
+	TerrainBlockGrid_Blocks
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	TerrainWordGrid_Init,
+	0x3A,
+	TerrainBlockPool_ResizeWords
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainWordGrid_Init,
+	0x71,
+	TerrainBlockGrid_BlocksH
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainByteGrid_SetTexel,
+	0x1C,
+	TerrainBlockGrid_BlocksW
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainByteGrid_SetTexel,
+	0x22,
+	TerrainBlockGrid_Entries
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainByteGrid_SetTexel,
+	0x5F,
+	TerrainBlockGrid_FreeHead
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	TerrainByteGrid_SetTexel,
+	0x71,
+	TerrainBlockGrid_Blocks
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	cvMarshSimSystem_StampTexel,
+	0x3F,
+	TerrainByteGrid_SetTexel
 )
 
 #endif
