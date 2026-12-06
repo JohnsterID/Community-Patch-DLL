@@ -213,6 +213,12 @@ begin
   end;
 end;
 
+function Terrain64ChunksAboveCap: Boolean;
+begin
+  { Without the key (no file yet), the game writes its own default when it starts: 4096 on most current graphics cards }
+  Result := GetIniInt('GraphicsDetailSettings', 'Terrain64Chunks', 4096, 0, 0, ExpandConstant('{app}\GraphicsSettingsDX11.ini')) > 2048;
+end;
+
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo,
   MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
 var
@@ -225,7 +231,10 @@ begin
   S := S + 'Civilization V path' + NewLine;
   S := S + Space + CIVDirPage.Values[0] + NewLine + NewLine;
 
-  S := S + MemoComponentsInfo
+  S := S + MemoComponentsInfo;
+  if not WizardIsComponentSelected('Uninstall') and Terrain64ChunksAboveCap then
+    S := S + NewLine + NewLine + 'Game settings' + NewLine + Space +
+      'Terrain64Chunks in GraphicsSettingsDX11.ini: 2048 (keeps city banners and icons working on large maps at Terrain Detail "Minimum")';
   Result := S;
 end;
 
@@ -233,10 +242,4 @@ function GetCIVDir(Param: String): String;
 begin
   { Return the selected CIVDir }
   Result := CIVDirPage.Values[0];
-end;
-
-function Terrain64ChunksAboveCap: Boolean;
-begin
-  { Without the key (no file yet), the game writes its own default when it starts: 4096 on most current graphics cards }
-  Result := GetIniInt('GraphicsDetailSettings', 'Terrain64Chunks', 4096, 0, 0, ExpandConstant('{app}\GraphicsSettingsDX11.ini')) > 2048;
 end;
