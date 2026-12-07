@@ -25,12 +25,65 @@ g_SavedGameModsRequired = nil;	-- The required mods for the currently selected s
 g_SavedGameDLCRequired = nil;	-- The required DLC for the currently selected save.
 
 g_CurrentSort = nil;	-- The current sorting technique.
+----------------------------------------------------------------
+-- VP: refuse saves whose mods are not active
+--
+-- The game activates the mods of a save itself when it loads it, but it only finds the version of the first mod it looks
+-- up. With two or more to look up (Community Patch and Vox Populi) it leaves mods out, reads the save with the wrong
+-- database and crashes. Returns the tooltip for such a save, nil if the game can load it.
+----------------------------------------------------------------
+function GetInactiveModsTooltip(savedMods)
+	local savedVersions = {};
+	for _, mod in ipairs(savedMods) do
+		savedVersions[mod.ID:lower()] = mod.Version;
+	end
+
+	-- The game keeps the active mods if the save has all of them that affect saves, otherwise it looks up every mod of the save
+	local numLookups = #savedMods;
+	local hasOtherMods = false;
+	for _, mod in ipairs(Modding.GetActivatedMods()) do
+		if(tonumber(Modding.GetModProperty(mod.ID, mod.Version, "AffectsSavedGames")) == 1) then
+			local savedVersion = savedVersions[mod.ID:lower()];
+			local minVersion = tonumber(Modding.GetModProperty(mod.ID, mod.Version, "MinCompatibleSaveVersion"));
+			if(savedVersion == nil or minVersion == nil or minVersion > savedVersion) then
+				hasOtherMods = true;
+			else
+				numLookups = numLookups - 1;
+			end
+		end
+	end
+	if(hasOtherMods) then
+		numLookups = #savedMods;
+	end
+	if(numLookups < 2) then
+		return nil;
+	end
+
+	local lines = {};
+	if(hasOtherMods) then
+		table.insert(lines, Locale.ConvertTextKey("TXT_KEY_MODDING_ERROR_SAVE_INCOMPATIBLE_MODS"));
+	end
+	table.insert(lines, Locale.ConvertTextKey("TXT_KEY_LOAD_MENU_REQUIRED_MODS"));
+	for i, mod in ipairs(savedMods) do
+		if(i > 10) then
+			table.insert(lines, "..."); -- the Mods button shows all of them
+			break;
+		end
+		local name = mod.Title;
+		if(Locale.HasTextKey(name)) then
+			name = Locale.ConvertTextKey(name);
+		end
+		table.insert(lines, string.format("[ICON_BULLET] %s (v. %i)", name, mod.Version));
+	end
+	return table.concat(lines, "[NEWLINE]");
+end
 ----------------------------------------------------------------        
 ----------------------------------------------------------------        
 function OnStartButton()
 	
 	if g_GameType == GameTypes.GAME_SINGLE_PLAYER or g_GameType == GameTypes.GAME_HOTSEAT_MULTIPLAYER then
 		UIManager:SetUICursor( 1 );
+		collectgarbage(); -- VP: closes the queries left open by SetSelected, or the game can't change the database when it switches mods
 		if(g_ShowCloudSaves) then
 			Events.PlayerChoseToLoadGame(Steam.GetCloudSaveFileName(g_iSelected), true);
 			Controls.StartButton:SetDisabled( true );
@@ -402,10 +455,12 @@ function SetSelected( index )
 				errorTooltips[5] = "TXT_KEY_MODDING_ERROR_SAVE_INCOMPATIBLE_MODS";
 
 				tooltip = Locale.ConvertTextKey(errorTooltips[canLoadSaveResult]);
+			elseif(g_GameType == GameTypes.GAME_SINGLE_PLAYER or g_GameType == GameTypes.GAME_HOTSEAT_MULTIPLAYER) then
+				tooltip = GetInactiveModsTooltip(g_SavedGameModsRequired or {}); -- VP
 			end
 			
 			Controls.StartButton:SetToolTipString(tooltip);
-			Controls.StartButton:SetDisabled(canLoadSaveResult > 0 or header.GameType ~= g_GameType);  
+			Controls.StartButton:SetDisabled(tooltip ~= nil or canLoadSaveResult > 0 or header.GameType ~= g_GameType);  
 			
 			Controls.Delete:SetDisabled(false); 
 			
