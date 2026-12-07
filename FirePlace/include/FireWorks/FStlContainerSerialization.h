@@ -68,7 +68,7 @@ struct SerializeFromSequenceContainer
 	m_saveTo(saveTo)
 	, m_container(container)
 	{
-		m_saveTo << container.size();
+		m_saveTo << static_cast<uint>(container.size());
 	}
 
 	void operator() (ElementType & i)
@@ -83,7 +83,7 @@ template<typename ElementType, typename ContainerType>
 void SerializeToSequenceContainer(FDataStream & loadFrom, ContainerType & container)
 {
 	container.clear();
-	typename ContainerType::size_type count = 0;
+	uint count = 0;
 	loadFrom >> count;
 	
 	//failsafe - may be pointless but let's try
@@ -129,7 +129,7 @@ struct SerializeFromAssociativeContainer
 	m_saveTo(saveTo)
 	, m_container(container)
 	{
-		size_t count = container.size();
+		uint count = static_cast<uint>(container.size());
 		m_saveTo << count;
 	}
 
@@ -146,7 +146,7 @@ template<typename ElementType, typename ContainerType>
 void SerializeToAssociativeContainer(FDataStream & loadFrom, ContainerType & container)
 {
 	container.clear();
-	size_t count = 0;
+	uint count = 0;
 	loadFrom >> count;
 
 	//failsafe - may be pointless but let's try

@@ -285,7 +285,7 @@ private:
 template<typename T>
 FDataStream & operator<<(FDataStream & writeTo, const CvWeightedVector<T> & readFrom)
 {
-	writeTo << readFrom.size();
+	writeTo << static_cast<uint>(readFrom.size());
 	for (int i = 0; i < readFrom.size(); i++)
 	{
 		writeTo << readFrom.GetElement(i);
