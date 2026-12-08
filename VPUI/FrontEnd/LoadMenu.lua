@@ -121,15 +121,15 @@ function OnStartButton()
 
 			if (Network.IsDedicatedServer()) then
 				PreGame.SetGameOption("GAMEOPTION_PITBOSS", true);
-				local bResult, bPending = Matchmaking.HostServerGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame(), false );
+				Matchmaking.HostServerGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame(), false );
 			else	
 				if PreGame.IsInternetGame() then
-					local bResult, bPending = Matchmaking.HostInternetGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
+					Matchmaking.HostInternetGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
 				else
 					if (PreGame.IsHotSeatGame()) then					
-						local bResult, bPending = Matchmaking.HostHotSeatGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
+						Matchmaking.HostHotSeatGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
 					else
-						local bResult, bPending = Matchmaking.HostLANGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
+						Matchmaking.HostLANGame( strGameName, PreGame.ReadActiveSlotCountFromSaveGame() );
 					end
 				end
 			end
@@ -199,7 +199,7 @@ Controls.ShowModsButton:RegisterCallback(Mouse.eLClick, function()
 	g_ReferencedPackages:ResetInstances();
 	
 	Controls.ReferencedPackagesPrompt:LocalizeAndSetText("TXT_KEY_LOAD_MENU_REQUIRED_MODS");
-	for i,v in ipairs(g_SavedGameModsRequired) do
+	for _,v in ipairs(g_SavedGameModsRequired) do
 		local referencedPackage = g_ReferencedPackages:GetInstance();
 
 		local name = v.Title;
@@ -226,7 +226,7 @@ Controls.ShowDLCButton:RegisterCallback(Mouse.eLClick, function()
 	g_ReferencedPackages:ResetInstances();
 	
 	Controls.ReferencedPackagesPrompt:LocalizeAndSetText("TXT_KEY_LOAD_MENU_REQUIRED_DLC");
-	for i,v in ipairs(g_SavedGameDLCRequired) do
+	for _,v in ipairs(g_SavedGameDLCRequired) do
 		local referencedPackage = g_ReferencedPackages:GetInstance();
 
 		local name;
@@ -388,7 +388,7 @@ function SetSelected( index )
 			Controls.MapType:SetToolTipString(Locale.Lookup(mapInfo.Name));
 							
 			-- Sets map size icon and tool tip
-			info = GameInfo.Worlds[ header.WorldSize ];
+			local info = GameInfo.Worlds[ header.WorldSize ];
 			if(info ~= nil) then
 				IconHookup( info.PortraitIndex, 64, info.IconAtlas, Controls.MapSize );
 				Controls.MapSize:SetToolTipString( Locale.ConvertTextKey( info.Description) );
@@ -705,7 +705,7 @@ end
 ----------------------------------------------------------------        
 -- Key Down Processing
 ----------------------------------------------------------------        
-function InputHandler( uiMsg, wParam, lParam )
+function InputHandler( uiMsg, wParam )
     if uiMsg == KeyEvents.KeyDown then
         if wParam == Keys.VK_ESCAPE then
 			if(Controls.DeleteConfirm:IsHidden())then
@@ -763,7 +763,7 @@ local sortOptions = {
 
 local sortByPulldown = Controls.SortByPullDown;
 sortByPulldown:ClearEntries();
-for i, v in ipairs(sortOptions) do
+for _, v in ipairs(sortOptions) do
 	local controlTable = {};
 	sortByPulldown:BuildEntry( "InstanceOne", controlTable );
 	controlTable.Button:LocalizeAndSetText(v[1]);
@@ -780,5 +780,3 @@ sortByPulldown:CalculateInternals();
 
 sortByPulldown:GetButton():LocalizeAndSetText(sortOptions[1][1]);
 g_CurrentSort = sortOptions[1][2];
-
-g_IsModVersion = (contextID == "ModdingSinglePlayer");
