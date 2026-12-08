@@ -108,9 +108,10 @@ void CvGameTrade::SetLongestPotentialTradeRoute(int iValue, int iCityIndex, Doma
 	m_aiLongestPotentialTradeRoute[iCityIndex].insert(std::make_pair(eDomain, iValue));
 }
 
-TradePathLookup& CvGameTrade::GetTradePathsCache(bool bWater)
+//clear this thread's copies if InvalidateTradePathCache() asked for it since the last time
+//don't call this while a copy is being rebuilt: a request made in the meantime has to wait, so that the next update starts over
+void CvGameTrade::ClearTradePathsCacheIfRequested()
 {
-	//each thread clears only its own copies (see InvalidateTradePathCache)
 	const int iClearRequests = m_iTradePathsClearRequests;
 	if (gDLL->IsGameCoreThread())
 	{
@@ -118,20 +119,27 @@ TradePathLookup& CvGameTrade::GetTradePathsCache(bool bWater)
 		{
 			m_aPotentialTradePathsWater.clear();
 			m_aPotentialTradePathsLand.clear();
+			std::fill(m_lastTradePathUpdate.begin(), m_lastTradePathUpdate.end(), -1);
 			m_iTradePathsClearedCore = iClearRequests;
 		}
+	}
+	else if (m_iTradePathsClearedUi != iClearRequests)
+	{
+		m_aPotentialTradePathsWaterUi.clear();
+		m_aPotentialTradePathsLandUi.clear();
+		std::fill(m_lastTradePathUpdateUi.begin(), m_lastTradePathUpdateUi.end(), -1);
+		m_iTradePathsClearedUi = iClearRequests;
+	}
+}
 
+TradePathLookup& CvGameTrade::GetTradePathsCache(bool bWater)
+{
+	if (gDLL->IsGameCoreThread())
+	{
 		if (bWater)
 			return m_aPotentialTradePathsWater;
 
 		return m_aPotentialTradePathsLand;
-	}
-
-	if (m_iTradePathsClearedUi != iClearRequests)
-	{
-		m_aPotentialTradePathsWaterUi.clear();
-		m_aPotentialTradePathsLandUi.clear();
-		m_iTradePathsClearedUi = iClearRequests;
 	}
 
 	if (bWater)
@@ -312,6 +320,8 @@ const STradePathInfo* CvGameTrade::GetCachedTradePathInfo(CvCity* pOriginCity, C
 	if (!pOriginCity || !pDestCity)
 		return NULL;
 
+	ClearTradePathsCacheIfRequested();
+
 	bool bWater = (eDomain == DOMAIN_SEA);
 	TradePathLookup& cache = GetTradePathsCache(bWater);
 
@@ -359,7 +369,7 @@ void CvGameTrade::InvalidateTradePathCache()
 		InvalidateTradePathCache(ePlayer1);
 	}
 	//don't clear the paths here: the game core and the UI keep separate copies (GetTradePathsCache), and the other
-	//thread may be using its copies right now; each thread clears its own on its next access
+	//thread may be using its copies right now; each thread clears its own (ClearTradePathsCacheIfRequested)
 	m_iTradePathsClearRequests++;
 }
 
@@ -380,6 +390,8 @@ void CvGameTrade::InvalidateTradePathCache(PlayerTypes ePlayer)
 
 void CvGameTrade::UpdateTradePathCache(PlayerTypes ePlayer1)
 {
+	ClearTradePathsCacheIfRequested();
+
 	CvPlayer& kPlayer1 = GET_PLAYER(ePlayer1);
 	if (!kPlayer1.isAlive() || kPlayer1.isBarbarian() || kPlayer1.isMinorCiv())
 		return;
