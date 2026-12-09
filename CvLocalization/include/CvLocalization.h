@@ -1,6 +1,9 @@
 // $Header
 //------------------------------------------------------------------------------
-#pragma once 
+#pragma once
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "CvLocalization.h is legacy and only for the legacy bridge. The gamecore uses Interface/VpLocalization.h."
+#endif
 #ifndef _CVLOCALIZATION_H
 #define _CVLOCALIZATION_H
 
@@ -43,7 +46,7 @@ namespace Localization
 		virtual unsigned int GetPluralForm(int nElements) const = 0;
 	};
 
-	//TODO: Document Localization::String::Parameter.
+	//TODO: Document ::Localization::String::Parameter.
 	class CvLocalizationAPI StringParameter
 	{
 	public:
@@ -63,7 +66,7 @@ namespace Localization
 		std::vector<StringParameter> m_injected_parameters;
 	};
 
-	//TODO: Document Localization::String::Argument.
+	//TODO: Document ::Localization::String::Argument.
 	class CvLocalizationAPI ParameterArgument
 	{
 	public:
@@ -101,22 +104,22 @@ namespace Localization
 		virtual ~ParameterTransforms();
 
 		//Numeric transforms
-		CvLocalizationAPI bool FormatCurrency(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatNumber(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatPercent(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatRoman(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatSpellout(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatCurrency(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatNumber(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatPercent(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatRoman(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatSpellout(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
 
 		//String transforms
-		CvLocalizationAPI bool FormatUppercase(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatLowercase(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;;
-		CvLocalizationAPI bool FormatTitlecase(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool FormatTextkey(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatUppercase(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatLowercase(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;;
+		CvLocalizationAPI bool FormatTitlecase(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool FormatTextkey(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
 
 		//Choice transforms
-		CvLocalizationAPI bool ChoiceFormatGender(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool ChoiceFormatPlurality(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
-		CvLocalizationAPI bool ChoiceFormatText(const Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool ChoiceFormatGender(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool ChoiceFormatPlurality(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
+		CvLocalizationAPI bool ChoiceFormatText(const ::Localization::ParameterArgument& arg, const std::string& style_args, std::string& outStr) const;
 	};
 
 	/*
@@ -126,7 +129,7 @@ namespace Localization
 	class Language
 	{
 	public:
-		Language(const char* szLanguageType, Localization::IPluralityRule* pkPluralityRule);
+		Language(const char* szLanguageType, ::Localization::IPluralityRule* pkPluralityRule);
 		Language(const Language& copy);
 		virtual ~Language();
 
@@ -135,13 +138,13 @@ namespace Localization
 
 		// Plurality
 		CvLocalizationAPI unsigned int GetPluralForm(int nElements) const;
-		CvLocalizationAPI Localization::IPluralityRule* GetPluralityRule() const;
-		CvLocalizationAPI void SetPluralityRule(Localization::IPluralityRule* pkPluralityRule);
+		CvLocalizationAPI ::Localization::IPluralityRule* GetPluralityRule() const;
+		CvLocalizationAPI void SetPluralityRule(::Localization::IPluralityRule* pkPluralityRule);
 
 		CvLocalizationAPI bool Compare(const char* szString1, size_t lenString1, const char* szString2, size_t lenString2, int& result) const;
 
 		// Language specific transformations
-		CvLocalizationAPI const Localization::ParameterTransforms& GetParameterTransforms() const;
+		CvLocalizationAPI const ::Localization::ParameterTransforms& GetParameterTransforms() const;
 	};
 
 	//Initialization/Shutdown
@@ -150,13 +153,13 @@ namespace Localization
 
 	//Configuration
 	CvLocalizationAPI bool SetCurrentLanguage(const char* szType);
-	CvLocalizationAPI const Localization::Language& GetCurrentLanguage();
-	//CvLocalizationAPI const Localization::Language& GetLanguage(const char* szType);
+	CvLocalizationAPI const ::Localization::Language& GetCurrentLanguage();
+	//CvLocalizationAPI const ::Localization::Language& GetLanguage(const char* szType);
 
 	// Dictionary Lookup
-	CvLocalizationAPI const Localization::StringDictionary& GetStringDictionary();
-	CvLocalizationAPI Localization::String Lookup(const char* textKey);
-	//CvLocalizationAPI Localization::String Lookup(const char* textKey, Localization::Language& language);
+	CvLocalizationAPI const ::Localization::StringDictionary& GetStringDictionary();
+	CvLocalizationAPI ::Localization::String Lookup(const char* textKey);
+	//CvLocalizationAPI ::Localization::String Lookup(const char* textKey, ::Localization::Language& language);
 	CvLocalizationAPI bool ShutdownDictionary();
 	CvLocalizationAPI bool InitializeDictionary(Database::Connection& db, const char* szLanguagesTableName, const char* szLanguageType, bool bDisableFallbackLanguageSupport);
 
@@ -169,9 +172,9 @@ namespace Localization
 	CvLocalizationAPI void LogError(const char* szError);
 
 	//Helper Methods
-	CvLocalizationAPI Localization::String ConvertUTCDatetoLocalTZDate(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szDTFormat);
-	CvLocalizationAPI Localization::String ConvertUTCTimetoLocalTZTime(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szTimeFormat);
-	CvLocalizationAPI Localization::String ConvertUTCDateTimetoLocalTZDateTime(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szDateFormat, _In_opt_z_ const char* szTimeFormat);
+	CvLocalizationAPI ::Localization::String ConvertUTCDatetoLocalTZDate(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szDTFormat);
+	CvLocalizationAPI ::Localization::String ConvertUTCTimetoLocalTZTime(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szTimeFormat);
+	CvLocalizationAPI ::Localization::String ConvertUTCDateTimetoLocalTZDateTime(SYSTEMTIME& stUniversalTime, _In_opt_z_ const char* szDateFormat, _In_opt_z_ const char* szTimeFormat);
 
 
 	/*
@@ -259,7 +262,7 @@ namespace Localization
 		bool m_Parsed;
 	};
 
-	/* Localization::String (NOT THREAD-SAFE) 
+	/* ::Localization::String (NOT THREAD-SAFE) 
 		This class represents a fully localized string composed from a single base string with multiple arguments.
 		It has the following features:
 			
@@ -276,10 +279,10 @@ namespace Localization
 
 
 		This class has the following dependencies:
-			*A singleton instance of Localization::System for obtaining the default language as well as locale-specific
+			*A singleton instance of ::Localization::System for obtaining the default language as well as locale-specific
 			 data.
 			
-			*A singleton instance of Localization::StringDictionary for internal text-key lookups.
+			*A singleton instance of ::Localization::StringDictionary for internal text-key lookups.
 	*/
 	class String
 	{
@@ -319,11 +322,11 @@ namespace Localization
 		//! Gets the currently assigned language.
 		//! By default strings are not explicitly assigned a language and
 		//! instead just use the currently assigned language in the system.
-		CvLocalizationAPI Localization::Language* GetLanguage() const;
+		CvLocalizationAPI ::Localization::Language* GetLanguage() const;
 
 		//! Assigns a specific language to a string.  Everything built from this string
 		//! will thus use this language (including string lookup).
-		CvLocalizationAPI bool SetLanguage(Localization::Language* Language);
+		CvLocalizationAPI bool SetLanguage(::Localization::Language* Language);
 
 
 		// ARGUMENT METHODS
@@ -435,7 +438,7 @@ namespace Localization
 		std::vector<ParameterArgument>	m_arguments;	//! Used to store metadata for passed arguments.
 		std::vector<SingleFormString> m_Forms;			//! Used to store individual form data.
 
-		Localization::Language* m_pkLanguage;			//! Used to store the explicit language of the string.
+		::Localization::Language* m_pkLanguage;			//! Used to store the explicit language of the string.
 	};
 
 
@@ -483,17 +486,17 @@ namespace Localization
 
 
 // << operator helpers.
-std::ostream& operator << (std::ostream& out, Localization::String& s);
+std::ostream& operator << (std::ostream& out, ::Localization::String& s);
 //------------------------------------------------------------------------------
 template<typename T>
-Localization::String& operator << (Localization::String& s, const T& val)
+::Localization::String& operator << (::Localization::String& s, const T& val)
 {
 	s.PushArgument(val);
 	return s;
 }
 
 template<size_t N>
-Localization::String& operator << (Localization::String& s, const char(&val)[N])
+::Localization::String& operator << (::Localization::String& s, const char(&val)[N])
 {
 	s.PushArgument(val, N - 1);
 	return s;
@@ -503,46 +506,48 @@ Localization::String& operator << (Localization::String& s, const char(&val)[N])
 //------------------------------------------------------------------------------
 // inline members
 //------------------------------------------------------------------------------
-template<size_t N>
-inline size_t Localization::String::GetFormByGender(const char(&szGender)[N], int nOffset) const
-{
-	return GetFormByGender(szGender, N - 1, nOffset);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-inline size_t Localization::String::GetFormByPluralityAndGender(int iPlurality, const char(&szGender)[N], int nOffset) const
-{
-	return GetFormByPluralityAndGender(iPlurality, szGender, N - 1, nOffset);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-bool Localization::String::HasFormByGender(const char(&szGender)[N], int nOffset) const
-{
-	return HasFormByGender(szGender, N - 1, nOffset);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-bool Localization::String::HasFormByPluralityAndGender(int iPlurality, const char(&szGender)[N], int nOffset) const
-{
-	return HasFormByPluralityAndGender(iPlurality, szGender, N - 1, nOffset);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-inline bool Localization::String::SetGender(const char(&szGender)[N])
-{
-	return SetGender(szGender, N - 1);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-inline bool Localization::String::SetPlurality(const char(&szPlurality)[N])
-{
-	return SetPlurality(szPlurality, N - 1);
-}
-//------------------------------------------------------------------------------
-template<size_t N>
-inline bool Localization::String::PushArgument(const char(&val)[N])
-{
-	return PushArgument(val, N - 1);
+namespace Localization {
+	template<size_t N>
+	size_t String::GetFormByGender(const char(&szGender)[N], int nOffset) const
+	{
+		return GetFormByGender(szGender, N - 1, nOffset);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	size_t String::GetFormByPluralityAndGender(int iPlurality, const char(&szGender)[N], int nOffset) const
+	{
+		return GetFormByPluralityAndGender(iPlurality, szGender, N - 1, nOffset);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	bool String::HasFormByGender(const char(&szGender)[N], int nOffset) const
+	{
+		return HasFormByGender(szGender, N - 1, nOffset);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	bool String::HasFormByPluralityAndGender(int iPlurality, const char(&szGender)[N], int nOffset) const
+	{
+		return HasFormByPluralityAndGender(iPlurality, szGender, N - 1, nOffset);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	bool String::SetGender(const char(&szGender)[N])
+	{
+		return SetGender(szGender, N - 1);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	bool String::SetPlurality(const char(&szPlurality)[N])
+	{
+		return SetPlurality(szPlurality, N - 1);
+	}
+	//------------------------------------------------------------------------------
+	template<size_t N>
+	bool String::PushArgument(const char(&val)[N])
+	{
+		return PushArgument(val, N - 1);
+	}
 }
 //------------------------------------------------------------------------------
 

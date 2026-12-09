@@ -10,7 +10,7 @@
 #ifndef CIV5_MINOR_CIV_AI_H
 #define CIV5_MINOR_CIV_AI_H
 
-#include <CvLocalization.h>
+#include "Interface/VpLocalization.h"
 
 #define ENABLE_QUESTS_AT_START false
 #define ENABLE_PERMANENT_WAR false
