@@ -47,6 +47,9 @@
 
 #ifndef FASTDELEGATE_H
 #define FASTDELEGATE_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FastDelegate.h is legacy and no longer used by the gamecore."
+#endif
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000

@@ -6297,8 +6297,8 @@ void CvTeam::DoTestSmallAwards()
 /// Have we achieved a Small Award already?
 bool CvTeam::IsSmallAwardAchieved(SmallAwardTypes eAward) const
 {
-	FAssert(eAward >= 0);
-	FAssert(eAward < GC.getNumSmallAwardInfos());
+	ASSERT(eAward >= 0);
+	ASSERT(eAward < GC.getNumSmallAwardInfos());
 
 	return m_abSmallAwardAchieved[eAward];
 }
@@ -6307,8 +6307,8 @@ bool CvTeam::IsSmallAwardAchieved(SmallAwardTypes eAward) const
 /// Sets if we have achieved a Small Award
 void CvTeam::SetSmallAwardAchieved(SmallAwardTypes eAward, bool bValue)
 {
-	FAssert(eAward >= 0);
-	FAssert(eAward < GC.getNumSmallAwardInfos());
+	ASSERT(eAward >= 0);
+	ASSERT(eAward < GC.getNumSmallAwardInfos());
 
 	m_abSmallAwardAchieved[eAward] = bValue;
 }
