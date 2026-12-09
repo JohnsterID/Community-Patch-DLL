@@ -3,6 +3,7 @@
 -------------------------------------------------
 local m_FullscreenResList = {};
 local m_iResolutionCount;
+local m_TutorialLevelText;
 local m_maxX, m_maxY = OptionsManager.GetMaxResolution();
 
 local m_bInGameQuickCombatState_Cached = false;
@@ -415,28 +416,6 @@ OnCategory( 1 );
 -------------------------------------------------
 
 
-function OnGameChangedVolumeLevel( iVolumeKnobID, fNewVolume )
-
-	-- NOTE: testing controls by name is more hardcoded than we'd like
-	-- it would be better to put the slider controls in an array and then test their void1's.
-	
-	-- NOTE: we may get messages for volume controls that are not user volume controls, just ignore them
-	
-	fRealVolume = GetVolumeKnobValue(iVolumeKnobID);
-	
-	local newVolume = Locale.ToPercent(fNewVolume);
-	if Controls.MusicVolumeSlider:GetVoid1() == iVolumeKnobID then
-		Controls.MusicVolumeSliderValue:SetText( Locale.ConvertTextKey("TXT_KEY_OPSCREEN_MUSIC_SLIDER", newVolume ) );
-	elseif Controls.EffectsVolumeSlider:GetVoid1() == iVolumeKnobID then
-		Controls.EffectsVolumeSliderValue:SetText( Locale.ConvertTextKey("TXT_KEY_OPSCREEN_SF_SLIDER", newVolume ) );
-	elseif Controls.SpeechVolumeSlider:GetVoid1() == iVolumeKnobID then
-		Controls.SpeechVolumeSliderValue:SetText( Locale.ConvertTextKey("TXT_KEY_OPSCREEN_SPEECH_SLIDER", newVolume ) );
-	elseif Controls.AmbienceVolumeSlider:GetVoid1() == iVolumeKnobID then
-		Controls.AmbienceVolumeSliderValue:SetText( Locale.ConvertTextKey("TXT_KEY_OPSCREEN_AMBIANCE_SLIDER", newVolume ) );
-	end
-end
---Events.AudioVolumeChanged.Add( OnGameChangedVolumeLevel );
-
 function OnUIVolumeSliderValueChanged( fNewVolumeLevel, void1 )
     SetVolumeKnobValue(void1, fNewVolumeLevel);
     
@@ -478,7 +457,7 @@ function Tooltip1TimerSliderChanged(value)
 	
 	--print("value: " .. value);
 	
-	i = math.floor(value * 100);
+	local i = math.floor(value * 100);
 	i = i * 10;
 	--print("i: " .. i);
 	Controls.Tooltip1TimerLength:SetText(Locale.ConvertTextKey("TXT_KEY_OPSCREEN_TOOLTIP_1_TIMER_LENGTH", math.floor(i / 100) ));
@@ -545,7 +524,7 @@ Controls.GraphicsChangedOK:RegisterCallback( Mouse.eLClick, OnGraphicsChangedOK 
 ----------------------------------------------------------------
 -- Input processing
 ----------------------------------------------------------------
-function InputHandler( uiMsg, wParam, lParam )
+function InputHandler( uiMsg, wParam )
     if uiMsg == KeyEvents.KeyDown then
         if wParam == Keys.VK_ESCAPE then
             OnBack();
@@ -879,13 +858,6 @@ function OnZoomCheck( bIsChecked )
 end
 Controls.ZoomCheck:RegisterCheckHandler( OnZoomCheck );
 
-
-----------------------------------------------------------------
-----------------------------------------------------------------
-function OnGridCheck( bIsChecked )
-    OptionsManager.SetGridOn_Cached( bIsChecked );
-end
---Controls.GridCheck:RegisterCheckHandler( OnGridCheck );
 
 ----------------------------------------------------------------
 ----------------------------------------------------------------
@@ -1429,9 +1401,6 @@ function BuildPulldowns()
 
     ----------------------------------------------------------------
     -- leader detail pull (special case)
-    local controlTable;
-    local count = #m_LeaderText
-    
     BuildLeaderQualityPulldown();
     Controls.LeaderPull:RegisterSelectionCallback( OnLeaderPull );
     ----------------------------------------------------------------
@@ -1464,7 +1433,6 @@ function BuildWResPulldown()
     Controls.WResolutionPull:ClearEntries();
     m_maxX, m_maxY = OptionsManager.GetMaxResolution();
 
-    local bFound = false;
     for i, kResInfo in ipairs( m_WindowResList ) do
         if( kResInfo.x <= m_maxX and
             kResInfo.y <= m_maxY ) then
@@ -1519,7 +1487,7 @@ end
 ----------------------------------------------------------------
 m_iResolutionCount = UIManager:GetResCount();
 for i = 0, m_iResolutionCount - 1 do
-    local width, height, refresh, scale, display, adapter = UIManager:GetResInfo( i );
+    local width, height, refresh, _, display, adapter = UIManager:GetResInfo( i );
     m_FullscreenResList[i] = { Width = width,
                             Height = height,
                             Refresh = refresh,
@@ -1528,7 +1496,7 @@ for i = 0, m_iResolutionCount - 1 do
 end
 
 function RefreshTutorialLevelOptions()
-	TutorialLevels = {};
+	local TutorialLevels = {};
 	table.insert(TutorialLevels, Locale.Lookup("TXT_KEY_OPSCREEN_TUTORIAL_LOW"));
 	table.insert(TutorialLevels, Locale.Lookup("TXT_KEY_OPSCREEN_TUTORIAL_MEDIUM"));
 
@@ -1580,7 +1548,7 @@ UpdateOptionsDisplay();
 function OnDragSpeedSlider( fSpeed )
 
     --fSpeed = (fSpeed * 2) + 0.1;
-	iSpeed = math.floor((fSpeed + 0.02) * 20) / 10;
+	local iSpeed = math.floor((fSpeed + 0.02) * 20) / 10;
 	
     OptionsManager.SetDragSpeed_Cached( iSpeed );
 	OptionsManager.CommitGameOptions();
@@ -1596,7 +1564,7 @@ Controls.DragSpeedValue:SetText( Locale.ConvertTextKey( "TXT_KEY_DRAG_SPEED", Op
 function OnPinchSpeedSlider( fSpeed )
 
     --fSpeed = (fSpeed * 2) + 0.1;
-	iSpeed = math.floor((fSpeed + 0.02) * 20) / 10;
+	local iSpeed = math.floor((fSpeed + 0.02) * 20) / 10;
 
     OptionsManager.SetPinchSpeed_Cached( iSpeed );
 	OptionsManager.CommitGameOptions();
