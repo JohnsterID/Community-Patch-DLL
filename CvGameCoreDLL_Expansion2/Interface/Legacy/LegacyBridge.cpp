@@ -3,6 +3,7 @@
 #include "VpGamecore.h"
 #include "LegacyLocalization.h"
 #include "LegacyDatabase.h"
+#include "LegacyWorldBuilder.h"
 
 
 static struct LegacyBridgeImplementation : IEngine {
@@ -17,6 +18,11 @@ static struct LegacyBridgeImplementation : IEngine {
 	// Database
 	IDbConnection* newDbConnection() { return legacyNewDbConnection(); }
 	IDbResults* newDbResults(const char* columns, bool single) { return legacyNewDbResults(columns, single); }
+
+	// World Builder maps
+	bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacyLoadWbMap(map, filename, typeDesc, scenario); }
+	bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacySaveWbMap(map, filename, typeDesc, scenario); }
+	VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
 } LegacyEngine;
 
 
