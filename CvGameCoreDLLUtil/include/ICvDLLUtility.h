@@ -64,7 +64,7 @@ public:
 	virtual bool IsHost() const = 0;
 	virtual bool IsPlayerConnected(PlayerTypes playerId) = 0;
 
-	virtual Database::Connection* GetModsDatabase() = 0;
+	virtual LegacyDatabaseConnection* GetModsDatabase() = 0;
 	virtual bool IsModActivated(_In_z_ const char* szModID) = 0;
 	virtual bool IsModActivated(_In_z_ const char* szModID, int iVersion) = 0;
 

@@ -274,6 +274,10 @@ class ICvBuildingInfo1;
 class ICvCity1;
 class ICvCombatInfo1;
 class ICvDLLDatabaseUtility1;
+// The legacy Database::Connection (CvGameDatabase.h), opaque here: declaring the legacy Database namespace would make
+// Database:: ambiguous in the gamecore, which uses INTERFACE_MIGRATION_HELPER::Database. Only pointers cross the
+// boundary, so the vtables are unchanged; the legacy bridge converts (legacyAdoptDbConnection).
+struct LegacyDatabaseConnection;
 class ICvDeal1;
 class ICvDlcPackageInfo1;
 class ICvEngineUtility1;
@@ -767,7 +771,7 @@ public:
 	virtual int* DLLCALL GetPlotDirectionY() = 0;
 	virtual int* DLLCALL GetCityPlotX() = 0; 
 	virtual int* DLLCALL GetCityPlotY() = 0;
-	virtual void DLLCALL SetGameDatabase(Database::Connection* pGameDatabase) = 0;
+	virtual void DLLCALL SetGameDatabase(LegacyDatabaseConnection* pGameDatabase) = 0;
 	virtual bool DLLCALL SetDLLIFace(ICvEngineUtility1* pDll) = 0;
 	virtual bool DLLCALL IsGraphicsInitialized() const = 0;
 	virtual void DLLCALL SetGraphicsInitialized(bool bVal) = 0;

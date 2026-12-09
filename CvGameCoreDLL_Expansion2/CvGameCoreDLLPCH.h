@@ -185,7 +185,13 @@ typedef wchar_t          wchar;
 #include "CustomMods.h"
 #include "HHMods.h"
 
-#include "CvGameDatabase.h"
+// Standard headers that came with the legacy CvGameDatabase.h, which the gamecore relies on
+#include <fstream>
+#include <list>
+#include <string>
+#include <unordered_map>
+#include <hash_map>
+#include "Interface/VpDatabase.h"
 #include "CvGameCoreDLLUtil.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
