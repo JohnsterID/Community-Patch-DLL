@@ -11,7 +11,7 @@
 
 #include "CvStructs.h"
 #include "CvGlobals.h"
-#include <CvLocalization.h>
+#include "Interface/VpLocalization.h"
 
 #undef min
 

@@ -6,5 +6,10 @@
 
 //! The engine the gamecore was handed in IGamecore::oneTimeInit.
 IEngine* getEngine();
+IEngine* getEngineSafe();
+
+
+#define gEngine (getEngine())
+#define gEngineSafe (getEngineSafe())
 
 #endif

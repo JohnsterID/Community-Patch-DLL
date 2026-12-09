@@ -5,6 +5,7 @@
 static IEngine* globalEnginePtr;
 
 IEngine* getEngine() { return globalEnginePtr; }
+IEngine* getEngineSafe() { PRECONDITION(globalEnginePtr!=NULL,"Engine not yet set!"); return globalEnginePtr; }
 
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {

@@ -30,7 +30,6 @@
 #include "cvStopWatch.h"
 #include "CvTypes.h"
 
-#include <CvLocalization.h>
 #include <CvGameDatabase.h>
 // include this after all other headers
 #include "LintFree.h"
