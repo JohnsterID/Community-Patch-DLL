@@ -102,7 +102,7 @@ namespace Database
 //------------------------------------------------------------------------------
 // inline routines
 //------------------------------------------------------------------------------
-inline const char* Database::XMLSerializer::ErrorMessage() const
+inline const char* ::Database::XMLSerializer::ErrorMessage() const
 {
 	return m_szErrorMessage;
 }

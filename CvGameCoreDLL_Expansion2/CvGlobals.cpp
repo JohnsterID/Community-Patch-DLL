@@ -8592,7 +8592,10 @@ void CvGlobals::SetGameDatabase(Database::Connection* pGameDatabase)
 	if(m_pGameDatabase != pGameDatabase)
 	{
 		if(m_pGameDatabase)
+		{
 			m_kGlobalDefinesLookup.Release();
+			delete m_pGameDatabase;
+		}
 
 		m_pGameDatabase = pGameDatabase;
 	}

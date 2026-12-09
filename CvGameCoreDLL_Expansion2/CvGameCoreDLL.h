@@ -17,7 +17,7 @@
 #define CvGameCoreDLL_h
 
 #include <CvGameCoreDLLUtil.h>
-#include <CvGameDatabase.h>
+#include "Interface/VpDatabase.h"
 #include "CvPoint.h"
 #include "CvDefines.h"
 #include "CvGameCoreStructs.h"

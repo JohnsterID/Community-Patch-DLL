@@ -290,6 +290,7 @@ public:
 	// Global Infos
 	// All info type strings are upper case and are kept in this hash map for fast lookup
 	//
+	//! Takes over pGameDatabase (deletes the previous one).
 	void SetGameDatabase(Database::Connection* pGameDatabase);
 	Database::Connection* GetGameDatabase();
 	const Database::Connection* GetGameDatabase() const;

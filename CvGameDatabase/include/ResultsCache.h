@@ -18,7 +18,7 @@ public:
 	CvGameDatabaseAPI void Clear(const std::string& strKey);
 
 	//! Retrieves the associated connection object.
-	CvGameDatabaseAPI Database::Connection& Connection();
+	CvGameDatabaseAPI ::Database::Connection& Connection();
 
 	//! Retrieves a cached result given an arbitrary string key
 	CvGameDatabaseAPI Results* Get(const std::string& strKey);
@@ -33,7 +33,7 @@ private:
 	ResultsCache(const ResultsCache&);	//Stub to prevent compiler generated function.
 	ResultsCache& operator=(const ResultsCache&);	//Stub to prevent compiler generated function.
 
-	Database::Connection& m_db;
+	::Database::Connection& m_db;
 
 	typedef std::tr1::unordered_map<std::string, Results*> ResultsMap;
 	ResultsMap m_storedResults;
