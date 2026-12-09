@@ -13,18 +13,37 @@
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 
-#define CV_WORLD_BUILDER_MAP_IN_GAME
-#include "CvWorldBuilderMap.h"
-#include "CvWorldBuilderMapTypeDesc.h"
+#include "Interface/VpWorldBuilder.h"
 
 #include "LintFree.h"
 
+//! The file name without directory and extension, in UTF-8 (was FStringW::ExtractFileTitle + CopyToUTF8)
+static std::string GetFileTitleUTF8(const wchar_t* wszFilename)
+{
+	std::wstring sTitle(wszFilename ? wszFilename : L"");
+	const std::wstring::size_type uiSlash = sTitle.find_last_of(L"\\/:");
+	if(uiSlash != std::wstring::npos)
+		sTitle.erase(0, uiSlash + 1);
+	const std::wstring::size_type uiDot = sTitle.find_last_of(L'.');
+	if(uiDot != std::wstring::npos)
+		sTitle.erase(uiDot);
+	if(sTitle.empty())
+		return std::string();
+
+	const int iBytes = WideCharToMultiByte(CP_UTF8, 0, sTitle.c_str(), (int)sTitle.size(), NULL, 0, NULL, NULL);
+	if(iBytes <= 0)
+		return std::string();
+	std::string sResult(iBytes, '\0');
+	WideCharToMultiByte(CP_UTF8, 0, sTitle.c_str(), (int)sTitle.size(), &sResult[0], iBytes, NULL, NULL);
+	return sResult;
+}
+
 // I know it looks weird to have these as static non-members.
 // The reason it's set up this was is to avoid an h file dependency
-// on CvWorldBuilderMap.
-static CvWorldBuilderMap sg_kSave;
+// on VpWorldBuilderMap.
+static VpWorldBuilderMap sg_kSave;
 static CvWorldBuilderMapLoaderMapInfo sg_kMapInfo;
-static CvWorldBuilderMapTypeDesc sg_kMapTypeDesc;
+static VpWorldBuilderMapTypeDesc sg_kMapTypeDesc;
 static uint sg_auiPlayerSlots[MAX_CIV_PLAYERS];
 
 void InitTypeDesc()
@@ -197,13 +216,13 @@ bool CvWorldBuilderMapLoader::Preload(const wchar_t* wszFilename, bool bScenario
 			// Remove all improvements that aren't goodies
 			for(uint i = 0; i < uiPlotCount; ++i)
 			{
-				CvWorldBuilderMap::PlotScenarioData& kPlot = sg_kSave.GetPlotScenarioData(i);
-				if(kPlot.m_byImprovement != CvWorldBuilderMap::PlotScenarioData::InvalidImprovement)
+				VpWorldBuilderMap::PlotScenarioData& kPlot = sg_kSave.GetPlotScenarioData(i);
+				if(kPlot.m_byImprovement != VpWorldBuilderMap::PlotScenarioData::InvalidImprovement)
 				{
 					ImprovementTypes eType = (ImprovementTypes)kPlot.m_byImprovement;
 					const CvImprovementEntry* pkImprovement = GC.getImprovementInfo(eType);
 					if(pkImprovement == NULL || !pkImprovement->IsGoody())
-						kPlot.m_byImprovement = CvWorldBuilderMap::PlotScenarioData::InvalidImprovement;
+						kPlot.m_byImprovement = VpWorldBuilderMap::PlotScenarioData::InvalidImprovement;
 				}
 			}
 		}
@@ -217,15 +236,15 @@ bool CvWorldBuilderMapLoader::Preload(const wchar_t* wszFilename, bool bScenario
 		sg_kMapInfo.uiMajorCivStartingPositions = 0;
 		sg_kMapInfo.uiMinorCivStartingPositions = 0;
 
-		sg_kMapInfo.bWorldWrap = sg_kSave.GetFlag(CvWorldBuilderMap::FLAG_WORLD_WRAP);
-		sg_kMapInfo.bRandomResources = sg_kSave.GetFlag(CvWorldBuilderMap::FLAG_RANDOM_RECOURCES);
+		sg_kMapInfo.bWorldWrap = sg_kSave.GetFlag(VpWorldBuilderMap::FLAG_WORLD_WRAP);
+		sg_kMapInfo.bRandomResources = sg_kSave.GetFlag(VpWorldBuilderMap::FLAG_RANDOM_RECOURCES);
 
 		for(uint i = 0; i < uiPlotCount; ++i)
 		{
-			const CvWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
-			if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::START_POS_MAJOR))
+			const VpWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
+			if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::START_POS_MAJOR))
 				sg_kMapInfo.uiMajorCivStartingPositions++;
-			else if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::START_POS_MINOR))
+			else if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::START_POS_MINOR))
 				sg_kMapInfo.uiMinorCivStartingPositions++;
 		}
 
@@ -308,7 +327,7 @@ void CvWorldBuilderMapLoader::SetupPlayers()
 		if(eStatus != SS_TAKEN && eStatus != SS_COMPUTER)
 			CvPreGame::setSlotStatus(ePlayer, SS_COMPUTER);
 
-		const CvWorldBuilderMap::Player& kPlayer = sg_kSave.GetPlayer(i);
+		const VpWorldBuilderMap::Player& kPlayer = sg_kSave.GetPlayer(i);
 
 		CivilizationTypes eCivType = NO_CIVILIZATION;
 		for(int iCiv = 0; iCiv < GC.getNumCivilizationInfos(); ++iCiv)
@@ -391,7 +410,7 @@ void CvWorldBuilderMapLoader::SetupPlayers()
 	for(uint i = 0; i < uiCityStateCount; ++i)
 	{
 		const PlayerTypes ePlayer = (PlayerTypes)(i + MAX_MAJOR_CIVS);
-		const CvWorldBuilderMap::Player& kPlayer = sg_kSave.GetCityState(i);
+		const VpWorldBuilderMap::Player& kPlayer = sg_kSave.GetCityState(i);
 
 		MinorCivTypes eCivType = NO_MINORCIV;
 		for(int iCiv = 0; iCiv < GC.getNumMinorCivInfos(); ++iCiv)
@@ -440,7 +459,7 @@ void CvWorldBuilderMapLoader::SetupPlayers()
 	}
 }
 
-void SetPlayerInitialItems(CvPlayer& kGameplayPlayer, const CvWorldBuilderMap::Player& kSavedPlayer)
+void SetPlayerInitialItems(CvPlayer& kGameplayPlayer, const VpWorldBuilderMap::Player& kSavedPlayer)
 {
 	CvTreasury* pkTreasury = kGameplayPlayer.GetTreasury();
 	ASSERT(pkTreasury, "Unable to set gold amount.  Treasury Missing!");
@@ -534,7 +553,7 @@ void SetPlayerInitialItems(CvPlayer& kGameplayPlayer, const CvWorldBuilderMap::P
 	}
 }
 
-void SetTeamInitialItems(CvTeam& kGameplayTeam, const CvWorldBuilderMap::Team& kSavedTeam)
+void SetTeamInitialItems(CvTeam& kGameplayTeam, const VpWorldBuilderMap::Team& kSavedTeam)
 {
 	const int iTechCount = GC.getNumTechInfos();
 	for(int iTech = 0; iTech < iTechCount; ++iTech)
@@ -589,22 +608,22 @@ void CvWorldBuilderMapLoader::SetInitialItems(bool bFirstCall)
 
 PlayerTypes GetPlayerType(byte byCulture)
 {
-	if(byCulture < CvWorldBuilderMap::MaxPlayers)
+	if(byCulture < VpWorldBuilderMap::MaxPlayers)
 	{
 		if(byCulture < MAX_MAJOR_CIVS)
 			return (PlayerTypes)byCulture;
 		else
 			return NO_PLAYER; // Player out of range
 	}
-	else if(byCulture < CvWorldBuilderMap::MaxPlayers + CvWorldBuilderMap::MaxCityStates)
+	else if(byCulture < VpWorldBuilderMap::MaxPlayers + VpWorldBuilderMap::MaxCityStates)
 	{
-		const uint uiCityState = byCulture - CvWorldBuilderMap::MaxPlayers;
+		const uint uiCityState = byCulture - VpWorldBuilderMap::MaxPlayers;
 		if(uiCityState < MAX_MINOR_CIVS)
 			return (PlayerTypes)(uiCityState + MAX_MAJOR_CIVS);
 		else
 			return NO_PLAYER; // City State out of range
 	}
-	else if(byCulture == CvWorldBuilderMap::MaxPlayers + CvWorldBuilderMap::MaxCityStates)
+	else if(byCulture == VpWorldBuilderMap::MaxPlayers + VpWorldBuilderMap::MaxCityStates)
 	{
 		return BARBARIAN_PLAYER;
 	}
@@ -614,7 +633,7 @@ PlayerTypes GetPlayerType(byte byCulture)
 	}
 }
 
-void SetupCity(const CvWorldBuilderMap::City& kSavedCity, int iPlotX, int iPlotY)
+void SetupCity(const VpWorldBuilderMap::City& kSavedCity, int iPlotX, int iPlotY)
 {
 	const PlayerTypes ePlayer = GetPlayerType(kSavedCity.m_byOwner);
 	if(ePlayer != NO_PLAYER)
@@ -626,17 +645,17 @@ void SetupCity(const CvWorldBuilderMap::City& kSavedCity, int iPlotX, int iPlotY
 			pkGameplayCity->setName(kSavedCity.m_szName);
 			pkGameplayCity->setPopulation(kSavedCity.m_wPopulation);
 
-			if(kSavedCity.GetFlag(CvWorldBuilderMap::City::CITY_PUPPET_STATE))
+			if(kSavedCity.GetFlag(VpWorldBuilderMap::City::CITY_PUPPET_STATE))
 			{
 				pkGameplayCity->SetOccupied(true);
 				pkGameplayCity->SetPuppet(true);
 			}
-			else if(kSavedCity.GetFlag(CvWorldBuilderMap::City::CITY_OCCUPIED))
+			else if(kSavedCity.GetFlag(VpWorldBuilderMap::City::CITY_OCCUPIED))
 			{
 				pkGameplayCity->SetOccupied(true);
 			}
 
-			if(kSavedCity.m_uiHealth != CvWorldBuilderMap::City::MaxHealth)
+			if(kSavedCity.m_uiHealth != VpWorldBuilderMap::City::MaxHealth)
 			{
 				const int iMaxHitPoints = pkGameplayCity->GetMaxHitPoints();
 
@@ -667,7 +686,7 @@ void SetupCity(const CvWorldBuilderMap::City& kSavedCity, int iPlotX, int iPlotY
 	}
 }
 
-void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY)
+void SetupUnit(const VpWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY)
 {
 	const PlayerTypes ePlayer = GetPlayerType(kSavedUnit.m_byOwner);
 	UnitTypes eUnitType = (UnitTypes)kSavedUnit.m_byUnitType;
@@ -690,27 +709,27 @@ void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY
 	DirectionTypes eFacing = NO_DIRECTION;
 	switch(kSavedUnit.m_byDirection)
 	{
-	case CvWorldBuilderMap::Unit::DIRECTION_EAST:
+	case VpWorldBuilderMap::Unit::DIRECTION_EAST:
 		eFacing = DIRECTION_EAST;
 		break;
 
-	case CvWorldBuilderMap::Unit::DIRECTION_NORTHEAST:
+	case VpWorldBuilderMap::Unit::DIRECTION_NORTHEAST:
 		eFacing = DIRECTION_NORTHEAST;
 		break;
 
-	case CvWorldBuilderMap::Unit::DIRECTION_NORTHWEST:
+	case VpWorldBuilderMap::Unit::DIRECTION_NORTHWEST:
 		eFacing = DIRECTION_NORTHWEST;
 		break;
 
-	case CvWorldBuilderMap::Unit::DIRECTION_SOUTHEAST:
+	case VpWorldBuilderMap::Unit::DIRECTION_SOUTHEAST:
 		eFacing = DIRECTION_SOUTHEAST;
 		break;
 
-	case CvWorldBuilderMap::Unit::DIRECTION_SOUTHWEST:
+	case VpWorldBuilderMap::Unit::DIRECTION_SOUTHWEST:
 		eFacing = DIRECTION_SOUTHWEST;
 		break;
 
-	case CvWorldBuilderMap::Unit::DIRECTION_WEST:
+	case VpWorldBuilderMap::Unit::DIRECTION_WEST:
 		eFacing = DIRECTION_WEST;
 		break;
 
@@ -726,7 +745,7 @@ void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY
 		{
 			pkGameplayUnit->setFacingDirection(eFacing);
 
-			if(kSavedUnit.GetFlag(CvWorldBuilderMap::Unit::UNIT_FORTIFIED))
+			if(kSavedUnit.GetFlag(VpWorldBuilderMap::Unit::UNIT_FORTIFIED))
 			{
 				if(pkGameplayUnit->canFortify(pkGameplayUnit->plot()))
 					gDLL->sendPushMission(pkGameplayUnit->GetID(), CvTypes::getMISSION_FORTIFY(), 0, 0, 0, false);
@@ -734,7 +753,7 @@ void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY
 					gDLL->sendPushMission(pkGameplayUnit->GetID(), CvTypes::getMISSION_SLEEP(), 0, 0, 0, false);
 			}
 
-			if(kSavedUnit.GetFlag(CvWorldBuilderMap::Unit::UNIT_EMBARKED))
+			if(kSavedUnit.GetFlag(VpWorldBuilderMap::Unit::UNIT_EMBARKED))
 			{
 				const PromotionTypes ePromotionEmbarkation = kPlayer.GetEmbarkationPromotion();
 				pkGameplayUnit->setHasPromotion(ePromotionEmbarkation, true);
@@ -742,7 +761,7 @@ void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY
 				pkGameplayUnit->restoreFullMoves();
 			}
 
-			if(kSavedUnit.m_uiHealth != CvWorldBuilderMap::Unit::MaxHealth)
+			if(kSavedUnit.m_uiHealth != VpWorldBuilderMap::Unit::MaxHealth)
 			{
 				const int iMaxHitPoints = pkGameplayUnit->GetMaxHitPoints();
 
@@ -769,7 +788,7 @@ void SetupUnit(const CvWorldBuilderMap::Unit& kSavedUnit, int iPlotX, int iPlotY
 
 			if(kSavedUnit.m_hCustomName.Valid())
 			{
-				CvWorldBuilderMap::UnitName* pkUnitName = sg_kSave.m_kUnitNames[kSavedUnit.m_hCustomName];
+				VpWorldBuilderMap::UnitName* pkUnitName = sg_kSave.m_kUnitNames[kSavedUnit.m_hCustomName];
 				if(pkUnitName != NULL)
 				{
 					pkGameplayUnit->setName(pkUnitName->m_szText);
@@ -1000,7 +1019,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	{
 		const PlayerTypes ePlayer = (PlayerTypes)i;
 		CvPlayer& kGameplayPlayer = GET_PLAYER(ePlayer);
-		const CvWorldBuilderMap::Player& kSavedPlayer = sg_kSave.GetPlayer(i);
+		const VpWorldBuilderMap::Player& kSavedPlayer = sg_kSave.GetPlayer(i);
 
 		if(kSavedPlayer.m_uiStartX < sg_kSave.GetWidth() &&
 		        kSavedPlayer.m_uiStartY < sg_kSave.GetHeight())
@@ -1015,7 +1034,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	{
 		const PlayerTypes ePlayer = (PlayerTypes)(i + MAX_MAJOR_CIVS);
 		CvPlayer& kGameplayPlayer = GET_PLAYER(ePlayer);
-		const CvWorldBuilderMap::Player& kSavedPlayer = sg_kSave.GetCityState(i);
+		const VpWorldBuilderMap::Player& kSavedPlayer = sg_kSave.GetCityState(i);
 
 		if(kSavedPlayer.m_uiStartX < sg_kSave.GetWidth() &&
 		        kSavedPlayer.m_uiStartY < sg_kSave.GetHeight())
@@ -1061,7 +1080,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	uint uiPlotCount = sg_kSave.GetWidth() * sg_kSave.GetHeight();
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		const CvWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
+		const VpWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		ASSERT(pkPlot, "Missing CvPlot for this location");
 		if(pkPlot == NULL)
@@ -1069,16 +1088,16 @@ bool CvWorldBuilderMapLoader::InitMap()
 
 		pkPlot->setTerrainType((TerrainTypes)kPlotData.GetTerrainType(), false, false);
 
-		CvWorldBuilderMap::PlotMapData::PlotHeight ePlotHeight = kPlotData.GetPlotHeight();
-		if(ePlotHeight != CvWorldBuilderMap::PlotMapData::FLAT_TERRAIN)
+		VpWorldBuilderMap::PlotMapData::PlotHeight ePlotHeight = kPlotData.GetPlotHeight();
+		if(ePlotHeight != VpWorldBuilderMap::PlotMapData::FLAT_TERRAIN)
 		{
-			if(ePlotHeight == CvWorldBuilderMap::PlotMapData::HILLS)
+			if(ePlotHeight == VpWorldBuilderMap::PlotMapData::HILLS)
 				pkPlot->setPlotType(PLOT_HILLS);
 			else
 				pkPlot->setPlotType(PLOT_MOUNTAIN);
 		}
 
-		if(kPlotData.GetResourceType() != CvWorldBuilderMap::PlotMapData::InvalidResource)
+		if(kPlotData.GetResourceType() != VpWorldBuilderMap::PlotMapData::InvalidResource)
 		{
 			int iResourceAmount = kPlotData.GetResourceAmount();
 			if(iResourceAmount <= 0)
@@ -1087,10 +1106,10 @@ bool CvWorldBuilderMapLoader::InitMap()
 			pkPlot->setResourceType((ResourceTypes)kPlotData.GetResourceType(), iResourceAmount, true);
 		}
 
-		if(kPlotData.GetFeatureType() != CvWorldBuilderMap::PlotMapData::InvalidFeature)
+		if(kPlotData.GetFeatureType() != VpWorldBuilderMap::PlotMapData::InvalidFeature)
 			pkPlot->setFeatureType((FeatureTypes)kPlotData.GetFeatureType());
 
-		if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::START_POS_MAJOR))
+		if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::START_POS_MAJOR))
 		{
 			if(uiMajorCivsPlaced < kMajorCivs.size())
 			{
@@ -1098,7 +1117,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 				uiMajorCivsPlaced++;
 			}
 		}
-		else if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::START_POS_MINOR))
+		else if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::START_POS_MINOR))
 		{
 			if(uiMinorCivsPlaced < kMinorCivs.size())
 			{
@@ -1113,28 +1132,28 @@ bool CvWorldBuilderMapLoader::InitMap()
 	// Rivers rely on both adjacent plots to be initialized, so these need a second loop
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		const CvWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
+		const VpWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 
-		if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::W_OF_RIVER))
+		if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::W_OF_RIVER))
 		{
-			if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_S))
+			if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_S))
 				pkPlot->setWOfRiver(true, FLOWDIRECTION_SOUTH);
 			else
 				pkPlot->setWOfRiver(true, FLOWDIRECTION_NORTH);
 		}
 
-		if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::NW_OF_RIVER))
+		if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::NW_OF_RIVER))
 		{
-			if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NE))
+			if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NE))
 				pkPlot->setNWOfRiver(true, FLOWDIRECTION_NORTHEAST);
 			else
 				pkPlot->setNWOfRiver(true, FLOWDIRECTION_SOUTHWEST);
 		}
 
-		if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::NE_OF_RIVER))
+		if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::NE_OF_RIVER))
 		{
-			if(kPlotData.GetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NW))
+			if(kPlotData.GetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NW))
 				pkPlot->setNEOfRiver(true, FLOWDIRECTION_NORTHWEST);
 			else
 				pkPlot->setNEOfRiver(true, FLOWDIRECTION_SOUTHEAST);
@@ -1200,7 +1219,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	// Init City State Relationships
 	for(uint uiCityState = 0; uiCityState < uiCityStateCount; ++uiCityState)
 	{
-		const PlayerTypes eCityStatePlayer = GetPlayerType((byte)(uiCityState + CvWorldBuilderMap::MaxPlayers));
+		const PlayerTypes eCityStatePlayer = GetPlayerType((byte)(uiCityState + VpWorldBuilderMap::MaxPlayers));
 		if(eCityStatePlayer != NO_PLAYER)
 		{
 			CvPlayer& kCityState = GET_PLAYER(eCityStatePlayer);
@@ -1223,7 +1242,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	// Scenario elements must come after areas have been calculated
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		const CvWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
+		const VpWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		ASSERT(pkPlot, "Missing CvPlot for this location");
 		if(pkPlot == NULL)
@@ -1233,13 +1252,13 @@ bool CvWorldBuilderMapLoader::InitMap()
 		const int iPlotY = pkPlot->getY();
 
 		const byte byNaturalWonder = sg_kSave.GetPlotData(i).GetNaturalWonderType();
-		if(byNaturalWonder != CvWorldBuilderMap::PlotMapData::InvalidNaturalWonder)
+		if(byNaturalWonder != VpWorldBuilderMap::PlotMapData::InvalidNaturalWonder)
 			pkPlot->setFeatureType((FeatureTypes)byNaturalWonder);
 
-		if(kPlotData.m_byImprovement != CvWorldBuilderMap::PlotScenarioData::InvalidImprovement)
+		if(kPlotData.m_byImprovement != VpWorldBuilderMap::PlotScenarioData::InvalidImprovement)
 			pkPlot->setImprovementType((ImprovementTypes)kPlotData.m_byImprovement);
 
-		if(kPlotData.m_byRoute != CvWorldBuilderMap::PlotScenarioData::InvalidImprovement)
+		if(kPlotData.m_byRoute != VpWorldBuilderMap::PlotScenarioData::InvalidImprovement)
 		{
 			RouteTypes eRoute;
 			if(kPlotData.m_byRoute == 0)
@@ -1250,7 +1269,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 			pkPlot->setRouteType(eRoute);
 		}
 
-		const CvWorldBuilderMap::City* pkCity = sg_kSave.m_kCities[kPlotData.m_hCity];
+		const VpWorldBuilderMap::City* pkCity = sg_kSave.m_kCities[kPlotData.m_hCity];
 		if(pkCity != NULL)
 		{
 			SetupCity(*pkCity, iPlotX, iPlotY);
@@ -1258,7 +1277,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 
 		// Note - All calls to SetupUnit for this plot must come after SetupCity for this plot.
 		// This is because of garrisoned units that need the city to be there first.
-		for(const CvWorldBuilderMap::Unit* pkUnit = sg_kSave.m_kUnits[kPlotData.m_hUnitStack];
+		for(const VpWorldBuilderMap::Unit* pkUnit = sg_kSave.m_kUnits[kPlotData.m_hUnitStack];
 		        pkUnit != NULL;
 		        pkUnit = sg_kSave.m_kUnits[pkUnit->m_hStackedUnit])
 		{
@@ -1275,7 +1294,7 @@ bool CvWorldBuilderMapLoader::InitMap()
 	// Set culture.  This must come after all cities have been added.
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		const CvWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
+		const VpWorldBuilderMap::PlotScenarioData& kPlotData = sg_kSave.GetPlotScenarioData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		ASSERT(pkPlot, "Missing CvPlot for this location");
 		if(pkPlot == NULL)
@@ -1320,12 +1339,7 @@ bool CvWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* szMap
 	// Set map name
 	if(szMapName == NULL)
 	{
-		FStringFixedBufferW(sFilename, MAX_PATH);
-		FStringFixedBufferW(sFileTitle, MAX_PATH);
-
-		sFilename = wszFilename;
-		sFilename.ExtractFileTitle(sFileTitle);
-		sFileTitle.CopyToUTF8(&sg_kSave.m_sMapName);
+		sg_kSave.m_sMapName = GetFileTitleUTF8(wszFilename).c_str();
 	}
 	else
 	{
@@ -1335,14 +1349,14 @@ bool CvWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* szMap
 	sg_kSave.m_sMapDescription = "";
 
 	sg_kSave.m_uiFlags = 0;
-	sg_kSave.SetFlag(CvWorldBuilderMap::FLAG_WORLD_WRAP, kMap.isWrapX());
+	sg_kSave.SetFlag(VpWorldBuilderMap::FLAG_WORLD_WRAP, kMap.isWrapX());
 
 	sg_kSave.SetWorldType(kMap.getWorldInfo().GetType());
 
 	uint uiPlotCount = sg_kSave.GetWidth() * sg_kSave.GetHeight();
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		CvWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
+		VpWorldBuilderMap::PlotMapData& kPlotData = sg_kSave.GetPlotData(i);
 		CvPlot* pkPlot = kMap.plotByIndex(i);
 		ASSERT(pkPlot, "Missing CvPlot for this location");
 		if(pkPlot == NULL)
@@ -1352,17 +1366,17 @@ bool CvWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* szMap
 
 		PlotTypes ePlotType = pkPlot->getPlotType();
 		if(ePlotType == PLOT_HILLS)
-			kPlotData.SetPlotHeight(CvWorldBuilderMap::PlotMapData::HILLS);
+			kPlotData.SetPlotHeight(VpWorldBuilderMap::PlotMapData::HILLS);
 		else if(ePlotType == PLOT_MOUNTAIN)
-			kPlotData.SetPlotHeight(CvWorldBuilderMap::PlotMapData::MOUNTAINS);
+			kPlotData.SetPlotHeight(VpWorldBuilderMap::PlotMapData::MOUNTAINS);
 		else
-			kPlotData.SetPlotHeight(CvWorldBuilderMap::
+			kPlotData.SetPlotHeight(VpWorldBuilderMap::
 			                        PlotMapData::FLAT_TERRAIN);
 
 		ResourceTypes eResourceType = pkPlot->getResourceType();
 		if(eResourceType == NO_RESOURCE)
 		{
-			kPlotData.SetResourceType(CvWorldBuilderMap::PlotMapData::InvalidResource);
+			kPlotData.SetResourceType(VpWorldBuilderMap::PlotMapData::InvalidResource);
 		}
 		else
 		{
@@ -1373,61 +1387,61 @@ bool CvWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* szMap
 		FeatureTypes eFeatureType = pkPlot->getFeatureType();
 		if(eFeatureType == NO_FEATURE)
 		{
-			kPlotData.SetFeatureType(CvWorldBuilderMap::PlotMapData::InvalidFeature);
-			kPlotData.SetNaturalWonderType(CvWorldBuilderMap::PlotMapData::InvalidNaturalWonder);
+			kPlotData.SetFeatureType(VpWorldBuilderMap::PlotMapData::InvalidFeature);
+			kPlotData.SetNaturalWonderType(VpWorldBuilderMap::PlotMapData::InvalidNaturalWonder);
 		}
 		else
 		{
 			CvFeatureInfo* pkFeatureInfo = GC.getFeatureInfo(eFeatureType);
 			if(pkFeatureInfo != NULL && pkFeatureInfo->IsNaturalWonder(true))
 			{
-				kPlotData.SetFeatureType(CvWorldBuilderMap::PlotMapData::InvalidFeature);
+				kPlotData.SetFeatureType(VpWorldBuilderMap::PlotMapData::InvalidFeature);
 				kPlotData.SetNaturalWonderType((byte)eFeatureType);
 			}
 			else
 			{
 				kPlotData.SetFeatureType((byte)eFeatureType);
-				kPlotData.SetNaturalWonderType(CvWorldBuilderMap::PlotMapData::InvalidNaturalWonder);
+				kPlotData.SetNaturalWonderType(VpWorldBuilderMap::PlotMapData::InvalidNaturalWonder);
 			}
 		}
 
 		if(pkPlot->isWOfRiver())
 		{
-			kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::W_OF_RIVER);
+			kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::W_OF_RIVER);
 			if(pkPlot->getRiverEFlowDirection() == FLOWDIRECTION_SOUTH)
-				kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_S);
+				kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_S);
 			else
-				kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_S);
+				kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_S);
 		}
 		else
 		{
-			kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::W_OF_RIVER);
+			kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::W_OF_RIVER);
 		}
 
 		if(pkPlot->isNWOfRiver())
 		{
-			kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::NW_OF_RIVER);
+			kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::NW_OF_RIVER);
 			if(pkPlot->getRiverSEFlowDirection() == FLOWDIRECTION_NORTHEAST)
-				kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NE);
+				kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NE);
 			else
-				kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NE);
+				kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NE);
 		}
 		else
 		{
-			kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::NW_OF_RIVER);
+			kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::NW_OF_RIVER);
 		}
 
 		if(pkPlot->isNEOfRiver())
 		{
-			kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::NE_OF_RIVER);
+			kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::NE_OF_RIVER);
 			if(pkPlot->getRiverSWFlowDirection() == FLOWDIRECTION_NORTHWEST)
-				kPlotData.SetFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NW);
+				kPlotData.SetFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NW);
 			else
-				kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::RIVER_FLOW_NW);
+				kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::RIVER_FLOW_NW);
 		}
 		else
 		{
-			kPlotData.ClearFlag(CvWorldBuilderMap::PlotMapData::NE_OF_RIVER);
+			kPlotData.ClearFlag(VpWorldBuilderMap::PlotMapData::NE_OF_RIVER);
 		}
 
 		kPlotData.SetContinentType(pkPlot->GetContinentType());
@@ -1458,11 +1472,11 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 
 	const int iModDataTable = iTop + 1;
 
-	ModType& kGlobalsDataType = sg_kSave.m_kModData.m_kMapModData;
+	WbModType& kGlobalsDataType = sg_kSave.m_kModData.m_kMapModData;
 	const uint uiGlobalsCount = kGlobalsDataType.GetFieldCount();
 	if(uiGlobalsCount > 0)
 	{
-		ModDataEntry kEntry = sg_kSave.m_kModData.GetMapDataEntry();
+		WbModDataEntry kEntry = sg_kSave.m_kModData.GetMapDataEntry();
 
 		lua_pushstring(L, "Globals");
 		lua_createtable(L, 0, uiGlobalsCount);
@@ -1473,30 +1487,30 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 
 			switch(kGlobalsDataType.GetFieldType(uiField))
 			{
-			case ModType::TYPE_BOOL:
+			case WbModType::TYPE_BOOL:
 			{
 				const bool bValue = kEntry.GetFieldAsBool(uiField);
 				lua_pushboolean(L, bValue);
 			}
 			break;
 
-			case ModType::TYPE_FLOAT:
+			case WbModType::TYPE_FLOAT:
 			{
 				const float fValue = kEntry.GetFieldAsFloat(uiField);
 				lua_pushnumber(L, fValue);
 			}
 			break;
 
-			case ModType::TYPE_STRING:
+			case WbModType::TYPE_STRING:
 			{
 				const char* szField = kEntry.GetFieldAsString(uiField);
 				lua_pushstring(L, szField);
 			}
 			break;
 
-			case ModType::TYPE_ENUM:
+			case WbModType::TYPE_ENUM:
 			{
-				const ModEnum* pkEnum = sg_kSave.m_kModData.m_kPlotModData.GetFieldEnumType(uiField);
+				const WbModEnum* pkEnum = sg_kSave.m_kModData.m_kPlotModData.GetFieldEnumType(uiField);
 				if(pkEnum != NULL)
 				{
 					int iValue = kEntry.GetFieldAsInt(uiField);
@@ -1527,7 +1541,7 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 		lua_rawset(L, iModDataTable);
 	}
 
-	ModType& kPlotDataType = sg_kSave.m_kModData.m_kPlotModData;
+	WbModType& kPlotDataType = sg_kSave.m_kModData.m_kPlotModData;
 	const uint uiFieldCount = kPlotDataType.GetFieldCount();
 	if(uiFieldCount > 0)
 	{
@@ -1539,31 +1553,31 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 
 			switch(kPlotDataType.GetFieldType(uiField))
 			{
-			case ModType::TYPE_BOOL:
+			case WbModType::TYPE_BOOL:
 			{
 				const bool bValue = kPlotDataType.GetFieldDefaultAsBool(uiField);
 				lua_pushboolean(L, bValue);
 			}
 			break;
 
-			case ModType::TYPE_FLOAT:
+			case WbModType::TYPE_FLOAT:
 			{
 				const float fValue = kPlotDataType.GetFieldDefaultAsFloat(uiField);
 				lua_pushnumber(L, fValue);
 			}
 			break;
 
-			case ModType::TYPE_STRING:
+			case WbModType::TYPE_STRING:
 			{
 				const char* szField = kPlotDataType.GetFieldDefaultAsString(uiField);
 				lua_pushstring(L, szField);
 			}
 			break;
 
-			case ModType::TYPE_ENUM:
+			case WbModType::TYPE_ENUM:
 			{
 				int iValue = kPlotDataType.GetFieldDefaultAsInt(uiField);
-				const ModEnum* pkEnum = sg_kSave.m_kModData.m_kPlotModData.GetFieldEnumType(uiField);
+				const WbModEnum* pkEnum = sg_kSave.m_kModData.m_kPlotModData.GetFieldEnumType(uiField);
 				if(pkEnum != NULL)
 				{
 					const char* szMember = pkEnum->GetMember((uint)iValue);
@@ -1593,7 +1607,7 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 			for(uint y = 0; y < uiMapHeight; ++y)
 			{
 				lua_createtable(L, 0, uiFieldCount);
-				ModDataEntry kPlot = sg_kSave.m_kModData.GetPlotDataEntry(x + y * uiMapWidth);
+				WbModDataEntry kPlot = sg_kSave.m_kModData.GetPlotDataEntry(x + y * uiMapWidth);
 				for(uint uiField = 0; uiField < uiFieldCount; ++uiField)
 				{
 					if(kPlot.IsFieldDefaultValue(uiField))
@@ -1606,7 +1620,7 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 					{
 						switch(sg_kSave.m_kModData.m_kPlotModData.GetFieldType(uiField))
 						{
-						case ModType::TYPE_BOOL:
+						case WbModType::TYPE_BOOL:
 						{
 							const bool bValue = kPlot.GetFieldAsBool(uiField);
 							lua_pushvalue(L, iFieldStart + 2 * uiField);
@@ -1615,7 +1629,7 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 						}
 						break;
 
-						case ModType::TYPE_FLOAT:
+						case WbModType::TYPE_FLOAT:
 						{
 							const float fValue = kPlot.GetFieldAsFloat(uiField);
 							lua_pushvalue(L, iFieldStart + 2 * uiField);
@@ -1624,7 +1638,7 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 						}
 						break;
 
-						case ModType::TYPE_STRING:
+						case WbModType::TYPE_STRING:
 						{
 							const char* szField = kPlot.GetFieldAsString(uiField);
 							lua_pushvalue(L, iFieldStart + 2 * uiField);
@@ -1633,10 +1647,10 @@ int CvWorldBuilderMapLoader::LoadModData(lua_State* L)
 						}
 						break;
 
-						case ModType::TYPE_ENUM:
+						case WbModType::TYPE_ENUM:
 						{
 							int iValue = kPlot.GetFieldAsInt(uiField);
-							const ModEnum* pkEnum = kPlotDataType.GetFieldEnumType(uiField);
+							const WbModEnum* pkEnum = kPlotDataType.GetFieldEnumType(uiField);
 							if(pkEnum != NULL)
 							{
 								const char* szMember = pkEnum->GetMember((uint)iValue);
@@ -1687,17 +1701,17 @@ int CvWorldBuilderMapLoader::RunPostProcessScript(lua_State* L)
 
 	const int iTop = lua_gettop(L);
 
-	ModType& kGlobalsDataType = sg_kSave.m_kModData.m_kMapModData;
+	WbModType& kGlobalsDataType = sg_kSave.m_kModData.m_kMapModData;
 	const uint uiGlobalsCount = kGlobalsDataType.GetFieldCount();
 	if(uiGlobalsCount > 0)
 	{
-		ModDataEntry kEntry = sg_kSave.m_kModData.GetMapDataEntry();
+		WbModDataEntry kEntry = sg_kSave.m_kModData.GetMapDataEntry();
 		for(uint uiField = 0; uiField < uiGlobalsCount; ++uiField)
 		{
 			const char* szFieldName = kGlobalsDataType.GetFieldName(uiField);
 			if(szFieldName != NULL && strcmp(szFieldName, "PostProcessMapScript") == 0)
 			{
-				if(kGlobalsDataType.GetFieldType(uiField) == ModType::TYPE_STRING)
+				if(kGlobalsDataType.GetFieldType(uiField) == WbModType::TYPE_STRING)
 				{
 					const char* szLua = kEntry.GetFieldAsString(uiField);
 					if(szLua == NULL || strlen(szLua) == 0)
@@ -1818,8 +1832,8 @@ void CvWorldBuilderMapLoader::ClearResources()
 	const uint uiPlotCount = sg_kSave.GetPlotCount();
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		CvWorldBuilderMap::PlotMapData& kPlot = sg_kSave.GetPlotData(i);
-		kPlot.SetResourceType(CvWorldBuilderMap::PlotMapData::InvalidResource);
+		VpWorldBuilderMap::PlotMapData& kPlot = sg_kSave.GetPlotData(i);
+		kPlot.SetResourceType(VpWorldBuilderMap::PlotMapData::InvalidResource);
 	}
 }
 
@@ -1828,13 +1842,13 @@ void CvWorldBuilderMapLoader::ClearGoodies()
 	const uint uiPlotCount = sg_kSave.GetPlotCount();
 	for(uint i = 0; i < uiPlotCount; ++i)
 	{
-		CvWorldBuilderMap::PlotScenarioData& kPlot = sg_kSave.GetPlotScenarioData(i);
-		if(kPlot.m_byImprovement != CvWorldBuilderMap::PlotScenarioData::InvalidImprovement)
+		VpWorldBuilderMap::PlotScenarioData& kPlot = sg_kSave.GetPlotScenarioData(i);
+		if(kPlot.m_byImprovement != VpWorldBuilderMap::PlotScenarioData::InvalidImprovement)
 		{
 			ImprovementTypes eType = (ImprovementTypes)kPlot.m_byImprovement;
 			const CvImprovementEntry* pkImprovement = GC.getImprovementInfo(eType);
 			if(pkImprovement == NULL || pkImprovement->IsGoody())
-				kPlot.m_byImprovement = CvWorldBuilderMap::PlotScenarioData::InvalidImprovement;
+				kPlot.m_byImprovement = VpWorldBuilderMap::PlotScenarioData::InvalidImprovement;
 		}
 	}
 }
@@ -1844,7 +1858,7 @@ WorldSizeTypes CvWorldBuilderMapLoader::GetCurrentWorldSizeType()
 	return GetWorldSizeType(sg_kSave);
 }
 
-WorldSizeTypes CvWorldBuilderMapLoader::GetWorldSizeType(const CvWorldBuilderMap& kMap)
+WorldSizeTypes CvWorldBuilderMapLoader::GetWorldSizeType(const VpWorldBuilderMap& kMap)
 {
 	WorldSizeTypes eWorldSize = NO_WORLDSIZE;
 	const char* szWorldType = kMap.GetWorldType();
@@ -1935,10 +1949,10 @@ int CvWorldBuilderMapLoader::GetMapPlayerCount()
 
 uint CvWorldBuilderMapLoader::PreviewPlayableCivCount(const wchar_t* wszFilename)
 {
-	return CvWorldBuilderMap::PreviewPlayableCivCount(wszFilename);
+	return VpWorldBuilderMap::PreviewPlayableCivCount(wszFilename);
 }
 
-static CvWorldBuilderMap sg_kTempMap;
+static VpWorldBuilderMap sg_kTempMap;
 static wchar_t sg_wszTempMapName[MAX_PATH] = {0};
 
 bool CheckTempMap(const wchar_t* wszFilename)
@@ -1994,7 +2008,7 @@ int CvWorldBuilderMapLoader::GetMapPreview(lua_State* L)
 		const char* szStartEra = "";
 		for(int i = 0; i < sg_kTempMap.GetPlayerCount(); ++i)
 		{
-			const CvWorldBuilderMap::Player& kPlayer = sg_kTempMap.GetPlayer(i);
+			const VpWorldBuilderMap::Player& kPlayer = sg_kTempMap.GetPlayer(i);
 			if(kPlayer.m_bPlayable)
 			{
 				bool bFound = false;
@@ -2095,7 +2109,7 @@ int CvWorldBuilderMapLoader::GetMapPlayers(lua_State* L)
 		lua_createtable(L, uiPlayerCount, 0);
 		for(uint uiPlayer = 0; uiPlayer < uiPlayerCount; ++uiPlayer)
 		{
-			const CvWorldBuilderMap::Player& kPlayer = sg_kTempMap.GetPlayer(uiPlayer);
+			const VpWorldBuilderMap::Player& kPlayer = sg_kTempMap.GetPlayer(uiPlayer);
 
 			CivilizationTypes eCivType = NO_CIVILIZATION;
 			for(int iCiv = 0; iCiv < iCivCount; ++iCiv)
@@ -2157,10 +2171,10 @@ int CvWorldBuilderMapLoader::AddRandomItems(lua_State* L)
 	const int iTop = lua_gettop(L);
 
 	const bool bRandomGoodies =
-	    sg_kSave.GetFlag(CvWorldBuilderMap::FLAG_RANDOM_GOODIES) ||
-	    (sg_kSave.GetFlag(CvWorldBuilderMap::FLAG_OLD_GOODIE_RULES) && !CvPreGame::loadWBScenario());
+	    sg_kSave.GetFlag(VpWorldBuilderMap::FLAG_RANDOM_GOODIES) ||
+	    (sg_kSave.GetFlag(VpWorldBuilderMap::FLAG_OLD_GOODIE_RULES) && !CvPreGame::loadWBScenario());
 
-	const bool bRandomResources = sg_kSave.GetFlag(CvWorldBuilderMap::FLAG_RANDOM_RECOURCES);
+	const bool bRandomResources = sg_kSave.GetFlag(VpWorldBuilderMap::FLAG_RANDOM_RECOURCES);
 
 	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
 	if(pkScriptSystem != NULL && (bRandomResources || bRandomGoodies))

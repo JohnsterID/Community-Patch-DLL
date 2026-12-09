@@ -2,8 +2,13 @@
 #ifndef INCLUDED_VP_ENGINE
 #define INCLUDED_VP_ENGINE
 
+#include "VpBasicTypes.h"
 #include "VpEngineLocalization.h"
 #include "VpEngineDatabase.h"
+
+// World Builder maps: VpEngineWorldBuilder.h
+struct WbMap;
+struct WbTypeDesc;
 
 struct IEngine {
 	// Localization
@@ -18,6 +23,16 @@ struct IEngine {
 	//! New results. columns: the columns a select returns (NULL: all); kept as a pointer, so it must outlive the
 	//! results. single: a query that is stepped once (the legacy SingleResult).
 	virtual IDbResults* newDbResults(const char* columns, bool single) = 0;
+
+	// World Builder maps
+	//! Loads a map file into map, replacing all of its contents (the variable-size parts through its storage
+	//! virtuals). scenario: also the scenario data. Type indices in the map refer to typeDesc. On failure the map is left
+	//! in whatever state the failed load produced.
+	virtual bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) = 0;
+	//! Writes map to a map file. scenario: also the scenario data.
+	virtual bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) = 0;
+	//! The number of playable civs in a map file, without loading it.
+	virtual VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) = 0;
 };
 
 

@@ -10,7 +10,7 @@
 #ifndef CIV5_WORLD_BUILDER_MAP_LOADER_H
 #define CIV5_WORLD_BUILDER_MAP_LOADER_H
 
-class CvWorldBuilderMap;
+class VpWorldBuilderMap;
 
 class CvWorldBuilderMapLoader
 {
@@ -40,7 +40,7 @@ public:
 	static void ClearGoodies();
 
 	static WorldSizeTypes GetCurrentWorldSizeType();
-	static WorldSizeTypes GetWorldSizeType(const CvWorldBuilderMap& kMap);
+	static WorldSizeTypes GetWorldSizeType(const VpWorldBuilderMap& kMap);
 	
 	// Player slot mapping utilities
 	static void ResetPlayerSlots();
