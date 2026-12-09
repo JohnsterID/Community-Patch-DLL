@@ -145,10 +145,10 @@ void CvAStar::DeInit()
 			for(int iJ = 0; iJ < m_iRows; iJ++)
 				m_ppaaNodes[iI][iJ].~CvAStarNode();
 
-			FFREEALIGNED(m_ppaaNodes[iI]);
+			FREEALIGNED(m_ppaaNodes[iI]);
 		}
 
-		FFREEALIGNED(m_ppaaNodes);
+		FREEALIGNED(m_ppaaNodes);
 		m_ppaaNodes=0;
 	}
 
@@ -185,10 +185,10 @@ void CvAStar::Initialize(int iColumns, int iRows, bool bWrapX, bool bWrapY)
 
 	m_iBasicPlotCost = 1;
 
-	m_ppaaNodes = reinterpret_cast<CvAStarNode**>(FMALLOCALIGNED(sizeof(CvAStarNode*)*m_iColumns, 64, c_eCiv5GameplayDLL, 0));
+	m_ppaaNodes = reinterpret_cast<CvAStarNode**>(MALLOCALIGNED(sizeof(CvAStarNode*)*m_iColumns, 64));
 	for(int iI = 0; iI < m_iColumns; iI++)
 	{
-		m_ppaaNodes[iI] = reinterpret_cast<CvAStarNode*>(FMALLOCALIGNED(sizeof(CvAStarNode)*m_iRows, 64, c_eCiv5GameplayDLL, 0));
+		m_ppaaNodes[iI] = reinterpret_cast<CvAStarNode*>(MALLOCALIGNED(sizeof(CvAStarNode)*m_iRows, 64));
 		for(int iJ = 0; iJ < m_iRows; iJ++)
 		{
 			new(&m_ppaaNodes[iI][iJ]) CvAStarNode();

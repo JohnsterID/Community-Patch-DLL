@@ -78,7 +78,7 @@ void CvNotificationXMLEntries::DeleteArray()
 /// Get a specific entry
 CvNotificationEntry* CvNotificationXMLEntries::GetEntry(int index)
 {
-	FAssert(index < static_cast<int>(m_paNotificationEntries.size()));
+	ASSERT(index < static_cast<int>(m_paNotificationEntries.size()));
 
 	if(index >= 0 && index < static_cast<int>(m_paNotificationEntries.size()))
 		return m_paNotificationEntries[index];

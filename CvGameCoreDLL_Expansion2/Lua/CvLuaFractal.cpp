@@ -163,8 +163,8 @@ void CvFractal::fracInitHinted(int iNewXs, int iNewYs, int iGrain, CvRandom& ran
 
 void CvFractal::fracInitInternal(int iNewXs, int iNewYs, int iGrain, CvRandom& random, byte* pbyHints, int iHintsLength, int iFlags, CvFractal* pRifts, int iFracXExp, int iFracYExp)
 {
-	FAssert(iNewXs < FRACTAL_MAX_DIMS);
-	FAssert(iNewYs < FRACTAL_MAX_DIMS);
+	ASSERT(iNewXs < FRACTAL_MAX_DIMS);
+	ASSERT(iNewYs < FRACTAL_MAX_DIMS);
 
 	int iSmooth = 0;
 	int iScreen = 0;  // This screens out already marked spots in m_aaiFrac[][];

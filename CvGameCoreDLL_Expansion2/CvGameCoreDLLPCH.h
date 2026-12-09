@@ -18,6 +18,8 @@
 
 #include <assert.h>
 
+#include "Interface/LegacyCompat.h"
+
 /// Displays a platform specific assertion related dialogue.
 /// 
 /// This is compiled to a no-op when `NDEBUG` is defined.
@@ -175,9 +177,7 @@ typedef wchar_t          wchar;
 #define NULL nullptr
 #endif // __cplusplus >= 201103L
 
-#include <FireWorks/FDefNew.h>
 #include <FireWorks/FFireTypes.h>
-#include <FireWorks/FAssert.h>
 #include <FireWorks/FILogFile.h>
 #include <FireWorks/FDataStream.h>
 
@@ -254,7 +254,5 @@ typedef wchar_t          wchar;
 #include "CvAchievementInfo.h"
 #include "CvCorporationClasses.h"
 #include "CvContractClasses.h"
-
-using namespace fastdelegate;
 
 #endif	// CVGAMECOREDLLPCH_H

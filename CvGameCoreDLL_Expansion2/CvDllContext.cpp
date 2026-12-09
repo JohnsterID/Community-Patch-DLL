@@ -229,7 +229,7 @@ void CvDllGameContext::InitializeSingleton()
 {
 	if(s_pSingleton == NULL)
 	{
-		FAssert(s_hHeap == INVALID_HANDLE_VALUE);
+		ASSERT(s_hHeap == INVALID_HANDLE_VALUE);
 		s_hHeap = HeapCreate(0, 0, 0);
 
 		//

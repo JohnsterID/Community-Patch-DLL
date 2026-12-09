@@ -5735,8 +5735,8 @@ std::vector<CvEconomicAIStrategyXMLEntry*>& CvGlobals::getEconomicAIStrategyInfo
 
 CvEconomicAIStrategyXMLEntry* CvGlobals::getEconomicAIStrategyInfo(EconomicAIStrategyTypes eAIStrategyNum)
 {
-	FAssert(eAIStrategyNum > -1);
-	FAssert(eAIStrategyNum < GC.getNumEconomicAIStrategyInfos());
+	ASSERT(eAIStrategyNum > -1);
+	ASSERT(eAIStrategyNum < GC.getNumEconomicAIStrategyInfos());
 	if(eAIStrategyNum > -1 && eAIStrategyNum < GC.getNumEconomicAIStrategyInfos())
 		return m_pEconomicAIStrategies->GetEconomicAIStrategyEntries()[eAIStrategyNum];
 	else
@@ -5785,7 +5785,7 @@ std::vector<CvMilitaryAIStrategyXMLEntry*>& CvGlobals::getMilitaryAIStrategyInfo
 
 CvMilitaryAIStrategyXMLEntry* CvGlobals::getMilitaryAIStrategyInfo(MilitaryAIStrategyTypes eAIStrategyNum)
 {
-	FAssert(eAIStrategyNum < GC.getNumMilitaryAIStrategyInfos());
+	ASSERT(eAIStrategyNum < GC.getNumMilitaryAIStrategyInfos());
 	return m_pMilitaryAIStrategies->GetMilitaryAIStrategyEntries()[eAIStrategyNum];
 }
 
