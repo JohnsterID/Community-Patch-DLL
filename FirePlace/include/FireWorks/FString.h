@@ -30,6 +30,9 @@
 
 #ifndef		FSTRING_H
 #define		FSTRING_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FString.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 //#include	"FArray.h" // VP: FArray is not used (FStringPtrArray below is unused)

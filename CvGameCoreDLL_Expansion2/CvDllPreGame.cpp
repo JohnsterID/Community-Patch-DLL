@@ -402,10 +402,7 @@ const CvString CvDllPreGame::loadFileName()
 	return CvPreGame::loadFileName();
 }
 //------------------------------------------------------------------------------
-void CvDllPreGame::loadFromIni(FIGameIniParser& iniParser)
-{
-	CvPreGame::loadFromIni(iniParser);
-}
+// loadFromIni: in Interface/Legacy/LegacyIniReader.cpp
 //------------------------------------------------------------------------------
 bool CvDllPreGame::mapNoPlayers()
 {
