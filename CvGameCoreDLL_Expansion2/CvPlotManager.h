@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "FireWorks/FObjectPool.h"
+#include "Utils/VpObjectPool.h"
 
 #define DEFAULT_INFO_ARRAY_SIZE	8
 
@@ -52,7 +52,7 @@ public:
 	}
 };
 
-typedef FObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
+typedef VpObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
 
 class CvSparseIDInfoGrid
 {

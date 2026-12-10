@@ -13,7 +13,7 @@
 #define CIV5_GAME_H
 
 #include "CvRandom.h"
-#include "FTimer.h"
+#include "CvTimer.h"
 #include "CvPreGame.h"
 #include "Interface/VpLocalization.h"
 #include "CvDistanceMap.h"
@@ -988,11 +988,11 @@ protected:
 
 	// CACHE: cache frequently used values
 
-	FTimer  m_endTurnTimer;
+	CvTimer m_endTurnTimer;
 	int     m_endTurnTimerSemaphore;
 	int     m_lastTurnAICivsProcessed;
-	FTimer  m_curTurnTimer;
-	FTimer  m_timeSinceGameTurnStart;		//time since game turn started for human players
+	CvTimer m_curTurnTimer;
+	CvTimer m_timeSinceGameTurnStart;		//time since game turn started for human players
 	float	m_fCurrentTurnTimerPauseDelta;	//
 	bool    m_sentAutoMoves;
 	bool	m_processPlayerAutoMoves;
