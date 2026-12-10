@@ -8,7 +8,7 @@
 #ifndef _CvPreGame_H
 #define _CvPreGame_H
 
-class FIGameIniParser;
+struct IIniReader;
 
 // There would never conceivably be more than one set of
 // pre-game data active at once.
@@ -130,7 +130,7 @@ bool										 leaderKeyAvailable(PlayerTypes p);
 const GUID& 								 leaderKeyPackageID(PlayerTypes p);
 const CvString&                            loadFileName();                      // setupdata
 StorageLocation                            loadFileStorage();                   // setupdata
-void                                       loadFromIni(FIGameIniParser& iniParser);
+void                                       loadFromIni(IIniReader& kIni);
 bool                                       mapNoPlayers();
 unsigned int                               mapRandomSeed();
 bool                                       loadWBScenario();
