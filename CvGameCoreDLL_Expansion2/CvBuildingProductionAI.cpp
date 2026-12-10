@@ -6,7 +6,6 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "CvGameCoreDLLUtil.h"
 #include "CvBuildingProductionAI.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvGameCoreUtils.h"

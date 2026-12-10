@@ -6,7 +6,6 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "CvGameCoreDLLUtil.h"
 #include "CvInternalGameCoreUtils.h"
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"

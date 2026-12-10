@@ -6,7 +6,6 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "CvGameCoreDLLUtil.h"
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvInfosSerializationHelper.h"
@@ -6651,6 +6650,18 @@ int CvReligionAI::GetNumCitiesToSpreadReligionTo(ReligionTypes eReligion, int& i
 }
 
 /// Find the city where a missionary should next spread his religion
+namespace
+{
+	// Matches an (int, int) pair by its second element
+	struct PairSecondEquals
+	{
+		explicit PairSecondEquals(int iValue) : m_iValue(iValue) {}
+		bool operator()(const std::pair<int, int>& kElem) const { return kElem.second == m_iValue; }
+	private:
+		int m_iValue;
+	};
+}
+
 CvCity* CvReligionAI::ChooseMissionaryTargetCity(CvUnit* pUnit, const vector<pair<int,int>>& vIgnoreTargets, int* piTurns) const
 {
 	ReligionTypes eOwnedReligion = m_pPlayer->GetReligions()->GetOwnedReligion();
@@ -6683,7 +6694,7 @@ CvCity* CvReligionAI::ChooseMissionaryTargetCity(CvUnit* pUnit, const vector<pai
 					continue;
 
 				//we often have multiple missionaries active at the same time, don't all go to the same target
-				vector<pair<int, int>>::const_iterator it = std::find_if(vIgnoreTargets.begin(), vIgnoreTargets.end(), CompareSecond(pLoopCity->plot()->GetPlotIndex()));
+				vector<pair<int, int>>::const_iterator it = std::find_if(vIgnoreTargets.begin(), vIgnoreTargets.end(), PairSecondEquals(pLoopCity->plot()->GetPlotIndex()));
 				if (it != vIgnoreTargets.end() && it->first != pUnit->GetID())
 					continue;
 
@@ -6736,7 +6747,7 @@ CvCity* CvReligionAI::ChooseInquisitorTargetCity(CvUnit* pUnit, const vector<pai
 			continue;
 
 		//we often have multiple inquisitors active at the same time, don't all go to the same target
-		vector<pair<int, int>>::const_iterator it = std::find_if(vIgnoreTargets.begin(), vIgnoreTargets.end(), CompareSecond(pLoopCity->plot()->GetPlotIndex()));
+		vector<pair<int, int>>::const_iterator it = std::find_if(vIgnoreTargets.begin(), vIgnoreTargets.end(), PairSecondEquals(pLoopCity->plot()->GetPlotIndex()));
 		if (it != vIgnoreTargets.end() && it->first != pUnit->GetID())
 			continue;
 

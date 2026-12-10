@@ -54,7 +54,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 #include "ICvDLLUserInterface.h"
 #include "CvEnumSerialization.h"
 #include "FStlContainerSerialization.h"
-#include "CvStringUtils.h"
 #include "CvBarbarians.h"
 #include "CvGoodyHuts.h"
 
@@ -1299,7 +1298,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 	CvString strUTF8DatabasePath = gDLL->GetCacheFolderPath();
 	strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
 
-	std::wstring wstrDatabasePath = CvStringUtils::FromUTF8ToUTF16(strUTF8DatabasePath);
+	std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
 
 	if(DeleteFileW(wstrDatabasePath.c_str()) == FALSE)
 	{
@@ -11181,7 +11180,7 @@ void CvGame::readSaveGameDB(FDataStream& kStream)
 		strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
 
 		// Need to Convert the UTF-8 string into a wide character string.
-		std::wstring wstrDatabasePath = CvStringUtils::FromUTF8ToUTF16(strUTF8DatabasePath);
+		std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
 
 		FIFile* pkFile = FFILESYSTEM.Create(wstrDatabasePath.c_str(), FIFile::modeWrite);
 		if (pkFile != NULL)
