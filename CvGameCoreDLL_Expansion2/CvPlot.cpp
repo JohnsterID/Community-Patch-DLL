@@ -297,7 +297,7 @@ void CvPlot::setupGraphical()
 //	--------------------------------------------------------------------------------
 void CvPlot::erase(bool bEraseUnits)
 {
-	FFastSmallFixedList<IDInfo, 25, true, c_eCiv5GameplayDLL > oldUnits;
+	VpArrayList<IDInfo> oldUnits;
 	IDInfo* pUnitNode = NULL;
 	CvCity* pCity = NULL;
 	CvUnit* pLoopUnit = NULL;

@@ -19,6 +19,7 @@
 #include "CvPromotionClasses.h"
 #include "CvAStarNode.h"
 #include "CvSerialize.h"
+#include "Utils/VpArrayList.h"
 #include "Lua/!CvScriptingUID.h"
 
 #define DEFAULT_UNIT_MAP_LAYER 0
@@ -36,7 +37,7 @@ typedef std::vector<int> UnitIdContainer; //use a vector as most of the time thi
 typedef std::vector<std::pair<TerrainTypes, int>> TerrainTypeCounter;
 typedef std::vector<std::pair<FeatureTypes, int>> FeatureTypeCounter;
 typedef std::vector<std::pair<UnitClassTypes, int>> UnitClassCounter;
-typedef FFastSmallFixedList< MissionData, 12, true, c_eCiv5GameplayDLL > MissionQueue;
+typedef VpArrayList<MissionData> MissionQueue;
 
 struct CvUnitCaptureDefinition
 {

@@ -32,7 +32,7 @@
 #define		FSTRING_H
 #pragma		once
 
-#include	"FArray.h"
+//#include	"FArray.h" // VP: FArray is not used (FStringPtrArray below is unused)
 #include	"FCrc32.h"
 
 #ifdef		_DEBUG
@@ -1141,7 +1141,7 @@ bool operator>=( LPCWSTR s1, const FStringW& s2 );
 
 // Helper types
 typedef FString* 				  FStringPtr;
-typedef FArray< FStringPtr, c_eMPoolTypeFString > FStringPtrArray;
+//typedef FArray< FStringPtr, c_eMPoolTypeFString > FStringPtrArray; // VP: unused
 
 // Global data
 extern const FString g_strEMPTY;	// A global empty string

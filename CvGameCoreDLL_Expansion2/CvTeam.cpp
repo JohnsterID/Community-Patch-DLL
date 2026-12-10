@@ -65,6 +65,49 @@ void CvTeam::initStatics()
 }
 
 //	--------------------------------------------------------------------------------
+// Arrays sized by info counts. Allocated uninitialized, like the batch allocator they replace; reset() fills them.
+namespace
+{
+	template<typename T>
+	void AllocArray(T*& pArray, int iCount)
+	{
+		pArray = new T[iCount];
+	}
+
+	// Rows point into one data block. The block's address is kept in a slot before the first row pointer, so that
+	// FreeArray2D works without knowing the row count (which may be 0).
+	template<typename T>
+	void AllocArray2D(T**& ppArray, int iRows, int iColumns)
+	{
+		T** ppSlots = new T*[iRows + 1];
+		T* pData = new T[iRows * iColumns];
+		ppSlots[0] = pData;
+		for(int i = 0; i < iRows; ++i)
+			ppSlots[i + 1] = pData + i * iColumns;
+		ppArray = ppSlots + 1;
+	}
+
+	template<typename T>
+	void FreeArray(T*& pArray)
+	{
+		delete[] pArray;
+		pArray = NULL;
+	}
+
+	template<typename T>
+	void FreeArray2D(T**& ppArray)
+	{
+		if(ppArray != NULL)
+		{
+			T** ppSlots = ppArray - 1;
+			delete[] ppSlots[0];
+			delete[] ppSlots;
+			ppArray = NULL;
+		}
+	}
+}
+
+//	--------------------------------------------------------------------------------
 void CvTeam::freeStatics()
 {
 	delete[] m_aTeams;
@@ -137,35 +180,32 @@ void CvTeam::init(TeamTypes eID)
 void CvTeam::uninit()
 {
 
-	//Free the batch-allocated memory
-	m_BatchData.Free();
+	//Free the info-sized arrays
+	FreeArray(m_abCanLaunch);
+	FreeArray(m_abVictoryAchieved);
+	FreeArray(m_abSmallAwardAchieved);
+	FreeArray(m_pabTradeTech);
 
-	//Set the ptrs to null
-	m_abCanLaunch = NULL;
-	m_abVictoryAchieved = NULL;
-	m_abSmallAwardAchieved = NULL;
-	m_pabTradeTech = NULL;
-
-	m_paiRouteChange = NULL;
-	m_paiBuildTimeChange = NULL;
-	m_paiProjectCount = NULL;
-	m_paiProjectDefaultArtTypes = NULL;
+	FreeArray(m_paiRouteChange);
+	FreeArray(m_paiBuildTimeChange);
+	FreeArray(m_paiProjectCount);
+	FreeArray(m_paiProjectDefaultArtTypes);
 	m_pavProjectArtTypes.uninit();
-	m_paiProjectMaking = NULL;
-	m_paiUnitClassCount = NULL;
-	m_paiBuildingClassCount = NULL;
-	m_paiObsoleteBuildingCount = NULL;
-	m_paiTerrainTradeCount = NULL;
-	m_aiVictoryCountdown = NULL;
-	m_aiForceTeamVoteEligibilityCount = NULL;
+	FreeArray(m_paiProjectMaking);
+	FreeArray(m_paiUnitClassCount);
+	FreeArray(m_paiBuildingClassCount);
+	FreeArray(m_paiObsoleteBuildingCount);
+	FreeArray(m_paiTerrainTradeCount);
+	FreeArray(m_aiVictoryCountdown);
+	FreeArray(m_aiForceTeamVoteEligibilityCount);
 
-	m_paiTradeRouteDomainExtraRange = NULL;
-	m_ppaaiFeatureYieldChange = NULL;
-	m_ppaaiTerrainYieldChange = NULL;
+	FreeArray(m_paiTradeRouteDomainExtraRange);
+	FreeArray2D(m_ppaaiFeatureYieldChange);
+	FreeArray2D(m_ppaaiTerrainYieldChange);
 
-	m_ppaaiImprovementYieldChange = NULL;
-	m_ppaaiImprovementNoFreshWaterYieldChange = NULL;
-	m_ppaaiImprovementFreshWaterYieldChange = NULL;
+	FreeArray2D(m_ppaaiImprovementYieldChange);
+	FreeArray2D(m_ppaaiImprovementNoFreshWaterYieldChange);
+	FreeArray2D(m_ppaaiImprovementFreshWaterYieldChange);
 
 	m_pTeamTechs->Uninit();
 
@@ -294,39 +334,28 @@ void CvTeam::reset(TeamTypes eID, bool bConstructorCall)
 		int numImprovementInfos = GC.getNumImprovementInfos();
 		int numTechInfos = GC.getNumTechInfos();
 
-		//Perform batch allocation
-		AllocData aData[] =
-		{
-			{&m_aiForceTeamVoteEligibilityCount,	numVoteSourceInfos, 0},
-
-			{&m_abCanLaunch,						numVictoryInfos, 0},
-			{&m_abVictoryAchieved,					numVictoryInfos, 0},
-			{&m_abSmallAwardAchieved,				numSmallAwardInfos, 0},
-			{&m_pabTradeTech,						numTechInfos, 0},
-
-			{&m_paiRouteChange,						numRouteInfos, 0},
-			{&m_paiBuildTimeChange,					numBuildInfos, 0},
-
-			{&m_paiProjectCount,					numProjectInfos, 0},
-			{&m_paiProjectDefaultArtTypes,			numProjectInfos, 0},
-			{&m_paiProjectMaking,					numProjectInfos, 0},
-
-			{&m_paiUnitClassCount,					numUnitClassInfos, 0},
-			{&m_paiBuildingClassCount,				numBuildingClassInfos, 0},
-			{&m_paiObsoleteBuildingCount,			numBuildingInfos, 0},
-			{&m_paiTerrainTradeCount,				numTerrainInfos, 0},
-			{&m_aiVictoryCountdown,					numVictoryInfos, 0},
-
-			{&m_paiTradeRouteDomainExtraRange,		numDomainInfos, 0},
-			// If adding more entries into this strucure, you also need to update CvTeamData in Cvteam.h to match
-			{&m_ppaaiFeatureYieldChange,			numFeatureInfos, NUM_YIELD_TYPES},
-			{&m_ppaaiTerrainYieldChange,			numTerrainInfos, NUM_YIELD_TYPES},
-
-			{&m_ppaaiImprovementYieldChange,		numImprovementInfos, NUM_YIELD_TYPES},
-			{&m_ppaaiImprovementNoFreshWaterYieldChange,numImprovementInfos, NUM_YIELD_TYPES},
-			{&m_ppaaiImprovementFreshWaterYieldChange,numImprovementInfos, NUM_YIELD_TYPES}
-		};
-		m_BatchData.Alloc(aData);
+		//Allocate the info-sized arrays; they are filled below
+		AllocArray(m_aiForceTeamVoteEligibilityCount, numVoteSourceInfos);
+		AllocArray(m_abCanLaunch, numVictoryInfos);
+		AllocArray(m_abVictoryAchieved, numVictoryInfos);
+		AllocArray(m_abSmallAwardAchieved, numSmallAwardInfos);
+		AllocArray(m_pabTradeTech, numTechInfos);
+		AllocArray(m_paiRouteChange, numRouteInfos);
+		AllocArray(m_paiBuildTimeChange, numBuildInfos);
+		AllocArray(m_paiProjectCount, numProjectInfos);
+		AllocArray(m_paiProjectDefaultArtTypes, numProjectInfos);
+		AllocArray(m_paiProjectMaking, numProjectInfos);
+		AllocArray(m_paiUnitClassCount, numUnitClassInfos);
+		AllocArray(m_paiBuildingClassCount, numBuildingClassInfos);
+		AllocArray(m_paiObsoleteBuildingCount, numBuildingInfos);
+		AllocArray(m_paiTerrainTradeCount, numTerrainInfos);
+		AllocArray(m_aiVictoryCountdown, numVictoryInfos);
+		AllocArray(m_paiTradeRouteDomainExtraRange, numDomainInfos);
+		AllocArray2D(m_ppaaiFeatureYieldChange, numFeatureInfos, NUM_YIELD_TYPES);
+		AllocArray2D(m_ppaaiTerrainYieldChange, numTerrainInfos, NUM_YIELD_TYPES);
+		AllocArray2D(m_ppaaiImprovementYieldChange, numImprovementInfos, NUM_YIELD_TYPES);
+		AllocArray2D(m_ppaaiImprovementNoFreshWaterYieldChange, numImprovementInfos, NUM_YIELD_TYPES);
+		AllocArray2D(m_ppaaiImprovementFreshWaterYieldChange, numImprovementInfos, NUM_YIELD_TYPES);
 
 		//Init the data - it is valid now
 		for(int i = 0; i < numVoteSourceInfos; i++)

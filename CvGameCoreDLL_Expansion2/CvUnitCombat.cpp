@@ -2818,7 +2818,7 @@ int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDama
 			{
 				CvCity* pLoopCity = pLoopPlot->getPlotCity();
 
-				FFastSmallFixedList<IDInfo, 25, true, c_eCiv5GameplayDLL> oldUnits;
+				VpArrayList<IDInfo> oldUnits;
 				IDInfo* pUnitNode = pLoopPlot->headUnitNode();
 				while (pUnitNode)
 				{

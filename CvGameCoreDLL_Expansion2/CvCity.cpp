@@ -2189,7 +2189,7 @@ void CvCity::kill()
 	CvUnit* pLoopUnit = NULL;
 	pUnitNode = pPlot->headUnitNode();
 
-	FFastSmallFixedList<IDInfo, 25, true, c_eCiv5GameplayDLL > oldUnits;
+	VpArrayList<IDInfo> oldUnits;
 
 	while (pUnitNode != NULL)
 	{
