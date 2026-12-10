@@ -21,7 +21,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvImprovementClasses.h"
 #include "CvInfosSerializationHelper.h"
-#include <FireWorks/Win32/FKBInputDevice.h>
 
 // must be included after all other headers
 #include "LintFree.h"

@@ -185,8 +185,7 @@ typedef wchar_t          wchar;
 #include "CvString.h"
 #include "CvStructs.h"
 #include "CvAssert.h"
-// To be removed: the gamecore relies on it in about 4,500 places
-using namespace std;
+#include "Interface/MigrationWorkarounds.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
 #include "CvGameCoreStructs.h"

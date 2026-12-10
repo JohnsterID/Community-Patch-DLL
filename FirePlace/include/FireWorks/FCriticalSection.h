@@ -14,6 +14,9 @@
 
 #ifndef		FCRITICALSECTION_H
 #define		FCRITICALSECTION_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FCriticalSection.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

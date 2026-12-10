@@ -10,7 +10,6 @@
 #ifndef CIV5_TEAM_H
 #define CIV5_TEAM_H
 
-#include "FBatchAllocate.h"
 #include "CvEnumMap.h"
 #include "Lua/!CvScriptingUID.h"
 
@@ -568,35 +567,6 @@ protected:
 	Firaxis::Array< bool, REALLY_MAX_TEAMS > m_abWonLatestWar;
 	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiTurnTeamMet;
 	Firaxis::Array< int, REALLY_MAX_TEAMS > m_aiTurnWarStarted;
-
-	typedef
-	FAllocArrayType< int,
-	                 FAllocArrayType< bool,
-	                 FAllocArrayType< bool,
-	                 FAllocArrayType< bool,
-					 FAllocArrayType< bool,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-					 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-	                 FAllocArrayType< int,
-					 FAllocArrayType< int,
-	                 FAllocArray2DType< int,
-	                 FAllocArray2DType< int,
-	                 FAllocArray2DType< int,
-	                 FAllocArray2DType< int,
-	                 FAllocArray2DType< int,
-	                 FAllocBase< 0, 0 >
-					 > > > > > > > > > > > > > > > > >
-					 >
-					 > > >
-					 CvTeamData;
-	CvTeamData m_BatchData;
 
 	int* m_aiForceTeamVoteEligibilityCount;
 

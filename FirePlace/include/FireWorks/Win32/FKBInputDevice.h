@@ -15,6 +15,9 @@
 
 #ifndef		FKBINPUTDEVICE_H
 #define		FKBINPUTDEVICE_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FKBInputDevice.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

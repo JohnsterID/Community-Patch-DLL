@@ -2181,7 +2181,7 @@ protected:
 	bool m_bOwedCultureBuilding;
 	bool m_bOwedFoodBuilding;
 
-	mutable FFastSmallFixedList< OrderData, 25, true, c_eCiv5GameplayDLL > m_orderQueue;
+	mutable VpArrayList<OrderData> m_orderQueue;
 
 	vector<SCityExtraYields> m_yieldChanges; //[NUM_YIELD_TYPES]
 

@@ -30095,15 +30095,7 @@ void CvUnit::PublishQueuedVisualizationMoves()
 	if(HasQueuedVisualizationMoves())
 	{
 		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		CvPlotIndexVector kPlotArray;
-
-		kPlotArray.reserve(m_unitMoveLocs.size());
-		for(std::vector<CvPlot*>::const_iterator itr = m_unitMoveLocs.begin(); itr != m_unitMoveLocs.end(); ++itr)
-		{
-			kPlotArray.push_back((*itr)->GetPlotIndex());
-		}
-
-		gDLL->GameplayUnitMoved(pDllUnit.get(), kPlotArray);
+		gDLL->TEMP_GameplayUnitMoved(pDllUnit.get(), m_unitMoveLocs);
 		m_unitMoveLocs.clear();
 	}
 }

@@ -3026,7 +3026,7 @@ CvCity* CvPlayer::acquireCity(CvCity* pCity, bool bConquest, bool bGift, bool bO
 	}
 
 	// Kill all immobile units on the city plot that don't belong to the acquirer's team
-	FFastSmallFixedList<IDInfo, 25, true, c_eCiv5GameplayDLL > oldUnits;
+	VpArrayList<IDInfo> oldUnits;
 	IDInfo* pUnitNode = pCityPlot->headUnitNode();
 	while (pUnitNode != NULL)
 	{

@@ -892,7 +892,7 @@ protected:
 	CvPlayerBitfield m_bfRevealed;
 	CvPlayerBitfield m_bfJammingActive;
 
-	FFastSmallFixedList<IDInfo, 4, true, c_eCiv5GameplayDLL > m_units;
+	VpArrayList<IDInfo> m_units;
 
 	IDInfo m_owningCity;
 	IDInfo m_owningCityOverride;

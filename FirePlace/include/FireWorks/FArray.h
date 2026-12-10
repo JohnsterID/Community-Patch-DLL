@@ -14,6 +14,9 @@
 
 #ifndef		FARRAY_H
 #define		FARRAY_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FArray.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 #include "FSTLBlockAllocatorMT.h"

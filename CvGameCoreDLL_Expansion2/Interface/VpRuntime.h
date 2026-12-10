@@ -2,9 +2,8 @@
 #ifndef INCLUDED_VP_RUNTIME
 #define INCLUDED_VP_RUNTIME
 
-// What the gamecore needs from the compiler, the C runtime and the platform, collected in one place, and stand-ins for
-// legacy macros it still uses (so that it does not depend on the legacy headers for them). Included first by the PCH,
-// before any runtime header.
+// What the gamecore needs from the compiler, the C runtime and the platform, collected in one place. Included first by
+// the PCH, before any runtime header. Temporary migration shims live in MigrationWorkarounds.h.
 
 //------------------------------------------------------------------------------
 // C++ runtime configuration. Must precede every runtime header: these settings change the layout of the STL types.
@@ -42,11 +41,6 @@
 //------------------------------------------------------------------------------
 // Memory
 //------------------------------------------------------------------------------
-// FirePlace FDefNew.h. The memory pool and tag arguments are ignored, as they are by FirePlace without its memory
-// tracker. Spelled exactly like FirePlace's definition: FDefNew.h still arrives through the legacy headers
-// (FDataStream.h -> FFastVector.h -> FMemHooks.h), and an identical redefinition is allowed and silent.
-#define	FNEW( type, mpool, tag ) new type
-
 // Aligned heap memory (the VC9 runtime has no C11 aligned_alloc). Free with FREEALIGNED only.
 #include <malloc.h>
 #define MALLOCALIGNED(size, alignment) _aligned_malloc((size), (alignment))
