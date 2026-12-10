@@ -6,6 +6,9 @@
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #pragma once
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "CvStringUtils.h is legacy and no longer used by the gamecore."
+#endif
 
 namespace CvStringUtils
 {

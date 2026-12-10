@@ -16,9 +16,10 @@
 #ifndef CVGAMECOREDLLPCH_H
 #define CVGAMECOREDLLPCH_H
 
-#include <assert.h>
+// First: it configures the runtime (_SECURE_SCL), which must precede every runtime header
+#include "Interface/VpRuntime.h"
 
-#include "Interface/LegacyCompat.h"
+#include <assert.h>
 
 /// Displays a platform specific assertion related dialogue.
 /// 
@@ -108,21 +109,6 @@
 #define UNREACHABLE_UNCHECKED() UNREACHABLE PRECONDITION(false, "UNREACHABLE_UNCHECKED")
 #endif // STRONG_ASSUMPTIONS
 
-// Take off iterator security checks
-#if (defined(_MSC_VER) && (_MSC_VER >= 1300))
-#  if !defined(_SECURE_SCL)
-#    define _SECURE_SCL 0
-#  endif
-#  if !defined(_HAS_ITERATOR_DEBUGGING)
-#    define _HAS_ITERATOR_DEBUGGING 0
-#  endif
-
-// Safety check. If _SECURE_SCL is off, and _HAS_ITERATOR_DEBUGGING is on, you will crash.
-#  if (_SECURE_SCL == 0) && (_HAS_ITERATOR_DEBUGGING == 1 )
-#    error "_SECURE_SCL == 0 and _HAS_ITERATOR_DEBUGGING == 1. This combination settings can cause crashes."
-#  endif
-#endif
-
 // Silences warnings about an unused variable.
 #define UNUSED_VARIABLE(x) ((void)(x))
 
@@ -192,7 +178,15 @@ typedef wchar_t          wchar;
 #include <unordered_map>
 #include <hash_map>
 #include "Interface/VpDatabase.h"
-#include "CvGameCoreDLLUtil.h"
+// What the legacy CvGameCoreDLLUtil.h provided
+#include <limits>
+#include "CvDLLUtilDefines.h"
+#include "CvEnums.h"
+#include "CvString.h"
+#include "CvStructs.h"
+#include "CvAssert.h"
+// To be removed: the gamecore relies on it in about 4,500 places
+using namespace std;
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
 #include "CvGameCoreStructs.h"

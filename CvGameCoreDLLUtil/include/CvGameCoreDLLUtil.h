@@ -12,6 +12,9 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #ifndef CvGameCoreDLLUtil_h
 #define CvGameCoreDLLUtil_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "CvGameCoreDLLUtil.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include <limits>
