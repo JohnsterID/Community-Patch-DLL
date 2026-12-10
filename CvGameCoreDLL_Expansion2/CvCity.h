@@ -12,7 +12,7 @@
 #ifndef CIV5_CITY_H
 #define CIV5_CITY_H
 
-#include "LinkedList.h"
+#include "Utils/LinkedList.h"
 #include "CvUnit.h"
 #include "CvAIOperation.h"
 #include "CvEnumSerialization.h"

@@ -15,8 +15,6 @@
 
 #include "LintFree.h"
 
-bool cvStopWatch::ms_bPerfInit = false;
-LARGE_INTEGER cvStopWatch::ms_ticksPerSecond;
 static int ms_nesting = 0;
 //------------------------------------------------------------------------------
 cvStopWatch::cvStopWatch(const char* szName, const char* szLogFile /* = NULL */, uint logFlags /* = 0 */, bool bDisable /* = false */, bool bShowNesting /* = false */):
@@ -25,7 +23,7 @@ cvStopWatch::cvStopWatch(const char* szName, const char* szLogFile /* = NULL */,
 	m_dtseconds(0.0),
 	m_logFlags(logFlags), m_nesting(ms_nesting),
 	m_bStarted(), m_bDisable(bDisable),
-	m_bShowNesting(bShowNesting), m_oldTimerVal()
+	m_bShowNesting(bShowNesting), m_iStartTicks(0)
 {
 	
 	++ms_nesting;
@@ -38,19 +36,9 @@ cvStopWatch::~cvStopWatch()
 	--ms_nesting;
 }
 //------------------------------------------------------------------------------
-void cvStopWatch::InitPerfTest()
-{
-	if(!ms_bPerfInit)
-	{
-		QueryPerformanceFrequency(&ms_ticksPerSecond);
-		ms_bPerfInit = true;
-	}
-}
-//------------------------------------------------------------------------------
 void cvStopWatch::StartPerfTest()
 {
-	InitPerfTest();
-	QueryPerformanceCounter(&m_oldTimerVal);
+	m_iStartTicks = VpClockTicks();
 	m_bStarted = true;
 }
 //------------------------------------------------------------------------------
@@ -59,13 +47,7 @@ void cvStopWatch::EndPerfTest()
 	if(!m_bStarted)
 		return;
 
-	LARGE_INTEGER newTimerVal;
-	QueryPerformanceCounter(&newTimerVal);
-
-	double dtTime = (double)newTimerVal.QuadPart - m_oldTimerVal.QuadPart;
-	double dTicksPerSecond = (double)ms_ticksPerSecond.QuadPart;
-
-	m_dtseconds = dtTime/dTicksPerSecond;
+	m_dtseconds = (double)(VpClockTicks() - m_iStartTicks) * VpClockSecondsPerTick();
 
 	PerfLog(m_szName, m_dtseconds);
 }

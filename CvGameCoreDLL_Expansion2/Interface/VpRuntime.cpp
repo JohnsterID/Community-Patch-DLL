@@ -2,6 +2,28 @@
 #include "VpRuntime.h"
 
 //------------------------------------------------------------------------------
+// Clock (Win32)
+//------------------------------------------------------------------------------
+static double QueryClockSecondsPerTick() {
+	LARGE_INTEGER kFrequency;
+	if(!QueryPerformanceFrequency(&kFrequency) || kFrequency.QuadPart == 0) return 1.0; // cannot fail on Windows XP and later
+	return 1.0 / (double)kFrequency.QuadPart;
+}
+
+// Initialized when the DLL is loaded, so no thread can observe it unset
+static const double s_dClockSecondsPerTick = QueryClockSecondsPerTick();
+
+long long VpClockTicks() {
+	LARGE_INTEGER kCounter;
+	QueryPerformanceCounter(&kCounter);
+	return kCounter.QuadPart;
+}
+
+double VpClockSecondsPerTick() {
+	return s_dClockSecondsPerTick;
+}
+
+//------------------------------------------------------------------------------
 // Text encoding (Win32)
 //------------------------------------------------------------------------------
 static std::wstring ConvertToUtf16(const char* szUtf8, int iBytes) {

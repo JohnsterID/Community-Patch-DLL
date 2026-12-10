@@ -20,7 +20,6 @@ public:
 	cvStopWatch(const char* Name, const char* LogFile = NULL, uint logFlags = 0, bool bDisable = false, bool bShowNesting = false);
 	~cvStopWatch();
 
-	static void InitPerfTest();
 
 	void StartPerfTest();
 	void EndPerfTest();
@@ -32,8 +31,6 @@ protected:
 	void PerfLog(const char* szName, double dtSeconds);
 
 private:
-	static bool ms_bPerfInit;
-	static LARGE_INTEGER ms_ticksPerSecond;
 
 	const char* m_szName;
 	const char* m_szLogFile;
@@ -43,7 +40,7 @@ private:
 	bool m_bStarted;
 	bool m_bDisable;
 	bool m_bShowNesting;
-	LARGE_INTEGER m_oldTimerVal;
+	long long m_iStartTicks;
 };
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)

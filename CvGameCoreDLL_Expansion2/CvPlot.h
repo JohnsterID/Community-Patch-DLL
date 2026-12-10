@@ -10,7 +10,7 @@
 #ifndef CIV5_PLOT_H
 #define CIV5_PLOT_H
 
-#include "LinkedList.h"
+#include "Utils/LinkedList.h"
 
 #ifdef _MSC_VER
 #pragma warning ( push )

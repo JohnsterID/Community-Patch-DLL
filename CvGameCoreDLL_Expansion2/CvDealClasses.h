@@ -11,7 +11,7 @@
 #define CV_DEAL_CLASSES_H
 
 #include "CvDiplomacyAIEnums.h"
-#include "CvWeightedVector.h"
+#include "Utils/CvWeightedVector.h"
 #include "Lua/!CvScriptingUID.h"
 
 enum CLOSED_ENUM TradeableItems

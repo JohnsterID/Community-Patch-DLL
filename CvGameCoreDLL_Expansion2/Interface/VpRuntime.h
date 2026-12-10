@@ -53,6 +53,13 @@
 #define FREEALIGNED(ptr) _aligned_free(ptr)
 
 //------------------------------------------------------------------------------
+// Clock
+//------------------------------------------------------------------------------
+// Monotonic high-resolution clock for measuring durations. Ticks have no fixed epoch; only differences are meaningful.
+long long VpClockTicks();
+double VpClockSecondsPerTick();
+
+//------------------------------------------------------------------------------
 // Text encoding
 //------------------------------------------------------------------------------
 // UTF-8 <-> UTF-16 (wchar_t). Invalid input is converted as the platform converts it (replacement characters on
