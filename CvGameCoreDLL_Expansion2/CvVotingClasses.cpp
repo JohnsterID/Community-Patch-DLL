@@ -17,8 +17,6 @@
 #include "cvStopWatch.h"
 #include "CvMilitaryAI.h"
 
-#include "LintFree.h"
-
 
 // ================================================================================
 //			LeagueHelpers

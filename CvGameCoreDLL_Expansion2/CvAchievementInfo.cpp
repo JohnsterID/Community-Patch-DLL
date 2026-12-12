@@ -1,9 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvAchievementInfo.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvAchievementInfo::CvAchievementInfo() :
 	m_bBroken(false),
 	m_bAchieved(false)

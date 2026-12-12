@@ -36,8 +36,6 @@
 #include "CvTargeting.h"
 #include "CvTypes.h"
 #include "Exe/CvExe.h"
-// Include this after all other headers.
-#include "LintFree.h"
 
 // Public Functions...
 

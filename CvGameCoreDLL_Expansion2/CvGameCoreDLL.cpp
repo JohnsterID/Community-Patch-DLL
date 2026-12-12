@@ -11,9 +11,6 @@
 #include "CvDllContext.h"
 #include "Lua/CvLuaSupport.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 //------------------------------------------------------------------------------
 extern "C" ICvGameContext1* DllGetGameContext()
 {

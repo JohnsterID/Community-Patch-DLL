@@ -9,9 +9,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDatabaseUtility.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 #if defined(_WIN32)
 namespace
 {

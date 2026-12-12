@@ -24,9 +24,6 @@
 #include "CvInternalGameCoreUtils.h"
 #include "SqliteLoggerRegistrations.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 FDataStream& operator>>(FDataStream& loadFrom, PurchaseType& writeTo)
 {
 	return ReadBasicEnum<int>(loadFrom, writeTo);

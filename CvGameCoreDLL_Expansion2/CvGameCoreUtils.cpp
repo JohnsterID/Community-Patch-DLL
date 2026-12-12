@@ -27,8 +27,6 @@
 
 #include "ICvDLLUserInterface.h"
 
-// must be included after all other headers
-#include "LintFree.h"
 // 64 KB: the compressor gets most of its speed-up by then, and one buffer of this size per save section is
 // small next to the game's memory use.
 static const unsigned int BUFFERED_WRITE_STREAM_SIZE = 64 * 1024;

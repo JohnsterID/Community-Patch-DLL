@@ -17,9 +17,6 @@
 #include "CvWonderProductionAI.h"
 #include "cvStopWatch.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 
 
 //=====================================

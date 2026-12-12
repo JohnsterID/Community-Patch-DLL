@@ -18,9 +18,6 @@
 #include "CvTypes.h"
 #include "CvMilitaryAI.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvHomelandUnit::CvHomelandUnit() :
 	m_iID(0)
 	, m_iAuxData(0)

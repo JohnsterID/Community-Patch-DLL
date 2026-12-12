@@ -21,9 +21,6 @@
 #include "CvMilitaryAI.h"
 #include "CvBarbarians.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 //======================================================================================================
 //					CvMinorCivQuest
 //======================================================================================================

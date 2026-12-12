@@ -19,9 +19,6 @@ All rights reserved.
 #include "CvTypes.h"
 #include "CvEnumMapSerialization.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 // global state ... it's a hack
 SPrecomputedExpensiveNumbers gCachedNumbers;
 

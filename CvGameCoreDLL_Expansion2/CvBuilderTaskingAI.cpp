@@ -19,9 +19,6 @@
 #include "CvGameCoreEnumSerialization.h" //toString(const YieldTypes& v)
 #include "CvTypes.h"
 
-// include after all other headers
-#include "LintFree.h"
-
 /// Constructor
 CvBuilderTaskingAI::CvBuilderTaskingAI(void)
 {

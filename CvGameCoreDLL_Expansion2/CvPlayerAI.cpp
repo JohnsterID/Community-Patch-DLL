@@ -38,9 +38,6 @@
 
 #include "CvDistanceMap.h"
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 // statics
 
 static CvEnumMap<PlayerTypes, CvPlayerAI> s_players;

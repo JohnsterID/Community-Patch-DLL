@@ -61,9 +61,6 @@
 #include "SqliteLoggerRegistrations.h"
 
 #include "CvDllNetMessageExt.h"
-// Include this after all other headers.
-#define LINT_WARNINGS_ONLY
-#include "LintFree.h"
 
 //Simply empty check utility.
 bool isEmpty(const char* szString)

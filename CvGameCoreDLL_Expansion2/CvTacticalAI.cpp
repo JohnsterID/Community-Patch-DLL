@@ -24,7 +24,6 @@
 #include <iomanip>
 #include <sstream>
 #include <cmath>
-#include "LintFree.h"
 
 //for easier debugging
 #ifdef VPDEBUG

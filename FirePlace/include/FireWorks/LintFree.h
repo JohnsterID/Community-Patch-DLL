@@ -1,5 +1,8 @@
 #ifndef _INCLUDED_LintFree_H
 #define _INCLUDED_LintFree_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "LintFree.h is legacy and no longer used by the gamecore."
+#endif
 //------------------------------------------------------------------------------------------------
 //
 //  *****************   FIRAXIS GAME ENGINE   ********************

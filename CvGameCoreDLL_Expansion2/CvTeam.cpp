@@ -37,8 +37,6 @@
 
 #include "CvDllUnit.h"
 
-#include "LintFree.h"
-
 // statics
 CvTeam* CvTeam::m_aTeams = NULL;
 

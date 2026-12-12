@@ -9,7 +9,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvInfosSerializationHelper.h"
 
-#include "LintFree.h"
 #include "CvUnitClasses.h"
 
 /// Constructor

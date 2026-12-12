@@ -4,9 +4,6 @@
 #include "CvInfosSerializationHelper.h"
 #include "cvStopWatch.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvContractEntry::CvContractEntry(void):
 	m_strCategory(""),
 	m_strAdjective(""),

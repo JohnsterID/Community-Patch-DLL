@@ -18,9 +18,6 @@
 #include "CvDiplomacyRequests.h"
 #endif
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 ///
 template<typename NotificationT, typename Visitor>
 void CvNotifications::Notification::Serialize(NotificationT& notification, Visitor& visitor)

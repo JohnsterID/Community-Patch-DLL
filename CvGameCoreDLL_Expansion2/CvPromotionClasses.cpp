@@ -10,8 +10,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvUnitClasses.h"
 
-// include this after all other headers!
-#include "LintFree.h"
 #include "CvPromotionClasses.h"
 
 //====================================

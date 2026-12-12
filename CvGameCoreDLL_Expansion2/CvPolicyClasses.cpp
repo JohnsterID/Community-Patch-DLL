@@ -16,9 +16,6 @@
 #include "CvEnumMapSerialization.h"
 #include "CvInternalGameCoreUtils.h"
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 /// Constructor
 CvPolicyEntry::CvPolicyEntry(void):
 	m_iTechPrereq(NO_TECH),

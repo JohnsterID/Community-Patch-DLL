@@ -15,8 +15,6 @@
 #include "CvGrandStrategyAI.h"
 #include "CvMilitaryAI.h"
 #include "CvTypes.h"
-// include after all other headers
-#include "LintFree.h"
 
 /// Constructor
 CvBuildingProductionAI::CvBuildingProductionAI(CvCity* m_pCity, CvCityBuildings* pCityBuildings):

@@ -20,8 +20,6 @@
 #include "CvEnumSerialization.h"
 
 #include "CvInfosSerializationHelper.h"
-// include after all other headers
-#include "LintFree.h"
 
 // Public Functions...
 //	--------------------------------------------------------------------------------

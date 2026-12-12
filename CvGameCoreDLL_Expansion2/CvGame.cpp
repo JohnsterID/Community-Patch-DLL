@@ -75,8 +75,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 #include "../commit_id.inc"
 
 // Public Functions...
-// must be included after all other headers
-#include "LintFree.h"
 
 int GetNextGlobalID() { return GC.getGame().GetNextGlobalID(); }
 unsigned long g_ulTContainerCacheThread = 0;

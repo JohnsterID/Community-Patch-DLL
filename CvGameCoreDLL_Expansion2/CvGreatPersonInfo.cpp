@@ -1,9 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGreatPersonInfo.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvGreatPersonInfo::CvGreatPersonInfo() :
 	m_iUnitClass(NO_UNITCLASS),
 	m_iSpecialist(NO_SPECIALIST)

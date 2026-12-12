@@ -4,8 +4,6 @@
 #include "CvInfosSerializationHelper.h"
 #include "cvStopWatch.h"
 
-// must be included after all other headers
-#include "LintFree.h"
 #include "CvCorporationClasses.h"
 
 CvCorporationEntry::CvCorporationEntry(void):

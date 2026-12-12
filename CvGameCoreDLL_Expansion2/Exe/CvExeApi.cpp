@@ -1,7 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvExeApi.h"
 #include "CvExeSymbols.h"
-#include "LintFree.h"
 
 namespace
 {

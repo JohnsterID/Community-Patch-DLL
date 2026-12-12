@@ -24,9 +24,6 @@
 #include "cvStopWatch.h"
 #include "CvInternalGameCoreUtils.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 OBJECT_VALIDATE_DEFINITION(CvCityAI)
 
 // Public Functions...

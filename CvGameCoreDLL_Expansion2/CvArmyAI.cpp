@@ -22,9 +22,6 @@
 #include "CvDiplomacyAI.h"
 #include "FStlContainerSerialization.h"
 
-// include after all other headers
-#include "LintFree.h"
-
 // Public Functions...
 
 /// Constructor

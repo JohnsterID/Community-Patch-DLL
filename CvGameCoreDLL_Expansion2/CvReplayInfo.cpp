@@ -18,9 +18,6 @@
 #include "FStlContainerSerialization.h"
 #include "CvGameCoreUtils.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 CvReplayInfo::CvReplayInfo() :
 	m_iActivePlayer(0),
 	m_eWorldSize(NO_WORLDSIZE),

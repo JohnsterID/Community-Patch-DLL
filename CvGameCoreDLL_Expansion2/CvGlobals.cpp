@@ -51,9 +51,6 @@
 #endif // defined(MOD_DEBUG_MINIDUMP)
 #endif // WIN32
 
-// must be included after all other headers
-#include "LintFree.h"
-
 template <class T>
 void deleteInfoArray(std::vector<T*>& array)
 {

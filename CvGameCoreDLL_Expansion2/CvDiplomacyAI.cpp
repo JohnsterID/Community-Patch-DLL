@@ -22,9 +22,6 @@
 #include "CvNotifications.h"
 #include "SqliteLoggerRegistrations.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 #ifdef _MSC_VER
 #	pragma warning ( disable : 4351 ) // default initialization of arrays
 #endif

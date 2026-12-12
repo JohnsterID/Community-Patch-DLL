@@ -10,9 +10,6 @@
 #include "CvEnumSerialization.h"
 #include "FStlContainerSerialization.h"
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 template<typename PopupInfo, typename Visitor>
 static void SerializePopupInfo(PopupInfo& popupInfo, Visitor& visitor)
 {

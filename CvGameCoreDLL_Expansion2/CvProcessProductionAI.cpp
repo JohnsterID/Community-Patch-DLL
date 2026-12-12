@@ -15,9 +15,6 @@
 #include "CvEconomicAI.h"
 #include "CvWonderProductionAI.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 /// Constructor
 CvProcessProductionAI::CvProcessProductionAI(CvCity* pCity):
 	m_pCity(pCity)

@@ -16,8 +16,6 @@
 #include "CvEnumMapSerialization.h"
 #include "CvSpanSerialization.h"
 
-#include "LintFree.h"
-
 /// Constructor
 CvTechEntry::CvTechEntry(void):
 	m_iResearchCost(0),

@@ -17,9 +17,6 @@
 #include "FStlContainerSerialization.h"
 #include "CvTypes.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 template<typename VoteSelectionSubDataT, typename Visitor>
 void VoteSelectionSubData::Serialize(VoteSelectionSubDataT& voteSelectionSubData, Visitor& visitor)
 {

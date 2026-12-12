@@ -30,9 +30,6 @@ typedef struct tagMSG* LPMSG;
 #include <objbase.h>
 #include <sstream>
 
-// must be included after all other headers
-#include "LintFree.h"
-
 namespace
 {
 

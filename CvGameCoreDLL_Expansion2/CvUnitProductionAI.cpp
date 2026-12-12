@@ -13,8 +13,6 @@
 #include "CvEconomicAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvGrandStrategyAI.h"
-// include this after all other headers
-#include "LintFree.h"
 
 
 /// Constructor

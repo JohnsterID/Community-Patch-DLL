@@ -9,9 +9,6 @@
 #include "CvDistanceMap.h"
 #include "CvGameCoreUtils.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 struct SCityTiebreak : public STiebreakGenerator
 {
 	//return 1 if B wins, -1 if A wins

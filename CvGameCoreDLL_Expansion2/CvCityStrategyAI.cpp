@@ -22,8 +22,6 @@
 #include "CvWonderProductionAI.h"
 #include "CvTacticalAI.h"
 #include "CvTacticalAnalysisMap.h"
-// must be included after all other headers
-#include "LintFree.h"
 
 #include "CvEnumMapSerialization.h"
 
