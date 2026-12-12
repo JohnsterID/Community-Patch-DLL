@@ -5,6 +5,7 @@
 #include "LegacyDatabase.h"
 #include "LegacyWorldBuilder.h"
 #include "LegacyLogging.h"
+#include "LegacyFiles.h"
 
 
 static struct LegacyBridgeImplementation : IEngine {
@@ -27,6 +28,10 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Logs
 	void log(const char* channel, const char* text, int modifier) { legacyLog(channel, text, modifier); }
+
+	// Files
+	const char* getPath(EnginePath path) { return legacyGetPath(path); }
+	bool TEMP_fileExists(const char* name) { return legacyFileExists(name); }
 } LegacyEngine;
 
 

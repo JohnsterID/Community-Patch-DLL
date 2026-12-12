@@ -1,5 +1,8 @@
 #ifndef _FIFILE_H_
 #define _FIFILE_H_
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FIFile.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "FFileDefines.h"

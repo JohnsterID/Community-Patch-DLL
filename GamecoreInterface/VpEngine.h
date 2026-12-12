@@ -6,6 +6,7 @@
 #include "VpEngineLocalization.h"
 #include "VpEngineDatabase.h"
 #include "VpEngineLogging.h"
+#include "VpEngineFiles.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -39,6 +40,14 @@ struct IEngine {
 	//! Appends text (UTF-8, one message) to the log channel, created if necessary. modifier: Logging::Level | Logging::Flags.
 	//! May be called from any thread.
 	virtual void log(const char* channel, const char* text, int modifier = 0) = 0;
+
+	// Files (VpEngineFiles.h)
+	//! The absolute path (UTF-8) of a folder or file the engine knows; a folder ends with a separator. An empty string
+	//! if the engine has none. The text stays valid as long as the engine.
+	virtual const char* getPath(EnginePath path) = 0;
+	//! TEMPORARY (until the scripting and netcode migration): whether the engine's virtual file system has a file of
+	//! this name (UTF-8, relative to its roots, e.g. a map script).
+	virtual bool TEMP_fileExists(const char* name) = 0;
 };
 
 
