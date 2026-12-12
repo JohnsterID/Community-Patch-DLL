@@ -12,9 +12,6 @@
 #include "cvStopWatch.h"
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
-// must be included after all other headers
-#include "LintFree.h"
-
 struct GetMapInitDataArgs
 {
 	ICvEngineScriptSystem1* pkScriptSystem;

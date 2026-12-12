@@ -20,8 +20,6 @@
 #include "CvInternalGameCoreUtils.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "LintFree.h"
-
 // Helpers for logging religion choices to the SQLite stats database
 
 static const char* GetReligionChoiceBeliefType(BeliefTypes eBelief)

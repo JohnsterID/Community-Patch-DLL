@@ -13,9 +13,6 @@
 #include "CvEconomicAI.h"
 #include "SqliteLoggerRegistrations.h"
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 /// Constructor
 CvPolicyAI::CvPolicyAI(CvPlayerPolicies* currentPolicies):
 	m_pCurrentPolicies(currentPolicies),

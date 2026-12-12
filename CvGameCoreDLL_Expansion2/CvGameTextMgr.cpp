@@ -15,9 +15,6 @@
 #include "CvGameTextMgr.h"
 #include "CvGameCoreUtils.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 void CvGameTextMgr::setYearStr(CvString& strString, int iGameTurn, bool bSave, CalendarTypes eCalendar, int iStartYear, GameSpeedTypes eSpeed)
 {
 	int iTurnYear = getTurnYearForGame(iGameTurn, iStartYear, eCalendar, eSpeed);

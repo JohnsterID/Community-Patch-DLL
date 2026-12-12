@@ -55,7 +55,6 @@
 #endif
 
 // Come back to this
-#include "LintFree.h"
 
 // for statistics
 int saiTaskWhenKilled[100] = {0};

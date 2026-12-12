@@ -10,9 +10,6 @@
 #include "CvStartPositioner.h"
 #include "CvMinorCivAI.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 bool PlotTooCloseToAnotherCiv(CvPlot* pPlot, int iRequiredSeparation);
 bool PlotMeetsFoodRequirement(CvPlot* pPlot, PlayerTypes ePlayer, int iFoodRequirement);
 

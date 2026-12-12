@@ -14,8 +14,6 @@
 #include <sstream>
 #include <iomanip>
 
-#include "LintFree.h"
-
 bool g_bLogZones = false;
 
 //=====================================

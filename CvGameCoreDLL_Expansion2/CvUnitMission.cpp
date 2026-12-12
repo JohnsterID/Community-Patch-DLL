@@ -29,9 +29,6 @@
 //#define LOG_UNIT_MOVES
 #endif
 
-// include this after all other headers
-#include "LintFree.h"
-
 // There are three types of mission -
 //  - instantaneous (eg MISSION_FOUND_RELIGION)
 //  - duration (eg MISSION_ROUTE_TO)

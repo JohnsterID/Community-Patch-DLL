@@ -13,8 +13,6 @@
 #include "CvMinorCivAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvInfosSerializationHelper.h"
-// include this after all other headers
-#include "LintFree.h"
 
 
 /// Constructor

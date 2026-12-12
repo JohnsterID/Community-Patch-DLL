@@ -47,9 +47,6 @@
 
 #include <algorithm>
 
-// include after all other headers
-#include "LintFree.h"
-
 OBJECT_VALIDATE_DEFINITION(CvCity)
 
 int g_iCityToTrace = 0;

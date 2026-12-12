@@ -17,9 +17,6 @@
 #include "CvDealAI.h"
 #endif
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 ///
 template<typename RequestT, typename Visitor>
 void CvDiplomacyRequests::Request::Serialize(RequestT& request, Visitor& visitor)

@@ -16,9 +16,6 @@
 #include "CvDiplomacyRequests.h"
 #include "CvCitySpecializationAI.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 //=====================================
 // TradeableItems
 //====================================

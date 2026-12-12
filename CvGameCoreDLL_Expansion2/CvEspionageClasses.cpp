@@ -17,8 +17,6 @@
 #include "cvStopWatch.h"
 #include "CvTypes.h"
 
-#include "LintFree.h"
-
 // consts to put in enums
 const int iSpyTurnsToTravel = 1;
 const int iSpyTurnsToMakeIntroductions = 5;

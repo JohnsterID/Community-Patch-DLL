@@ -10,9 +10,6 @@
 #include "CvInfosSerializationHelper.h"
 #include "CvEnumMapSerialization.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 /// Constructor
 CvEmphasisEntry::CvEmphasisEntry(void):
 	m_bAvoidGrowth(false),

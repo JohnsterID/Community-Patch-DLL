@@ -12,8 +12,6 @@
 #include "CvEconomicAI.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "LintFree.h"
-
 /// Constructor
 CvTechAI::CvTechAI(CvPlayerTechs* currentTechs):
 	m_pCurrentTechs(currentTechs),

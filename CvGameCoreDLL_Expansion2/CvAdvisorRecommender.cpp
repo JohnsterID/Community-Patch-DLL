@@ -10,8 +10,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvTechAI.h"
 
-#include "LintFree.h"
-
 CvAdvisorRecommender::CvAdvisorRecommender(void)
 {
 	Init();

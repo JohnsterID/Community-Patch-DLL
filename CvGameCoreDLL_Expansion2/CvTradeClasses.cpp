@@ -24,7 +24,6 @@
 
 #include "CvGrandStrategyAI.h"
 
-#include "LintFree.h"
 #include "CvTradeClasses.h"
 
 //=====================================

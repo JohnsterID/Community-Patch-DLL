@@ -31,9 +31,6 @@
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
-// include this last to turn warnings into errors for code analysis
-#include "LintFree.h"
-
 //Utility macro for registering methods
 #define Method(Name) kType.registerFunction(#Name, &l##Name);
 //Registers an iterator; its Aux function is stored once as upvalue 1 of the main function

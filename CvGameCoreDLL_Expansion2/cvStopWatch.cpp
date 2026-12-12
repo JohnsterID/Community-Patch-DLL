@@ -13,8 +13,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "cvStopWatch.h"
 
-#include "LintFree.h"
-
 static int ms_nesting = 0;
 //------------------------------------------------------------------------------
 cvStopWatch::cvStopWatch(const char* szName, const char* szLogFile /* = NULL */, uint logFlags /* = 0 */, bool bDisable /* = false */, bool bShowNesting /* = false */):

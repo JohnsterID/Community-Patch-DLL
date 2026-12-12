@@ -14,9 +14,6 @@
 #include "!CvLuaApiInstanceTemplates.h"
 #include "!VpScriptingSupport.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 //==============================================================================
 // CvFractal
 //  Only used by map scripts, so it lives here together with its binding.

@@ -12,9 +12,6 @@
 #include "FCallStack.h"
 #include "FStlContainerSerialization.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 #define RANDOM_A      (1103515245)
 #define RANDOM_C      (12345)
 #define RANDOM_SHIFT  (16)

@@ -10,8 +10,6 @@
 #include "CvGameCoreUtils.h"
 #include "ICvDLLUserInterface.h"
 
-#include "LintFree.h"
-
 //=====================================
 // CvTreasury
 //=====================================

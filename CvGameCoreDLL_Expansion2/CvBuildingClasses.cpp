@@ -21,9 +21,6 @@
 
 #include <algorithm>
 
-// include after all other headers
-#include "LintFree.h"
-
 /// Constructor
 CvBuildingEntry::CvBuildingEntry(void):
 

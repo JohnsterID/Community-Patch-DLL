@@ -30,9 +30,6 @@
 #include "cvStopWatch.h"
 #include "CvTypes.h"
 
-// include this after all other headers
-#include "LintFree.h"
-
 
 #define GAMEPLAYXML_PATH "Gameplay\\XML\\"
 

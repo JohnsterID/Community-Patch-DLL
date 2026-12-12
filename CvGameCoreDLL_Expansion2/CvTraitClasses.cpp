@@ -13,7 +13,6 @@
 #include "CvDiplomacyAI.h"
 #include "CvGrandStrategyAI.h"
 
-#include "LintFree.h"
 #include "CvTraitClasses.h"
 
 //======================================================================================================

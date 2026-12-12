@@ -9,8 +9,6 @@
 #include "CvReplayMessage.h"
 #include "CvEnumSerialization.h"
 
-// include this after all other headers!
-#include "LintFree.h"
 //------------------------------------------------------------------------------
 CvReplayMessage::CvReplayMessage()
 	: m_iTurn(-1)

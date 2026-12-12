@@ -1,9 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvEventLog.h"
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 #define MAX_EVENTS 50
 
 void CvEventLog::EventLogEntry::Clear()

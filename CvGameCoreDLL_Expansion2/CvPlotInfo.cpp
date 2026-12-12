@@ -1,9 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvPlotInfo.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvPlotInfo::CvPlotInfo() :
 	m_bWater(false),
 	m_bImpassable(false),

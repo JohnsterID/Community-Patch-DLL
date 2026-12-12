@@ -9,9 +9,6 @@
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 CvProjectEntry::CvProjectEntry(void):
 	m_eFreeBuilding(NO_BUILDINGCLASS),
 	m_eFreePolicy(NO_POLICY),

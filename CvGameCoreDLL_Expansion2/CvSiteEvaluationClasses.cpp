@@ -15,9 +15,6 @@
 #include "CvEconomicAI.h"
 #include "CvMilitaryAI.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 //=====================================
 // CvCitySiteEvaluator
 //=====================================

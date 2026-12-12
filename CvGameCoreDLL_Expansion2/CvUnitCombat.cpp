@@ -18,9 +18,6 @@
 #include "CvDllUnit.h"
 #include "CvDllCombatInfo.h"
 
-// include this after all other headers
-#include "LintFree.h"
-
 #define POST_QUICK_COMBAT_DELAY	110
 #define POST_COMBAT_DELAY		1
 

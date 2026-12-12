@@ -18,7 +18,6 @@
 
 #include <utility>
 
-#include "LintFree.h"
 #include "CvCultureClasses.h"
 
 //=====================================

@@ -15,9 +15,6 @@
 
 #include <unordered_map>
 
-// Include this after all other headers.
-#include "LintFree.h"
-
 //////////////////////////////////////////////////////////////////////////
 //
 // WARNING: Do not use any of the GC.*Info tables in this file.

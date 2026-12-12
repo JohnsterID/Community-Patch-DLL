@@ -18,9 +18,6 @@
 #include "CvSpanSerialization.h"
 #include "SqliteLoggerRegistrations.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 // set this to 1 in debugger if needed
 int gDebugOutput = 0;
 

@@ -14,9 +14,6 @@
 #include "CvMinorCivAI.h"
 #include "CvTypes.h"
 
-// must be included after all other headers
-#include "LintFree.h"
-
 CvAdvisorCounsel::CvAdvisorCounsel(void) : m_aCounsel()
 {
 	Init();

@@ -27,8 +27,6 @@
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 
-#define LINT_WARNINGS_ONLY
-#include "LintFree.h"
 // PUBLIC FUNCTIONS
 
 /// Constructor

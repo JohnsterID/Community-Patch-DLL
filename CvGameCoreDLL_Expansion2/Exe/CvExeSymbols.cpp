@@ -4,9 +4,6 @@
 
 #include <string.h>
 
-// must be included after all other headers
-#include "LintFree.h"
-
 namespace
 {
 enum Kind

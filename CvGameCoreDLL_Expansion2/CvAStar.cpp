@@ -25,7 +25,6 @@
 #include "cvStopWatch.h"
 #include "CvUnitMovement.h"
 #include <numeric>
-#include "LintFree.h"
 
 #define PATH_BASE_COST											(120)	//base cost per movement point expended
 #define PATH_ATTACK_WEIGHT										(200)	//per percent penalty on attack

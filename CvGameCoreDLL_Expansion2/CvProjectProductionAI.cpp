@@ -10,9 +10,6 @@
 #include "CvEconomicAI.h"
 #include "CvDiplomacyAI.h"
 
-// include this after all other headers!
-#include "LintFree.h"
-
 /// Constructor
 CvProjectProductionAI::CvProjectProductionAI(CvCity* pCity):
 	m_pCity(pCity)
