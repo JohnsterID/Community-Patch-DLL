@@ -163,7 +163,7 @@ typedef wchar_t          wchar;
 #define NULL nullptr
 #endif // __cplusplus >= 201103L
 
-#include <FireWorks/FILogFile.h>
+#include "Interface/VpLogging.h"
 #include <FireWorks/FDataStream.h>
 
 #include "TContainer.h"
