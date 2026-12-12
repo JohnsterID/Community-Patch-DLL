@@ -5,6 +5,7 @@
 #include "VpBasicTypes.h"
 #include "VpEngineLocalization.h"
 #include "VpEngineDatabase.h"
+#include "VpEngineLogging.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -33,6 +34,11 @@ struct IEngine {
 	virtual bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) = 0;
 	//! The number of playable civs in a map file, without loading it.
 	virtual VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) = 0;
+
+	// Logs (VpEngineLogging.h)
+	//! Appends text (UTF-8, one message) to the log channel, created if necessary. modifier: Logging::Level | Logging::Flags.
+	//! May be called from any thread.
+	virtual void log(const char* channel, const char* text, int modifier = 0) = 0;
 };
 
 

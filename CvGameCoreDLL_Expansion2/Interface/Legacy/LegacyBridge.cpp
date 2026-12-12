@@ -4,6 +4,7 @@
 #include "LegacyLocalization.h"
 #include "LegacyDatabase.h"
 #include "LegacyWorldBuilder.h"
+#include "LegacyLogging.h"
 
 
 static struct LegacyBridgeImplementation : IEngine {
@@ -23,6 +24,9 @@ static struct LegacyBridgeImplementation : IEngine {
 	bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacyLoadWbMap(map, filename, typeDesc, scenario); }
 	bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacySaveWbMap(map, filename, typeDesc, scenario); }
 	VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
+
+	// Logs
+	void log(const char* channel, const char* text, int modifier) { legacyLog(channel, text, modifier); }
 } LegacyEngine;
 
 
