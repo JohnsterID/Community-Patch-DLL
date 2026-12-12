@@ -77,7 +77,7 @@ bool SqliteLogger::EnsureOpen()
 
 	m_bOpenAttempted = true;
 
-	CvString strDatabasePath = gDLL->GetCacheFolderPath();
+	CvString strDatabasePath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
 	strDatabasePath += "stats.db";
 
 	if (m_kConnection.Open(strDatabasePath.c_str(), Database::OPEN_CREATE | Database::OPEN_READWRITE | Database::OPEN_FULLMUTEX))

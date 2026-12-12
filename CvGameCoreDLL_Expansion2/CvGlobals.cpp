@@ -2222,50 +2222,16 @@ static bool IsAbsoluteWidePath(const wchar_t* wszPath)
 		|| (wszPath[0] == L'\\' && wszPath[1] == L'\\');
 }
 
-// Full path of the user's config.ini (My Games\Sid Meier's Civilization 5\config.ini).
-// The EXE resolves My Games through the shell's Documents folder, so this follows
-// per-user profiles and USERPROFILE overrides.
+// Full path of the user's config.ini (My Games\Sid Meier's Civilization 5\config.ini), empty if unknown.
 static bool GetUserConfigIniPath(wchar_t* wszPath, size_t cchPath)
 {
-	// The cache folder is "<My Games>\Sid Meier's Civilization 5\cache\" in UTF-8
-	// (CvGame appends Civ5SavedGameDatabase.db to it directly); config.ini sits in
-	// its parent. The EXE sets the path before it hands gDLL to CvGlobals::init.
-	const char* szCacheFolder = gDLL ? gDLL->GetCacheFolderPath() : NULL;
-	if (szCacheFolder && szCacheFolder[0] != '\0' && MultiByteToWideChar(CP_UTF8, 0, szCacheFolder, -1, wszPath, (int)cchPath) > 0)
+	const char* szPath = gEngineSafe->getPath(ENGINE_PATH_USER_CONFIG_INI);
+	if (szPath[0] == '\0' || MultiByteToWideChar(CP_UTF8, 0, szPath, -1, wszPath, (int)cchPath) <= 0 || !IsAbsoluteWidePath(wszPath))
 	{
-		size_t iLen = wcslen(wszPath);
-		// Drop the trailing separator, then the "cache" component.
-		while (iLen > 0 && (wszPath[iLen - 1] == L'\\' || wszPath[iLen - 1] == L'/'))
-			iLen--;
-		while (iLen > 0 && wszPath[iLen - 1] != L'\\' && wszPath[iLen - 1] != L'/')
-			iLen--;
-		if (iLen > 0)
-		{
-			wszPath[iLen] = L'\0';
-			if (wcscat_s(wszPath, cchPath, L"config.ini") == 0 && IsAbsoluteWidePath(wszPath) && GetFileAttributesW(wszPath) != INVALID_FILE_ATTRIBUTES)
-				return true;
-		}
-	}
-
-	// Fallback: Documents\My Games\... (where the EXE looks), resolved at runtime so
-	// the DLL needs no shell headers (the EXE has shell32 loaded already).
-	typedef HRESULT (WINAPI *SHGetFolderPathWFn)(HWND, int, HANDLE, DWORD, LPWSTR);
-	const int iCSIDL_PERSONAL = 0x0005;
-	bool bFound = false;
-	HMODULE hShell32 = LoadLibraryA("shell32.dll");
-	if (hShell32)
-	{
-		SHGetFolderPathWFn pfnSHGetFolderPathW = (SHGetFolderPathWFn)GetProcAddress(hShell32, "SHGetFolderPathW");
-		wchar_t wszDocuments[MAX_PATH];
-		bFound = pfnSHGetFolderPathW && SUCCEEDED(pfnSHGetFolderPathW(NULL, iCSIDL_PERSONAL, NULL, 0, wszDocuments))
-			&& _snwprintf_s(wszPath, cchPath, _TRUNCATE, L"%s\\My Games\\Sid Meier's Civilization 5\\config.ini", wszDocuments) > 0
-			&& IsAbsoluteWidePath(wszPath);
-		FreeLibrary(hShell32);
-	}
-
-	if (!bFound)
 		wszPath[0] = L'\0';
-	return bFound;
+		return false;
+	}
+	return true;
 }
 
 // Checks one opt-out's three sources in order. On a hit, writes a description

@@ -9,7 +9,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvPreGame.h"
 #include "FStlContainerSerialization.h"
-#include "FFileStream.h"
 #include "ICvDLLDatabaseUtility.h"
 #include "CvInfosSerializationHelper.h"
 #include "VpIniReader.h"
@@ -3888,7 +3887,7 @@ bool canReadyLocalPlayer()
 	// Also check to see if they have the requested map script
 	if (mapScriptName().GetLength() > 0)
 	{
-		if (!FFILESYSTEM.Exist(mapScriptName()))
+		if (!gEngineSafe->TEMP_fileExists(mapScriptName().c_str()))
 			return false;
 	}
 	return true;

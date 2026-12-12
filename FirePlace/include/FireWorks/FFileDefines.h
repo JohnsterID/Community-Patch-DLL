@@ -14,6 +14,9 @@
 
 #ifndef		FFILEDEFINES_H
 #define		FFILEDEFINES_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FFileDefines.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 // Platform-specific support

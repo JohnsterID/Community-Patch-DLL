@@ -63,7 +63,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 #include "CvDiplomacyRequests.h"
 
 #include "CvDllPlot.h"
-#include "FFileSystem.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvCityManager.h"
 #include "CvPlayerManager.h"
@@ -1295,7 +1294,7 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 
 	m_fCurrentTurnTimerPauseDelta = 0.f;
 
-	CvString strUTF8DatabasePath = gDLL->GetCacheFolderPath();
+	CvString strUTF8DatabasePath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
 	strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
 
 	std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
@@ -11176,14 +11175,14 @@ void CvGame::readSaveGameDB(FDataStream& kStream)
 	if (lSize > 0)
 	{
 		//Deserialize the embedded SQLite database file.
-		CvString strUTF8DatabasePath = gDLL->GetCacheFolderPath();
+		CvString strUTF8DatabasePath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
 		strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
 
 		// Need to Convert the UTF-8 string into a wide character string.
 		std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
 
-		FIFile* pkFile = FFILESYSTEM.Create(wstrDatabasePath.c_str(), FIFile::modeWrite);
-		if (pkFile != NULL)
+		HANDLE hFile = CreateFileW(wstrDatabasePath.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+		if (hFile != INVALID_HANDLE_VALUE)
 		{
 			const unsigned int CHUNK = 1024u * 1024u;
 			byte* szBuffer = new byte[CHUNK];
@@ -11192,10 +11191,11 @@ void CvGame::readSaveGameDB(FDataStream& kStream)
 			{
 				unsigned int uToRead = (uRemaining < CHUNK) ? uRemaining : CHUNK;
 				kStream.ReadIt(uToRead, szBuffer);
-				pkFile->Write(szBuffer, uToRead);
+				DWORD dwWritten = 0;
+				WriteFile(hFile, szBuffer, uToRead, &dwWritten, NULL);
 				uRemaining -= uToRead;
 			}
-			pkFile->Close();
+			CloseHandle(hFile);
 			delete[] szBuffer;
 		}
 		else
@@ -11208,7 +11208,7 @@ void CvGame::readSaveGameDB(FDataStream& kStream)
 //	--------------------------------------------------------------------------------
 void CvGame::writeSaveGameDB(FDataStream& kStream) const
 {
-	CvString strPath = gDLL->GetCacheFolderPath();
+	CvString strPath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
 	strPath += "Civ5SavedGameDatabase.db";
 
 	//Need to Convert the UTF-8 string into a wide character string so windows can open this file.
