@@ -164,8 +164,6 @@ typedef wchar_t          wchar;
 #endif // __cplusplus >= 201103L
 
 #include "Interface/VpLogging.h"
-// Still used by the gamecore (CvWeightedVector, and the memory pool tags of FNEW and CvEnums.h); came with FDataStream.h
-#include <FireWorks/FFastVector.h>
 #include "Interface/VpStream.h"
 
 #include "TContainer.h"

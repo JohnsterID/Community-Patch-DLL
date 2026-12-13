@@ -12,8 +12,7 @@
 //!  \brief	   Container holding objects with associated weighting
 //
 //!  Key Attributes:
-//!  - Underlying data structure is FFastVector from Fireworks
-//!  - See documentation on template parameters from FFastVector; same ones used here
+//!  - Underlying data structure is std::vector
 //!  - Main purpose of class is use for weighted AI selection
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 template<class T> class CvWeightedVector
