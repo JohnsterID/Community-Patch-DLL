@@ -12,6 +12,9 @@
 
 #ifndef FPrefetch_h
 #define FPrefetch_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FPrefetch.h is legacy and no longer used by the gamecore."
+#endif
 
 #ifdef _XENON
 #define FPREFETCH( ptr ) __dcbt( 0, ptr );

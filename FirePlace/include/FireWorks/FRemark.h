@@ -13,6 +13,9 @@
 
 #ifndef		FREMARK_H
 #define		FREMARK_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FRemark.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 #include "FAssert.h"

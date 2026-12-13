@@ -9,7 +9,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvRandom.h"
 #include "CvGlobals.h"
-#include "FCallStack.h"
 #include "FStlContainerSerialization.h"
 
 #define RANDOM_A      (1103515245)

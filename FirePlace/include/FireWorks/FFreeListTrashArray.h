@@ -14,6 +14,9 @@
 
 #ifndef		FFREELISTTRASHARRAY_H
 #define		FFREELISTTRASHARRAY_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FFreeListTrashArray.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 #include	"FFreeListArrayBase.h"

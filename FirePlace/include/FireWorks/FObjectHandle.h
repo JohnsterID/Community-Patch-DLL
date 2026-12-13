@@ -15,6 +15,9 @@
 
 #ifndef _INCLUDED_FObjectHandle_H
 #define _INCLUDED_FObjectHandle_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FObjectHandle.h is legacy and no longer used by the gamecore."
+#endif
 
 // JAR - uncomment this if a stale handle assert is thrown and you don't know
 // where the object handle was allocated

@@ -6,7 +6,6 @@
 #include <string>
 #include <vector>
 #include <FireWorks/FMemoryStream.h>
-#include <FireWorks/FFastList.h>
 
 #include "CvDllInterfaces.h"
 //
@@ -202,7 +201,9 @@ public:
 	virtual bool shiftKey() = 0;
 	virtual bool ctrlKey() = 0;
 
-	typedef FFastList<char*, c_eMPoolTypeGame, 0> EnumeratedFilesList;
+	// The exe's file list, FFastList<char*, c_eMPoolTypeGame, 0>. Never used by the gamecore; passed by reference, so
+	// declaring it is enough (the vtable and the calls stay the same).
+	class EnumeratedFilesList;
 	virtual void EnumerateFiles(EnumeratedFilesList& files, 
 								const char* szFolder, const size_t lenFolder, 
 								const char* szPattern, const size_t lenPattern, 
