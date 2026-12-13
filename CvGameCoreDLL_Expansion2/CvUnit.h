@@ -14,7 +14,6 @@
 
 #include "CvEnumSerialization.h"
 #include "FStlContainerSerialization.h"
-#include "FAutoVariable.h"
 #include "CvInfos.h"
 #include "CvPromotionClasses.h"
 #include "CvAStarNode.h"
@@ -2415,8 +2414,6 @@ public:
 
 	void SetPosition(CvPlot* pkPlot);
 
-	const CvSyncArchive<CvUnit>& getSyncArchive() const;
-	CvSyncArchive<CvUnit>& getSyncArchive();
 
 	// Mission routines
 	void PushMission(MissionTypes eMission, int iData1 = -1, int iData2 = -1, int iFlags = 0, bool bAppend = false, bool bManual = false, MissionAITypes eMissionAI = NO_MISSIONAI, CvPlot* pMissionAIPlot = NULL, CvUnit* pMissionAIUnit = NULL);
@@ -2517,8 +2514,8 @@ public:
 	static void dispatchingNetMessage(bool dispatching);
 	static bool dispatchingNetMessage();
 
-	std::string debugDump(const FAutoVariableBase&) const;
-	std::string stackTraceRemark(const FAutoVariableBase&) const;
+	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	std::string debugDump(const std::string& varName) const;
 
 	const char* GetMissionInfo();
 	void DumpDangerInNeighborhood();
@@ -3046,12 +3043,6 @@ private:
 
 FDataStream& operator<<(FDataStream&, const CvUnit&);
 FDataStream& operator>>(FDataStream&, CvUnit&);
-
-namespace FSerialization
-{
-void SyncUnits();
-void ClearUnitDeltas();
-}
 
 SYNC_ARCHIVE_BEGIN(CvUnit)
 SYNC_ARCHIVE_VAR(PlayerTypes, m_eOwner)

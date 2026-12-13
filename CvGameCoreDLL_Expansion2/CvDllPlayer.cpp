@@ -17,6 +17,7 @@
 #include "CvDiplomacyRequests.h"
 #include "CvMinorCivAI.h"
 #include "CvGameCoreUtils.h"
+#include "Interface/Legacy/LegacySyncArchive.h"
 
 
 CvDllPlayer::CvDllPlayer(CvPlayerAI* pPlayer)
@@ -358,7 +359,7 @@ void CvDllPlayer::Write(FDataStream& kStream) const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlayer::GetSyncArchive()
 {
-	return m_pPlayer->getSyncArchive();
+	return legacyEmptySyncArchive();
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetGold() const

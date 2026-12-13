@@ -30,6 +30,9 @@
 
 #ifndef __FIRAXIS_STL_BLOCK_ALLOCATOR_H__
 #define __FIRAXIS_STL_BLOCK_ALLOCATOR_H__
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FSTLBlockAllocator.h is legacy and no longer used by the gamecore."
+#endif
 
 //-----------------------------------------------------------------------------
 // predecs for stuff we really really don't want to expose to the outside

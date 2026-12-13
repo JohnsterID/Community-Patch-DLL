@@ -16,6 +16,9 @@
 
 #ifndef _INCLUDED_FAutoArchive_H
 #define _INCLUDED_FAutoArchive_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FAutoArchive.h is legacy and no longer used by the gamecore."
+#endif
 
 //---------------------------------------------------------------------------------------
 

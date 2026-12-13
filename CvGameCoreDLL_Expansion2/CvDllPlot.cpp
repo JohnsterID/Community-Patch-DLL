@@ -11,6 +11,7 @@
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllUnit.h"
+#include "Interface/Legacy/LegacySyncArchive.h"
 
 CvDllPlot::CvDllPlot(CvPlot* pPlot)
 	: m_uiRefCount(1)
@@ -381,6 +382,6 @@ char CvDllPlot::GetContinentType() const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlot::GetSyncArchive()
 {
-	return m_pPlot->getSyncArchive();
+	return legacyEmptySyncArchive();
 }
 //------------------------------------------------------------------------------
