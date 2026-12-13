@@ -16,6 +16,9 @@
 
 #ifndef FLua_h
 #define FLua_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FLua/include/FLua.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "FLuaTypes.h"
