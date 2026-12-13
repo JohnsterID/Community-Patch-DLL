@@ -24,19 +24,15 @@
 #include "cvStopWatch.h"
 #include "CvInternalGameCoreUtils.h"
 
-OBJECT_VALIDATE_DEFINITION(CvCityAI)
-
 // Public Functions...
 CvCityAI::CvCityAI()
 {
-	OBJECT_ALLOCATED
 	AI_reset();
 }
 
 CvCityAI::~CvCityAI()
 {
 	AI_uninit();
-	OBJECT_DESTROYED
 }
 
 void CvCityAI::AI_init()

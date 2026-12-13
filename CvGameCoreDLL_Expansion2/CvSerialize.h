@@ -3,7 +3,7 @@
 #ifndef CVSERIALIZE_H
 #define CVSERIALIZE_H
 
-#include "CvAssert.h"
+#include "Utils/CvAssert.h"
 
 #include "CvEnums.h"
 #include "CvEnumSerialization.h"

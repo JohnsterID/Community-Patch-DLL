@@ -23,7 +23,7 @@
 #include "CvImprovementClasses.h"
 #include "CvGlobals.h"
 #include "psapi.h"
-#include <time.h> // CvAssertDlg
+#include <time.h> // ShowAssertFailure
 
 #include "ICvDLLUserInterface.h"
 
@@ -421,7 +421,7 @@ const char* ShortenFilePath(const char* szFile)
 	return szFile;
 }
 
-// CvAssertDlg and CvPreconditionDlg implementation
+// ShowAssertFailure and CvPreconditionDlg implementation
 #ifdef CVASSERT_ENABLE
 #ifdef WIN32
 
@@ -605,7 +605,9 @@ static bool TrySendErrorChat(const char* szKind, const char* expr, const char* s
 	return true;
 }
 
-bool CvAssertDlg(const char* expr, const char* szFile, unsigned int uiLine, bool& bIgnoreAlways, const char* msg)
+// Called by CvAssertFailedFormat only. Formerly CvAssertDlg, a public name that clashed with an unused function of the
+// same name in CvGameCoreDLLUtilWin32.lib.
+static bool ShowAssertFailure(const char* expr, const char* szFile, unsigned int uiLine, bool& bIgnoreAlways, const char* msg)
 {
 	if (!expr)
 		return false;
@@ -785,7 +787,7 @@ void CvPreconditionDlg(const char* expr, const char* szFile, unsigned int uiLine
 		MB_OK | MB_ICONERROR | MB_SYSTEMMODAL | MB_SETFOREGROUND);
 
 #else // VPRELEASE_ERRORMSG
-	// Do NOT reuse CvAssertDlg here: its "No - Continue" / "Cancel - Ignore"
+	// Do NOT reuse ShowAssertFailure here: its "No - Continue" / "Cancel - Ignore"
 	// options are lies for a precondition - PRECONDITION executes
 	// BUILTIN_TRAP() unconditionally after this function returns.
 	_snprintf_s(szBuffer, _countof(szBuffer), _TRUNCATE,
@@ -825,7 +827,7 @@ CV_FAILURE_NOINLINE void CvAssertFailedFormat(const char* expr, const char* file
     // A no-message ASSERT formerly called format(message) through CvString's
     // implicit const char* conversion, producing a discarded empty result.
     CvString::format(message);
-    if (CvAssertDlg(expr, file, line, ignore, message.c_str()))
+    if (ShowAssertFailure(expr, file, line, ignore, message.c_str()))
         { CVASSERT_BREAKPOINT; }
 }
 CV_FAILURE_NOINLINE void CvAssertFailedFormat(const char* expr, const char* file, unsigned int line, bool& ignore, const char* format, ...)
@@ -835,7 +837,7 @@ CV_FAILURE_NOINLINE void CvAssertFailedFormat(const char* expr, const char* file
     va_start(args, format);
     CvString::formatv(message, format, args);
     va_end(args);
-    if (CvAssertDlg(expr, file, line, ignore, message.c_str()))
+    if (ShowAssertFailure(expr, file, line, ignore, message.c_str()))
         { CVASSERT_BREAKPOINT; }
 }
 #endif
