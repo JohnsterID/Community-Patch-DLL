@@ -19,6 +19,7 @@
 
 #include "CvReplayInfo.h"
 #include "CvReplayMessage.h"
+#include "Interface/Legacy/LegacyStream.h"
 //////////////////////////////////////////////////////////////////////////
 CvDllScriptSystemUtility::CvDllScriptSystemUtility()
 {
@@ -135,8 +136,10 @@ ICvUnit1* CvDllScriptSystemUtility::GetCvUnitInstance(lua_State* L, int index, b
 	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
 }
 //------------------------------------------------------------------------------
-void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FDataStream& stream)
+void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& stream = kStreamScope.stream();
 	CvReplayInfo* pkReplay = FNEW(CvReplayInfo(), c_eMPoolTypeGame, 0);
 	if(pkReplay)
 	{

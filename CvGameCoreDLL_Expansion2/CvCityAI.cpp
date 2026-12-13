@@ -17,7 +17,6 @@
 #include "CvInfos.h"
 #include "CvImprovementClasses.h"
 #include "CvAStar.h"
-#include "CvEnumSerialization.h"
 #include "CvCitySpecializationAI.h"
 #include "CvWonderProductionAI.h"
 #include "CvGrandStrategyAI.h"

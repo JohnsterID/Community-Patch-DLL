@@ -22,8 +22,6 @@
 #include "CvEconomicAI.h"
 #include "CvDiplomacyAIEnums.h"
 #include "CvMilitaryAI.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 

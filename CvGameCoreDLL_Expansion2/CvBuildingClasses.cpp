@@ -9,8 +9,6 @@
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
-#include "FStlContainerSerialization.h"
-#include "CvEnumSerialization.h"
 #include "CvDLLUtilDefines.h"
 #include "CvDllCity.h"
 #include "CvDllPlot.h"

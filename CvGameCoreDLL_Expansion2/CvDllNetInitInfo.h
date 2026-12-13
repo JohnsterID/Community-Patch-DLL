@@ -24,8 +24,8 @@ public:
 	static void* operator new(size_t bytes);
 
 	const char* DLLCALL GetDebugString();
-	bool DLLCALL Read(FDataStream& kStream);
-	bool DLLCALL Write(FDataStream& kStream);
+	bool DLLCALL Read(FStream_Type& kStream);
+	bool DLLCALL Write(FStream_Type& kStream);
 	bool DLLCALL Commit();
 
 private:

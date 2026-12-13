@@ -14,7 +14,6 @@
 #include "CvCity.h"
 #include "CvDiplomacyAI.h"
 #include "CvEconomicAI.h"
-#include "CvEnumSerialization.h"
 #include "CvGameCoreUtils.h"
 #include "CvGlobals.h"
 #include "CvImprovementClasses.h"

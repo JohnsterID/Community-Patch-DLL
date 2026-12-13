@@ -61,7 +61,7 @@ FDataStream& operator>>(FDataStream& loadFrom, Firaxis::Array<T, N>& writeTo)
 //------------------------------------------------------------------------------
 // FirePlace FDefNew.h. The memory pool and tag arguments are ignored, as they are by FirePlace without its memory
 // tracker. Replace FNEW(T, pool, tag) with `new T` across the gamecore. Spelled exactly like FirePlace's definition:
-// FDefNew.h still arrives through the legacy headers (FDataStream.h -> FFastVector.h -> FMemHooks.h), and an identical
+// FDefNew.h still arrives through the legacy headers (FFastVector.h -> FMemHooks.h), and an identical
 // redefinition is allowed and silent.
 #define	FNEW( type, mpool, tag ) new type
 

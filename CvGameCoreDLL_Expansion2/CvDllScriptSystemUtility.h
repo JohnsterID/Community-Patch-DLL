@@ -35,7 +35,7 @@ public:
 	void DLLCALL PushCvUnitInstance(lua_State* L, ICvUnit1* pkUnit);
 	ICvUnit1* DLLCALL GetCvUnitInstance(lua_State* L, int index, bool bErrorOnFail = true);
 
-	void DLLCALL PushReplayFromStream(lua_State* L, FDataStream& stream);
+	void DLLCALL PushReplayFromStream(lua_State* L, FStream_Type& stream);
 
 private:
 	void DLLCALL Destroy();

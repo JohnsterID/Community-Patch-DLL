@@ -13,8 +13,6 @@
 #include "CvUnit.h"
 //#include "CvGameCoreStructs.h"
 #include "CvGameCoreEnumSerialization.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include "CvTypes.h"
 
 template<typename VoteSelectionSubDataT, typename Visitor>

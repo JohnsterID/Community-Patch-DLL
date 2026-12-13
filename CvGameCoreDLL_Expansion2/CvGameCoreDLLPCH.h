@@ -164,7 +164,9 @@ typedef wchar_t          wchar;
 #endif // __cplusplus >= 201103L
 
 #include "Interface/VpLogging.h"
-#include <FireWorks/FDataStream.h>
+// Still used by the gamecore (CvWeightedVector, and the memory pool tags of FNEW and CvEnums.h); came with FDataStream.h
+#include <FireWorks/FFastVector.h>
+#include "Interface/VpStream.h"
 
 #include "TContainer.h"
 #include "CustomMods.h"
@@ -187,10 +189,9 @@ typedef wchar_t          wchar;
 #include "Interface/MigrationWorkarounds.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
+#include "Utils/CvEnumSerialization.h"
 #include "CvGameCoreStructs.h"
-#include "ICvDLLUtility.h"
-#include "ICvDLLUserInterface.h"
-#include "ICvDLLScriptSystem.h"
+#include "Interface/Legacy/LegacyInterfaces.h"
 #include "Lua/CvLuaSupport.h"
 
 #include "CvPlayerAI.h"

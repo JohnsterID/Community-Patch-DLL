@@ -19,6 +19,7 @@
 #include "CvGameTextMgr.h"
 #include "CvGameCoreUtils.h"
 #include "Exe/CvExe.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllGame::CvDllGame(CvGame* pGame)
 	: m_uiRefCount(1)
@@ -509,42 +510,45 @@ void CvDllGame::UpdateTestEndTurn()
 	m_pGame->updateTestEndTurn();
 }
 //------------------------------------------------------------------------------
-void CvDllGame::Read(FDataStream& kStream)
+void CvDllGame::Read(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	// Before the load allocates the game's data and the engine builds its map
 	Exe::TryReleaseTerrainReserve();
-	m_pGame->Read(CvBufferedReadStream::Begin(kStream));
+	m_pGame->Read(kStream);
 	Exe::OnGameLoaded();
 }
 //------------------------------------------------------------------------------
-void CvDllGame::Write(FDataStream& kStream) const
+void CvDllGame::Write(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pGame->Write(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pGame->Write(kStream);
 #ifdef EA_EVENT_GAME_SAVE // Paz - set m_bSavedOnce = true AFTER the first save
 	m_pGame->SetGameEventsSaveGame(true);
 #endif
 }
 //------------------------------------------------------------------------------
-void CvDllGame::ReadSupportingClassData(FDataStream& kStream)
+void CvDllGame::ReadSupportingClassData(FStream_Type& legacyStream)
 {
-	m_pGame->ReadSupportingClassData(CvBufferedReadStream::Get(kStream));
-	CvBufferedReadStream::End();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pGame->ReadSupportingClassData(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllGame::WriteSupportingClassData(FDataStream& kStream) const
+void CvDllGame::WriteSupportingClassData(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pGame->WriteSupportingClassData(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pGame->WriteSupportingClassData(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllGame::WriteReplay(FDataStream& kStream) const
+void CvDllGame::WriteReplay(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pGame->writeReplay(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pGame->writeReplay(kStream);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::CanMoveUnitTo(ICvUnit1* pUnit, ICvPlot1* pPlot) const

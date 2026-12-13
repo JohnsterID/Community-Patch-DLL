@@ -9,6 +9,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllDeal::CvDllDeal(CvDeal* pDeal)
 	: m_uiRefCount(1)
@@ -114,13 +115,17 @@ void CvDllDeal::CopyFrom(ICvDeal1* pOtherDeal)
 		*m_pDeal = *pkOtherDeal;
 }
 //------------------------------------------------------------------------------
-void CvDllDeal::Read(FDataStream& kStream)
+void CvDllDeal::Read(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream >> *m_pDeal;
 }
 //------------------------------------------------------------------------------
-void CvDllDeal::Write(FDataStream& kStream)
+void CvDllDeal::Write(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream << *m_pDeal;
 }
 //------------------------------------------------------------------------------

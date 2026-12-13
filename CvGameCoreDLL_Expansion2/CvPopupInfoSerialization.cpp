@@ -7,8 +7,6 @@
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
 #include "CvPopupInfoSerialization.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 
 template<typename PopupInfo, typename Visitor>
 static void SerializePopupInfo(PopupInfo& popupInfo, Visitor& visitor)

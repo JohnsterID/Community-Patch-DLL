@@ -12,8 +12,6 @@
 #ifndef CIV5_UNIT_H
 #define CIV5_UNIT_H
 
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include "CvInfos.h"
 #include "CvPromotionClasses.h"
 #include "CvAStarNode.h"

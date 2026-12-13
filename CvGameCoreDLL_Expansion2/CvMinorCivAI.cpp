@@ -10,7 +10,6 @@
 #include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
-#include "CvEnumSerialization.h"
 #include "CvNotifications.h"
 #include "CvDiplomacyAI.h"
 #include "CvDllInterfaces.h"
