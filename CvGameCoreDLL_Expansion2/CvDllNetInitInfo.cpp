@@ -9,6 +9,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetInitInfo.h"
 #include "CvDllContext.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllNetInitInfo::CvDllNetInitInfo() :
 	m_szLoadFileName(CvPreGame::loadFileName()),
@@ -140,8 +141,10 @@ const char* CvDllNetInitInfo::GetDebugString()
 	return m_szDebugString;
 }
 //------------------------------------------------------------------------------
-bool CvDllNetInitInfo::Read(FDataStream& kStream)
+bool CvDllNetInitInfo::Read(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream >> m_szLoadFileName;
 	kStream >> m_eLoadFileStorage;
 	kStream >> m_szMapScriptName;
@@ -182,8 +185,10 @@ bool CvDllNetInitInfo::Read(FDataStream& kStream)
 	return true;
 }
 //------------------------------------------------------------------------------
-bool CvDllNetInitInfo::Write(FDataStream& kStream)
+bool CvDllNetInitInfo::Write(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream << m_szLoadFileName;
 	kStream << m_eLoadFileStorage;
 	kStream << m_szMapScriptName;

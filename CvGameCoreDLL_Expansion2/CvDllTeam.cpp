@@ -9,6 +9,7 @@
 #include "CvDllTeam.h"
 #include "CvDllContext.h"
 #include "CvGameCoreUtils.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllTeam::CvDllTeam(CvTeam* pTeam)
 	: m_uiRefCount(1)
@@ -147,16 +148,18 @@ void CvDllTeam::Uninit()
 	m_pTeam->uninit();
 }
 //------------------------------------------------------------------------------
-void CvDllTeam::Read(FDataStream& kStream)
+void CvDllTeam::Read(FStream_Type& legacyStream)
 {
-	m_pTeam->Read(CvBufferedReadStream::Get(kStream));
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pTeam->Read(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllTeam::Write(FDataStream& kStream) const
+void CvDllTeam::Write(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pTeam->Write(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pTeam->Write(kStream);
 }
 //------------------------------------------------------------------------------
 int CvDllTeam::GetTechCount() const

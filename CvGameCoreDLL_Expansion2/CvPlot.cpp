@@ -22,7 +22,6 @@
 #include "CvImprovementClasses.h"
 #include "CvAStar.h"
 #include "CvEconomicAI.h"
-#include "CvEnumSerialization.h"
 #include "CvNotifications.h"
 #include "CvMinorCivAI.h"
 #include "CvUnitCombat.h"

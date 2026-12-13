@@ -10,9 +10,7 @@
 #include "CvPlayer.h"
 #include "CvCity.h"
 #include "CvDiplomacyAI.h"
-#include "FStlContainerSerialization.h"
 #include "ICvDLLUserInterface.h"
-#include "CvEnumSerialization.h"
 #include "CvDllPlot.h"
 #if defined(MOD_ACTIVE_DIPLOMACY)
 #include "CvDiplomacyRequests.h"

@@ -8,9 +8,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDiplomacyRequests.h"
 #include "CvPlayer.h"
-#include "FStlContainerSerialization.h"
 #include "ICvDLLUserInterface.h"
-#include "CvEnumSerialization.h"
 #include "CvDiplomacyAI.h"
 #include "CvDllInterfaces.h"
 #if defined(MOD_ACTIVE_DIPLOMACY)

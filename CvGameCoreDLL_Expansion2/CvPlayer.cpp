@@ -47,8 +47,6 @@
 #include "CvEnums.h"
 
 #include "ICvDLLUserInterface.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include <sstream>
 #include <iomanip>
 #include "CvInternalGameCoreUtils.h"

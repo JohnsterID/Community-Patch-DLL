@@ -8,7 +8,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGameCoreUtils.h"
 #include "CvPreGame.h"
-#include "FStlContainerSerialization.h"
 #include "ICvDLLDatabaseUtility.h"
 #include "CvInfosSerializationHelper.h"
 #include "VpIniReader.h"

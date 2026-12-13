@@ -26,7 +26,6 @@
 #include "CvDiplomacyAI.h"
 #include "CvMilitaryAI.h"
 #include "CvImprovementClasses.h"
-#include "CvEnumSerialization.h"
 #include "CvNotifications.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvPlayerManager.h"

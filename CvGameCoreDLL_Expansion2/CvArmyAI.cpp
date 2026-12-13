@@ -18,9 +18,7 @@
 #include "ICvDLLUserInterface.h"
 #include "CvAStar.h"
 #include "CvInfos.h"
-#include "CvEnumSerialization.h"
 #include "CvDiplomacyAI.h"
-#include "FStlContainerSerialization.h"
 
 // Public Functions...
 

@@ -4,7 +4,7 @@
 #define CVSPANSERIALIZATION_H
 
 #include "CvSpan.h"
-#include "FDataStream.h"
+#include "Interface/VpStream.h"
 
 template<typename T, std::size_t N>
 inline FDataStream& operator<<(FDataStream& saveTo, const CvSpan<T, N>& readFrom)

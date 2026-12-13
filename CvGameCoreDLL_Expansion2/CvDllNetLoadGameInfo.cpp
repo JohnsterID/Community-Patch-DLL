@@ -9,6 +9,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetLoadGameInfo.h"
 #include "CvDllContext.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllNetLoadGameInfo::CvDllNetLoadGameInfo()
     : m_slotStatus(CvPreGame::GetSlotStatus()), 
@@ -72,14 +73,18 @@ void* CvDllNetLoadGameInfo::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Read(FDataStream& kStream)
+bool CvDllNetLoadGameInfo::Read(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream >> m_slotStatus;
 	return true;
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Write(FDataStream& kStream)
+bool CvDllNetLoadGameInfo::Write(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream << m_slotStatus;
 	return true;
 }

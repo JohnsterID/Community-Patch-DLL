@@ -11,7 +11,6 @@
 #include "CvAStar.h"
 #include "CvMinorCivAI.h"
 #include "CvDiplomacyAI.h"
-#include "FStlContainerSerialization.h"
 
 /// Constructor
 CvCityConnections::CvCityConnections(void)

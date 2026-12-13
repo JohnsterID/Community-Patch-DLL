@@ -73,8 +73,8 @@ public:
 
 	int DLLCALL GetNumPolicyBranchesFinished() const;
 
-	void DLLCALL Read(FDataStream& kStream);
-	void DLLCALL Write(FDataStream& kStream) const;
+	void DLLCALL Read(FStream_Type& kStream);
+	void DLLCALL Write(FStream_Type& kStream) const;
 
 	FAutoArchive& DLLCALL GetSyncArchive();
 

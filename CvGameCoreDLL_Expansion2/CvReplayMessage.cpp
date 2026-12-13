@@ -7,7 +7,6 @@
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
 #include "CvReplayMessage.h"
-#include "CvEnumSerialization.h"
 
 //------------------------------------------------------------------------------
 CvReplayMessage::CvReplayMessage()

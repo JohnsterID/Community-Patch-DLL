@@ -11,7 +11,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvAStar.h"
 #include "CvEconomicAI.h"
-#include "CvEnumSerialization.h"
 #include "CvUnitCombat.h"
 #include "CvGrandStrategyAI.h"
 #include "cvStopWatch.h"

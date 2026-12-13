@@ -17,7 +17,6 @@
 #include "CvInfos.h"
 
 #include "ICvDLLUserInterface.h"
-#include "CvEnumSerialization.h"
 
 #include "CvInfosSerializationHelper.h"
 

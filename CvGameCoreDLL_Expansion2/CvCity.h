@@ -15,8 +15,6 @@
 #include "Utils/LinkedList.h"
 #include "CvUnit.h"
 #include "CvAIOperation.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include "CvPreGame.h"
 #include "CvSerialize.h"
 #include "Lua/!CvScriptingUID.h"

@@ -18,6 +18,7 @@
 #include "CvMinorCivAI.h"
 #include "CvGameCoreUtils.h"
 #include "Interface/Legacy/LegacySyncArchive.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 
 CvDllPlayer::CvDllPlayer(CvPlayerAI* pPlayer)
@@ -345,16 +346,18 @@ int CvDllPlayer::GetNumPolicyBranchesFinished() const
 	return m_pPlayer->GetPlayerPolicies()->GetNumPolicyBranchesFinished();
 }
 //------------------------------------------------------------------------------
-void CvDllPlayer::Read(FDataStream& kStream)
+void CvDllPlayer::Read(FStream_Type& legacyStream)
 {
-	m_pPlayer->Read(CvBufferedReadStream::Get(kStream));
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pPlayer->Read(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllPlayer::Write(FDataStream& kStream) const
+void CvDllPlayer::Write(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pPlayer->Write(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pPlayer->Write(kStream);
 }
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlayer::GetSyncArchive()

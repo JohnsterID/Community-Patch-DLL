@@ -11,6 +11,7 @@
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllUnit.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllRandom::CvDllRandom(CvRandom* pRandom)
 	: m_uiRefCount(1)
@@ -112,13 +113,17 @@ unsigned long long CvDllRandom::GetSeed() const
 	return m_pRandom->getSeed();
 }
 //------------------------------------------------------------------------------
-void CvDllRandom::Read(FDataStream& kStream)
+void CvDllRandom::Read(FStream_Type& legacyStream)
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream >> *m_pRandom;
 }
 //------------------------------------------------------------------------------
-void CvDllRandom::Write(FDataStream& kStream) const
+void CvDllRandom::Write(FStream_Type& legacyStream) const
 {
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
 	kStream << *m_pRandom;
 }
 //------------------------------------------------------------------------------

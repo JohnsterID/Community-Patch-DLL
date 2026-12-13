@@ -105,11 +105,11 @@ public:
 	void DLLCALL UpdateSelectionList();
 	void DLLCALL UpdateTestEndTurn();
 
-	void DLLCALL Read(FDataStream& kStream);
-	void DLLCALL Write(FDataStream& kStream) const;
-	void DLLCALL ReadSupportingClassData(FDataStream& kStream);
-	void DLLCALL WriteSupportingClassData(FDataStream& kStream) const;
-	void DLLCALL WriteReplay(FDataStream& kStream) const;
+	void DLLCALL Read(FStream_Type& kStream);
+	void DLLCALL Write(FStream_Type& kStream) const;
+	void DLLCALL ReadSupportingClassData(FStream_Type& kStream);
+	void DLLCALL WriteSupportingClassData(FStream_Type& kStream) const;
+	void DLLCALL WriteReplay(FStream_Type& kStream) const;
 
 	bool DLLCALL CanMoveUnitTo(ICvUnit1* pUnit, ICvPlot1* pPlot) const;
 

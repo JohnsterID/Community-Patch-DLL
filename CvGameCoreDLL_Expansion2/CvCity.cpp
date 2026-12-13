@@ -28,7 +28,6 @@
 #include "CvTypes.h"
 
 // interfaces used
-#include "CvEnumSerialization.h"
 #include "CvDiplomacyAI.h"
 #include "CvWonderProductionAI.h"
 

@@ -52,8 +52,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 
 // interface uses
 #include "ICvDLLUserInterface.h"
-#include "CvEnumSerialization.h"
-#include "FStlContainerSerialization.h"
 #include "CvBarbarians.h"
 #include "CvGoodyHuts.h"
 

@@ -12,6 +12,7 @@
 #include "CvDllMap.h"
 #include "CvDllPlot.h"
 #include "CvGameCoreUtils.h"
+#include "Interface/Legacy/LegacyStream.h"
 
 CvDllMap::CvDllMap(CvMap* pMap)
 	: m_uiRefCount(1)
@@ -185,16 +186,18 @@ void CvDllMap::RecalculateLandmasses()
 	m_pMap->recalculateLandmasses();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Read(FDataStream& kStream)
+void CvDllMap::Read(FStream_Type& legacyStream)
 {
-	m_pMap->Read(CvBufferedReadStream::Get(kStream));
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pMap->Read(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Write(FDataStream& kStream) const
+void CvDllMap::Write(FStream_Type& legacyStream) const
 {
-	CvBufferedWriteStream kBuffered(kStream);
-	m_pMap->Write(kBuffered);
-	kBuffered.Flush();
+	Legacy::StreamScope kStreamScope(legacyStream);
+	VpStream& kStream = kStreamScope.stream();
+	m_pMap->Write(kStream);
 }
 //------------------------------------------------------------------------------
 int CvDllMap::Validate()
