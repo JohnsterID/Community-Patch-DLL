@@ -11,6 +11,9 @@ version 1.4
 
 #ifndef FAST_LIST
 #define FAST_LIST
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FFastList.h is legacy and no longer used by the gamecore."
+#endif
 
 #include "assert.h"
 #include "limits.h"

@@ -12,6 +12,9 @@
 
 #ifndef		FVARIABLESYSTEM_H
 #define		FVARIABLESYSTEM_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FVariableSystem.h is legacy and no longer used by the gamecore."
+#endif
 #pragma		once
 
 #include "FString.h"

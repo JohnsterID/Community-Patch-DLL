@@ -12,6 +12,9 @@
 
 #ifndef FAtomic_h
 #define FAtomic_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FAtomic.h is legacy and no longer used by the gamecore."
+#endif
 
 // Terrible performance versions for win32, because they don't have these natively
 #if defined(_WINPC) 

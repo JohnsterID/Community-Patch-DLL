@@ -7,6 +7,9 @@ These are not general allocators, but specific to the FFastX data structures.
 
 #ifndef FFAST_ALLOCATOR_H
 #define FFAST_ALLOCATOR_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FFastAllocator.h is legacy and no longer used by the gamecore."
+#endif
 
 /////////////////////////////////////////////////////////
 // Simple allocator based on a vector.  Deleted elements are 
