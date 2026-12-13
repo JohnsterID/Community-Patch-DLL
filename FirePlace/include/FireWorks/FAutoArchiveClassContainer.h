@@ -15,6 +15,9 @@
 //---------------------------------------------------------------------------------------
 #ifndef _INCLUDED_FAutoArchiveClassContainer_H
 #define _INCLUDED_FAutoArchiveClassContainer_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FAutoArchiveClassContainer.h is legacy and no longer used by the gamecore."
+#endif
 
 //---------------------------------------------------------------------------------------
 

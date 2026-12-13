@@ -2954,8 +2954,6 @@ public:
 	virtual void CityUncommitToBuildUnitForOperationSlot(OperationSlot thisSlot) = 0;
 	virtual void CityFinishedBuildingUnitForOperationSlot(OperationSlot thisSlot, CvUnit* pThisUnit) = 0;
 	virtual int GetNumUnitsNeededToBeBuilt() = 0;
-	const CvSyncArchive<CvPlayer>& getSyncArchive() const;
-	CvSyncArchive<CvPlayer>& getSyncArchive();
 	void disconnected();
 	void reconnected();
 	bool hasBusyUnitUpdatesRemaining() const;
@@ -2964,8 +2962,8 @@ public:
 
 	void checkInitialTurnAIProcessed();
 	void checkRunAutoMovesForEveryone();
-	std::string debugDump(const FAutoVariableBase&) const;
-	std::string stackTraceRemark(const FAutoVariableBase&) const;
+	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	std::string debugDump(const std::string& varName) const;
 
 	CvPlayerAchievements& GetPlayerAchievements(){return m_kPlayerAchievements;}
 
@@ -3917,12 +3915,6 @@ inline FDataStream& operator<<(FDataStream& stream, const CvPlayer::ConqueredByB
 }
 
 bool CancelActivePlayerEndTurn();
-
-namespace FSerialization
-{
-void SyncPlayer();
-void ClearPlayerDeltas();
-}
 
 SYNC_ARCHIVE_BEGIN(CvPlayer)
 SYNC_ARCHIVE_VAR(PlayerTypes, m_eID)

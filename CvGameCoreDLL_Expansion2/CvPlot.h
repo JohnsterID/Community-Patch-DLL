@@ -766,10 +766,8 @@ public:
 	char GetContinentType() const;
 	void SetContinentType(const char cContinent);
 
-	const CvSyncArchive<CvPlot>& getSyncArchive() const;
-	CvSyncArchive<CvPlot>& getSyncArchive();
-	std::string debugDump(const FAutoVariableBase&) const;
-	std::string stackTraceRemark(const FAutoVariableBase&) const;
+	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	std::string debugDump(const std::string& varName) const;
 
 	// Validate the contents of the plot.  This will attempt to clean up inconsistencies
 	int Validate(CvMap& kParentMap);
@@ -1010,12 +1008,6 @@ FDataStream& operator<<(FDataStream&, CvPlot* const&);
 FDataStream& operator>>(FDataStream&, const CvPlot*&);
 FDataStream& operator>>(FDataStream&, CvPlot*&);
 
-
-namespace FSerialization
-{
-void SyncPlots();
-void ClearPlotDeltas();
-}
 
 SYNC_ARCHIVE_BEGIN(CvPlot)
 SYNC_ARCHIVE_VAR(char, m_eFeatureType)

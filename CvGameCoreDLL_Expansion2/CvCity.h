@@ -17,7 +17,6 @@
 #include "CvAIOperation.h"
 #include "CvEnumSerialization.h"
 #include "FStlContainerSerialization.h"
-#include "FAutoVariable.h"
 #include "CvPreGame.h"
 #include "CvSerialize.h"
 #include "Lua/!CvScriptingUID.h"
@@ -1660,10 +1659,8 @@ public:
 	void changeDamageReductionFlat(int iChange);
 
 	int GetMaxHitPoints() const;
-	const CvSyncArchive<CvCity>& getSyncArchive() const;
-	CvSyncArchive<CvCity>& getSyncArchive();
-	std::string debugDump(const FAutoVariableBase&) const;
-	std::string stackTraceRemark(const FAutoVariableBase&) const;
+	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	std::string debugDump(const std::string& varName) const;
 
 	bool IsBusy() const;
 	// Combat related
@@ -2282,12 +2279,6 @@ private:
 	CvCity(const CvCity&);
 	CvCity& operator=(const CvCity&);
 };
-
-namespace FSerialization
-{
-	void SyncCities();
-	void ClearCityDeltas();
-}
 
 SYNC_ARCHIVE_BEGIN(CvCity)
 SYNC_ARCHIVE_VAR(PlayerTypes, m_eOwner)

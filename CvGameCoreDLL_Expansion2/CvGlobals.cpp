@@ -8627,7 +8627,6 @@ void CvGlobals::SetGraphicsInitialized(bool bVal)
 void CvGlobals::setOutOfSyncDebuggingEnabled(bool isEnabled)
 {
 	m_bOutOfSyncDebuggingEnabled = isEnabled;
-	FAutoArchive::EnableCallStacks(isEnabled);
 }
 
 bool CvGlobals::getOutOfSyncDebuggingEnabled() const

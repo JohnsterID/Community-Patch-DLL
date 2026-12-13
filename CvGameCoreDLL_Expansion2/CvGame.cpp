@@ -4862,7 +4862,7 @@ void CvGame::setGameTurn(int iNewValue)
 {
 	if(getGameTurn() != iNewValue)
 	{
-		std::string turnMessage = std::string("Game Turn ") + FSerialization::toString(iNewValue) + std::string("\n");
+		std::string turnMessage = CvString::format("Game Turn %d\n", iNewValue);
 		gDLL->netMessageDebugLog(turnMessage);
 
 		CvPreGame::setGameTurn(iNewValue);

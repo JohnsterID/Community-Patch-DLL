@@ -49,63 +49,6 @@
 
 int g_iCityToTrace = 0;
 
-//	--------------------------------------------------------------------------------
-namespace FSerialization
-{
-
-	//is it wise to store pointers here?
-	//anyway vector seems better than set because of the defined ordering
-	std::vector<CvCity*> citiesToCheck;
-
-	void SyncCities()
-	{
-		if (GC.getGame().isNetworkMultiPlayer())
-		{
-			PlayerTypes authoritativePlayer = GC.getGame().getActivePlayer();
-
-			std::vector<CvCity*>::const_iterator i;
-			for (i = citiesToCheck.begin(); i != citiesToCheck.end(); ++i)
-			{
-				CvCity* city = *i;
-
-				if (city)
-				{
-					const CvPlayer& player = GET_PLAYER(city->getOwner());
-					if (city->getOwner() == authoritativePlayer || (gDLL->IsHost() && !player.isHuman() && player.isAlive()))
-					{
-						CvSyncArchive<CvCity>& archive = city->getSyncArchive();
-						archive.collectDeltas();
-						if (archive.hasDeltas())
-						{
-							FMemoryStream memoryStream;
-							std::vector<std::pair<std::string, std::string> > callStacks;
-							archive.saveDelta(memoryStream, callStacks);
-							gDLL->sendCitySyncCheck(city->getOwner(), city->GetID(), memoryStream, callStacks);
-						}
-					}
-				}
-			}
-		}
-	}
-
-	//	--------------------------------------------------------------------------------
-	// clears ALL deltas for ALL units
-	void ClearCityDeltas()
-	{
-		std::vector<CvCity*>::iterator i;
-		for (i = citiesToCheck.begin(); i != citiesToCheck.end(); ++i)
-		{
-			CvCity* city = *i;
-
-			if (city)
-			{
-				FAutoArchive& archive = city->getSyncArchive();
-				archive.clearDelta();
-			}
-		}
-	}
-}
-
 //helper function for managing extra yields
 template <typename T, typename U>
 bool ModifierUpdateInsertRemove(vector<pair<T, U>>& container, T key, U value, bool modifyExisting)
@@ -157,8 +100,7 @@ U ModifierLookup(const vector<pair<T, U>>& container, T key)
 //	--------------------------------------------------------------------------------
 // Public Functions...
 CvCity::CvCity() :
-	m_syncArchive()
-	, m_eOwner(NO_PLAYER)
+	m_eOwner(NO_PLAYER)
 	, m_iX()
 	, m_iY()
 	, m_iID()
@@ -521,8 +463,6 @@ CvCity::CvCity() :
 	, m_iLocalFranchiseChance()
 	, m_bConnectedToOcean()
 {
-		FSerialization::citiesToCheck.push_back(this);
-
 	reset(0, NO_PLAYER, 0, 0, true);
 
 	// The new city is in its owner's city list (CvPlayer::addCity) before init() runs, and the user interface can read the
@@ -536,11 +476,6 @@ CvCity::CvCity() :
 	m_pEmphases->Init(this);
 	m_pCityEspionage->Init(this);
 	m_pCityCulture->Init(this);
-
-	if (GC.getGame().isNetworkMultiPlayer())
-	{
-		m_syncArchive.initSyncVars(*FNEW(CvSyncArchive<CvCity>::SyncVars(*this), c_eCiv5GameplayDLL, 0));
-	}
 }
 
 //	--------------------------------------------------------------------------------
@@ -549,11 +484,6 @@ CvCity::~CvCity()
 	SCRIPTING_UID_INVALIDATE_NOW();
 	
 	CvCityManager::OnCityDestroyed(this);
-
-	//really shouldn't happen that it's not present, but there was a crash here
-	std::vector<CvCity*>::iterator it = std::find(FSerialization::citiesToCheck.begin(), FSerialization::citiesToCheck.end(), this);
-	if (it != FSerialization::citiesToCheck.end())
-		FSerialization::citiesToCheck.erase(it);
 
 	uninit();
 
@@ -1156,7 +1086,6 @@ void CvCity::uninit()
 void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructorCall)
 {
 	VALIDATE_OBJECT();
-	m_syncArchive.reset();
 
 	int iI = 0;
 
@@ -34334,22 +34263,9 @@ void CvCity::ChangeExtraHitPoints(int iValue)
 }
 
 //	--------------------------------------------------------------------------------
-const CvSyncArchive<CvCity>& CvCity::getSyncArchive() const
-{
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
-CvSyncArchive<CvCity>& CvCity::getSyncArchive()
-{
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
-std::string CvCity::debugDump(const FAutoVariableBase& var) const
+std::string CvCity::debugDump(const std::string& varName) const
 {
 	std::ostringstream result;
-	std::string varName = var.name();
 	
 	// City identity
 	result << "City: " << getName();
@@ -34396,21 +34312,6 @@ std::string CvCity::debugDump(const FAutoVariableBase& var) const
 	}
 	
 	return result.str();
-}
-
-//	--------------------------------------------------------------------------------
-std::string CvCity::stackTraceRemark(const FAutoVariableBase& var) const
-{
-	std::string result = debugDump(var);
-	//example
-	/*
-	if(&var == &m_aiBaseYieldRateFromTerrain)
-	{
-		result += std::string("\nlast yield used to update from terrain = ") + FSerialization::toString(s_lastYieldUsedToUpdateRateFromTerrain) + std::string("\n");
-		result += std::string("change value used for update = ") + FSerialization::toString(s_changeYieldFromTerreain) + std::string("\n");
-	}
-	*/
-	return result;
 }
 
 //	---------------------------------------------------------------------------

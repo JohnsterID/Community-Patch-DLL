@@ -62,70 +62,12 @@ int saiTaskWhenKilled[100] = {0};
 // for diagnosing movement problems, it's useful so set this flag to true on a breakpoint and examine the AI units in game
 bool g_bFreezeUnits = false;
 
-namespace FSerialization
-{
-
-//is it wise to store pointers here?
-//anyway vector seems better than set because of the defined ordering
-//a set of IDInfos would be best but we don't know the ID when creating the unit
-std::vector<CvUnit*> unitsToCheck;
-
-void SyncUnits()
-{
-	if(GC.getGame().isNetworkMultiPlayer())
-	{
-		PlayerTypes authoritativePlayer = GC.getGame().getActivePlayer();
-
-		std::vector<CvUnit*>::const_iterator i;
-		for(i = unitsToCheck.begin(); i != unitsToCheck.end(); ++i)
-		{
-			CvUnit* unit = *i;
-
-			if(unit)
-			{
-				const CvPlayer& player = GET_PLAYER(unit->getOwner());
-				if(unit->getOwner() == authoritativePlayer || (gDLL->IsHost() && !player.isHuman() && player.isAlive()))
-				{
-					CvSyncArchive<CvUnit>& archive = unit->getSyncArchive();
-					archive.collectDeltas();
-					if(archive.hasDeltas())
-					{
-						FMemoryStream memoryStream;
-						std::vector<std::pair<std::string, std::string> > callStacks;
-						archive.saveDelta(memoryStream, callStacks);
-						gDLL->sendUnitSyncCheck(unit->getOwner(), unit->GetID(), memoryStream, callStacks);
-					}
-				}
-			}
-		}
-	}
-}
-
-//	--------------------------------------------------------------------------------
-// clears ALL deltas for ALL units
-void ClearUnitDeltas()
-{
-	std::vector<CvUnit*>::iterator i;
-	for(i = unitsToCheck.begin(); i != unitsToCheck.end(); ++i)
-	{
-		CvUnit* unit = *i;
-
-		if(unit)
-		{
-			FAutoArchive& archive = unit->getSyncArchive();
-			archive.clearDelta();
-		}
-	}
-}
-}
-
 bool s_dispatchingNetMessage = false;
 
 //	--------------------------------------------------------------------------------
 // Public Functions...
 CvUnit::CvUnit() :
-	m_syncArchive()
-	, m_eOwner()
+	m_eOwner()
 	, m_eOriginalOwner()
 	, m_eGiftedByPlayer()
 	, m_eUnitType()
@@ -511,24 +453,13 @@ CvUnit::CvUnit() :
 	, m_eHomelandMove()
 	, m_iHomelandMoveSetTurn()
 {
-	FSerialization::unitsToCheck.push_back(this);
 	reset(0, NO_UNIT, NO_PLAYER, true);
-
-	if (GC.getGame().isNetworkMultiPlayer())
-	{
-		m_syncArchive.initSyncVars(*FNEW(CvSyncArchive<CvUnit>::SyncVars(*this), c_eCiv5GameplayDLL, 0));
-	}
 }
 
 
 //	--------------------------------------------------------------------------------
 CvUnit::~CvUnit()
 {
-	//really shouldn't happen that it's not present, but there was a crash here
-	std::vector<CvUnit*>::iterator it = std::find( FSerialization::unitsToCheck.begin(), FSerialization::unitsToCheck.end(), this);
-	if (it!=FSerialization::unitsToCheck.end())
-		FSerialization::unitsToCheck.erase(it);
-
 	if(gDLL && !gDLL->GetDone() && GC.IsGraphicsInitialized())  // don't need to remove entity when the app is shutting down, or crash can occur
 	{
 		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
@@ -1275,10 +1206,6 @@ void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstruct
 {
 	VALIDATE_OBJECT();
 	int iI = 0;
-
-	FAutoArchive& archive = getSyncArchive();
-	archive.clearDelta();
-	archive.reset();
 
 	m_iID = iID;
 	m_iHotKeyNumber = -1;
@@ -30108,20 +30035,6 @@ void CvUnit::SetPosition(CvPlot* pkPlot)
 }
 
 //	--------------------------------------------------------------------------------
-const CvSyncArchive<CvUnit>& CvUnit::getSyncArchive() const
-{
-	VALIDATE_OBJECT();
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
-CvSyncArchive<CvUnit>& CvUnit::getSyncArchive()
-{
-	VALIDATE_OBJECT();
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
 bool CvUnit::IsDoingPartialMove() const
 {
 	VALIDATE_OBJECT();
@@ -34119,11 +34032,10 @@ bool CvUnit::canChangeVisibility() const
 }
 
 //	--------------------------------------------------------------------------------
-std::string CvUnit::debugDump(const FAutoVariableBase& var) const
+std::string CvUnit::debugDump(const std::string& varName) const
 {
 	std::ostringstream result;
-	std::string varName = var.name();
-	
+
 	// Unit identity
 	result << "Unit: " << getName();
 	
@@ -34158,12 +34070,6 @@ std::string CvUnit::debugDump(const FAutoVariableBase& var) const
 	}
 	
 	return result.str();
-}
-
-//	--------------------------------------------------------------------------------
-std::string CvUnit::stackTraceRemark(const FAutoVariableBase& /*var*/) const
-{
-	return EmptyString;
 }
 
 bool CvUnit::IsCivilization(CivilizationTypes iCivilizationType) const

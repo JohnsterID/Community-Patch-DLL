@@ -39,44 +39,6 @@
 
 // Public Functions...
 
-//	--------------------------------------------------------------------------------
-namespace FSerialization
-{
-void SyncPlots()
-{
-	if(GC.getGame().isNetworkMultiPlayer())
-	{
-		PlayerTypes authoritativePlayer = GC.getGame().getActivePlayer();
-		CvMap& map = GC.getMap();
-		for(int i = 0; i < map.numPlots(); ++i)
-		{
-			CvPlot* plot = map.plotByIndexUnchecked(i);
-			CvSyncArchive<CvPlot>& archive = plot->getSyncArchive();
-			archive.collectDeltas();
-			if(archive.hasDeltas())
-			{
-				FMemoryStream memoryStream;
-				std::vector<std::pair<std::string, std::string> > callStacks;
-				archive.saveDelta(memoryStream, callStacks);
-				gDLL->sendPlotSyncCheck(authoritativePlayer, plot->getX(), plot->getY(), memoryStream, callStacks);
-			}
-		}
-	}
-}
-
-// clears ALL deltas for ALL plots
-void ClearPlotDeltas()
-{
-	CvMap& map = GC.getMap();
-	for (int i = 0; i < map.numPlots(); ++i)
-	{
-		CvPlot* plot = map.plotByIndexUnchecked(i);
-		FAutoArchive& archive = plot->getSyncArchive();
-		archive.clearDelta();
-	}
-}
-}
-
 //////////////////////////////////////////////////////////////////////////
 // CvArchaeologyData serialization
 //////////////////////////////////////////////////////////////////////////
@@ -110,16 +72,7 @@ FDataStream& operator<<(FDataStream& saveTo, const CvArchaeologyData& readFrom)
 //////////////////////////////////////////////////////////////////////////
 CvPlot::CvPlot()
 	: m_szScriptData(NULL)
-	, m_syncArchive()
 {
-	// Null check required: CvPlot can be constructed during DLL static initialization
-	// (e.g. CvSupportPosition::dummyPlot via gSupportPosStorage) before the game
-	// object exists. getGamePointer() is NULL until CvGlobals::init() runs.
-	CvGame* pGame = GC.getGamePointer();
-	if (pGame && pGame->isNetworkMultiPlayer())
-	{
-		m_syncArchive.initSyncVars(*FNEW(CvSyncArchive<CvPlot>::SyncVars(*this), c_eCiv5GameplayDLL, 0));
-	}
 }
 
 
@@ -14637,22 +14590,9 @@ void CvPlot::SetContinentType(const char cContinent)
 }
 
 //	--------------------------------------------------------------------------------
-CvSyncArchive<CvPlot>& CvPlot::getSyncArchive()
-{
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
-const CvSyncArchive<CvPlot>& CvPlot::getSyncArchive() const
-{
-	return m_syncArchive;
-}
-
-//	--------------------------------------------------------------------------------
-std::string CvPlot::debugDump(const FAutoVariableBase& var) const
+std::string CvPlot::debugDump(const std::string& varName) const
 {
 	std::ostringstream result;
-	std::string varName = var.name();
 	
 	// Plot coordinates
 	result << "Plot: (" << getX() << "," << getY() << ")";
@@ -14711,12 +14651,6 @@ std::string CvPlot::debugDump(const FAutoVariableBase& var) const
 	}
 	
 	return result.str();
-}
-
-//	--------------------------------------------------------------------------------
-std::string CvPlot::stackTraceRemark(const FAutoVariableBase& var) const
-{
-	return debugDump(var);
 }
 
 //	---------------------------------------------------------------------------

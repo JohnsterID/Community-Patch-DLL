@@ -14,6 +14,9 @@
 //---------------------------------------------------------------------------------------
 #ifndef _INCLUDED_FAutoVariableBase_H
 #define _INCLUDED_FAutoVariableBase_H
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FAutoVariableBase.h is legacy and no longer used by the gamecore."
+#endif
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)
 #	include "FCallStack.h"

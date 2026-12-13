@@ -8,10 +8,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetworkSyncronization.h"
 #include "CvDllContext.h"
-#include "CvCity.h"
-#include "CvPlayer.h"
-#include "CvPlot.h"
-#include "CvUnit.h"
 
 
 CvDllNetworkSyncronization::CvDllNetworkSyncronization()
@@ -49,19 +45,17 @@ void* CvDllNetworkSyncronization::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
+// The sync checks are dropped for now (see CvSerialize.h): nothing to collect, send or clear.
 void CvDllNetworkSyncronization::ClearCityDeltas()
 {
-	FSerialization::ClearCityDeltas();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::ClearPlayerDeltas()
 {
-	FSerialization::ClearPlayerDeltas();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::ClearPlotDeltas()
 {
-	FSerialization::ClearPlotDeltas();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::ClearRandomDeltas()
@@ -70,26 +64,21 @@ void CvDllNetworkSyncronization::ClearRandomDeltas()
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::ClearUnitDeltas()
 {
-	FSerialization::ClearUnitDeltas();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncCities()
 {
-	FSerialization::SyncCities();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncPlayers()
 {
-	FSerialization::SyncPlayer();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncPlots()
 {
-	FSerialization::SyncPlots();
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncUnits()
 {
-	FSerialization::SyncUnits();
 }
 //------------------------------------------------------------------------------

@@ -10,6 +10,7 @@
 #include "CvDllCity.h"
 #include "CvDllContext.h"
 #include "CvDllPlot.h"
+#include "Interface/Legacy/LegacySyncArchive.h"
 
 CvDllCity::CvDllCity(CvCity* pCity)
 	: m_uiRefCount(1)
@@ -203,6 +204,6 @@ ICvPlot1* CvDllCity::GetCityPlotFromIndex(int iIndex) const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllCity::GetSyncArchive()
 {
-	return m_pCity->getSyncArchive();
+	return legacyEmptySyncArchive();
 }
 //------------------------------------------------------------------------------

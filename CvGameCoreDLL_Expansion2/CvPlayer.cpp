@@ -69,67 +69,8 @@ bool isEmpty(const char* szString)
 }
 
 // Public Functions...
-namespace FSerialization
-{
-void SyncPlayer()
-{
-	if(GC.getGame().isNetworkMultiPlayer())
-	{
-		if (GC.getMap().IsVisibilityHashesDirty())
-			GC.getMap().RecomputeVisibilityHashes();
-
-		PlayerTypes eAuthoritativePlayerID = GC.getGame().getActivePlayer();
-		CvPlayer& authoritativePlayer = GET_PLAYER(eAuthoritativePlayerID);
-		CvSyncArchive<CvPlayer>& archive = authoritativePlayer.getSyncArchive();
-		archive.collectDeltas();
-		if(archive.hasDeltas())
-		{
-			FMemoryStream ms;
-			std::vector<std::pair<std::string, std::string> > callStacks;
-			archive.saveDelta(ms, callStacks);
-			gDLL->sendPlayerSyncCheck(eAuthoritativePlayerID, ms, callStacks);
-		}
-
-		// host is authoritative for AI players
-
-		if(gDLL->IsHost())
-		{
-			for(int i = 0; i < MAX_PLAYERS; ++i)
-			{
-				CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(i));
-				if(!player.isHuman() && player.isAlive())
-				{
-					CvSyncArchive<CvPlayer>& aiArchive = player.getSyncArchive();
-					aiArchive.collectDeltas();
-					if (aiArchive.hasDeltas())
-					{
-						FMemoryStream ms;
-						std::vector<std::pair<std::string, std::string> > callStacks;
-						aiArchive.saveDelta(ms, callStacks);
-						gDLL->sendPlayerSyncCheck(static_cast<PlayerTypes>(i), ms, callStacks);
-					}
-				}
-			}
-		}
-	}
-}
-
-// clears ALL deltas for ALL players
-void ClearPlayerDeltas()
-{
-	int i = 0;
-	for(i = 0; i < MAX_PLAYERS; ++i)
-	{
-		CvPlayer& player = GET_PLAYER(static_cast<PlayerTypes>(i));
-		FAutoArchive& archive = player.getSyncArchive();
-		archive.clearDelta();
-	}
-}
-}
-
 CvPlayer::CvPlayer() :
-	m_syncArchive()
-	, m_eID()
+	m_eID()
 	, m_ePersonalityType()
 	, m_iStartingX()
 	, m_iStartingY()
@@ -1187,9 +1128,6 @@ void CvPlayer::uninit()
 	m_aiPlots.clear();
 	m_bfEverConqueredBy.ClearAll();
 
-	FAutoArchive& archive = getSyncArchive();
-	archive.clearDelta();
-
 	m_iStartingX = INVALID_PLOT_COORD;
 	m_iStartingY = INVALID_PLOT_COORD;
 	m_iTotalPopulation = 0;
@@ -1661,7 +1599,6 @@ void CvPlayer::uninit()
 // Initializes data members that are serialized.
 void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 {
-	m_syncArchive.reset();
 	//--------------------------------
 	// Uninit class
 	uninit();
@@ -2308,10 +2245,6 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 /// This is called after the map and other game constructs have been setup and just before the game starts (also after reload!)
 void CvPlayer::gameStartInit()
 {
-	// Players are reused across games in the same process (e.g. regenerating the map), so drop the previous set first.
-	// Do it before the alive check: a player that was alive in an earlier game but is not now must not keep its old set.
-	m_syncArchive.destroySyncVars();
-
 	verifyAlive();
 	if (!isAlive())
 		return;
@@ -2321,11 +2254,6 @@ void CvPlayer::gameStartInit()
 
 	//force the first update to restore the non-serialized state
 	m_pDangerPlots->UpdateDanger();
-
-	if (GC.getGame().isNetworkMultiPlayer())
-	{
-		m_syncArchive.initSyncVars(*FNEW(CvSyncArchive<CvPlayer>::SyncVars(*this), c_eCiv5GameplayDLL, 0));
-	}
 }
 
 //////////////////////////////////////
@@ -49700,17 +49628,6 @@ bool CvPlayer::IsEverConqueredBy(PlayerTypes ePlayer)
 	return m_bfEverConqueredBy.GetBit(ePlayer);
 }
 
-//	------------------------------------------------------------------------------------------------
-const CvSyncArchive<CvPlayer>& CvPlayer::getSyncArchive() const
-{
-	return m_syncArchive;
-}
-
-CvSyncArchive<CvPlayer>& CvPlayer::getSyncArchive()
-{
-	return m_syncArchive;
-}
-
 //	-----------------------------------------------------------------------------------------------
 bool CvPlayer::isLocalPlayer() const
 {
@@ -49786,9 +49703,6 @@ void CvPlayer::reconnected()
 
 	if(isMultiplayer && !isLocalPlayer())
 	{
-		FAutoArchive& archive = getSyncArchive();
-		archive.clearDelta();
-
 		Localization::String connectString = Localization::Lookup("TXT_KEY_PLAYER_CONNECTING");
 		connectString << getNameKey();
 
@@ -49835,10 +49749,9 @@ bool CvPlayer::hasUnitsThatNeedAIUpdate() const
 	return false;
 }
 
-std::string CvPlayer::debugDump(const FAutoVariableBase& var) const
+std::string CvPlayer::debugDump(const std::string& varName) const
 {
 	std::ostringstream result;
-	std::string varName = var.name();
 	
 	// Player identity
 	result << "Player: ";
@@ -49921,11 +49834,6 @@ std::string CvPlayer::debugDump(const FAutoVariableBase& var) const
 	}
 	
 	return result.str();
-}
-
-std::string CvPlayer::stackTraceRemark(const FAutoVariableBase& /*var*/) const
-{
-	return EmptyString;
 }
 
 bool CvPlayer::hasTurnTimerExpired()
