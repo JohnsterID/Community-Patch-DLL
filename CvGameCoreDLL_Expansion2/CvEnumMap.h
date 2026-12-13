@@ -9,7 +9,7 @@
 // Automatic specialization selection is provided by CvEnumMap<> and
 // should provide no more overhead than normally necessary.
 
-#include "CvAssert.h"
+#include "Utils/CvAssert.h"
 #include "CvAlignedStorage.h"
 #include "CvEnumsUtil.h"
 

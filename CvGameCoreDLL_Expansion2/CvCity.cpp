@@ -47,8 +47,6 @@
 
 #include <algorithm>
 
-OBJECT_VALIDATE_DEFINITION(CvCity)
-
 int g_iCityToTrace = 0;
 
 //	--------------------------------------------------------------------------------
@@ -523,7 +521,6 @@ CvCity::CvCity() :
 	, m_iLocalFranchiseChance()
 	, m_bConnectedToOcean()
 {
-	OBJECT_ALLOCATED
 		FSerialization::citiesToCheck.push_back(this);
 
 	reset(0, NO_PLAYER, 0, 0, true);
@@ -568,7 +565,6 @@ CvCity::~CvCity()
 	delete m_pCityEspionage;
 	delete m_pCityCulture;
 
-	OBJECT_DESTROYED
 }
 
 

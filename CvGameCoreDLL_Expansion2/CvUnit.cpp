@@ -121,8 +121,6 @@ void ClearUnitDeltas()
 
 bool s_dispatchingNetMessage = false;
 
-OBJECT_VALIDATE_DEFINITION(CvUnit)
-
 //	--------------------------------------------------------------------------------
 // Public Functions...
 CvUnit::CvUnit() :
@@ -513,7 +511,6 @@ CvUnit::CvUnit() :
 	, m_eHomelandMove()
 	, m_iHomelandMoveSetTurn()
 {
-	OBJECT_ALLOCATED
 	FSerialization::unitsToCheck.push_back(this);
 	reset(0, NO_UNIT, NO_PLAYER, true);
 
@@ -545,7 +542,6 @@ CvUnit::~CvUnit()
 
 	uninit();
 
-	OBJECT_DESTROYED
 }
 
 

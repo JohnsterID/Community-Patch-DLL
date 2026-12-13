@@ -3,7 +3,7 @@
 #ifndef CVSPAN_H
 #define CVSPAN_H
 
-#include "CvAssert.h"
+#include "Utils/CvAssert.h"
 #include "CvMeta.h"
 
 #include <cstddef>

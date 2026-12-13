@@ -181,9 +181,9 @@ typedef wchar_t          wchar;
 #include <limits>
 #include "CvDLLUtilDefines.h"
 #include "CvEnums.h"
-#include "CvString.h"
+#include "Utils/CvAssert.h"
+#include "Utils/CvString.h"
 #include "CvStructs.h"
-#include "CvAssert.h"
 #include "Interface/MigrationWorkarounds.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
