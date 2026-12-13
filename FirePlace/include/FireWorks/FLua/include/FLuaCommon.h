@@ -12,6 +12,9 @@
 
 #ifndef FLuaCommon_h
 #define FLuaCommon_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FLua/include/FLuaCommon.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "lua.hpp"

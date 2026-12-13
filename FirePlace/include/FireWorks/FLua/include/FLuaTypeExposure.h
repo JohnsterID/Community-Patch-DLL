@@ -15,6 +15,9 @@
 
 #ifndef FLuaTypeExposure_h
 #define FLuaTypeExposure_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FLua/include/FLuaTypeExposure.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "FLuaCommon.h"

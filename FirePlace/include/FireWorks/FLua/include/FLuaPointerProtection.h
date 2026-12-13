@@ -21,6 +21,9 @@
 
 #ifndef FLuaPointerProtection_h
 #define FLuaPointerProtection_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FLua/include/FLuaPointerProtection.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "FLuaCommon.h"

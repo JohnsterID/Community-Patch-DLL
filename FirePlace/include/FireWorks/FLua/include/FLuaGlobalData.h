@@ -12,6 +12,9 @@
 
 #ifndef FLuaGlobalData_h
 #define FLuaGlobalData_h
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
+#error "FLua/include/FLuaGlobalData.h is legacy and no longer used by the gamecore."
+#endif
 #pragma once
 
 #include "FLuaCommon.h"
