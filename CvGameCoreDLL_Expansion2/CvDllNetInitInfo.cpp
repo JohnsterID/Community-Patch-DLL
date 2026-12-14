@@ -250,9 +250,13 @@ bool CvDllNetInitInfo::Write(FDataStream& kStream)
 //------------------------------------------------------------------------------
 bool CvDllNetInitInfo::Commit()
 {
-	// A build with another MAX_MAJOR_CIVS reads the slots and the game state differently, so this machine
-	// cannot play in this game: leave it before the settings are applied.
-	if (m_iMaxMajorCivs >= 0 && m_iMaxMajorCivs != MAX_MAJOR_CIVS)
+	// MAX_MAJOR_CIVS decides how the slots and the game state are read, so take it from the host before the settings are
+	// applied. If this version does not support the number, leave the game.
+	if (m_iMaxMajorCivs >= STANDARD_MAJOR_CIVS && m_iMaxMajorCivs <= MAX_MAJOR_CIVS_CAPACITY)
+	{
+		CvPreGame::setNumMajorCivs(m_iMaxMajorCivs);
+	}
+	else if (m_iMaxMajorCivs >= 0)
 	{
 		gDLL->netDisconnect();
 		ReportMajorCivCountMismatch(false, m_iMaxMajorCivs);
@@ -297,7 +301,7 @@ bool CvDllNetInitInfo::Commit()
 	CvPreGame::setMultiplayerOptions(m_abMPOptions);
 	CvPreGame::setMaxTurns(m_iMaxTurns);
 	CvPreGame::setMaxCityElimination(m_iMaxCityElimination);
-	CvPreGame::setNumMinorCivs(m_iNumMinorCivs);
+	CvPreGame::setNumMinorCivsOfHost(m_iNumMinorCivs);
 	CvPreGame::setGameMode(m_eMode);
 	CvPreGame::SetKnownPlayersTable(m_aiKnownPlayersTable);
 

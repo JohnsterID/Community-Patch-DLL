@@ -414,14 +414,14 @@ function DoCheckTeams()
     local teamTest = -1;
     
     -- Find the team of the first valid player.  We can't simply use the host's team because they could be an observer.
-    for i = 0, GameDefines.MAX_MAJOR_CIVS do
+    for i = 0, GameDefines.MAX_MAJOR_CIVS_CAPACITY - 1 do
 			if( PreGame.GetSlotStatus( i ) == SlotStatus.SS_COMPUTER or PreGame.GetSlotStatus( i ) == SlotStatus.SS_TAKEN ) then
 				teamTest = PreGame.GetTeam( i );
         break;
     	end
     end
     
-    for i = 0, GameDefines.MAX_MAJOR_CIVS do
+    for i = 0, GameDefines.MAX_MAJOR_CIVS_CAPACITY - 1 do
         if( PreGame.GetSlotStatus( i ) == SlotStatus.SS_COMPUTER or PreGame.GetSlotStatus( i ) == SlotStatus.SS_TAKEN ) then
         	if( PreGame.GetTeam( i ) ~= teamTest ) then
         	    m_bTeamsValid = true;
@@ -1256,7 +1256,7 @@ function CheckGameAutoStart()
 
 	-- Check to make sure we don't have too many players for this map.
 	local totalPlayers = 0;
-	for i = 0, GameDefines.MAX_MAJOR_CIVS do
+	for i = 0, GameDefines.MAX_MAJOR_CIVS_CAPACITY - 1 do
 		if( PreGame.GetSlotStatus( i ) == SlotStatus.SS_COMPUTER or PreGame.GetSlotStatus( i ) == SlotStatus.SS_TAKEN ) then
 			if( PreGame.GetSlotClaim( i ) == SlotClaim.SLOTCLAIM_ASSIGNED ) then
 				totalPlayers = totalPlayers + 1;
@@ -1653,7 +1653,7 @@ function UpdateOptions()
     -- When there's 8 or more players connected to us (9 player game), warn that it's an unsupported game.
     
     local totalPlayers = 0;
-    for i = 0, GameDefines.MAX_MAJOR_CIVS do
+    for i = 0, GameDefines.MAX_MAJOR_CIVS_CAPACITY - 1 do
         if( PreGame.GetSlotStatus( i ) == SlotStatus.SS_COMPUTER or PreGame.GetSlotStatus( i ) == SlotStatus.SS_TAKEN ) then
 			if( PreGame.GetSlotClaim( i ) == SlotClaim.SLOTCLAIM_ASSIGNED ) then
 				totalPlayers = totalPlayers + 1;
@@ -2037,7 +2037,7 @@ end
 -- create the slots
 ----------------------------------------------------------------
 function CreateSlots()
-	for i = 1, GameDefines.MAX_MAJOR_CIVS, 1 do
+	for i = 1, GameDefines.MAX_MAJOR_CIVS_CAPACITY, 1 do
 
 		local instance = {};
 		ContextPtr:BuildInstanceForControl( "PlayerSlot", instance, Controls.SlotStack );
@@ -2062,7 +2062,7 @@ end
 -- build the slots
 ----------------------------------------------------------------
 function BuildSlots()
-	for i = 1, GameDefines.MAX_MAJOR_CIVS, 1 do
+	for i = 1, GameDefines.MAX_MAJOR_CIVS_CAPACITY, 1 do
 
 		local instance = m_SlotInstances[i];
 		instance.Root:SetHide( true );

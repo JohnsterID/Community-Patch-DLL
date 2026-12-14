@@ -204,6 +204,8 @@ void                                       setGameSpeed(GameSpeedTypes g);
 void                                       setGameSpeed(const CvString& g);
 void                                       setGameStarted(bool started);
 void                                       onGameStarted();
+int                                        calcNumMajorCivs();
+void                                       setNumMajorCivs(int iNumMajorCivs);
 vector<MinorCivTypes> GetAvailableMinorCivTypes(vector<MinorCivTypes>& vCultured, vector<MinorCivTypes>& vMilitaristic, vector<MinorCivTypes>& vMaritime, vector<MinorCivTypes>& vMercantile, vector<MinorCivTypes>& vReligious);
 void                                       setGameTurn(int turn);
 bool										 SetGameOption(const char* szOptionName, int iValue);
@@ -242,6 +244,7 @@ void                                       setMultiplayerOptions(const std::vect
 void                                       setNetID(PlayerTypes p, int id);
 void                                       setNickname(PlayerTypes p, const CvString& n);                        // setupdata
 void                                       setNumMinorCivs(int n);
+void                                       setNumMinorCivsOfHost(int n);
 void										 setPersistSettings(bool bPersist);
 void                                       setPitBossTurnTime(int t);
 void                                       setPlayable(PlayerTypes p, bool playable);

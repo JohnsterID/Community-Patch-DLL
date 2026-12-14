@@ -749,7 +749,7 @@ void CvGame::InitPlayers()
 					}
 				}
 
-				// With more major slots than civilizations (MOD_GLOBAL_MAX_MAJOR_CIVS above the number of civilizations) every civilization
+				// With more major slots than civilizations (a mod can set MAX_MAJOR_CIVS above the number of civilizations) every civilization
 				// can be in use. This slot only observes, so take the civilization and leader of another major slot
 				for (int iJ = 0; iJ < MAX_MAJOR_CIVS && eAssignedCiv == NO_CIVILIZATION; iJ++)
 				{
@@ -11102,10 +11102,13 @@ void CvGame::Read(FDataStream& kStream)
 		int iSaveMajorCivsField = 0;
 		kStream >> iSaveMajorCivsField;
 		const int iSaveMaxMajorCivs = (iSaveMajorCivsField & ~0xFF) == SAVE_MAJOR_CIVS_TAG ? (iSaveMajorCivsField & 0xFF) : -1;
-		if (iSaveMaxMajorCivs != MAX_MAJOR_CIVS)
+		if (iSaveMaxMajorCivs >= STANDARD_MAJOR_CIVS && iSaveMaxMajorCivs <= MAX_MAJOR_CIVS_CAPACITY)
 		{
-			// Every array sized by MAX_MAJOR_CIVS may have another size in this save, so reading on would misread all
-			// later data, and the engine has no way to cancel a load once it has started: close the game instead.
+			CvPreGame::setNumMajorCivs(iSaveMaxMajorCivs);
+		}
+		else
+		{
+			// The arrays of this save do not fit this version, so reading on would misread all later data, and the engine has no way to cancel a load once it has started: close the game instead.
 			ReportMajorCivCountMismatch(true, iSaveMaxMajorCivs);
 			TerminateProcess(GetCurrentProcess(), 1);
 		}
