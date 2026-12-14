@@ -3,10 +3,13 @@
 #define INCLUDED_VP_GAMECORE
 
 #include "VpEngine.h"
+#include "VpScripting.h"
 
 struct IGamecore {
 	//! Must be called exactly once immediately after the gamecore dll has been loaded.
 	virtual void oneTimeInit(IEngine* engine) = 0;
+	//! The scripting API (VpScripting.h). Valid from oneTimeInit until the dll is unloaded.
+	virtual IScriptApi* getScriptApi() = 0;
 };
 
 #ifdef FXS_IS_DLL

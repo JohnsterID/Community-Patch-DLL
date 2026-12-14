@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpGamecore.h"
 #include "VpInterfaceGlobals.h"
+#include "Lua/!VpScriptingSupport.h"
 
 static IEngine* globalEnginePtr;
 
@@ -14,6 +15,7 @@ IGamecore* getGamecore() {
 			PRECONDITION(engine!=NULL,"IEngine* is NULL!");
 			globalEnginePtr = engine;
 		}
+		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 	} VpGamecore;
 	return &VpGamecore;
 }
