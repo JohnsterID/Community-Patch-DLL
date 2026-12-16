@@ -106,30 +106,28 @@ static int lTryGetUICommandStreamUsage(lua_State* L)
 	}
 
 	lua_pushboolean(L, true);
-	lua_createtable(L, 0, 2);
-	lua_pushinteger(L, uiUsed);
-	lua_setfield(L, -2, "used");
-	lua_pushinteger(L, uiCapacity);
-	lua_setfield(L, -2, "capacity");
+	ScriptCall::Record usage = L->pushCreateRecord(2);
+	usage.setField("used", ScriptValue::integer(uiUsed));
+	usage.setField("capacity", ScriptValue::integer(uiCapacity));
 
 	return 2;
 }
 
 //------------------------------------------------------------------------------
-static void RegisterExe(ScriptingApiCollection* coll)
+static void RegisterExe(IScriptApiCollector* coll)
 {
-	ScriptingApiCollection::Object& exe = coll->addGamecoreUtility("Exe");
-	exe.registerFunction("GetBuildName", lGetBuildName);
-	exe.registerFunction("CanScheduleResync", lCanScheduleResync);
-	exe.registerFunction("TryScheduleResync", lTryScheduleResync);
-	exe.registerFunction("CanDisableEngineYieldIconManager", lCanDisableEngineYieldIconManager);
-	exe.registerFunction("TryDisableEngineYieldIconManager", lTryDisableEngineYieldIconManager);
-	exe.registerFunction("CanEnableTunerInMultiplayer", lCanEnableTunerInMultiplayer);
-	exe.registerFunction("TryEnableTunerInMultiplayer", lTryEnableTunerInMultiplayer);
-	exe.registerFunction("CanGrowUICommandStream", lCanGrowUICommandStream);
-	exe.registerFunction("TryGrowUICommandStream", lTryGrowUICommandStream);
-	exe.registerFunction("CanGetUICommandStreamUsage", lCanGetUICommandStreamUsage);
-	exe.registerFunction("TryGetUICommandStreamUsage", lTryGetUICommandStreamUsage);
+	IScriptApiTable& exe = *coll->addGamecoreUtility("Exe");
+	exe.addFunction("GetBuildName", lGetBuildName);
+	exe.addFunction("CanScheduleResync", lCanScheduleResync);
+	exe.addFunction("TryScheduleResync", lTryScheduleResync);
+	exe.addFunction("CanDisableEngineYieldIconManager", lCanDisableEngineYieldIconManager);
+	exe.addFunction("TryDisableEngineYieldIconManager", lTryDisableEngineYieldIconManager);
+	exe.addFunction("CanEnableTunerInMultiplayer", lCanEnableTunerInMultiplayer);
+	exe.addFunction("TryEnableTunerInMultiplayer", lTryEnableTunerInMultiplayer);
+	exe.addFunction("CanGrowUICommandStream", lCanGrowUICommandStream);
+	exe.addFunction("TryGrowUICommandStream", lTryGrowUICommandStream);
+	exe.addFunction("CanGetUICommandStreamUsage", lCanGetUICommandStreamUsage);
+	exe.addFunction("TryGetUICommandStreamUsage", lTryGetUICommandStreamUsage);
 }
 
 REGISTER_SCRIPTING_LIBRARY(Exe, RegisterExe);

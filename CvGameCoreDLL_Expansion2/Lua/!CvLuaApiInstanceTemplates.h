@@ -6,88 +6,91 @@
 #include "!CvScriptingUID.h"
 #include "!VpScriptingSupport.h"
 
-namespace LuaUID {
-	
-	static void constructPush(lua_State* L, const ScriptingUID& uid, uid_ttag_t type_tag) {
-		ScriptingUID* uduid = (ScriptingUID*)luaVp_pushCreateUIDObject(L,sizeof(ScriptingUID),uid.index(),type_tag);
-		*uduid = uid;
+// The UID layout promised by the scripting interface (ScriptUID)
+VP_STATIC_ASSERT(UIDSystem::INDEX_BITS == ScriptUID::IndexBits, uid_index_bits);
+VP_STATIC_ASSERT(UIDSystem::TYPEID_OFFSET == ScriptUID::TagShift && UIDSystem::TYPEID_BITS == ScriptUID::TagBits, uid_tag_bits);
+VP_STATIC_ASSERT(UIDSystem::SERIAL_OFFSET == ScriptUID::SerialShift, uid_serial_offset);
+
+// Bindings of gamecore classes to script object types. They work on the ScriptCall directly, not through the Lua API
+// mirror. idx is a Lua-style stack index into the arguments: 1-based, negative from the last one.
+
+namespace ScriptObjects {
+
+	//! The argument at stack index idx (see above); nil outside the arguments.
+	inline const ScriptValue& stackValue(const ScriptCall* call, int idx) {
+		return call->arg(idx < 0 ? call->argCount() + idx : idx - 1);
 	}
-	static bool isValidUD(void* ud) { return ud && ((ScriptingUID*)ud)->validObject(); }
-	
-	static void* fromStack(lua_State* L, int idx, uid_ttag_t tag, const char** errmsg) {
-		const char* ret = NULL; if(!errmsg) errmsg = &ret;
-		
-		if(lua_type(L,idx) != LUA_TUSERDATA ) { *errmsg = "Invalid type!(lua)"; return NULL; } 
-		
-		// Reject foreign userdata before reinterpreting it (Lua 5.1 returns the userdata size here)
-		if(lua_objlen(L,idx) != sizeof(ScriptingUID) ) { *errmsg = "Invalid userdata!"; return NULL; } 
-		
-		ScriptingUID* ud = (ScriptingUID*)lua_touserdata(L,idx);
-		
-		if( void* ret = ud->validObject(tag) ) { return ret; }
-		
-		if( ud->isInvalidRecord() ) { *errmsg = "Invalid userdata!"; return NULL; }
-		
-		if( ud->isObjectDeleted() ) { *errmsg = "Object deleted!"; return NULL; }
-		
-		if( !ud->matchesExternalTag(tag) ) { *errmsg = "Wrong object type!(dll)"; return NULL; }
-		
-		if( ud->hasWrongTypeTag() ) { *errmsg = "Corrupted userdata!"; return NULL; }
-		
+
+	//! The gamecore object of type tag behind value; NULL with a message in *errmsg if there is none.
+	inline void* fromValue(const ScriptValue& value, uid_ttag_t tag, const char** errmsg) {
+		const char* ignored = NULL; if(!errmsg) errmsg = &ignored;
+
+		if( value.type != ScriptType::UID ) { *errmsg = "Invalid type!(lua)"; return NULL; }
+
+		const ScriptingUID uid = ScriptingUID::fromRaw(value.uid);
+
+		if( void* obj = uid.validObject(tag) ) { return obj; }
+
+		if( uid.isInvalidRecord() ) { *errmsg = "Invalid userdata!"; return NULL; }
+
+		if( uid.isObjectDeleted() ) { *errmsg = "Object deleted!"; return NULL; }
+
+		if( !uid.matchesExternalTag(tag) ) { *errmsg = "Wrong object type!(dll)"; return NULL; }
+
+		if( uid.hasWrongTypeTag() ) { *errmsg = "Corrupted userdata!"; return NULL; }
+
 		return NULL;
 	}
-};
+}
 
 template<class Impl, class T>
 class CvLuaDynamicInstance {
 public:
 	//! Entry point for REGISTER_SCRIPTING_LIBRARY: adds T as a gamecore type and hands its object to
-	//! Impl::Register(ScriptingApiCollection::Object&), which registers the instance (and legacy static) functions.
-	static void RegisterType(ScriptingApiCollection* coll) {
-		Impl::Register(coll->addGamecoreType(T::getTypeName(), T::getTypeTag()));
+	//! Impl::Register(IScriptApiTable&), which registers the instance (and legacy static) functions.
+	static void RegisterType(IScriptApiCollector* coll) {
+		Impl::Register(*coll->addGamecoreType(T::getTypeName(), T::getTypeTag()));
 	}
-	
-	static void Push(lua_State* L, T* p) {
+
+	//! p as an object value (nil for NULL).
+	static ScriptValue Value(T* p) {
 		const UIDSystem::UID uid(p);
-		const uid_index_t index = uid.index();
-		if( !index ) { lua_pushnil(L); return; }
-		if( void* ud = luaVp_tryPushUIDObject(L,index) )
-		{
-			if( lua_objlen(L,-1) == sizeof(ScriptingUID) && LuaUID::isValidUD(ud) ) { return; }
-			lua_pop(L,1);
-		}
-		LuaUID::constructPush(L,uid,T::getTypeTag());
+		if( !uid.index() ) return ScriptValue::nil();
+		return ScriptValue::fromUID(uid.raw());
 	}
-	
-	static T* TryGetInstance(lua_State* L, int idx, const char** errmsg=NULL) {
-		return (T*)LuaUID::fromStack(L,idx,T::getTypeTag(),errmsg) ;
+
+	//! Pushes p as an object (nil for NULL).
+	static void Push(ScriptCall* call, T* p) { call->pushValue(Value(p)); }
+
+	static T* TryGetInstance(ScriptCall* call, int idx, const char** errmsg=NULL) {
+		return (T*)ScriptObjects::fromValue(ScriptObjects::stackValue(call, idx), T::getTypeTag(), errmsg);
 	}
-	
-	static T* GetInstance(lua_State* L, int idx=1,bool raise_error=true) {
+
+	static T* GetInstance(ScriptCall* call, int idx=1, bool raise_error=true) {
 		const char* errmsg = "Something went wrong in a completely unimaginable way. Sorry.";
-		T* ptr = Impl::TryGetInstance(L,idx,&errmsg);
+		T* ptr = Impl::TryGetInstance(call,idx,&errmsg);
 		if(!ptr) {
-			ptr = Impl::HandleMissingInstance(L,idx);
-			if( raise_error && !ptr ) { luaL_error(L,errmsg); }
+			ptr = Impl::HandleMissingInstance(call,idx);
+			if( raise_error && !ptr ) { ScriptingSupport::throwError("%s", errmsg); }
 		}
 		return ptr;
 	}
-	
-	//! Customization point: called when the argument at idx is not a valid instance of T.
+
+	//! Customization point: called when the value at idx is not a valid instance of T.
 	//! Return an instance to accept the argument anyway (e.g. future auto-conversion), or NULL to fail.
-	static T* HandleMissingInstance(lua_State* L,int idx) { return NULL; }
+	static T* HandleMissingInstance(ScriptCall*, int) { return NULL; }
 };
 
 template<class Impl,class T>
 class CvLuaStaticInstance {
 public:
 	//! Entry point for REGISTER_SCRIPTING_LIBRARY: adds T as a gamecore utility (a plain function table,
-	//! called with '.') and hands its object to Impl::Register(ScriptingApiCollection::Object&).
-	static void RegisterType(ScriptingApiCollection* coll) {
-		Impl::Register(coll->addGamecoreUtility(T::getTypeName()));
+	//! called with '.') and hands its object to Impl::Register(IScriptApiTable&).
+	static void RegisterType(IScriptApiCollector* coll) {
+		Impl::Register(*coll->addGamecoreUtility(T::getTypeName()));
 	}
-	
-	static T* GetInstance(lua_State* L=NULL,int=0,bool=true) { return Impl::GetStaticInstance(); }
+
+	static T* GetInstance(ScriptCall* =NULL,int=0,bool=true) { return Impl::GetStaticInstance(); }
 };
 
 #endif

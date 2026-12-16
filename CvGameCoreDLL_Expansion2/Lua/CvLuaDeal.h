@@ -16,7 +16,7 @@
 class CvLuaDeal : public CvLuaDynamicInstance<CvLuaDeal, CvDeal>
 {
 public:
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 protected:
 	static int lResetIterator(lua_State* L);
 	static int lGetNextItem(lua_State* L);

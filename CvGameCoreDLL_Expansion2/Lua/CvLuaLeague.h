@@ -18,7 +18,7 @@ class CvLuaLeague : public CvLuaDynamicInstance<CvLuaLeague, CvLeague>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 
@@ -93,10 +93,6 @@ protected:
 	static int lGetLeagueSplashThisEraDetails(lua_State* L);
 	static int lGetLeagueSplashNextEraDetails(lua_State* L);
 	static int lGetGreatPersonRateModifierDetails(lua_State* L);
-
-	// Helper functions
-	static int lResolutionTableHelper(lua_State* L, const int iTop, CvResolution &resolution);
-	static int lProposalTableHelper(lua_State* L, const int iTop, CvProposal &proposal);
 };
 
 #endif //CVLUALEAGUE_H

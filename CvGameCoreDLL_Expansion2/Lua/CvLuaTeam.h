@@ -22,7 +22,7 @@ class CvLuaTeam : public CvLuaDynamicInstance<CvLuaTeam, CvTeam>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 protected:
 	static int lGetByID(lua_State* L);
 

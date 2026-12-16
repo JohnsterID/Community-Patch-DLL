@@ -15,7 +15,7 @@
 class CvLuaCity : public CvLuaDynamicInstance<CvLuaCity, CvCity>
 {
 public:
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 
@@ -767,7 +767,8 @@ protected:
 	static int lGetYieldFromDevelopment(lua_State* L);
 	static int lSetYieldFromDevelopment(lua_State* L);
 
-	LUAAPIEXTN(GetCompetitiveSpawnUnitType, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, tUnitCombatIDs);
+	// GetCompetitiveSpawnUnitType: adapter in GamecorePostProcess.lua
+	LUAAPIEXTN(GetCompetitiveSpawnUnitTypeForCombats, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, ...iUnitCombatIDs);
 };
 
 #endif //CVLUACITY_H

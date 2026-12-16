@@ -17,10 +17,10 @@
 #include "CvLuaTeamTech.h"
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 //------------------------------------------------------------------------------
-void CvLuaTeamTech::Register(ScriptingApiCollection::Object& kType)
+void CvLuaTeamTech::Register(IScriptApiTable& kType)
 {
 	
 	Method(SetHasTech);

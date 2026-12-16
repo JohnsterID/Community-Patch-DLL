@@ -103,6 +103,9 @@ namespace UIDSystem {
 		bool matchesExternalTag(ttag_t tag) const { const UID_RECORD* rec = record(); return rec && (rec->typeTag()==tag); }
 		
 		index_t index() const { return uid&INDEX_BITMASK; }
+		uid_t raw() const { return uid; }
+		//! The UID with this raw value (as handed to a script host)
+		static UID fromRaw(uid_t raw) { UID ret(NULL); ret.uid = raw; return ret; }
 		
 		UID(const UIDObjectBase* obj) : uid((!obj || !obj->uid_record_ptr || isShutdown()) ? 0 : obj->uid_record_ptr->raw()) {}
 		UID& operator=(const UIDObjectBase* obj) { uid = (!obj || !obj->uid_record_ptr || isShutdown()) ? 0 : obj->uid_record_ptr->raw(); return *this; }

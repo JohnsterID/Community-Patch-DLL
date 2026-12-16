@@ -26,7 +26,7 @@ public:
 	static CvGame* GetStaticInstance();
 
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 
@@ -236,8 +236,8 @@ protected:
 	static int lCalculateSyncChecksum(lua_State* L);
 	static int lCalculateOptionsChecksum(lua_State* L);
 
-	static int lGetReplayMessage(lua_State* L);
-	static int lGetReplayMessages(lua_State* L);
+	static int lGetReplayMessageRows(lua_State* L);
+	static int lGetReplayMessagesRows(lua_State* L);
 	static int lGetNumReplayMessages(lua_State* L);
 	static int lGetReplayInfo(lua_State* L);
 
@@ -287,7 +287,7 @@ protected:
 	static int lIsCombatWarned(lua_State* L);
 	static int lSetCombatWarned(lua_State* L);
 
-	static int lGetAdvisorCounsel(lua_State* L);
+	static int lGetAdvisorCounselRows(lua_State* L);
 	static int lSetAdvisorRecommenderCity(lua_State* L);
 
 	static int lIsUnitRecommended(lua_State* L);

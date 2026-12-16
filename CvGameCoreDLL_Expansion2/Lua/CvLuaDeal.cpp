@@ -16,12 +16,12 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 TradedItemList::iterator CvLuaDeal::m_iterator;
 
 //------------------------------------------------------------------------------
-void CvLuaDeal::Register(ScriptingApiCollection::Object& kType)
+void CvLuaDeal::Register(IScriptApiTable& kType)
 {
 	
 	Method(ClearItems);
