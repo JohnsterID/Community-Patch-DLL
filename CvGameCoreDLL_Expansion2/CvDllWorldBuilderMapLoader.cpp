@@ -11,6 +11,9 @@
 
 #include "CvMapGenerator.h"
 #include "CvWorldBuilderMapLoader.h"
+#define I_NEED_LEGACY_ACCESS
+#include "lua.hpp"
+#include "Interface/Legacy/LegacyScripting.h"
 
 
 CvDllWorldBuilderMapLoader::CvDllWorldBuilderMapLoader()
@@ -86,7 +89,10 @@ bool CvDllWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* sz
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::LoadModData(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::LoadModData(L);
+	// The exe's state, for the duration of the call
+	LegacyLuaState kLua(L, false);
+	CvWorldBuilderMapLoader::LoadModData(kLua);
+	return 0;
 }
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::ValidateTerrain()
@@ -124,29 +130,94 @@ unsigned int CvDllWorldBuilderMapLoader::PreviewPlayableCivCount(const wchar_t* 
 	return CvWorldBuilderMapLoader::PreviewPlayableCivCount(wszFilename);
 }
 //------------------------------------------------------------------------------
+// The exe's Lua callers get the preview as tables (the shapes the setup screens expect)
 int CvDllWorldBuilderMapLoader::GetMapPreview(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::GetMapPreview(L);
+	const char* szUTF8MapFile = luaL_checkstring(L, 1);
+
+	CvWorldBuilderMapPreview kPreview;
+	if(!CvWorldBuilderMapLoader::GetMapPreview(szUTF8MapFile, kPreview))
+	{
+		lua_pushnil(L);
+		return 1;
+	}
+
+	lua_createtable(L, 0, 8);
+
+	lua_pushinteger(L, kPreview.eMapSize);
+	lua_setfield(L, -2, "MapSize");
+	lua_pushstring(L, kPreview.szName);
+	lua_setfield(L, -2, "Name");
+	lua_pushstring(L, kPreview.szDescription);
+	lua_setfield(L, -2, "Description");
+	lua_pushinteger(L, kPreview.iPlayerCount);
+	lua_setfield(L, -2, "PlayerCount");
+	lua_pushinteger(L, kPreview.iCityStateCount);
+	lua_setfield(L, -2, "CityStateCount");
+	lua_pushinteger(L, kPreview.iMaxTurns);
+	lua_setfield(L, -2, "MaxTurns");
+	lua_pushstring(L, kPreview.szStartEra);
+	lua_setfield(L, -2, "StartEra");
+	lua_pushinteger(L, kPreview.eDefaultSpeed);
+	lua_setfield(L, -2, "DefaultSpeed");
+
+	const int iVictoryTypes = (int)kPreview.aszVictoryTypes.size();
+	lua_createtable(L, iVictoryTypes, 0);
+	for(int i = 0; i < iVictoryTypes; ++i)
+	{
+		lua_pushstring(L, kPreview.aszVictoryTypes[i]);
+		lua_rawseti(L, -2, i + 1);
+	}
+	lua_setfield(L, -2, "VictoryTypes");
+
+	return 1;
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::GetMapPlayers(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::GetMapPlayers(L);
+	const char* szUTF8MapFile = luaL_checkstring(L, 1);
+
+	std::vector<CvWorldBuilderMapPlayer> aPlayers;
+	if(!CvWorldBuilderMapLoader::GetMapPlayers(szUTF8MapFile, aPlayers))
+	{
+		lua_pushnil(L);
+		return 1;
+	}
+
+	lua_createtable(L, (int)aPlayers.size(), 0);
+	for(size_t i = 0; i < aPlayers.size(); ++i)
+	{
+		lua_createtable(L, 0, 3);
+		lua_pushinteger(L, aPlayers[i].eCivType);
+		lua_setfield(L, -2, "CivType");
+		lua_pushboolean(L, aPlayers[i].bPlayable);
+		lua_setfield(L, -2, "Playable");
+		lua_pushinteger(L, aPlayers[i].eDefaultHandicap);
+		lua_setfield(L, -2, "DefaultHandicap");
+		lua_rawseti(L, -2, (int)i + 1);
+	}
+	return 1;
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::AddRandomItems(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::AddRandomItems(L);
+	LegacyLuaState kLua(L, false);
+	CvWorldBuilderMapLoader::AddRandomItems(kLua);
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::ScatterResources(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::ScatterResources(L);
+	LegacyLuaState kLua(L, false);
+	CvWorldBuilderMapLoader::ScatterResources(kLua);
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::ScatterGoodies(lua_State* L)
 {
-	return CvWorldBuilderMapLoader::ScatterGoodies(L);
+	LegacyLuaState kLua(L, false);
+	CvWorldBuilderMapLoader::ScatterGoodies(kLua);
+	return 0;
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllWorldBuilderMapLoader::GetMapPlayerSlot(uint uiPlayer)
