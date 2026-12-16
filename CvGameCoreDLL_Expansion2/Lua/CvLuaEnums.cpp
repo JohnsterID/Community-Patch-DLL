@@ -22,13 +22,13 @@
 #include "../CvMinorCivAI.h"
 
 // Helpers for the flat list below: EnumStart selects the table that the following RegisterEnum calls write to.
-#define EnumStart(name) { ScriptingApiCollection::Object* pEnum = &coll->addGamecoreUtility(name)
+#define EnumStart(name) { IScriptApiTable* pEnum = coll->addGamecoreUtility(name)
 #define EnumEnd() }((void)0)
-#define RegisterEnum(e) pEnum->namedValue(#e, (int)(e))
+#define RegisterEnum(e) pEnum->addInteger(#e, (int)(e))
 
 namespace CvLuaEnums {
 
-static void RegisterDynamicEnums(ScriptingApiCollection::Object& kEnum, const char* szTableName, const char* szIdField, const char* szNameField, const char* szCountName)
+static void RegisterDynamicEnums(IScriptApiTable& kEnum, const char* szTableName, const char* szIdField, const char* szNameField, const char* szCountName)
 {
 	Database::Connection& db = *GC.GetGameDatabase();
 	Database::Results kResults;
@@ -42,17 +42,17 @@ static void RegisterDynamicEnums(ScriptingApiCollection::Object& kEnum, const ch
 		{
 			const int value = kResults.GetInt(0);
 			const char* name = kResults.GetText(1);
-			kEnum.namedValue(name, value);
+			kEnum.addInteger(name, value);
 		}
 	}
 
 	if(szCountName != NULL)
 	{
-		kEnum.namedValue(szCountName, db.Count(szTableName, false));
+		kEnum.addInteger(szCountName, db.Count(szTableName, false));
 	}
 }
 
-static void RegisterEnums(ScriptingApiCollection* coll)
+static void RegisterEnums(IScriptApiCollector* coll)
 {
 	// Things from CvDefines.h
 	// Interface Dirty Bits
@@ -398,7 +398,7 @@ static void RegisterEnums(ScriptingApiCollection* coll)
 		{
 			CvNotificationEntry* pkEntry = pkNotifications->GetEntry(i);		
 			if (pkEntry)
-				pEnum->namedValue(pkEntry->GetType(), (int)FStringHash(pkEntry->GetType()));
+				pEnum->addInteger(pkEntry->GetType(), (int)FStringHash(pkEntry->GetType()));
 		}
 	}
 	EnumEnd();
@@ -1108,11 +1108,11 @@ static void RegisterEnums(ScriptingApiCollection* coll)
 
 	// Game States
 	EnumStart("GameStates");
-	pEnum->namedValue("MainMenu", 0);
-	pEnum->namedValue("MainGameView", 1);
-	pEnum->namedValue("GameLoad", 2);
-	pEnum->namedValue("LeaderHead", 3);
-	pEnum->namedValue("NUM_GAME_STATES", 4);
+	pEnum->addInteger("MainMenu", 0);
+	pEnum->addInteger("MainGameView", 1);
+	pEnum->addInteger("GameLoad", 2);
+	pEnum->addInteger("LeaderHead", 3);
+	pEnum->addInteger("NUM_GAME_STATES", 4);
 	EnumEnd();
 
 	// Gameplay Game States (not to be confused with the engine game states above)

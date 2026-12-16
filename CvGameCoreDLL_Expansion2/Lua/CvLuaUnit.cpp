@@ -21,10 +21,10 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 //------------------------------------------------------------------------------
-void CvLuaUnit::Register(ScriptingApiCollection::Object& kType)
+void CvLuaUnit::Register(IScriptApiTable& kType)
 {
 	
 	Method(IsNone);
@@ -760,12 +760,13 @@ int CvLuaUnit::lGetPathEndTurnPlot(lua_State* L)
 //bool generatePath(CvPlot* pToPlot, int iMaxTurns);
 int CvLuaUnit::lGeneratePath(lua_State* L)
 {
+	enum { col_X, col_Y, col_RemainingMovement, col_Turn, col_UITurn, col_Flags, col_Invisible, col_AdjInvisible, col_count };
+	static const char* const col_names[col_count] = { "X", "Y", "RemainingMovement", "Turn", "UITurn", "Flags", "Invisible", "AdjInvisible" };
 	CvUnit* pkUnit = GetInstance(L);
 	CvPlot* pkPlot = CvLuaPlot::GetInstance(L, 2);
 	const int iMaxTurns = lua_tointeger(L, 3);
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	//no caching!
 	SPathFinderUserData data(pkUnit, CvUnit::MOVEFLAG_IGNORE_STACKING_SELF, iMaxTurns);
@@ -775,25 +776,15 @@ int CvLuaUnit::lGeneratePath(lua_State* L)
 	{
 		const SPathNode& kNode = newPath.vPlots[i];
 
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-		lua_pushinteger(L, kNode.x);
-		lua_setfield(L, t, "X");
-		lua_pushinteger(L, kNode.y);
-		lua_setfield(L, t, "Y");
-		lua_pushinteger(L, kNode.moves);
-		lua_setfield(L, t, "RemainingMovement");
-		lua_pushinteger(L, kNode.turns);
-		lua_setfield(L, t, "Turn");
-		lua_pushinteger(L, PathHelpers::GetUITurnNumber(pkUnit, kNode));
-		lua_setfield(L, t, "UITurn");
-		lua_pushinteger(L, 0);
-		lua_setfield(L, t, "Flags");
-		lua_pushboolean(L, !newPath.get(i)->isVisible(pkUnit->getTeam()) ); //don't have that info, make it up
-		lua_setfield(L, t, "Invisible");
-		lua_pushboolean(L, newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam()) ); //don't have that info, make it up
-		lua_setfield(L, t, "AdjInvisible");
-		lua_rawseti(L, -2, iCount++);
+		arr.beginNextRow();
+		arr.set<col_X>(kNode.x);
+		arr.set<col_Y>(kNode.y);
+		arr.set<col_RemainingMovement>(kNode.moves);
+		arr.set<col_Turn>(kNode.turns);
+		arr.set<col_UITurn>(PathHelpers::GetUITurnNumber(pkUnit, kNode));
+		arr.set<col_Flags>(0);
+		arr.set<col_Invisible>(!newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
+		arr.set<col_AdjInvisible>(newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
 	}
 
 	return 1;
@@ -801,10 +792,11 @@ int CvLuaUnit::lGeneratePath(lua_State* L)
 //------------------------------------------------------------------------------
 int CvLuaUnit::lGetActivePath(lua_State* L)
 {
+	enum { col_X, col_Y, col_RemainingMovement, col_Turn, col_Flags, col_Invisible, col_AdjInvisible, col_count };
+	static const char* const col_names[col_count] = { "X", "Y", "RemainingMovement", "Turn", "Flags", "Invisible", "AdjInvisible" };
 	CvUnit* pkUnit = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	CvPlot* pDestPlot = pkUnit->LastMissionPlot();
 	if (!pDestPlot)
@@ -818,23 +810,14 @@ int CvLuaUnit::lGetActivePath(lua_State* L)
 	{
 		const SPathNode& kNode = newPath.vPlots[i];
 
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-		lua_pushinteger(L, kNode.x);
-		lua_setfield(L, t, "X");
-		lua_pushinteger(L, kNode.y);
-		lua_setfield(L, t, "Y");
-		lua_pushinteger(L, kNode.moves);
-		lua_setfield(L, t, "RemainingMovement");
-		lua_pushinteger(L, kNode.turns);
-		lua_setfield(L, t, "Turn");
-		lua_pushinteger(L, 0);
-		lua_setfield(L, t, "Flags");
-		lua_pushboolean(L, !newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
-		lua_setfield(L, t, "Invisible");
-		lua_pushboolean(L, newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
-		lua_setfield(L, t, "AdjInvisible");
-		lua_rawseti(L, -2, iCount++);
+		arr.beginNextRow();
+		arr.set<col_X>(kNode.x);
+		arr.set<col_Y>(kNode.y);
+		arr.set<col_RemainingMovement>(kNode.moves);
+		arr.set<col_Turn>(kNode.turns);
+		arr.set<col_Flags>(0);
+		arr.set<col_Invisible>(!newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
+		arr.set<col_AdjInvisible>(newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
 	}
 
 	return 1;
@@ -843,10 +826,11 @@ int CvLuaUnit::lGetActivePath(lua_State* L)
 //-----Returns the proper path for queued move orders
 int CvLuaUnit::lGetWaypointPath(lua_State* L)
 {
+	enum { col_X, col_Y, col_RemainingMovement, col_Turn, col_Flags, col_Invisible, col_AdjInvisible, col_count };
+	static const char* const col_names[col_count] = { "X", "Y", "RemainingMovement", "Turn", "Flags", "Invisible", "AdjInvisible" };
 	CvUnit* pkUnit = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	int fromX = pkUnit->getX();
 	int fromY = pkUnit->getY();
@@ -867,23 +851,14 @@ int CvLuaUnit::lGetWaypointPath(lua_State* L)
 		{
 			const SPathNode& kNode = newPath.vPlots[i];
 
-			lua_createtable(L, 0, 0);
-			const int t = lua_gettop(L);
-			lua_pushinteger(L, kNode.x);
-			lua_setfield(L, t, "X");
-			lua_pushinteger(L, kNode.y);
-			lua_setfield(L, t, "Y");
-			lua_pushinteger(L, kNode.moves);
-			lua_setfield(L, t, "RemainingMovement");
-			lua_pushinteger(L, kNode.turns);
-			lua_setfield(L, t, "Turn");
-			lua_pushinteger(L, 0);
-			lua_setfield(L, t, "Flags");
-			lua_pushboolean(L, !newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
-			lua_setfield(L, t, "Invisible");
-			lua_pushboolean(L, newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
-			lua_setfield(L, t, "AdjInvisible"); 
-			lua_rawseti(L, -2, iCount++);
+			arr.beginNextRow();
+			arr.set<col_X>(kNode.x);
+			arr.set<col_Y>(kNode.y);
+			arr.set<col_RemainingMovement>(kNode.moves);
+			arr.set<col_Turn>(kNode.turns);
+			arr.set<col_Flags>(0);
+			arr.set<col_Invisible>(!newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
+			arr.set<col_AdjInvisible>(newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
 		}
 		
 		fromX = toX;
@@ -894,14 +869,15 @@ int CvLuaUnit::lGetWaypointPath(lua_State* L)
 //-----Returns the proper path for queued move orders
 int CvLuaUnit::lGeneratePathToNextWaypoint(lua_State* L)
 {
+	enum { col_X, col_Y, col_RemainingMovement, col_Turn, col_Flags, col_Invisible, col_AdjInvisible, col_count };
+	static const char* const col_names[col_count] = { "X", "Y", "RemainingMovement", "Turn", "Flags", "Invisible", "AdjInvisible" };
 	CvUnit* pkUnit = GetInstance(L);
 	CvPlot* pkPlot = pkUnit->LastMissionPlot();
 	CvPlot* pDestPlot = CvLuaPlot::GetInstance(L, 2);
 	if (!pDestPlot)
 		return 0;
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	//no caching!
 	SPathFinderUserData data(pkUnit, 0, INT_MAX);
@@ -911,23 +887,14 @@ int CvLuaUnit::lGeneratePathToNextWaypoint(lua_State* L)
 	{
 		const SPathNode& kNode = newPath.vPlots[i];
 
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-		lua_pushinteger(L, kNode.x);
-		lua_setfield(L, t, "X");
-		lua_pushinteger(L, kNode.y);
-		lua_setfield(L, t, "Y");
-		lua_pushinteger(L, kNode.moves);
-		lua_setfield(L, t, "RemainingMovement");
-		lua_pushinteger(L, kNode.turns);
-		lua_setfield(L, t, "Turn");
-		lua_pushinteger(L, 0);
-		lua_setfield(L, t, "Flags");
-		lua_pushboolean(L, !newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
-		lua_setfield(L, t, "Invisible");
-		lua_pushboolean(L, newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
-		lua_setfield(L, t, "AdjInvisible");
-		lua_rawseti(L, -2, iCount++);
+		arr.beginNextRow();
+		arr.set<col_X>(kNode.x);
+		arr.set<col_Y>(kNode.y);
+		arr.set<col_RemainingMovement>(kNode.moves);
+		arr.set<col_Turn>(kNode.turns);
+		arr.set<col_Flags>(0);
+		arr.set<col_Invisible>(!newPath.get(i)->isVisible(pkUnit->getTeam())); //don't have that info, make it up
+		arr.set<col_AdjInvisible>(newPath.get(i)->isAdjacentNonvisible(pkUnit->getTeam())); //don't have that info, make it up
 	}
 
 	return 1;
@@ -937,13 +904,14 @@ int CvLuaUnit::lGeneratePathToNextWaypoint(lua_State* L)
 // GetPotentialRangeAttackTargetPlots(plot)
 int CvLuaUnit::lGetPotentialRangeAttackTargetPlots(lua_State* L)
 {
+	enum { col_X, col_Y, col_count };
+	static const char* const col_names[col_count] = { "X", "Y" };
 	CvUnit* pUnit = GetInstance(L);
 	CvPlot* pOrigin = CvLuaPlot::GetInstance(L, 2);
 	if (!pOrigin)
 		return 0;
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	// Aircraft and special promotions make us ignore LOS
 	bool bIgnoreLOS = pUnit->IsRangeAttackIgnoreLOS() || pUnit->getDomainType() == DOMAIN_AIR;
@@ -976,13 +944,9 @@ int CvLuaUnit::lGetPotentialRangeAttackTargetPlots(lua_State* L)
 					continue;
 			}
 
-			lua_createtable(L, 0, 0);
-			const int t = lua_gettop(L);
-			lua_pushinteger(L, pCandidate->getX());
-			lua_setfield(L, t, "X");
-			lua_pushinteger(L, pCandidate->getY());
-			lua_setfield(L, t, "Y");
-			lua_rawseti(L, -2, iCount++);
+			arr.beginNextRow();
+			arr.set<col_X>(pCandidate->getX());
+			arr.set<col_Y>(pCandidate->getY());
 		}
 	}
 
@@ -993,13 +957,14 @@ int CvLuaUnit::lGetPotentialRangeAttackTargetPlots(lua_State* L)
 // GetPotentialRangeAttackOriginPlots(plot)
 int CvLuaUnit::lGetPotentialRangeAttackOriginPlots(lua_State* L)
 {
+	enum { col_X, col_Y, col_count };
+	static const char* const col_names[col_count] = { "X", "Y" };
 	CvUnit* pUnit = GetInstance(L);
 	CvPlot* pTarget = CvLuaPlot::GetInstance(L, 2);
 	if (!pTarget)
 		return 0;
 
-	lua_createtable(L, 0, 0);
-	int iCount = 1;
+	ScriptCall::Table<col_count> arr = L->pushCreateTable(col_names);
 
 	// Aircraft and special promotions make us ignore LOS
 	bool bIgnoreLOS = pUnit->IsRangeAttackIgnoreLOS() || pUnit->getDomainType() == DOMAIN_AIR;
@@ -1035,13 +1000,9 @@ int CvLuaUnit::lGetPotentialRangeAttackOriginPlots(lua_State* L)
 					continue;
 			}
 
-			lua_createtable(L, 0, 0);
-			const int t = lua_gettop(L);
-			lua_pushinteger(L, pCandidate->getX());
-			lua_setfield(L, t, "X");
-			lua_pushinteger(L, pCandidate->getY());
-			lua_setfield(L, t, "Y");
-			lua_rawseti(L, -2, iCount++);
+			arr.beginNextRow();
+			arr.set<col_X>(pCandidate->getX());
+			arr.set<col_Y>(pCandidate->getY());
 		}
 	}
 
@@ -2425,7 +2386,7 @@ int CvLuaUnit::lSetUnitAIType(lua_State* L)
 	CvUnit* pkUnit = GetInstance(L);
 	const UnitAITypes eUnitAI = (UnitAITypes)lua_tointeger(L, 2);
 	pkUnit->AI_setUnitAIType(eUnitAI);
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int /*DomainTypes*/ getDomainType();

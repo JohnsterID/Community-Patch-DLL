@@ -3,31 +3,16 @@
 #define VP_SCRIPTING_SUPPORT
 
 #include "!CvScriptingUID.h"
+#include "VpScripting.h"
 
 namespace ScriptingSupport {
-	struct ScriptingApiCollection {
-		typedef int(*functionType)(lua_State*);
-		struct Object {
-			virtual void registerFunction( const char* name, functionType func ) = 0;
-			virtual void registerFunctionWithAux( const char* name, functionType func, functionType aux ) = 0;
-			virtual void namedValue( const char* name, const char* val ) = 0;
-			virtual void namedValue( const char* name, int val ) = 0;
-			virtual void namedValue( const char* name, bool val ) = 0;
-		};
-		struct Array {
-			virtual void setVal( size_t row, const char* col, const char* val ) = 0;
-			virtual void setVal( size_t row, const char* col, int val ) = 0;
-			virtual void setVal( size_t row, const char* col, bool val ) = 0;
-		};
-		virtual Array& addGamecoreArray( const char* name, int rows_hint = 0 ) = 0;
-		virtual Object& addGamecoreUtility( const char* name ) = 0;
-		// type_tag: the runtime tag of the C++ class (UIDObject<T>::getTypeTag()); instances pushed with it get this type's functions
-		virtual Object& addGamecoreType( const char* name, uid_ttag_t type_tag ) = 0;
-		virtual Object& addUtility( const char* name ) = 0;
-	};
+	//! Fails the running script function with a formatted message (printf format). The executor catches it.
+	__declspec(noreturn) void throwError(const char* fmt, ...);
+	//! Fails the running script function after the host reported an error (ScriptCall functions that returned false).
+	__declspec(noreturn) void throwAbort();
 
 	struct ScriptingRegistryEntryCookie {
-		typedef void(*RegisterFunction)(ScriptingApiCollection*);
+		typedef void(*RegisterFunction)(IScriptApiCollector*);
 		ScriptingRegistryEntryCookie(const char* libname,RegisterFunction entrypoint);
 		const char* name;
 		RegisterFunction func;
@@ -51,7 +36,16 @@ protected:
 namespace ScriptingSupport {
 	ScriptingContextHandle* registerContext( ScriptingContext* context );
 	void unregisterContext( ScriptingContextHandle* handle );
-	void registerApi( ScriptingApiCollection* collector );
+	void registerApi( IScriptApiCollector* collector );
+
+	//! The gamecore's implementation of IScriptApi (ScriptingSupport.cpp)
+	IScriptApi* getScriptApi();
+	//! Runs a function written against the Lua API mirror (!CvLuaApiBase.cpp)
+	VpInterface::int32 executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting);
+#if defined(VPDEBUG)
+	//! "Table.Function" of a registered function, for diagnostics; NULL if unknown.
+	const char* debugFunctionName(ScriptFunction function);
+#endif
 }
 
 

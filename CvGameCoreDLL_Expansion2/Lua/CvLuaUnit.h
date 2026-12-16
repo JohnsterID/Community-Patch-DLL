@@ -16,7 +16,7 @@ class CvLuaUnit : public CvLuaDynamicInstance<CvLuaUnit, CvUnit>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 protected:
 
 	static int lIsNone(lua_State* L);

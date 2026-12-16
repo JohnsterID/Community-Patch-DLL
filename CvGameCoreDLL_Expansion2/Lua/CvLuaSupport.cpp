@@ -17,26 +17,20 @@
 #include "../CustomMods.h"
 #include "ICvDLLScriptSystem.h"
 #include "CvLuaSupport.h"
-#include "!CvLuaApi.h"
-//#include "CvLuaGameInfo.h"
-//#include "!CvLuaApiExec.h"
+#include "CvLuaHost.h"
 #include "!CvScriptingUID.h"
 #include "!VpScriptingSupport.h"
+#include "VpGamecore.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
-namespace ScriptingSupport {
-	
-	ScriptingRegistryEntryCookie* gNext;
-	
-	ScriptingRegistryEntryCookie::ScriptingRegistryEntryCookie(const char* name,RegisterFunction func) : name(name), func(func), next(gNext) {
-		gNext = this;
-	}
-	void registerApi(ScriptingApiCollection* coll) {
-		for(ScriptingRegistryEntryCookie* it = gNext; it; it=it->next)
-			it->func(coll);
-	}
-}
+using namespace LuaSupport::LuaVp;
+
+// A few small helpers
+static inline void luaEx_quickset(lua_State* L,int table,const char* key,int v) { lua_pushvalue(L,table); lua_pushinteger(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
+static inline void luaEx_quickset(lua_State* L,int table,const char* key,bool v) { lua_pushvalue(L,table); lua_pushboolean(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
+static inline void luaEx_quickset(lua_State* L,int table,const char* key,const char* v) { lua_pushvalue(L,table); lua_pushstring(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
+static inline void luaEx_pushtag(lua_State* L,uid_ttag_t tag) { lua_pushlightuserdata(L,(void*)(size_t)tag); }
 
 
 namespace UIDSystem {
@@ -166,32 +160,6 @@ namespace UIDSystem {
 //---------------------------//
 
 namespace LuaSupport { namespace LuaVp {
-
-	static int protectedWrapperAux( lua_State* L ) {
-		try {
-			const int args = lua_gettop(L);
-			
-			lua_pushvalue(L, lua_upvalueindex(1));
-			for( int i = 1 ; i <= args ; ++i ) lua_pushvalue(L,i);
-			const int errcode = lua_pcall(L,args,LUA_MULTRET,0);
-			if( errcode == 0 ) return lua_gettop(L)-args;
-			//TODO: Generate helpfull info on what went wrong using saved args and dbg_help/hint upvals
-			lua_error(L); // Re-Throw 
-		} catch (...) {}
-		luaL_error(L,"A c++ exception was raised while executing lua!"); //This really shouldn't happen!
-	}
-
-	void luaVp_pushcclosure(lua_State* L, lua_CFunction func, int orig_upvals, lua_CVoidFunc dbg_help, const char* hint) {
-		lua_pushcclosure_unsafe(L,func,orig_upvals);
-		int upvals = 1 ;
-		if( dbg_help ) { 
-			lua_pushlightuserdata(L,(void*)dbg_help); ++upvals;
-			if( hint ) { lua_pushstring(L,hint); ++upvals; }
-		}
-		lua_pushcclosure_unsafe(L,&protectedWrapperAux,upvals);
-	}
-
-
 
 	namespace {
 		
@@ -324,32 +292,33 @@ namespace LuaSupport {
 		
 		// Writes the API straight into L's globals while it is registered. Every object's table stays on L's stack
 		// (Object::tableid) until the collection is destroyed, which restores L's stack.
-		struct LuaScriptingCollection : ScriptingApiCollection {
+		struct LuaScriptingCollection : IScriptApiCollector {
 			lua_State* L;
+			IScriptApi* api;
 			int prev_top;
-			LuaScriptingCollection(lua_State* L) : L(L), prev_top(lua_gettop(L)) {}
+			LuaScriptingCollection(lua_State* L, IScriptApi* api) : L(L), api(api), prev_top(lua_gettop(L)) {}
 			
-			struct Object : ScriptingApiCollection::Object, ScriptingApiCollection::Array {
+			struct Object : IScriptApiTable, IScriptApiArray {
 				int tableid;
 				lua_State* L;
+				IScriptApi* api;
 				
-				Object(int tableid, lua_State* L) : tableid(tableid), L(L) {}
+				Object(int tableid, lua_State* L, IScriptApi* api) : tableid(tableid), L(L), api(api) {}
 				
-				virtual void registerFunction( const char* name, functionType func ) {
-					lua_pushcclosure(L,func,0);
+				virtual void addFunction( const char* name, ScriptFunction function, VpInterface::uint32 info ) {
+					LuaSupport::PushFunction(L,api,function,info);
 					lua_setfield(L,tableid,name);
 				}
-				virtual void registerFunctionWithAux( const char* name, functionType func, functionType aux ) {
-					lua_pushcclosure(L,aux,0);
-					lua_pushcclosure(L,func,1);
+				virtual void addFunctionWithAux( const char* name, ScriptFunction function, ScriptFunction aux, VpInterface::uint32 info, VpInterface::uint32 auxInfo ) {
+					LuaSupport::PushFunctionWithAux(L,api,function,info,aux,auxInfo);
 					lua_setfield(L,tableid,name);
 				}
-				virtual void namedValue( const char* name, const char* val ) { luaEx_quickset(L,tableid,name,val); }
-				virtual void namedValue( const char* name, int val ) { luaEx_quickset(L,tableid,name,val); }
-				virtual void namedValue( const char* name, bool val ) { luaEx_quickset(L,tableid,name,val); }
+				virtual void addString( const char* name, const char* val ) { luaEx_quickset(L,tableid,name,val); }
+				virtual void addInteger( const char* name, VpInterface::int32 val ) { luaEx_quickset(L,tableid,name,(int)val); }
+				virtual void addBoolean( const char* name, bool val ) { luaEx_quickset(L,tableid,name,val); }
 				
 				template<class T>
-				void arrset( size_t row, const char* col, T val ) {
+				void arrset( VpInterface::uint32 row, const char* col, T val ) {
 					lua_rawgeti(L,tableid,row);
 					if(lua_isnil(L,-1))
 					{
@@ -362,9 +331,9 @@ namespace LuaSupport {
 					lua_pop(L,1);
 				}
 				
-				virtual void setVal( size_t row, const char* col, const char* val ) { if(!val) return; arrset(row,col,val); }
-				virtual void setVal( size_t row, const char* col, int val ) { arrset(row,col,val); }
-				virtual void setVal( size_t row, const char* col, bool val ) { arrset(row,col,val); }
+				virtual void setString( VpInterface::uint32 row, const char* col, const char* val ) { if(!val) return; arrset(row,col,val); }
+				virtual void setInteger( VpInterface::uint32 row, const char* col, VpInterface::int32 val ) { arrset(row,col,(int)val); }
+				virtual void setBoolean( VpInterface::uint32 row, const char* col, bool val ) { arrset(row,col,val); }
 			};
 			
 			std::list<Object> objlist;
@@ -376,15 +345,15 @@ namespace LuaSupport {
 				lua_pushvalue(L,-1);
 				lua_setglobal(L,name);
 				
-				objlist.push_back(Object(lua_gettop(L),L));
+				objlist.push_back(Object(lua_gettop(L),L,api));
 				return objlist.back();
 			}
 			
-			virtual Object& addUtility( const char* name ) { return getobj(name); }
-			virtual Object& addGamecoreUtility( const char* name ) { return getobj(name); }
+			virtual IScriptApiTable* addUtility( const char* name ) { return &getobj(name); }
+			virtual IScriptApiTable* addGamecoreUtility( const char* name ) { return &getobj(name); }
 			//negative rows are UB
-			virtual Array& addGamecoreArray( const char* name, int rows_hint ) { return getobj(name,rows_hint); }
-			virtual Object& addGamecoreType( const char* name, uid_ttag_t type_tag ) {
+			virtual IScriptApiArray* addGamecoreArray( const char* name, VpInterface::int32 rows_hint ) { return &getobj(name,rows_hint); }
+			virtual IScriptApiTable* addGamecoreType( const char* name, VpInterface::int32 type_tag ) {
 				Object& gctype = getobj(name);
 				
 				lua_getglobal(L,"LuaTypes");
@@ -399,9 +368,9 @@ namespace LuaSupport {
 				lua_pop(L,1);
 				
 				lua_pushvalue(L,gctype.tableid);
-				luaVp_registerMetatable(L,type_tag,name);
+				luaVp_registerMetatable(L,(uid_ttag_t)type_tag,name);
 				
-				return gctype;
+				return &gctype;
 			}
 			
 			~LuaScriptingCollection() { lua_settop(L,prev_top); }
@@ -409,8 +378,9 @@ namespace LuaSupport {
 		};
 		
 		void DoRegisterScriptDataNew(lua_State* L) {
-			LuaScriptingCollection coll(L);
-			ScriptingSupport::registerApi(&coll);
+			IScriptApi* api = getGamecore()->getScriptApi();
+			LuaScriptingCollection coll(L, api);
+			api->registerApi(&coll);
 		}
 		
 		//-------------------------------------------------------------------------------------------------//
@@ -427,10 +397,39 @@ namespace LuaSupport {
 		}
 		
 
+		//! Runs GamecorePostProcess.lua in L, the context the API was just registered into: loading it defines
+		//! do_gamecore_post, which is called with (L's globals, vpdllinternals, debug) and removed again.
+		void DoPostProcess(lua_State* L)
+		{
+			if( !lua_checkstack(L,4) ) return;
+			const int top = lua_gettop(L);
+			RunScript(L,"GamecorePostProcess.lua");
+			lua_settop(L,top);
+			lua_getglobal(L,"do_gamecore_post");
+			if( lua_isfunction(L,-1) ) {
+				lua_pushvalue(L,LUA_GLOBALSINDEX); // core
+				lua_getfield(L,LUA_REGISTRYINDEX,"vpdllinternals"); // vpreg
+				lua_getfield(L,LUA_REGISTRYINDEX,"_LOADED");
+				lua_getfield(L,-1,"debug");
+				lua_remove(L,-2); // debug (a context may remove it from _G, not from _LOADED)
+				if( lua_pcall(L,3,0,0) != 0 ) {
+					const char* msg = lua_tostring(L,-1);
+					lua_getglobal(L,"print");
+					if( lua_isfunction(L,-1) ) {
+						lua_pushfstring(L,"GamecorePostProcess failed: %s", msg ? msg : "?");
+						lua_pcall(L,1,0,0);
+					}
+				}
+			}
+			lua_settop(L,top);
+			lua_pushnil(L);
+			lua_setglobal(L,"do_gamecore_post");
+		}
+
 		void DoRegisterScriptData(lua_State* L)
 		{
 			DoRegisterScriptDataNew(L);
-			executeSupportEvent("gc_post");
+			DoPostProcess(L);
 		}
 	}
 

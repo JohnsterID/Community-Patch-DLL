@@ -19,10 +19,10 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 //------------------------------------------------------------------------------
-void CvLuaTeam::Register(ScriptingApiCollection::Object& kType)
+void CvLuaTeam::Register(IScriptApiTable& kType)
 {
 	// static
 	Method(GetByID);

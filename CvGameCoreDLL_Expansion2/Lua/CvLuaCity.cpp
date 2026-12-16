@@ -14,14 +14,14 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
-#define MethodWithAux(Name) kType.registerFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
+#define MethodWithAux(Name) kType.addFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
 
 
 //using namespace CvLuaArgs;
 
 //------------------------------------------------------------------------------
-void CvLuaCity::Register(ScriptingApiCollection::Object& kType)
+void CvLuaCity::Register(IScriptApiTable& kType)
 {
 	
 	Method(IsNone);
@@ -759,7 +759,7 @@ void CvLuaCity::Register(ScriptingApiCollection::Object& kType)
 	Method(GetYieldFromDevelopment);
 	Method(SetYieldFromDevelopment);
 
-	Method(GetCompetitiveSpawnUnitType);
+	Method(GetCompetitiveSpawnUnitTypeForCombats);
 }
 
 //------------------------------------------------------------------------------
@@ -780,7 +780,7 @@ int CvLuaCity::lKill(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->kill();
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void CreateGreatGeneral(UnitTypes eGreatPersonUnit);
@@ -805,7 +805,7 @@ int CvLuaCity::lDoTask(lua_State* L)
 	const bool bOption = luaL_optint(L, 5, 0);
 	pkCity->doTask(eTask, iData1, iData2, bOption);
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void chooseProduction(UnitTypes eTrainUnit, BuildingTypes eConstructBuilding, ProjectTypes eCreateProject, bool bFinish, bool bFront);
@@ -814,7 +814,7 @@ int CvLuaCity::lChooseProduction(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->chooseProduction();
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getCityPlotIndex(CvPlot* pPlot);
@@ -1844,7 +1844,7 @@ int CvLuaCity::lAddProductionExperience(lua_State* L)
 	const bool bHalveXP = luaL_optint(L, 3, 0);
 	pkCity->addProductionExperience(pkUnit, bHalveXP);
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //UnitTypes getProductionUnit()
@@ -3473,7 +3473,7 @@ int CvLuaCity::lClearGreatWorks(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	pkCity->GetCityCulture()->ClearGreatWorks();
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 // int GetFaithBuildingTourism()
@@ -3698,7 +3698,7 @@ int CvLuaCity::lConvertPercentFollowers(lua_State* L)
 	ReligionTypes eFromReligion = (ReligionTypes)lua_tointeger(L, 3);
 	int iPercent = lua_tointeger(L, 4);
 	pkCity->GetCityReligions()->ConvertPercentFollowers(eToReligion, eFromReligion, iPercent);
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int AdoptReligionFully() const;
@@ -3707,7 +3707,7 @@ int CvLuaCity::lAdoptReligionFully(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	ReligionTypes eReligion = (ReligionTypes)lua_tointeger(L, 2);
 	pkCity->GetCityReligions()->AdoptReligionFully(eReligion);
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int lGetReligionBuildingClassHappiness(eBuildingClass) const;
@@ -4658,7 +4658,7 @@ int CvLuaCity::lSetYieldPerTurnFromMinors(lua_State* L)
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	const int iValue = lua_tointeger(L, 3);
 	pkCity->SetYieldFromMinors(eYield, iValue);
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 // LEGACY METHOD
@@ -4960,7 +4960,7 @@ int CvLuaCity::lSetBuildingProduction(lua_State* L)
 		pkCity->GetCityBuildings()->SetBuildingProduction((BuildingTypes)iIndex, iNewValue);
 	}
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void changeBuildingProduction(BuildingTypes iIndex, int iChange);
@@ -4974,7 +4974,7 @@ int CvLuaCity::lChangeBuildingProduction(lua_State* L)
 		pkCity->GetCityBuildings()->ChangeBuildingProduction((BuildingTypes)iIndex, iChange);
 	}
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getBuildingProductionTime(BuildingTypes eIndex);
@@ -5005,7 +5005,7 @@ int CvLuaCity::lSetBuildingProductionTime(lua_State* L)
 		pkCity->GetCityBuildings()->SetBuildingProductionTime((BuildingTypes)iIndex, iNewValue);
 	}
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void changeBuildingProductionTime(BuildingTypes eIndex, int iChange);
@@ -5018,7 +5018,7 @@ int CvLuaCity::lChangeBuildingProductionTime(lua_State* L)
 		pkCity->GetCityBuildings()->ChangeBuildingProductionTime((BuildingTypes)iIndex, luaEx_to<int>(L, 3));
 	}
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getBuildingOriginalOwner(BuildingTypes iIndex);
@@ -5071,7 +5071,7 @@ int CvLuaCity::lSetUnitProduction(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->setUnitProduction(luaEx_to<UnitTypes>(L, 2), luaEx_to<int>(L, 3));
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void changeUnitProduction(UnitTypes iIndex, int iChange);
@@ -5080,7 +5080,7 @@ int CvLuaCity::lChangeUnitProduction(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->changeUnitProduction(luaEx_to<UnitTypes>(L, 2), luaEx_to<int>(L, 3));
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int IsCanAddSpecialistToBuilding(BuildingTypes eBuilding);
@@ -5209,7 +5209,7 @@ int CvLuaCity::lChangeSpecialistGreatPersonProgressTimes100(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iChange = lua_tointeger(L, 3);
 	pkCity->GetCityCitizens()->ChangeSpecialistGreatPersonProgressTimes100(luaEx_to<SpecialistTypes>(L, 2), iChange, true);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetExtraSpecialistPoints(lua_State* L)
@@ -5260,7 +5260,7 @@ int CvLuaCity::lDoReallocateCitizens(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->GetCityCitizens()->DoReallocateCitizens();
 
-	return 1;
+	return 0;
 }
 
 //------------------------------------------------------------------------------
@@ -5270,7 +5270,7 @@ int CvLuaCity::lDoVerifyWorkingPlots(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->GetCityCitizens()->DoVerifyWorkingPlots();
 
-	return 1;
+	return 0;
 }
 
 //------------------------------------------------------------------------------
@@ -5306,7 +5306,7 @@ int CvLuaCity::lSetFocusType(lua_State* L)
 
 	pkCity->GetCityCitizens()->SetFocusType((CityAIFocusTypes) iFocus, true);
 
-	return 1;
+	return 0;
 }
 
 //------------------------------------------------------------------------------
@@ -5373,7 +5373,7 @@ int CvLuaCity::lUpdateStrengthValue(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	pkCity->updateStrengthValue();
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getStrengthValue(bForRangeStrike);
@@ -5618,7 +5618,7 @@ int CvLuaCity::lSetNumRealBuilding(lua_State* L)
 		pkCity->GetCityBuildings()->SetNumRealBuilding(iIndex, iNewValue, bNoBonus);
 	}
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getNumFreeBuilding(BuildingTypes iIndex);
@@ -5726,7 +5726,7 @@ int CvLuaCity::lSetBuildingGreatWork(lua_State* L)
 	{
 		pkCity->GetCityBuildings()->SetBuildingGreatWork(iIndex, iSlot, iGreatWorkIndex);
 	}
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int IsHoldingGreatWork(BuildingClassTypes eBuildingClass) const;
@@ -5776,7 +5776,7 @@ int CvLuaCity::lPushOrder(lua_State* L)
 	const bool bForce		= luaL_optint(L, 8, 0);
 	pkCity->pushOrder(eOrder, iData1, iData2, bSave, bPop, bAppend, bForce);
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //void popOrder(int iNum, bool bFinish, bool bChoose);
@@ -5788,7 +5788,7 @@ int CvLuaCity::lPopOrder(lua_State* L)
 	const bool bChoose = luaL_optint(L, 4, 0);
 	pkCity->popOrder(iNum, bFinish, bChoose);
 
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //int getOrderQueueLength();
@@ -6217,7 +6217,7 @@ int CvLuaCity::lSetBuildingYieldChange(lua_State* L)
 
 	pkCity->GetCityBuildings()->SetBuildingYieldChange((BuildingClassTypes)eBuildingClass, (YieldTypes)eYield, iChange);
 
-	return 1;
+	return 0;
 }
 
 //------------------------------------------------------------------------------
@@ -6441,7 +6441,7 @@ int CvLuaCity::lSetAdditionalFood(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iFood = lua_tointeger(L, 2);
 	pkCity->SetAdditionalFood(iFood);
-	return 1;
+	return 0;
 }
 
 //------------------------------------------------------------------------------
@@ -6548,21 +6548,21 @@ int CvLuaCity::lDoCityEventChoice(lua_State* L)
 	const int iSpyID = luaL_optint(L, 3, -1);
 	const PlayerTypes eSpyOwner = (PlayerTypes)luaL_optint(L, 4, -1);
 	pkCity->DoEventChoice(eEventChoice, NO_EVENT_CITY, true, iSpyID, eSpyOwner);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lDoCityStartEvent(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const CityEventTypes eEvent = (CityEventTypes)lua_tointeger(L, 2);
 	pkCity->DoStartEvent(eEvent, true);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lDoCancelCityEventChoice(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const CityEventChoiceTypes eEvent = (CityEventChoiceTypes)lua_tointeger(L, 2);
 	pkCity->DoCancelEventChoice(eEvent);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetCityEventCooldown(lua_State* L)
 {
@@ -6584,7 +6584,7 @@ int CvLuaCity::lSetCityEventCooldown(lua_State* L)
 	const CityEventTypes eEvent = (CityEventTypes)lua_tointeger(L, 2);
 	const int iCooldown = lua_tointeger(L, 3);
 	pkCity->SetEventCooldown(eEvent, iCooldown);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetCityEventChoiceCooldown(lua_State* L)
 {
@@ -6606,7 +6606,7 @@ int CvLuaCity::lSetCityEventChoiceCooldown(lua_State* L)
 	const CityEventChoiceTypes eEvent = (CityEventChoiceTypes)lua_tointeger(L, 2);
 	const int iCooldown = lua_tointeger(L, 3);
 	pkCity->SetEventChoiceDuration(eEvent, iCooldown);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lIsCityEventChoiceValid(lua_State* L)
 {
@@ -6644,14 +6644,14 @@ int CvLuaCity::lSetSappedTurns(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetSappedTurns(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lChangeSappedTurns(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangeSappedTurns(iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetBuildingTypeFromClass(lua_State* L)
@@ -6681,7 +6681,7 @@ int CvLuaCity::lSetColony(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const bool bValue = lua_toboolean(L, 2);
 	pkCity->SetColony(bValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetProvinceLevel(lua_State* L)
 {
@@ -6694,7 +6694,7 @@ int CvLuaCity::lSetProvinceLevel(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetProvinceLevel(iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lHasProvinceLevel(lua_State* L)
@@ -6718,7 +6718,7 @@ int CvLuaCity::lSetOrganizedCrime(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetOrganizedCrime(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lHasOrganizedCrime(lua_State* L)
 {
@@ -6734,14 +6734,14 @@ int CvLuaCity::lChangeResistanceCounter(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangeResistanceCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lSetResistanceCounter(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetResistanceCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetResistanceCounter(lua_State* L)
 {
@@ -6754,14 +6754,14 @@ int CvLuaCity::lChangePlagueCounter(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangePlagueCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lSetPlagueCounter(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetPlagueCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetPlagueCounter(lua_State* L)
 {
@@ -6780,14 +6780,14 @@ int CvLuaCity::lChangePlagueTurns(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangePlagueTurns(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lSetPlagueTurns(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetPlagueTurns(iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetPlagueType(lua_State* L)
@@ -6801,7 +6801,7 @@ int CvLuaCity::lSetPlagueType(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetPlagueType(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lHasPlague(lua_State* L)
 {
@@ -6817,14 +6817,14 @@ int CvLuaCity::lChangeLoyaltyCounter(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangeLoyaltyCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lSetLoyaltyCounter(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetLoyaltyCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetLoyaltyCounter(lua_State* L)
 {
@@ -6837,14 +6837,14 @@ int CvLuaCity::lChangeDisloyaltyCounter(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->ChangeDisloyaltyCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lSetDisloyaltyCounter(lua_State* L)
 {
 	CvCity* pkCity = GetInstance(L);
 	const int iValue = lua_tointeger(L, 2);
 	pkCity->SetDisloyaltyCounter(iValue);
-	return 1;
+	return 0;
 }
 int CvLuaCity::lGetDisloyaltyCounter(lua_State* L)
 {
@@ -6864,7 +6864,7 @@ int CvLuaCity::lSetLoyaltyState(lua_State* L)
 	CvCity* pkCity = GetInstance(L);
 	const LoyaltyStateTypes eLoyalty = (LoyaltyStateTypes)lua_tointeger(L, 2);
 	pkCity->SetLoyaltyState((int)eLoyalty);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lHasLoyaltyState(lua_State* L)
@@ -6891,7 +6891,7 @@ int CvLuaCity::lSetYieldModifierFromHappiness(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldModifierFromHappiness(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldModifierFromHealth(lua_State* L)
@@ -6908,7 +6908,7 @@ int CvLuaCity::lSetYieldModifierFromHealth(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldModifierFromHealth(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldModifierFromCrime(lua_State* L)
@@ -6925,7 +6925,7 @@ int CvLuaCity::lSetYieldModifierFromCrime(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldModifierFromCrime(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 
@@ -6943,7 +6943,7 @@ int CvLuaCity::lSetYieldModifierFromDevelopment(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldModifierFromDevelopment(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldFromHappiness(lua_State* L)
@@ -6960,7 +6960,7 @@ int CvLuaCity::lSetYieldFromHappiness(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldFromHappiness(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldFromHealth(lua_State* L)
@@ -6977,7 +6977,7 @@ int CvLuaCity::lSetYieldFromHealth(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldFromHealth(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldFromCrime(lua_State* L)
@@ -6994,7 +6994,7 @@ int CvLuaCity::lSetYieldFromCrime(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldFromCrime(eYield, iValue);
-	return 1;
+	return 0;
 }
 
 int CvLuaCity::lGetYieldFromDevelopment(lua_State* L)
@@ -7011,10 +7011,11 @@ int CvLuaCity::lSetYieldFromDevelopment(lua_State* L)
 	const int iValue = lua_tointeger(L, 3);
 	const YieldTypes eYield = (YieldTypes)lua_tointeger(L, 2);
 	pkCity->SetYieldFromDevelopment(eYield, iValue);
-	return 1;
+	return 0;
 }
 
-int CvLuaCity::lGetCompetitiveSpawnUnitType(lua_State* L)
+// GetCompetitiveSpawnUnitTypeForCombats(bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, ...iUnitCombatIDs)
+int CvLuaCity::lGetCompetitiveSpawnUnitTypeForCombats(lua_State* L)
 {
 	CvCity* pCity = GetInstance(L);
 	CvPlayer& kPlayer = GET_PLAYER(pCity->getOwner());
@@ -7025,20 +7026,16 @@ int CvLuaCity::lGetCompetitiveSpawnUnitType(lua_State* L)
 	const bool bNoResource = luaL_optbool(L, 6, false);
 	const bool bMinorCivGift = luaL_optbool(L, 7, false);
 	const bool bRandom = luaL_optbool(L, 8, false);
+	// the unit combat IDs: arguments 9 and up
 	vector<int> viUnitCombat;
-	if (!(lua_istable(L, 9) || lua_isnoneornil(L, 9)))
-		return luaL_error(L, "Argument must be table or nil");
-
-	const int iLength = lua_objlen(L, 9);
-	for (int i = 1; i <= iLength; i++)
+	const int iTop = lua_gettop(L);
+	for (int i = 9; i <= iTop; i++)
 	{
-		lua_rawgeti(L, 9, i);
-		const int iUnitCombat = lua_tointeger(L, -1);
-		if (!lua_isnumber(L, -1) || lua_tonumber(L, -1) != iUnitCombat)
-			return luaL_error(L, "Table values must be integers");
+		const int iUnitCombat = lua_tointeger(L, i);
+		if (!lua_isnumber(L, i) || lua_tonumber(L, i) != iUnitCombat)
+			return luaL_error(L, "Unit combat IDs must be integers");
 
 		viUnitCombat.push_back(iUnitCombat);
-		lua_pop(L, 1);
 	}
 
 	CvSeeder seed;

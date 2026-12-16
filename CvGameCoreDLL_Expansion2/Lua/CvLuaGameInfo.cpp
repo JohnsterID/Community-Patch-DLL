@@ -17,61 +17,66 @@
 #include "!VpScriptingSupport.h"
 
 namespace CvLuaGameInfo {
+
+	// Picks the IScriptApiArray setter from the value's type
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, int val) { a.setInteger((VpInterface::uint32)row, col, val); }
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, bool val) { a.setBoolean((VpInterface::uint32)row, col, val); }
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, const char* val) { if(val) a.setString((VpInterface::uint32)row, col, val); }
 	
-	static void pRegisterActions(ScriptingApiCollection* coll)
+	static void pRegisterActions(IScriptApiCollector* coll)
 	{	
 		std::vector<CvActionInfo*>& infos = GC.getActionInfo();
-		ScriptingApiCollection::Array& actions = coll->addGamecoreArray("GameInfoActions",infos.size());
+		IScriptApiArray& actions = *coll->addGamecoreArray("GameInfoActions",(VpInterface::int32)infos.size());
 		
 		for(size_t row = 0; row<infos.size(); ++row)
 		{
 			CvActionInfo* pEntry = infos[row];
 
-			actions.setVal( row, "MissionData", pEntry->getMissionData() );
-			actions.setVal( row, "CommandData", pEntry->getCommandData() );
+			setVal( actions, row, "MissionData", pEntry->getMissionData() );
+			setVal( actions, row, "CommandData", pEntry->getCommandData() );
 
-			actions.setVal( row, "AutomateType", pEntry->getAutomateType() );
-			actions.setVal( row, "InterfaceModeType", pEntry->getInterfaceModeType() );
-			actions.setVal( row, "MissionType", pEntry->getMissionType() );
-			actions.setVal( row, "CommandType", pEntry->getCommandType() );
-			actions.setVal( row, "ControlType", pEntry->getControlType() );
-			actions.setVal( row, "OriginalIndex", pEntry->getOriginalIndex() );
+			setVal( actions, row, "AutomateType", pEntry->getAutomateType() );
+			setVal( actions, row, "InterfaceModeType", pEntry->getInterfaceModeType() );
+			setVal( actions, row, "MissionType", pEntry->getMissionType() );
+			setVal( actions, row, "CommandType", pEntry->getCommandType() );
+			setVal( actions, row, "ControlType", pEntry->getControlType() );
+			setVal( actions, row, "OriginalIndex", pEntry->getOriginalIndex() );
 
-			actions.setVal( row, "ConfirmCommand", pEntry->isConfirmCommand() );
-			actions.setVal( row, "Visible", pEntry->isVisible() );
-			actions.setVal( row, "SubType", (int)pEntry->getSubType() );
+			setVal( actions, row, "ConfirmCommand", pEntry->isConfirmCommand() );
+			setVal( actions, row, "Visible", pEntry->isVisible() );
+			setVal( actions, row, "SubType", (int)pEntry->getSubType() );
 
-			actions.setVal( row, "Type", pEntry->GetType() );
-			actions.setVal( row, "TextKey", pEntry->GetTextKey() );
+			setVal( actions, row, "Type", pEntry->GetType() );
+			setVal( actions, row, "TextKey", pEntry->GetTextKey() );
 
-			actions.setVal( row, "ActionInfoIndex", pEntry->getActionInfoIndex() );
-			actions.setVal( row, "HotKeyVal", pEntry->getHotKeyVal() );
-			actions.setVal( row, "HotKeyPriority", pEntry->getHotKeyPriority() );
-			actions.setVal( row, "HotKeyValAlt", pEntry->getHotKeyValAlt() );
-			actions.setVal( row, "HotKeyPriorityAlt", pEntry->getHotKeyPriorityAlt() );
-			actions.setVal( row, "OrderPriority", pEntry->getOrderPriority() );
+			setVal( actions, row, "ActionInfoIndex", pEntry->getActionInfoIndex() );
+			setVal( actions, row, "HotKeyVal", pEntry->getHotKeyVal() );
+			setVal( actions, row, "HotKeyPriority", pEntry->getHotKeyPriority() );
+			setVal( actions, row, "HotKeyValAlt", pEntry->getHotKeyValAlt() );
+			setVal( actions, row, "HotKeyPriorityAlt", pEntry->getHotKeyPriorityAlt() );
+			setVal( actions, row, "OrderPriority", pEntry->getOrderPriority() );
 
-			actions.setVal( row, "AltDown", pEntry->isAltDown() );
-			actions.setVal( row, "ShiftDown", pEntry->isShiftDown() );
-			actions.setVal( row, "CtrlDown", pEntry->isCtrlDown() );
-			actions.setVal( row, "AltDownAlt", pEntry->isAltDownAlt() );
-			actions.setVal( row, "ShiftDownAlt", pEntry->isShiftDownAlt() );
-			actions.setVal( row, "CtrlDownAlt", pEntry->isCtrlDownAlt() );
+			setVal( actions, row, "AltDown", pEntry->isAltDown() );
+			setVal( actions, row, "ShiftDown", pEntry->isShiftDown() );
+			setVal( actions, row, "CtrlDown", pEntry->isCtrlDown() );
+			setVal( actions, row, "AltDownAlt", pEntry->isAltDownAlt() );
+			setVal( actions, row, "ShiftDownAlt", pEntry->isShiftDownAlt() );
+			setVal( actions, row, "CtrlDownAlt", pEntry->isCtrlDownAlt() );
 
-			actions.setVal( row, "HotKey", pEntry->getHotKeyString() );
-			actions.setVal( row, "Help", pEntry->GetHelp() );
-			actions.setVal( row, "DisabledHelp", pEntry->GetDisabledHelp() );
+			setVal( actions, row, "HotKey", pEntry->getHotKeyString() );
+			setVal( actions, row, "Help", pEntry->GetHelp() );
+			setVal( actions, row, "DisabledHelp", pEntry->GetDisabledHelp() );
 		}
 	}
 	
-	static void pRegisterTypesInfo(ScriptingApiCollection* coll)
+	static void pRegisterTypesInfo(IScriptApiCollector* coll)
 	{
-		ScriptingApiCollection::Object& map = coll->addGamecoreUtility("GameInfoTypes");
+		IScriptApiTable& map = *coll->addGamecoreUtility("GameInfoTypes");
 
 		const CvGlobals::InfosMap& kInfosMap = GC.GetInfoTypes();
 		for(CvGlobals::InfosMap::const_iterator it = kInfosMap.begin(); it != kInfosMap.end(); ++it)
 		{
-			map.namedValue(it->first.c_str(),(int)(it->second));
+			map.addInteger(it->first.c_str(),(int)(it->second));
 		}
 	}
 	

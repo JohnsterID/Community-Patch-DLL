@@ -13,13 +13,13 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 // ================================================================================
 //			CvLuaLeague
 // ================================================================================
 //------------------------------------------------------------------------------
-void CvLuaLeague::Register(ScriptingApiCollection::Object& kType)
+void CvLuaLeague::Register(IScriptApiTable& kType)
 {
 	
 	Method(IsNone);
@@ -223,6 +223,26 @@ int CvLuaLeague::lIsProposed(lua_State* L)
 	lua_pushboolean(L, bValue);
 	return 1;
 }
+namespace
+{
+	enum { colID, colType, colVoterDecision, colProposerDecision, colProposalPlayer, colTargetResolutionID, colRepealDecision, colTurnEnacted, ResolutionColumnCount };
+	const char* const ResolutionColumnNames[ResolutionColumnCount] = { "ID", "Type", "VoterDecision", "ProposerDecision", "ProposalPlayer", "TargetResolutionID", "RepealDecision", "TurnEnacted" };
+	typedef ScriptCall::Table<ResolutionColumnCount> ResolutionTable;
+
+	// The fields of resolutions and proposals (the tables below share these columns; unset cells are left out)
+	void ResolutionCells(ResolutionTable& arr, CvResolution& resolution)
+	{
+		arr.set<colID>(resolution.GetID());
+		arr.set<colType>(resolution.GetType());
+		arr.set<colVoterDecision>(resolution.GetVoterDecision()->GetDecision());
+		arr.set<colProposerDecision>(resolution.GetProposerDecision()->GetDecision());
+	}
+	void ProposalCells(ResolutionTable& arr, CvProposal& proposal)
+	{
+		ResolutionCells(arr, proposal);
+		arr.set<colProposalPlayer>(proposal.GetProposalPlayer());
+	}
+}
 //------------------------------------------------------------------------------
 //table GetChoicesForDecision(ResolutionDecisionTypes eDecision, PlayerTypes eDecider);
 int CvLuaLeague::lGetChoicesForDecision(lua_State* L)
@@ -231,16 +251,12 @@ int CvLuaLeague::lGetChoicesForDecision(lua_State* L)
 	const ResolutionDecisionTypes eDecision = (ResolutionDecisionTypes) lua_tointeger(L, 2);
 	const PlayerTypes eDecider = (PlayerTypes) lua_tointeger(L, 3);
 
-	lua_createtable(L, 0, 0);
-	const int t = lua_gettop(L);
-	int iIndex = 1;
+	ScriptCall::List arr = L->pushCreateList();
 
 	std::vector<int> v = pLeague->GetChoicesForDecision(eDecision, eDecider);
 	for (std::vector<int>::iterator it = v.begin(); it != v.end(); it++)
 	{
-		const int iChoice = (*it);
-		lua_pushinteger(L, iChoice);
-		lua_rawseti(L, t, iIndex++);
+		arr.add(*it);
 	}
 	return 1;
 }
@@ -262,20 +278,13 @@ int CvLuaLeague::lGetInactiveResolutions(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	std::vector<ResolutionTypes> v = pLeague->GetInactiveResolutions();
 	for(std::vector<ResolutionTypes>::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		const ResolutionTypes eResolution = (*it);
-		lua_pushinteger(L, eResolution);
-		lua_setfield(L, t, "Type");
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		arr.set<colType>(*it);
 	}
 	return 1;
 }
@@ -285,18 +294,13 @@ int CvLuaLeague::lGetEnactProposals(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	EnactProposalList v = pLeague->GetEnactProposals();
 	for(EnactProposalList::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		lProposalTableHelper(L, t, (*it));
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		ProposalCells(arr, *it);
 	}
 	return 1;
 }
@@ -306,72 +310,49 @@ int CvLuaLeague::lGetEnactProposalsOnHold(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	EnactProposalList v = pLeague->GetEnactProposalsOnHold();
 	for(EnactProposalList::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		lProposalTableHelper(L, t, (*it));
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		ProposalCells(arr, *it);
 	}
 	return 1;
 }
 //------------------------------------------------------------------------------
 //table GetRepealProposals();
-int CvLuaLeague::lGetRepealProposals(lua_State* L) 
+int CvLuaLeague::lGetRepealProposals(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	RepealProposalList v = pLeague->GetRepealProposals();
 	for(RepealProposalList::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		lProposalTableHelper(L, t, (*it));
-
-		lua_pushinteger(L, (*it).GetTargetResolutionID());
-		lua_setfield(L, t, "TargetResolutionID");
-
-		lua_pushinteger(L, (*it).GetRepealDecision()->GetDecision());
-		lua_setfield(L, t, "RepealDecision");
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		ProposalCells(arr, *it);
+		arr.set<colTargetResolutionID>((*it).GetTargetResolutionID());
+		arr.set<colRepealDecision>((*it).GetRepealDecision()->GetDecision());
 	}
 	return 1;
 }
 //------------------------------------------------------------------------------
 //table GetRepealProposalsOnHold();
-int CvLuaLeague::lGetRepealProposalsOnHold(lua_State* L) 
+int CvLuaLeague::lGetRepealProposalsOnHold(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	RepealProposalList v = pLeague->GetRepealProposalsOnHold();
 	for(RepealProposalList::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		lProposalTableHelper(L, t, (*it));
-
-		lua_pushinteger(L, (*it).GetTargetResolutionID());
-		lua_setfield(L, t, "TargetResolutionID");
-
-		lua_pushinteger(L, (*it).GetRepealDecision()->GetDecision());
-		lua_setfield(L, t, "RepealDecision");
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		ProposalCells(arr, *it);
+		arr.set<colTargetResolutionID>((*it).GetTargetResolutionID());
+		arr.set<colRepealDecision>((*it).GetRepealDecision()->GetDecision());
 	}
 	return 1;
 }
@@ -381,21 +362,14 @@ int CvLuaLeague::lGetActiveResolutions(lua_State* L)
 {
 	CvLeague* pLeague = GetInstance(L);
 
-	lua_createtable(L, 0, 0);
-	int iIndex = 1;
+	ResolutionTable arr = L->pushCreateTable(ResolutionColumnNames);
 
 	ActiveResolutionList v = pLeague->GetActiveResolutions();
 	for(ActiveResolutionList::iterator it = v.begin(); it != v.end(); ++it)
 	{
-		lua_createtable(L, 0, 0);
-		const int t = lua_gettop(L);
-
-		lResolutionTableHelper(L, t, (*it));
-
-		lua_pushinteger(L, (*it).GetTurnEnacted());
-		lua_setfield(L, t, "TurnEnacted");
-
-		lua_rawseti(L, -2, iIndex++);
+		arr.beginNextRow();
+		ResolutionCells(arr, *it);
+		arr.set<colTurnEnacted>((*it).GetTurnEnacted());
 	}
 	return 1;
 }
@@ -806,14 +780,11 @@ int CvLuaLeague::lGetCurrentEffectsSummary(lua_State* L)
 	CvLeague* pLeague = GetInstance(L);
 	const PlayerTypes eObserver = (PlayerTypes) luaL_optint(L, 2, NO_PLAYER);
 
-	lua_createtable(L, 0, 0);
-	const int t = lua_gettop(L);
+	ScriptCall::List arr = L->pushCreateList();
 	std::vector<CvString> vsEffects = pLeague->GetCurrentEffectsSummary(eObserver);
 	for(uint i = 0; i < vsEffects.size(); i++)
 	{
-		const CvString s = vsEffects[i];
-		lua_pushstring(L, s);
-		lua_rawseti(L, t, i + 1);
+		arr.add(vsEffects[i].c_str());
 	}
 
 	return 1;
@@ -878,34 +849,5 @@ int CvLuaLeague::lGetGreatPersonRateModifierDetails(lua_State* L)
 	return 1;
 }
 //------------------------------------------------------------------------------
-// Helper functions
-//------------------------------------------------------------------------------
-int CvLuaLeague::lResolutionTableHelper(lua_State* L, const int iTop, CvResolution &resolution)
-{
-	lua_pushinteger(L, resolution.GetID());
-	lua_setfield(L, iTop, "ID");
-	
-	lua_pushinteger(L, resolution.GetType());
-	lua_setfield(L, iTop, "Type");
-
-	lua_pushinteger(L, resolution.GetVoterDecision()->GetDecision());
-	lua_setfield(L, iTop, "VoterDecision");
-
-	lua_pushinteger(L, resolution.GetProposerDecision()->GetDecision());
-	lua_setfield(L, iTop, "ProposerDecision");
-
-	return 0;
-}
-//------------------------------------------------------------------------------
-int CvLuaLeague::lProposalTableHelper(lua_State* L, const int iTop, CvProposal &proposal)
-{
-	lResolutionTableHelper(L, iTop, proposal);
-
-	lua_pushinteger(L, proposal.GetProposalPlayer());
-	lua_setfield(L, iTop, "ProposalPlayer");
-	
-	return 0;
-}
-
 LuaTypes_DefineInstanced( CvLeague, CvLuaLeague );
 REGISTER_SCRIPTING_LIBRARY(League, CvLuaLeague::RegisterType);

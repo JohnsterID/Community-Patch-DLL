@@ -15,7 +15,7 @@
 class CvLuaArea :  public CvLuaDynamicInstance<CvLuaArea, CvArea>
 {
 public:
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 	static int lIsNone(lua_State* L);

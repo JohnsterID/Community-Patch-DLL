@@ -17,11 +17,6 @@ _ENV._eventfunc = wrap(function( msg )
 	print("Received event:", msg) ;
 	if msg == "gc_reset" then
 		resetGamecore();
-	elseif msg == "gc_post" then
-		local core = _G.GameCore ;
-		-- Headless runner workaround: civ5-headless has no GameCore table; the DLL's API sits directly in _G there.
-		if not core and _G.LuaTypes then core = _G end ;
-		postinit(core)
 	elseif msg == "shutdown" then
 		resetGamecore();
 		setmetatable(_G.Threads,nil) ;
@@ -30,20 +25,8 @@ _ENV._eventfunc = wrap(function( msg )
 	end
 end);
 
-function postinit( core )
-	local vpreg = REGISTRY.vpdllinternals ;
---	core.LuaTypes = {} ;
---	for tag,tab in pairs(vpreg) do
---		if tab.__hint then
---			vpreg[tab.__hint] = tab ;
---			core[tab.__hint] = tab.__meta.__index ;
---			core.LuaTypes[tab.__hint] = tab.__meta.__index ;
---		end
---	end
-	
-	include("GamecorePostProcess.lua");
-	do_gamecore_post(core,vpreg,debug);
-end
+-- GamecorePostProcess.lua is not run from here: the DLL runs it in every context it registers its API into
+-- (LuaSupport::DoPostProcess).
 
 function pushUtils(tab)
 	tab._ENV = tab ;

@@ -27,7 +27,7 @@ public:
 	//! Returns the static instance.
 	static CvMap* GetStaticInstance();
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 

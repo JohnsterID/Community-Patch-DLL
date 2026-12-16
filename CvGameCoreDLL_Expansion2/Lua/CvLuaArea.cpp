@@ -12,9 +12,9 @@
 #include "../CustomMods.h"
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
-void CvLuaArea::Register(ScriptingApiCollection::Object& kType)
+void CvLuaArea::Register(IScriptApiTable& kType)
 {
 	Method(IsNone);
 

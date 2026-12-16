@@ -24,7 +24,7 @@ class CvLuaTeamTech : public CvLuaDynamicInstance<CvLuaTeamTech, CvTeamTechs>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 protected:
 
 	static int lSetHasTech(lua_State* L);

@@ -22,7 +22,7 @@ class CvLuaPlot : public CvLuaDynamicInstance<CvLuaPlot, CvPlot>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 
 protected:
 

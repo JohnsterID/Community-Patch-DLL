@@ -21,14 +21,14 @@
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
-#define Method(func) kType.registerFunction(#func, &l##func);
+#define Method(func) kType.addFunction(#func, &l##func);
 //Registers an iterator; its Aux function is stored once as upvalue 1 of the main function
-#define MethodWithAux(Name) kType.registerFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
+#define MethodWithAux(Name) kType.addFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
 
 //------------------------------------------------------------------------------
 CvMap* CvLuaMap::GetStaticInstance() { return &GC.getMap(); }
 //------------------------------------------------------------------------------
-void CvLuaMap::Register(ScriptingApiCollection::Object& kType)
+void CvLuaMap::Register(IScriptApiTable& kType)
 {
 	
 	MethodWithAux(Areas);
@@ -147,19 +147,11 @@ int CvLuaMap::lGetClimate(lua_State* L)
 int CvLuaMap::lGetFractalFlags(lua_State* L)
 {
 	const CvMap& kMap = GC.getMap();
-	lua_createtable(L, 0, 2);
+	ScriptCall::Record flags = L->pushCreateRecord(2);
 	if(kMap.isWrapX())
-	{
-		lua_pushboolean(L, TRUE);
-		lua_setfield(L, -2, "FRAC_WRAP_X");
-	}
-
+		flags.setField("FRAC_WRAP_X", true);
 	if(kMap.isWrapY())
-	{
-		lua_pushboolean(L, TRUE);
-		lua_setfield(L, -2, "FRAC_WRAP_Y");
-	}
-
+		flags.setField("FRAC_WRAP_Y", true);
 	return 1;
 }
 //------------------------------------------------------------------------------

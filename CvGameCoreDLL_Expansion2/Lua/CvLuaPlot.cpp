@@ -21,13 +21,13 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 //Utility macro for registering methods
-#define Method(Name) kType.registerFunction(#Name, &l##Name);
+#define Method(Name) kType.addFunction(#Name, &l##Name);
 
 //safety measure against illegal pointers passed from lua
 #define CHECK_PLOT_VALID(p) if (!p || !GC.getMap().isPlot(p->getX(), p->getY()) || (p < GC.getMap().plotByIndexUnchecked(0)) || (p > GC.getMap().plotByIndexUnchecked(GC.getMap().numPlots() - 1))) return 0;
 
 //------------------------------------------------------------------------------
-void CvLuaPlot::Register(ScriptingApiCollection::Object& kType)
+void CvLuaPlot::Register(IScriptApiTable& kType)
 {
 	
 	Method(CanHaveFeature);
@@ -1453,7 +1453,7 @@ int CvLuaPlot::lSetOwner(lua_State* L)
 	const bool bCheckUnits = luaL_optbool(L, 4, true);
 
 	pkPlot->setOwner(eNewValue, iAcquiringCityID, bCheckUnits);
-	return 1;
+	return 0;
 }
 //------------------------------------------------------------------------------
 //PlotTypes getPlotType();

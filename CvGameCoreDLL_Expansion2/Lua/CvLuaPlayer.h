@@ -23,8 +23,9 @@ class CvLuaPlayer : public CvLuaDynamicInstance<CvLuaPlayer, CvPlayerAI>
 {
 public:
 	//! Registers the Lua functions into kType.
-	static void Register(ScriptingApiCollection::Object& kType);
+	static void Register(IScriptApiTable& kType);
 	static void Push(lua_State* L,CvPlayer* inst);
+	static ScriptValue Value(CvPlayer* inst);
 protected:
 	static int lGetByID(lua_State* L);
 
@@ -1006,7 +1007,7 @@ protected:
 	static int lGetAgricultureHistory(lua_State* L);
 	static int lGetPowerHistory(lua_State* L);
 	static int lGetReasonActionDisabled(lua_State* L);
-	static int lGetReplayData(lua_State* L);
+	static int lGetReplayDataRows(lua_State* L);
 	static int lSetReplayDataValue(lua_State* L);
 
 
@@ -1144,7 +1145,7 @@ protected:
 	static int lIsWorkerPlanSetting(lua_State* L);
 	static int lGetWorkerPlanRevision(lua_State* L);
 	static int lGetWorkerPlanOverview(lua_State* L);
-	static int lGetImprovementOptions(lua_State* L);
+	static int lGetImprovementOptionsRows(lua_State* L);
 	static int lGetRecommendedFoundCityPlots(lua_State* L);
 
 	static int lGetUnimprovedAvailableLuxuryResource(lua_State* L);
@@ -1296,8 +1297,8 @@ protected:
 	static int lGetNumInternationalTradeRoutesUsed(lua_State* L);
 	static int lGetNumInternationalTradeRoutesAvailable(lua_State* L);
 	static int GetPotentialInternationalTradeRouteDestinationsHelper(lua_State* L, CvPlayerAI* pkPlayer, CvUnit* pkUnit, CvPlot* pkUnitPlot);
-	LUAAPIEXTN(GetPotentialInternationalTradeRouteDestinationsFrom, table, pUnit, pCity);
-	static int lGetPotentialInternationalTradeRouteDestinations(lua_State* L);
+	LUAAPIEXTN(GetPotentialInternationalTradeRouteDestinationsFromRows, table, pUnit, pCity);
+	static int lGetPotentialInternationalTradeRouteDestinationsRows(lua_State* L);
 	static int lGetInternationalTradeRouteBaseBonus(lua_State* L);
 	static int lGetInternationalTradeRouteGPTBonus(lua_State* L);
 	static int lGetInternationalTradeRouteResourceBonus(lua_State* L);
@@ -1455,7 +1456,7 @@ protected:
 
 	// Vox Deorum: Methods to get/set AI personality values
 	static int lGetPersona(lua_State* L);
-	static int lSetPersona(lua_State* L);
+	static int lSetPersonaTrait(lua_State* L); // SetPersona: adapter in GamecorePostProcess.lua
 	static int lGetDiplomacyEvaluation(lua_State* L);
 
 	static int lGetResponsibleForRouteCount(lua_State* L);
@@ -1519,14 +1520,15 @@ protected:
 	static int lIsInstantYieldNotificationDisabled(lua_State* L);
 	static int lSetInstantYieldNotificationDisabled(lua_State* L);
 
-	LUAAPIEXTN(GetCompetitiveSpawnUnitType, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, tUnitCombatIDs);
+	// GetCompetitiveSpawnUnitType: adapter in GamecorePostProcess.lua
+	LUAAPIEXTN(GetCompetitiveSpawnUnitTypeForCombats, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, ...iUnitCombatIDs);
 	
 	static int lGetGrandStrategy(lua_State* L);
 	static int lSetGrandStrategy(lua_State* L);
-	static int lGetEconomicStrategies(lua_State* L);
-	static int lSetEconomicStrategies(lua_State* L);
-	static int lGetMilitaryStrategies(lua_State* L);
-	static int lSetMilitaryStrategies(lua_State* L);
+	static int lGetEconomicStrategiesRows(lua_State* L);
+	static int lSetEconomicStrategyIDs(lua_State* L); // SetEconomicStrategies: adapter in GamecorePostProcess.lua
+	static int lGetMilitaryStrategiesRows(lua_State* L);
+	static int lSetMilitaryStrategyIDs(lua_State* L); // SetMilitaryStrategies: adapter in GamecorePostProcess.lua
 };
 
 /*
