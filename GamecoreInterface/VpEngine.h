@@ -7,6 +7,7 @@
 #include "VpEngineDatabase.h"
 #include "VpEngineLogging.h"
 #include "VpEngineFiles.h"
+#include "VpEngineScripting.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -48,6 +49,11 @@ struct IEngine {
 	//! TEMPORARY (until the scripting and netcode migration): whether the engine's virtual file system has a file of
 	//! this name (UTF-8, relative to its roots, e.g. a map script).
 	virtual bool TEMP_fileExists(const char* name) = 0;
+
+	// Scripting (VpEngineScripting.h)
+	//! A new Lua state of the engine for the gamecore's own scripts (e.g. a map script), with the gamecore API
+	//! registered; name identifies it in the engine's logs. NULL if the engine has none. Free it with release().
+	virtual IRemoteLuaState* createRemoteLuaState(const char* name) = 0;
 };
 
 

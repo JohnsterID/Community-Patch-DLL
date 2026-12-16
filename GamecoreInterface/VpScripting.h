@@ -140,6 +140,45 @@ struct ScriptCall {
 	//! The number of results pushed so far.
 	VpInterface::int32 outCount() const { return mOutCount; }
 
+	// Argument readers: the argument at index (0-based) converted like the script language does; a missing argument
+	// is nil
+	bool argIsNil(VpInterface::int32 index) const { return arg(index).type == ScriptType::Nil; }
+	//! A number, or a string the language converts to one
+	bool argIsNumber(VpInterface::int32 index) {
+		const ScriptValue& v = arg(index);
+		if(v.type == ScriptType::Integer || v.type == ScriptType::Number) return true;
+		double ignored;
+		return v.type == ScriptType::String && toNumber(v, &ignored);
+	}
+	//! The truth value: false for nil and false, true for everything else
+	bool argBoolean(VpInterface::int32 index) const {
+		const ScriptValue& v = arg(index);
+		return v.type == ScriptType::Boolean ? v.i != 0 : v.type != ScriptType::Nil;
+	}
+	//! An integer; 0 for nil and values the language does not convert
+	VpInterface::int64 argInteger(VpInterface::int32 index) {
+		const ScriptValue& v = arg(index);
+		if(v.type == ScriptType::Integer) return v.i;
+		VpInterface::int64 result = 0;
+		if(v.type != ScriptType::Nil && !toInteger(v, &result)) result = 0;
+		return result;
+	}
+	//! A number; 0 for nil and values the language does not convert
+	double argNumber(VpInterface::int32 index) {
+		const ScriptValue& v = arg(index);
+		if(v.type == ScriptType::Number) return v.n;
+		if(v.type == ScriptType::Integer) return (double)v.i;
+		double result = 0;
+		if(v.type != ScriptType::Nil && !toNumber(v, &result)) result = 0;
+		return result;
+	}
+	//! A string (numbers convert); NULL for nil, booleans and other values without text. Valid until the call returns.
+	const char* argString(VpInterface::int32 index, VpInterface::uint32* length = 0) {
+		const ScriptValue& v = arg(index);
+		if(v.type == ScriptType::Nil || v.type == ScriptType::Boolean) return 0;
+		return toString(v, length);
+	}
+
 	//! A new nil slot for the next result. It stays valid until the call ends.
 	ScriptValue& push() {
 		ScriptValue& v = mOutCount < mOutCapacity ? mOut[mOutCount] : newReturnSlot();

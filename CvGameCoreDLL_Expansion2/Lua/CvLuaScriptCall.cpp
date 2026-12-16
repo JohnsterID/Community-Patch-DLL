@@ -13,7 +13,7 @@
 //!		   other userdata, threads) arrives as ScriptType::Other and is passed
 //!		   through: the node remembers the argument, which is pushed again if
 //!		   the value is returned.
-//!		 - ScriptType::AuxFunction is upvalue 3 of the called function.
+//!		 - ScriptType::AuxFunction is the UPVALUE_AUX upvalue of the called function.
 //!		 - Strings, records, tables and lists the gamecore creates live only
 //!		   in the nodes until they are returned. Fields keep their order, so
 //!		   Lua tables are built in a deterministic order. Field and column
@@ -442,10 +442,7 @@ namespace LuaSupport {
 
 		//! Runs the call. Returns the number of results, or -1 with the error message on top of the stack.
 		//! Everything with a destructor lives here, so that lua_error in the caller skips nothing.
-		int callGamecore(lua_State* L) {
-			IScriptApi* api = static_cast<IScriptApi*>(lua_touserdata(L, lua_upvalueindex(UPVALUE_API)));
-			const ScriptFunction function = reinterpret_cast<ScriptFunction>(lua_touserdata(L, lua_upvalueindex(UPVALUE_FUNCTION)));
-			const VpInterface::uint32 info = (VpInterface::uint32)lua_tonumber(L, lua_upvalueindex(UPVALUE_INFO));
+		int callGamecore(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info) {
 			const int argc = lua_gettop(L);
 
 			ScriptValue argsLocal[LOCAL_VALUES];
@@ -464,7 +461,10 @@ namespace LuaSupport {
 		}
 
 		int callTrampoline(lua_State* L) {
-			const int n = callGamecore(L);
+			IScriptApi* api = static_cast<IScriptApi*>(lua_touserdata(L, lua_upvalueindex(UPVALUE_API)));
+			const ScriptFunction function = reinterpret_cast<ScriptFunction>(lua_touserdata(L, lua_upvalueindex(UPVALUE_FUNCTION)));
+			const VpInterface::uint32 info = (VpInterface::uint32)lua_tonumber(L, lua_upvalueindex(UPVALUE_INFO));
+			const int n = callGamecore(L, api, function, info);
 			return n < 0 ? lua_error(L) : n;
 		}
 

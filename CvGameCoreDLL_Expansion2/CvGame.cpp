@@ -474,25 +474,6 @@ bool CvGame::init2()
 	return true;
 }
 
-//------------------------------------------------------------------------------
-// Lua Hooks
-// These are static functions to hook into Lua and relay information to the DLL.
-//------------------------------------------------------------------------------
-int WorldBuilderMapLoaderAddRandomItems(lua_State* L)
-{
-	return CvWorldBuilderMapLoader::AddRandomItems(L);
-}
-//------------------------------------------------------------------------------
-int WorldBuilderMapLoaderLoadModData(lua_State* L)
-{
-	return CvWorldBuilderMapLoader::LoadModData(L);
-}
-//------------------------------------------------------------------------------
-int WorldBuilderMapLoaderRunPostProcessScript(lua_State* L)
-{
-	return CvWorldBuilderMapLoader::RunPostProcessScript(L);
-}
-
 void SetAllPlotsVisible(TeamTypes eTeam)
 {
 	if (eTeam != NO_TEAM)
@@ -537,18 +518,12 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 			CvWorldBuilderMapLoader::InitMap();
 			CvWorldBuilderMapLoader::ValidateTerrain();
 
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if(pkScriptSystem != NULL)
+			if(IRemoteLuaState* pkLua = gEngineSafe->createRemoteLuaState("WorldBuilderMapLoader"))
 			{
-				lua_State* L = pkScriptSystem->CreateLuaThread("WorldBuilderMapLoader");
-				if(L != NULL)
-				{
-					LuaSupport::LuaPCall(L, &WorldBuilderMapLoaderAddRandomItems);
-					LuaSupport::LuaPCall(L, &WorldBuilderMapLoaderLoadModData);
-					LuaSupport::LuaPCall(L, &WorldBuilderMapLoaderRunPostProcessScript);
-
-					pkScriptSystem->FreeLuaThread(L);
-				}
+				CvWorldBuilderMapLoader::AddRandomItems(*pkLua);
+				CvWorldBuilderMapLoader::LoadModData(*pkLua);
+				CvWorldBuilderMapLoader::RunPostProcessScript(*pkLua);
+				pkLua->release();
 			}
 		}
 		else

@@ -6,6 +6,7 @@
 #include "LegacyWorldBuilder.h"
 #include "LegacyLogging.h"
 #include "LegacyFiles.h"
+#include "LegacyScripting.h"
 
 
 static struct LegacyBridgeImplementation : IEngine {
@@ -32,6 +33,9 @@ static struct LegacyBridgeImplementation : IEngine {
 	// Files
 	const char* getPath(EnginePath path) { return legacyGetPath(path); }
 	bool TEMP_fileExists(const char* name) { return legacyFileExists(name); }
+
+	// Scripting
+	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
 } LegacyEngine;
 
 
