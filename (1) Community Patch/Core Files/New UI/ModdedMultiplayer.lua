@@ -22,6 +22,8 @@
 -- without this check (no mods, or an older version) cannot be launched with.
 -- Such a player sends nothing: after DROP_UNCHECKED seconds the host says so in
 -- the room chat (which every version shows) and removes the player.
+-- The host's game also carries a short form of its list in the game browser
+-- (LobbyValue), so the browser shows before joining whether the mods match.
 -------------------------------------------------
 ModdedMP = {};
 
@@ -190,6 +192,39 @@ local function HostList()
 end
 
 -------------------------------------------------
+-- Game browser value
+-------------------------------------------------
+-- The host's game carries "<format>;<hash>;<number of mods>;<mods>" in the
+-- game browser (LAN and Internet): hash = ListHash of the host's mods and
+-- DLC, mods = "<key>.<version>" per mod, comma separated, key = the first 8
+-- hex digits of Hash(ID) (IDs made from a template often share their start
+-- or end, so neither is used directly). The mods part
+-- is left out if the value would be longer than LOBBY_MAX: a LAN game
+-- answers the browser in one network packet of at most 1449 bytes, which
+-- also carries the game name, map script path and DLC list (~1100 bytes at
+-- most). Then the hash decides alone.
+local LOBBY_FORMAT = "1";
+local LOBBY_MAX = 300;
+local LOBBY_KEY_DIGITS = 8;
+
+local function LobbyModKey(hex)
+	return Hash(hex):sub(1, LOBBY_KEY_DIGITS);
+end
+
+local function LobbyValue(tMods, tDLC)
+	local tItems = {};
+	for _, m in ipairs(tMods) do
+		table.insert(tItems, LobbyModKey(m.ID) .. "." .. m.Version);
+	end
+	local strHead = table.concat({ LOBBY_FORMAT, ListHash(tMods, tDLC), #tMods, "" }, ";");
+	local strValue = strHead .. table.concat(tItems, ",");
+	if #strValue > LOBBY_MAX then
+		return strHead;
+	end
+	return strValue;
+end
+
+-------------------------------------------------
 -- Room entry: keep the mods
 -------------------------------------------------
 -- Replaces Modding.ActivateAllowedDLC() in the room screens. With Mods-menu
@@ -235,6 +270,7 @@ function ModdedMP.HostPublish()
 		return;
 	end
 	local tMods, tDLC = LocalMods(), LocalDLC();
+	PreGame.SetGameOption("MODMP_LOBBY_MODS=" .. LobbyValue(tMods, tDLC), 0);
 	local tOldMods, tOldDLC = HostList();
 	local bChanged = ModdedMP.AllowActiveDLC();
 	if tOldMods == nil or ListHash(tOldMods, tOldDLC) ~= ListHash(tMods, tDLC) then
@@ -507,4 +543,79 @@ function ModdedMP.GetModsSummary()
 		table.insert(tLines, string.format("[ICON_BULLET] %s (v. %i)", m.Name, m.Version));
 	end
 	return tLines;
+end
+
+-------------------------------------------------
+-- Game browser (Lobby.lua)
+-------------------------------------------------
+-- A listed game's value, "" if its host published none, or nil if this
+-- game cannot read it (see CvDllPreGame.cpp)
+local function ReadLobbyValue(serverID)
+	local iLength = PreGame.GetGameOption("MODMP_LOBBY_READ=" .. serverID);
+	if iLength == nil then
+		return nil;
+	end
+	local t = {};
+	for i = 0, math.ceil(iLength / 3) - 1 do
+		local iValue = PreGame.GetGameOption("MODMP_LOBBY_BYTES=" .. i) or 0;
+		table.insert(t, string.char(math.floor(iValue / 65536) % 256, math.floor(iValue / 256) % 256, iValue % 256));
+	end
+	return table.concat(t):sub(1, iLength);
+end
+
+-- The browser's Mods column for a listed game: { Caption, ToolTip, Sort,
+-- Blocked }. Blocked: the room's check would send this player away, so
+-- the browser does not offer to join.
+function ModdedMP.LobbyCheck(serverID)
+	local strValue = ReadLobbyValue(serverID);
+	if strValue == "" then
+		if ModdedMP.IsActive() then
+			return { Caption = Locale.Lookup("TXT_KEY_MULTIPLAYER_LOBBY_NO"), ToolTip = Locale.Lookup("TXT_KEY_MODMP_HOST_UNMODDED"), Sort = 0, Blocked = true };
+		end
+		return { Caption = Locale.Lookup("TXT_KEY_MULTIPLAYER_LOBBY_NO"), ToolTip = "", Sort = 0, Blocked = false };
+	end
+
+	local strFormat, strHash, strCount, strItems = (strValue or ""):match("^([^;]*);(%x+);(%d+);(.*)$");
+	if strFormat ~= LOBBY_FORMAT then
+		-- This game cannot read it, or a later version wrote it: the room checks
+		return { Caption = "?", ToolTip = Locale.Lookup("TXT_KEY_MODMP_LOBBY_UNKNOWN"), Sort = 1, Blocked = false };
+	end
+
+	local tMods, tDLC = LocalMods(), LocalDLC();
+	if strHash == ListHash(tMods, tDLC) then
+		return { Caption = Locale.Lookup("TXT_KEY_MODMP_LOBBY_MATCH"), ToolTip = Locale.Lookup("TXT_KEY_MODMP_LOBBY_MATCH_TT", #tMods), Sort = 3, Blocked = false };
+	end
+
+	local tLines = { Locale.Lookup("TXT_KEY_MODMP_LOBBY_DIFFER_TT") };
+	local tHost = {};
+	local iHostMods = 0;
+	for strKey, strVersion in strItems:gmatch("(%x+)%.(%d+)") do
+		tHost[strKey] = tonumber(strVersion);
+		iHostMods = iHostMods + 1;
+	end
+	if iHostMods ~= tonumber(strCount) then
+		table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_LOBBY_HOST_MODS", tonumber(strCount)));
+	else
+		local iMissing = iHostMods;
+		local bModsDiffer = false;
+		for _, m in ipairs(tMods) do
+			local iHostVersion = tHost[LobbyModKey(m.ID)];
+			if iHostVersion == nil then
+				table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_EXTRA_MOD", m.Name, m.Version));
+				bModsDiffer = true;
+			else
+				iMissing = iMissing - 1;
+				if iHostVersion ~= m.Version then
+					table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_OTHER_VERSION", m.Name, iHostVersion, m.Version));
+					bModsDiffer = true;
+				end
+			end
+		end
+		if iMissing > 0 then
+			table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_LOBBY_MISSING_MODS", iMissing));
+		elseif not bModsDiffer then
+			table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_LOBBY_DLC"));
+		end
+	end
+	return { Caption = Locale.Lookup("TXT_KEY_MODMP_LOBBY_DIFFER"), ToolTip = table.concat(tLines, "[NEWLINE]"), Sort = 2, Blocked = true };
 end

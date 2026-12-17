@@ -149,6 +149,20 @@ namespace ExeApi
 	DWORD NetProxy_Host_SetActiveDLCandMods();
 	DWORD NetProxy_Host_LoadFileName();
 	DWORD NetProxy_Host_Destroy();
+
+	// ---- Multiplayer game browser: NetProxy's current lobby (LAN or
+	// Steam) and its key/value strings. FStringA arguments are the engine's
+	// string objects (a pointer to the characters).
+	void* const* g_pNetProxy();
+	DWORD NetProxy_Lobby();
+	//! Constructs *pOut; free its buffer the way FireWorks does
+	//! (FStringA_GetStringInitData, operator_delete_array).
+	bool Lobby_GetServerCustomString(void* pLobby, void* pOut, long lServerID,
+		const void* pKey);
+	bool Lobby_RegisterServerStringKey(void* pLobby, const void* pKey,
+		const void* pValue);
+	//! FStringA::FStringAData*, NULL if not resolved
+	const void* FStringA_GetStringInitData();
 }
 
 #endif // CV_EXE_API_H

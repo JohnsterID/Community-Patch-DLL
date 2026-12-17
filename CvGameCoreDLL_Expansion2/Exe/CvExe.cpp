@@ -1919,3 +1919,158 @@ void Exe::OnPreGameDestroy(const void* pReturnAddress)
 		RestoreDetachedMods();
 	}
 }
+
+//==============================================================================
+// Multiplayer game browser: the host's mods
+//==============================================================================
+namespace
+{
+const ExeSymbol LOBBY_MODS_SYMBOLS[] =
+{
+	EXE_g_pNetProxy,
+	EXE_NetProxy_Lobby,
+	EXE_Lobby_GetServerCustomString,
+	EXE_Lobby_RegisterServerStringKey,
+	EXE_FStringA_GetStringInitData,
+	EXE_operator_delete_array,
+};
+
+const char LOBBY_MODS_KEY[] = "mods_hosted";
+
+// A LAN game answers a browse request with one datagram of at most 1449
+// bytes (FLANLobby::Update), which also carries the game name, map script
+// path and the other keys (dlc_hosted: 38 bytes per DLC), up to ~1100 bytes;
+// a longer answer drops the game from every LAN list.
+const size_t LOBBY_MODS_MAX_LENGTH = 300;
+
+// FireWorks FStringA: the object is a pointer to the characters, which
+// follow this header
+struct FStringAHeader
+{
+	int iAllocLength;
+	int iDataLength;
+	USHORT bLocked;
+	USHORT bFixed;
+};
+
+//! A fixed FStringA over a buffer of ours: the engine copies it and never
+//! frees or grows it.
+class FixedFStringA
+{
+public:
+	explicit FixedFStringA(const char* sz)
+		: m_szChars(NULL)
+	{
+		const size_t uiLength = strlen(sz);
+
+		m_vcBuffer.resize(sizeof(FStringAHeader) + uiLength + 1);
+
+		FStringAHeader* pHeader = reinterpret_cast<FStringAHeader*>(&m_vcBuffer[0]);
+		pHeader->iAllocLength = static_cast<int>(uiLength);
+		pHeader->iDataLength = static_cast<int>(uiLength);
+		pHeader->bLocked = 0;
+		pHeader->bFixed = 1;
+
+		m_szChars = &m_vcBuffer[sizeof(FStringAHeader)];
+		memcpy(m_szChars, sz, uiLength + 1);
+	}
+
+	//! The FStringA object
+	const void* Get() const
+	{
+		return &m_szChars;
+	}
+
+private:
+	std::vector<char> m_vcBuffer;
+	char* m_szChars;
+};
+
+void* GetLobby()
+{
+	void* const* ppNetProxy = ExeApi::g_pNetProxy();
+
+	if (ppNetProxy == NULL || *ppNetProxy == NULL)
+	{
+		return NULL;
+	}
+
+	const BYTE* pNetProxy = static_cast<const BYTE*>(*ppNetProxy);
+	void* pLobby = NULL;
+	memcpy(&pLobby, pNetProxy + ExeApi::NetProxy_Lobby(), sizeof(pLobby));
+
+	return pLobby;
+}
+} // namespace
+
+Exe::Reason Exe::CanUseLobbyMods()
+{
+	if (!MOD_BIN_HOOKS)
+	{
+		return REASON_BIN_HOOKS_OFF;
+	}
+
+	if (!HasSymbols(LOBBY_MODS_SYMBOLS, _countof(LOBBY_MODS_SYMBOLS)))
+	{
+		return REASON_UNSUPPORTED_EXE;
+	}
+
+	if (GetLobby() == NULL)
+	{
+		return REASON_UNAVAILABLE;
+	}
+
+	return REASON_OK;
+}
+
+Exe::Reason Exe::TryPublishLobbyMods(const char* szValue)
+{
+	Reason eReason = CanUseLobbyMods();
+
+	if (eReason == REASON_OK && strlen(szValue) > LOBBY_MODS_MAX_LENGTH)
+	{
+		eReason = REASON_UNAVAILABLE;
+	}
+
+	if (eReason != REASON_OK)
+	{
+		return Refuse("PublishLobbyMods", eReason);
+	}
+
+	const FixedFStringA kKey(LOBBY_MODS_KEY);
+	const FixedFStringA kValue(szValue);
+	ExeApi::Lobby_RegisterServerStringKey(GetLobby(), kKey.Get(), kValue.Get());
+
+	return REASON_OK;
+}
+
+Exe::Reason Exe::TryReadLobbyMods(long lServerID, std::string& strValue)
+{
+	strValue.clear();
+
+	const Reason eReason = CanUseLobbyMods();
+
+	if (eReason != REASON_OK)
+	{
+		return eReason;
+	}
+
+	const FixedFStringA kKey(LOBBY_MODS_KEY);
+	char* szResult = NULL;
+	ExeApi::Lobby_GetServerCustomString(GetLobby(), &szResult, lServerID, kKey.Get());
+
+	if (szResult == NULL)
+	{
+		return REASON_OK;
+	}
+
+	FStringAHeader* pHeader = reinterpret_cast<FStringAHeader*>(szResult) - 1;
+	strValue.assign(szResult, pHeader->iDataLength);
+
+	if (pHeader != ExeApi::FStringA_GetStringInitData() && pHeader->bFixed == 0)
+	{
+		ExeApi::operator_delete_array(pHeader);
+	}
+
+	return REASON_OK;
+}

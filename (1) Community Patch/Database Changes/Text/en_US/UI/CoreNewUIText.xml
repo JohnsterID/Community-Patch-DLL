@@ -4441,5 +4441,30 @@
 		<Row Tag="TXT_KEY_MODMP_NO_CHECK">
 			<Text>{1_Name} cannot play in this game: it uses the mods activated in the Mods menu, and their game does not check them (an older version, or no Mods-menu mods). {1_Name} is removed from the room.</Text>
 		</Row>
+		<!-- Game browser Mods column (ModdedMultiplayer.lua, Lobby.lua) -->
+		<Row Tag="TXT_KEY_MODMP_LOBBY_MATCH">
+			<Text>Match</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_MATCH_TT">
+			<Text>This game uses the same mods ({1_Num}) and DLC as you.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_DIFFER">
+			<Text>Differ</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_DIFFER_TT">
+			<Text>You cannot join this game: every player needs the same mods (same versions) and DLC as the host. Yours differ:</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_MISSING_MODS">
+			<Text>[ICON_BULLET] Mods the host uses that you do not have: {1_Num}</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_DLC">
+			<Text>[ICON_BULLET] DLC: yours differ from the host's (see the DLC column)</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_HOST_MODS">
+			<Text>[ICON_BULLET] The host uses {1_Num} mods; the list is too long to compare here.</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_UNKNOWN">
+			<Text>The mods of this game cannot be compared here. The room checks them after you join.</Text>
+		</Row>
 	</Language_en_US>
 </GameData>

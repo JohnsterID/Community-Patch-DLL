@@ -3,6 +3,8 @@
 #ifndef CV_EXE_H
 #define CV_EXE_H
 
+#include <string>
+
 class CvCity;
 
 namespace Exe
@@ -114,6 +116,18 @@ namespace Exe
 	void OnPreGameCivilizationKey(const void* pReturnAddress);
 	void OnPreGameLoadFileName(const void* pReturnAddress);
 	void OnPreGameDestroy(const void* pReturnAddress);
+
+	//! The multiplayer game browser (LAN and Internet) lists each game with
+	//! key/value strings its host registered. The host's mod list goes in
+	//! the "mods_hosted" key, so a player sees before joining whether the
+	//! mods match. Front end, UI thread only. Publish: REASON_UNAVAILABLE
+	//! while there is no lobby (no multiplayer screen open) or the value is
+	//! too long for a LAN answer.
+	Reason CanUseLobbyMods();
+	Reason TryPublishLobbyMods(const char* szValue);
+	//! The listed game's value ("" if its host published none). Called for
+	//! every listed game, so it does not log a refusal.
+	Reason TryReadLobbyMods(long lServerID, std::string& strValue);
 }
 
 #endif // CV_EXE_H

@@ -47,6 +47,15 @@ R ThisCall(ExeSymbol e, void* pThis, A1 a1, A2 a2)
 
 	return reinterpret_cast<Fn>(ExeSymbols::Get(e))(pThis, NULL, a1, a2);
 }
+
+// The function at dwOffset in pThis's vtable
+template<typename Fn>
+Fn VirtualFunction(void* pThis, DWORD dwOffset)
+{
+	const DWORD* pdwVftable = *static_cast<const DWORD* const*>(pThis);
+
+	return reinterpret_cast<Fn>(pdwVftable[dwOffset / sizeof(DWORD)]);
+}
 } // namespace
 
 //------------------------------------------------------------------------------
@@ -621,4 +630,72 @@ DWORD ExeApi::NetProxy_Host_LoadFileName()
 DWORD ExeApi::NetProxy_Host_Destroy()
 {
 	return ExeSymbols::Get(EXE_NetProxy_Host_Destroy);
+}
+
+//------------------------------------------------------------------------------
+void* const* ExeApi::g_pNetProxy()
+{
+	return reinterpret_cast<void* const*>(ExeSymbols::Get(EXE_g_pNetProxy));
+}
+
+DWORD ExeApi::NetProxy_Lobby()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Lobby);
+}
+
+bool ExeApi::Lobby_GetServerCustomString(
+	void* pLobby,
+	void* pOut,
+	long lServerID,
+	const void* pKey
+)
+{
+	if (!ExeSymbols::IsResolved(EXE_Lobby_GetServerCustomString))
+	{
+		return false;
+	}
+
+	typedef void* (__fastcall* Fn)(void*, void*, void*, long, const void*);
+
+	VirtualFunction<Fn>(
+		pLobby,
+		ExeSymbols::Get(EXE_Lobby_GetServerCustomString)
+	)(pLobby, NULL, pOut, lServerID, pKey);
+
+	return true;
+}
+
+bool ExeApi::Lobby_RegisterServerStringKey(
+	void* pLobby,
+	const void* pKey,
+	const void* pValue
+)
+{
+	if (!ExeSymbols::IsResolved(EXE_Lobby_RegisterServerStringKey))
+	{
+		return false;
+	}
+
+	typedef void (__fastcall* Fn)(void*, void*, const void*, const void*);
+
+	VirtualFunction<Fn>(
+		pLobby,
+		ExeSymbols::Get(EXE_Lobby_RegisterServerStringKey)
+	)(pLobby, NULL, pKey, pValue);
+
+	return true;
+}
+
+const void* ExeApi::FStringA_GetStringInitData()
+{
+	if (!ExeSymbols::IsResolved(EXE_FStringA_GetStringInitData))
+	{
+		return NULL;
+	}
+
+	typedef const void* (__cdecl* Fn)();
+
+	return reinterpret_cast<Fn>(
+		ExeSymbols::Get(EXE_FStringA_GetStringInitData)
+	)();
 }

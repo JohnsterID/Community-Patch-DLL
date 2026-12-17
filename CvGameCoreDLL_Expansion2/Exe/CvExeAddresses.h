@@ -914,6 +914,84 @@ EXE_SYMBOL(
 	"85 F6 74 08 8B 06 8B 48 04 56 FF D1"
 )
 
+// ---- Multiplayer game browser keys. NetProxy holds the current lobby
+// (FNetLobbyIFace: LAN or Steam), which lists the games and carries the
+// host's key/value strings with its game. See Exe::TryPublishLobbyMods.
+
+// Lua Matchmaking.GetMultiplayerGameList: the lobby is
+// g_pNetProxy->+NetProxy_Lobby; vtable +Lobby_GetNumServers counts the games
+EXE_SYMBOL(
+	Lua_GetMultiplayerGameList,
+	EXE_FUNCTION, 0x007655c0, 0x00793f90, 0x00766e40,
+	"A1 ?? ?? ?? ?? 53 57 85 C0 74 ?? 8B 78 08 85 FF 74 ?? 8B 07 8B 50 74"
+	" 8B CF FF D2 8B D8 85 DB 7E"
+)
+
+// NetProxy* (set by Civ5App::SetupNetwork)
+EXE_SYMBOL(
+	g_pNetProxy,
+	EXE_DATA, 0x02c712e4, 0x02c61084, 0x02c742ec,
+	NULL
+)
+
+// FNetLobbyIFace*, NULL while no multiplayer screen has made one
+EXE_SYMBOL(
+	NetProxy_Lobby,
+	EXE_OFFSET, 0x00000008, 0x00000008, 0x00000008,
+	NULL
+)
+
+// FNetLobbyIFace vtable offsets.
+// int GetNumServers() const
+EXE_SYMBOL(
+	Lobby_GetNumServers,
+	EXE_OFFSET, 0x00000074, 0x00000074, 0x00000074,
+	NULL
+)
+
+// FStringA GetServerCustomString(long serverID, const FStringA& key) const:
+// thiscall, the result is built in the caller's slot (first argument), ret
+// 0Ch. An unknown game or key gives "".
+EXE_SYMBOL(
+	Lobby_GetServerCustomString,
+	EXE_OFFSET, 0x0000009c, 0x0000009c, 0x0000009c,
+	NULL
+)
+
+// void RegisterServerStringKey(const FStringA& key, const FStringA& value):
+// thiscall, ret 8. Copies both. LAN keeps the pair in the game info it
+// answers browse requests with; Steam sets it as lobby data.
+EXE_SYMBOL(
+	Lobby_RegisterServerStringKey,
+	EXE_OFFSET, 0x000000b8, 0x000000b8, 0x000000b8,
+	NULL
+)
+
+// The game-list entry builder (serverName ... hostedMods); reads each key
+// through Lobby_GetServerCustomString
+EXE_SYMBOL(
+	Lua_GameListEntry,
+	EXE_FUNCTION, 0x00765080, 0x00793a50, 0x00766900,
+	"83 EC 28 53 8B 5C 24 30 55 56 33 ED 3B DD 57 8B F8 8B F1 0F 8C"
+)
+
+// FStringA::FStringAData* FStringA_GetStringInitData(): the shared empty
+// string. FireWorks frees a FStringA's buffer (operator_delete_array on the
+// header) unless it is this or fixed. Lua_GameListEntry vouches.
+EXE_SYMBOL(
+	FStringA_GetStringInitData,
+	EXE_FUNCTION, 0x0045e5c0, 0x00473cf0, 0x0045e7e0,
+	NULL
+)
+
+// NetProxyLobbyCallbacks::JoinRoomComplete: the host registers its game's
+// keys through Lobby_RegisterServerStringKey
+EXE_SYMBOL(
+	NetProxyLobbyCallbacks_JoinRoomComplete,
+	EXE_FUNCTION, 0x007db1c0, 0x0080a3e0, 0x007dce20,
+	"83 EC 1C 53 55 56 8B D9 E8 ?? ?? ?? ?? 8B F0 8B 06 8B 50 1C 8B CE FF D2"
+)
+
 #endif
 
 #ifdef EXE_CHECK
@@ -1675,6 +1753,55 @@ EXE_CHECK(
 	SetActiveDLCandMods,
 	0x66,
 	AppSide_ActiveMods
+)
+
+EXE_CHECK(
+	EXE_ABS32,
+	Lua_GetMultiplayerGameList,
+	0x01,
+	g_pNetProxy
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	Lua_GetMultiplayerGameList,
+	0x0D,
+	NetProxy_Lobby
+)
+
+EXE_CHECK(
+	EXE_VAL8,
+	Lua_GetMultiplayerGameList,
+	0x16,
+	Lobby_GetNumServers
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	Lua_GameListEntry,
+	0xDD,
+	Lobby_GetServerCustomString
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	NetProxyLobbyCallbacks_JoinRoomComplete,
+	0x9B,
+	Lobby_RegisterServerStringKey
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	Lua_GameListEntry,
+	0xFF,
+	FStringA_GetStringInitData
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	Lua_GameListEntry,
+	0x113,
+	operator_delete_array
 )
 
 #endif
