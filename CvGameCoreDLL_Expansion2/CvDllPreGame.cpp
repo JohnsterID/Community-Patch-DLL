@@ -11,6 +11,7 @@
 #include "CvDllDlcPackageInfo.h"
 #include "CvDllWorldInfo.h"
 #include "CvPreGame.h"
+#include "Exe/CvExe.h"
 
 CvDllPreGame::CvDllPreGame()
 {
@@ -34,6 +35,7 @@ void* CvDllPreGame::QueryInterface(GUID guidInterface)
 //------------------------------------------------------------------------------
 void CvDllPreGame::Destroy()
 {
+	Exe::OnPreGameDestroy(_ReturnAddress());
 	delete this;
 }
 //------------------------------------------------------------------------------
@@ -124,6 +126,7 @@ const CvString CvDllPreGame::civilizationShortDescriptionKey(PlayerTypes p)
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationKey(PlayerTypes p)
 {
+	Exe::OnPreGameCivilizationKey(_ReturnAddress());
 	return CvPreGame::civilizationKey(p);
 }
 //------------------------------------------------------------------------------
@@ -399,6 +402,7 @@ const GUID CvDllPreGame::leaderKeyPackageID(PlayerTypes p)
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::loadFileName()
 {
+	Exe::OnPreGameLoadFileName(_ReturnAddress());
 	return CvPreGame::loadFileName();
 }
 //------------------------------------------------------------------------------
@@ -1092,6 +1096,7 @@ void CvDllPreGame::SetLoadFileName(const char* szFileName, StorageLocation eStor
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllPreGame::GetDLCAllowed()
 {
+	Exe::OnPreGameGetDLCAllowed(_ReturnAddress());
 	return new CvDllDlcPackageInfoList(CvPreGame::getDLCAllowed());
 }
 //------------------------------------------------------------------------------

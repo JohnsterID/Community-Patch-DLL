@@ -542,3 +542,83 @@ bool ExeApi::CvZLibStream_HashUpdate(void* pContext, const void* pData,
 
 	return true;
 }
+
+//------------------------------------------------------------------------------
+void* const* ExeApi::ModdingFramework()
+{
+	return reinterpret_cast<void* const*>(
+		ExeSymbols::Get(EXE_ModdingFramework)
+	);
+}
+
+DWORD ExeApi::ModdingFramework_AppSide()
+{
+	return ExeSymbols::Get(EXE_ModdingFramework_AppSide);
+}
+
+DWORD ExeApi::AppSide_ActiveDLC()
+{
+	return ExeSymbols::Get(EXE_AppSide_ActiveDLC);
+}
+
+DWORD ExeApi::AppSide_ActiveMods()
+{
+	return ExeSymbols::Get(EXE_AppSide_ActiveMods);
+}
+
+DWORD ExeApi::AppSide_ActiveModsSize()
+{
+	return ExeSymbols::Get(EXE_AppSide_ActiveModsSize);
+}
+
+DWORD ExeApi::SetActiveDLCandMods()
+{
+	return ExeSymbols::Get(EXE_SetActiveDLCandMods);
+}
+
+//------------------------------------------------------------------------------
+DWORD ExeApi::NetStartLaunch_Execute_GetDLCAllowed()
+{
+	return ExeSymbols::Get(EXE_NetStartLaunch_Execute_GetDLCAllowed);
+}
+
+DWORD ExeApi::NetStartLaunch_Execute_AppSide()
+{
+	return ExeSymbols::Get(EXE_NetStartLaunch_Execute_AppSide);
+}
+
+DWORD ExeApi::NetStartLaunch_Execute_SetActiveDLCandMods()
+{
+	return ExeSymbols::Get(EXE_NetStartLaunch_Execute_SetActiveDLCandMods);
+}
+
+DWORD ExeApi::NetStartLaunch_Execute_CivilizationKey()
+{
+	return ExeSymbols::Get(EXE_NetStartLaunch_Execute_CivilizationKey);
+}
+
+//------------------------------------------------------------------------------
+DWORD ExeApi::NetProxy_Host_GetDLCAllowed()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Host_GetDLCAllowed);
+}
+
+DWORD ExeApi::NetProxy_Host_AppSide()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Host_AppSide);
+}
+
+DWORD ExeApi::NetProxy_Host_SetActiveDLCandMods()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Host_SetActiveDLCandMods);
+}
+
+DWORD ExeApi::NetProxy_Host_LoadFileName()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Host_LoadFileName);
+}
+
+DWORD ExeApi::NetProxy_Host_Destroy()
+{
+	return ExeSymbols::Get(EXE_NetProxy_Host_Destroy);
+}

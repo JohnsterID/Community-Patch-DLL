@@ -128,6 +128,27 @@ namespace ExeApi
 	DWORD CvZLibStream_Inflating();
 	DWORD CvZLibStream_Readable();
 	DWORD FMemoryStream_vftable();
+
+	// ---- Modding framework: active DLC and mods
+	void* const* ModdingFramework();
+	DWORD ModdingFramework_AppSide();
+	DWORD AppSide_ActiveDLC();
+	DWORD AppSide_ActiveMods();
+	DWORD AppSide_ActiveModsSize();
+	DWORD SetActiveDLCandMods();
+
+	// ---- NetStartLaunch::Execute: code sites, for return-address checks
+	DWORD NetStartLaunch_Execute_GetDLCAllowed();
+	DWORD NetStartLaunch_Execute_AppSide();
+	DWORD NetStartLaunch_Execute_SetActiveDLCandMods();
+	DWORD NetStartLaunch_Execute_CivilizationKey();
+
+	// ---- NetProxy::Host (hosting a save): code sites, for return-address checks
+	DWORD NetProxy_Host_GetDLCAllowed();
+	DWORD NetProxy_Host_AppSide();
+	DWORD NetProxy_Host_SetActiveDLCandMods();
+	DWORD NetProxy_Host_LoadFileName();
+	DWORD NetProxy_Host_Destroy();
 }
 
 #endif // CV_EXE_API_H

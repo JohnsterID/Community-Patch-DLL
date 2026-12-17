@@ -801,6 +801,119 @@ EXE_SYMBOL(
 	NULL
 )
 
+// ---- Modding framework: the active DLC and mods. A network launch hands
+// SetActiveDLCandMods an empty mod list; see Exe::OnPreGameGetDLCAllowed.
+
+// The modding framework (a pointer); CvModdingFrameworkAppSide is at
+// +ModdingFramework_AppSide
+EXE_SYMBOL(
+	ModdingFramework,
+	EXE_DATA, 0x00b49338, 0x00b39238, 0x00b4c338,
+	NULL
+)
+
+EXE_SYMBOL(
+	ModdingFramework_AppSide,
+	EXE_OFFSET, 0x00000abc, 0x00000abc, 0x00000abc,
+	NULL
+)
+
+// CvModdingFrameworkAppSide: active DLC (std::list<GUID>) and active mods
+// (std::list<ModInfo>); VC9 list: +4 head node, +8 size
+EXE_SYMBOL(
+	AppSide_ActiveDLC,
+	EXE_OFFSET, 0x00000448, 0x00000448, 0x00000448,
+	NULL
+)
+
+EXE_SYMBOL(
+	AppSide_ActiveMods,
+	EXE_OFFSET, 0x00000454, 0x00000454, 0x00000454,
+	NULL
+)
+
+EXE_SYMBOL(
+	AppSide_ActiveModsSize,
+	EXE_OFFSET, 0x0000045c, 0x0000045c, 0x0000045c,
+	NULL
+)
+
+// CvModdingFrameworkAppSide::SetActiveDLCandMods(dlc, mods, bool, bool):
+// returns at once, changing nothing, when both lists equal the active ones
+EXE_SYMBOL(
+	SetActiveDLCandMods,
+	EXE_FUNCTION, 0x007b47c0, 0x007e3630, 0x007b64a0,
+	"81 EC 14 06 00 00 53 55 56 ?? ?? 57 89 74 24 1C E8 ?? ?? ?? ??"
+	" 8B 10 6A 00 6A 00 ?? ?? 8B 42 0C 68 ?? ?? ?? ?? FF D0"
+	" 8B BC 24 28 06 00 00 8D 8E 48 04 00 00 57 ?? ?? 89 4C 24 40"
+	" E8 ?? ?? ?? ?? 84 C0 75 0D 88 44 24 1B 38 84 24 34 06 00 00 74 05"
+	" C6 44 24 1B 01 83 BE 5C 04 00 00 00 8B 8C 24 2C 06 00 00"
+	" 8D 86 54 04 00 00"
+)
+
+// NetStartLaunch::Execute, the network launch every player runs. It sets
+// the allowed DLC in PreGame, reads them back with GetDLCAllowed (this
+// call), passes them and an empty mod list to SetActiveDLCandMods, then
+// reads civilizationKey(0).
+EXE_SYMBOL(
+	NetStartLaunch_Execute_GetDLCAllowed,
+	EXE_CODE, 0x007cd619, 0x007fc839, 0x007cf269,
+	"8B 0B 8B 91 30 03 00 00 53 FF D2"
+)
+
+EXE_SYMBOL(
+	NetStartLaunch_Execute_AppSide,
+	EXE_CODE, 0x007cd7af, 0x007fc9cf, 0x007cf3ff,
+	"8B 35 ?? ?? ?? ?? 6A 4C 81 C6 BC 0A 00 00"
+)
+
+EXE_SYMBOL(
+	NetStartLaunch_Execute_SetActiveDLCandMods,
+	EXE_CODE, 0x007cd7e0, 0x007fca00, 0x007cf430,
+	"8D 44 24 4C 50 ?? ?? 89 7C 24 4C E8"
+)
+
+EXE_SYMBOL(
+	NetStartLaunch_Execute_CivilizationKey,
+	EXE_CODE, 0x007cd811, 0x007fca31, 0x007cf461,
+	"8B 1E 8B 53 44 57 8D 4C 24 ?? 51 56 FF D2"
+)
+
+// NetProxy::Host, hosting a game. With a save to load it allows the save's
+// DLC in PreGame, reads them back with GetDLCAllowed (this call) and passes
+// them and an empty mod list to SetActiveDLCandMods; the next PreGame call is
+// loadFileName (save read) or, if the save cannot be read, Destroy.
+EXE_SYMBOL(
+	NetProxy_Host_GetDLCAllowed,
+	EXE_CODE, 0x007d7d57, 0x00806f87, 0x007d99a7,
+	"8B 06 8B 88 30 03 00 00 56 FF D1"
+)
+
+EXE_SYMBOL(
+	NetProxy_Host_AppSide,
+	EXE_CODE, 0x007d7d9d, 0x00806fcd, 0x007d99ed,
+	"8B 35 ?? ?? ?? ?? 6A 4C 81 C6 BC 0A 00 00"
+)
+
+EXE_SYMBOL(
+	NetProxy_Host_SetActiveDLCandMods,
+	EXE_CODE, 0x007d7dc2, 0x00806ff2, 0x007d9a12,
+	"6A 00 6A 01 8D 4C 24 ?? 51 8D 54 24 ?? 52 8B CE 89 44 24 ??"
+	" C7 44 24 ?? 00 00 00 00 E8"
+)
+
+EXE_SYMBOL(
+	NetProxy_Host_LoadFileName,
+	EXE_CODE, 0x007d7e34, 0x00807064, 0x007d9a84,
+	"8B 00 8B 10 8B 92 0C 01 00 00 83 C4 04 8D 4C 24 ?? 51 50 FF D2"
+)
+
+EXE_SYMBOL(
+	NetProxy_Host_Destroy,
+	EXE_CODE, 0x007d7f7c, 0x008071ac, 0x007d9bcc,
+	"85 F6 74 08 8B 06 8B 48 04 56 FF D1"
+)
+
 #endif
 
 #ifdef EXE_CHECK
@@ -1499,6 +1612,69 @@ EXE_CHECK(
 	FMemoryStream_ctor,
 	0x17,
 	FMemoryStream_vftable
+)
+
+EXE_CHECK(
+	EXE_ABS32,
+	NetStartLaunch_Execute_AppSide,
+	0x02,
+	ModdingFramework
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	NetStartLaunch_Execute_AppSide,
+	0x0A,
+	ModdingFramework_AppSide
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	NetStartLaunch_Execute_SetActiveDLCandMods,
+	0x0B,
+	SetActiveDLCandMods
+)
+
+EXE_CHECK(
+	EXE_ABS32,
+	NetProxy_Host_AppSide,
+	0x02,
+	ModdingFramework
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	NetProxy_Host_AppSide,
+	0x0A,
+	ModdingFramework_AppSide
+)
+
+EXE_CHECK(
+	EXE_REL32,
+	NetProxy_Host_SetActiveDLCandMods,
+	0x1C,
+	SetActiveDLCandMods
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	SetActiveDLCandMods,
+	0x30,
+	AppSide_ActiveDLC
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	SetActiveDLCandMods,
+	0x58,
+	AppSide_ActiveModsSize
+)
+
+EXE_CHECK(
+	EXE_VAL32,
+	SetActiveDLCandMods,
+	0x66,
+	AppSide_ActiveMods
 )
 
 #endif
