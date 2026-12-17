@@ -433,7 +433,7 @@
     <File md5="A78571D7FE1C4EBF9FB3803DC27F9281" import="1">Assets/Yields/YieldAtlas_128_Faith.dds</File>
     <File md5="6B8F875DF68C21063092779B171F8553" import="0">Core Files/New Lua/Destination.lua</File>
     <File md5="9E9413423E76DAA8D884CC45D0516E72" import="0">Core Files/New Lua/GlobalCityBombardRange.lua</File>
-    <File md5="72F39C0337FF4E50E5A9BF1A0D16F63F" import="1">Core Files/New UI/ModdedMultiplayer.lua</File>
+    <File md5="5128ED4A7880C13F9A01610A9C72D24A" import="1">Core Files/New UI/ModdedMultiplayer.lua</File>
     <File md5="537D623D706E211308873BC810D24382" import="0">Core Files/New UI/CameraView.lua</File>
     <File md5="EC9F55158D08EF43FA8D3190C7E36AEA" import="0">Core Files/New UI/CameraView.xml</File>
     <File md5="97236346F4E5B7F3B305A77B4BDAFB53" import="0">Core Files/New UI/WorkerPlanner.lua</File>
@@ -506,7 +506,7 @@
     <File md5="566F2184DC24DF9F921287EDFBD24BD8" import="1">Core Files/Overrides/JoiningRoom.lua</File>
     <File md5="F6F56337108E8EAA42B818062CEDAE69" import="1">Core Files/Overrides/Lobby.lua</File>
     <File md5="773A85F54C5EE94684DE11505FC40431" import="1">Core Files/Overrides/Lobby.xml</File>
-    <File md5="AE42025FF435128876165E05A60C2012" import="1">Core Files/Overrides/ModsMenu.lua</File>
+    <File md5="69024E250B0FFE8AE4C01DA5A505533F" import="1">Core Files/Overrides/ModsMenu.lua</File>
     <File md5="62BDCE9D7B5DA7E33ED1097A40E05488" import="1">Core Files/Overrides/ModsMultiplayer.lua</File>
     <File md5="53C326181B94291897F5E98D2FC0309D" import="1">Core Files/Overrides/StagingRoom.lua</File>
     <File md5="254BDE4C5D956BFE574D23BEE1F38DF0" import="1">Core Files/Overrides/StagingRoom.xml</File>
@@ -657,7 +657,7 @@
     <File md5="CBDA3E182DB9F43339500E8357BE1E41" import="0">Database Changes/Text/en_US/Policies/CorePolicyTextChanges.sql</File>
     <File md5="07FA4F3EE791BC55D0F0818B8645A785" import="0">Database Changes/Text/en_US/Religions/CoreReligionTextChanges.sql</File>
     <File md5="C59382A66201DBBA16DAA331DED9BF29" import="0">Database Changes/Text/en_US/UI/CoreNewMissionText.xml</File>
-    <File md5="E9EE4DB22B4F1C9AAFD2EB5B6156EC7D" import="0">Database Changes/Text/en_US/UI/CoreNewUIText.xml</File>
+    <File md5="418613562FF0D9067C4BBD0DCA339CAB" import="0">Database Changes/Text/en_US/UI/CoreNewUIText.xml</File>
     <File md5="D084EE9E97DFA593E13CC77EA39746FD" import="0">Database Changes/Text/en_US/UI/CoreUITextChanges.sql</File>
     <File md5="49B45936BE5C915CC1F42453CB03AF7B" import="0">Database Changes/Text/en_US/UI/NewInterfaceModeText.xml</File>
     <File md5="F9C0A53E9A6986F04ADADDBA2E138A10" import="0">Database Changes/Text/en_US/UnitPromotions/CoreNewPromotionText.xml</File>

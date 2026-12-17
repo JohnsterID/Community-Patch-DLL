@@ -22,6 +22,8 @@
 -- without this check (no mods, or an older version) cannot be launched with.
 -- Such a player sends nothing: after DROP_UNCHECKED seconds the host says so in
 -- the room chat (which every version shows) and removes the player.
+-- A game whose launch would drop the mods (the DLL cannot keep them: BIN_HOOKS
+-- off or an unknown EXE) neither publishes nor confirms: it leaves the room.
 -- The host's game also carries a short form of its list in the game browser
 -- (LobbyValue), so the browser shows before joining whether the mods match.
 -------------------------------------------------
@@ -32,19 +34,19 @@ local NAME_INTS = 8;            -- 3 bytes each
 local GUID_INTS = 6;
 local WAIT_FOR_HOST = 20;       -- seconds before a host that publishes nothing counts as unmodded
 local DROP_UNCHECKED = 20;      -- seconds before a player that sends nothing counts as having no check
-local DROP_DELAY = 3;           -- seconds between the chat notice and the removal
+local DROP_DELAY = 3;           -- full seconds between the chat notice and the removal
 local POPUP_MAX = 255;          -- bytes of text that Events.FrontEndPopup shows; it cuts a longer text or shows none
 
 local g_tConfirmed = {};        -- host: playerID -> hash the player sent
-local g_fRoomTime = nil;        -- player: os.clock() at room entry
+local g_fRoomTime = nil;        -- player: os.time() at room entry
 local g_strSentHash = nil;      -- player: hash last sent to the host
 local g_bLeaving = false;
 local g_strLeaveText = nil;     -- player: leave on the next frame with this text
 local g_bTickAdded = false;
 local g_fnExit = nil;           -- player: the room's exit handler
 local g_tWarned = {};           -- host: players already named as not confirmed
-local g_tSeen = {};             -- host: playerID -> os.clock() since it is in the room without a confirmation
-local g_tDropAt = {};           -- host: playerID -> os.clock() of the removal (false once removed)
+local g_tSeen = {};             -- host: playerID -> os.time() since it is in the room without a confirmation
+local g_tDropAt = {};           -- host: playerID -> os.time() of the removal (false once removed)
 local g_fNextHostCheck = 0;
 
 -------------------------------------------------
@@ -269,6 +271,9 @@ function ModdedMP.HostPublish()
 	if not ModdedMP.IsActive() or not Matchmaking.IsHost() or PreGame.IsHotSeatGame() then
 		return;
 	end
+	if ModdedMP.LeaveIfModsDrop() then
+		return;
+	end
 	local tMods, tDLC = LocalMods(), LocalDLC();
 	PreGame.SetGameOption("MODMP_LOBBY_MODS=" .. LobbyValue(tMods, tDLC), 0);
 	local tOldMods, tOldDLC = HostList();
@@ -339,7 +344,7 @@ local function HostTick()
 		or PreGame.GameStarted() or ContextPtr:IsHidden() then
 		return;
 	end
-	local fNow = os.clock();
+	local fNow = os.time();
 	if fNow < g_fNextHostCheck then
 		return;
 	end
@@ -352,7 +357,7 @@ local function HostTick()
 				print("ModdedMP: player " .. i .. " sent no mod check in " .. DROP_UNCHECKED .. " s, removing: " .. strText);
 				Network.SendChat(strText);
 				g_tDropAt[i] = fNow + DROP_DELAY;
-			elseif g_tDropAt[i] and fNow >= g_tDropAt[i] then
+			elseif g_tDropAt[i] and fNow > g_tDropAt[i] then
 				g_tDropAt[i] = false;
 				print("ModdedMP: player " .. i .. " removed (no mod check)");
 				Matchmaking.KickPlayer(i);
@@ -459,15 +464,25 @@ local function Leave(strText)
 	AddTick();
 end
 
+-- Leaves the room if the launch would drop this game's mods (see
+-- CvDllPreGame.cpp); true if it leaves.
+function ModdedMP.LeaveIfModsDrop()
+	if not ModdedMP.IsActive() or PreGame.GetGameOption("MODMP_CAN_KEEP") == 1 then
+		return false;
+	end
+	Leave(Locale.ConvertTextKey("TXT_KEY_MODMP_CANNOT_KEEP"));
+	return true;
+end
+
 -- Player (not host): compare with the host's list; leave on a difference.
 function ModdedMP.CheckHost()
-	if Matchmaking.IsHost() or PreGame.IsHotSeatGame() or g_bLeaving then
+	if Matchmaking.IsHost() or PreGame.IsHotSeatGame() or g_bLeaving or ModdedMP.LeaveIfModsDrop() then
 		return;
 	end
-	g_fRoomTime = g_fRoomTime or os.clock();
+	g_fRoomTime = g_fRoomTime or os.time();
 	local tHostMods, tHostDLC = HostList();
 	if tHostMods == nil then
-		if os.clock() - g_fRoomTime > WAIT_FOR_HOST then
+		if os.time() - g_fRoomTime > WAIT_FOR_HOST then
 			if ModdedMP.IsActive() then
 				Leave(Locale.ConvertTextKey("TXT_KEY_MODMP_HOST_UNMODDED"));
 			end
@@ -501,7 +516,7 @@ end
 -- Room shown; fnExit leaves the game and closes the room
 function ModdedMP.OnRoomShown(fnExit)
 	g_fnExit = fnExit;
-	g_fRoomTime = os.clock();
+	g_fRoomTime = os.time();
 	g_strSentHash = nil;
 	g_bLeaving = false;
 	g_tConfirmed = {};

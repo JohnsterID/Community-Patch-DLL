@@ -15,14 +15,17 @@
 
 namespace
 {
-// The front end has no game Lua, so ModdedMultiplayer.lua reaches the game
-// browser's mod list through these PreGame game option names. They are
-// never stored, so never sent to other players.
+// The front end has no game Lua, so ModdedMultiplayer.lua reaches the DLL
+// through these PreGame game option names. They are never stored, so never
+// sent to other players.
+//   GetGameOption("MODMP_CAN_KEEP"): 1 if this game keeps its Mods-menu mods
+//     through a multiplayer launch, else 0
 //   SetGameOption("MODMP_LOBBY_MODS=<value>", 0): the host publishes value
 //   GetGameOption("MODMP_LOBBY_READ=<serverID>"): reads that listed game's
 //     value, gives its length (0: none); nil if this EXE cannot
 //   GetGameOption("MODMP_LOBBY_BYTES=<i>"): bytes 3i .. 3i+2 of the value
 //     last read, as b1 * 65536 + b2 * 256 + b3 (0 past the end)
+const char CAN_KEEP_MODS[] = "MODMP_CAN_KEEP";
 const char LOBBY_MODS_PUBLISH[] = "MODMP_LOBBY_MODS=";
 const char LOBBY_MODS_READ[] = "MODMP_LOBBY_READ=";
 const char LOBBY_MODS_BYTES[] = "MODMP_LOBBY_BYTES=";
@@ -42,8 +45,15 @@ const char* AfterPrefix(const char* szName, const char* szPrefix, size_t uiPrefi
 
 //! True if szName is one of the names above; then bResult and iValue are
 //! the answer.
-bool GetLobbyModsOption(const char* szName, int& iValue, bool& bResult)
+bool GetModdedMPOption(const char* szName, int& iValue, bool& bResult)
 {
+	if (szName != NULL && strcmp(szName, CAN_KEEP_MODS) == 0)
+	{
+		iValue = Exe::CanKeepModsAtLaunch() == Exe::REASON_OK ? 1 : 0;
+		bResult = true;
+		return true;
+	}
+
 	const char* szServerID = AfterPrefix(szName, LOBBY_MODS_READ, _countof(LOBBY_MODS_READ) - 1);
 
 	if (szServerID != NULL)
@@ -265,7 +275,7 @@ bool CvDllPreGame::GetGameOption(const char* szOptionName, int& iValue)
 {
 	bool bResult = false;
 
-	if (GetLobbyModsOption(szOptionName, iValue, bResult))
+	if (GetModdedMPOption(szOptionName, iValue, bResult))
 	{
 		return bResult;
 	}

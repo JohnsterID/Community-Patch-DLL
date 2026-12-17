@@ -4435,6 +4435,9 @@
 		<Row Tag="TXT_KEY_MODMP_HOST_UNMODDED">
 			<Text>You cannot join this game with mods active: the host does not use mods from the Mods menu, or does not check them. To join a game without mods, use Multiplayer in the main menu.</Text>
 		</Row>
+		<Row Tag="TXT_KEY_MODMP_CANNOT_KEEP">
+			<Text>This game cannot keep the mods activated in the Mods menu when a multiplayer game starts: the Community Patch's BIN_HOOKS option is off, or this version of Civilization V is not supported. To play without mods, use Multiplayer in the main menu.</Text>
+		</Row>
 		<Row Tag="TXT_KEY_MODMP_WAITING">
 			<Text>[COLOR_NEGATIVE_TEXT]has not confirmed that they run the host's mods and DLC. The game cannot start until every player has.[ENDCOLOR]</Text>
 		</Row>

@@ -44,7 +44,10 @@ ContextPtr:SetShowHideHandler(function(isHiding)
 		local supportsMultiplayer = Modding.AllEnabledModsContainPropertyValue("SupportsMultiplayer", 1);
 		
 		Controls.SinglePlayerButton:SetDisabled(not supportsSinglePlayer);
-		Controls.MultiPlayerButton:SetDisabled(not supportsMultiplayer);
+		-- CP: not if the launch would drop the mods (see ModdedMultiplayer.lua)
+		local keepsMods = PreGame.GetGameOption("MODMP_CAN_KEEP") == 1;
+		Controls.MultiPlayerButton:SetDisabled(not supportsMultiplayer or not keepsMods);
+		Controls.MultiPlayerButton:SetToolTipString(keepsMods and "" or Locale.ConvertTextKey("TXT_KEY_MODMP_CANNOT_KEEP"));
 		
 		--if(supportsSinglePlayer and not supportsMultiplayer) then
 			--OnSinglePlayerClick();
