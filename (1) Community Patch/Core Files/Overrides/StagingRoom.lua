@@ -1329,8 +1329,6 @@ end
 -------------------------------------------------
 function OnPingTimesChanged()
     if( ContextPtr:IsHidden() == false and not PreGame.IsHotSeatGame()) then
-		ModdedMP.CheckHost(); -- Also notices a host that publishes no mods.
-
 		-- Get the Current Player List
 		local playerTable = Matchmaking.GetPlayerList();
 		

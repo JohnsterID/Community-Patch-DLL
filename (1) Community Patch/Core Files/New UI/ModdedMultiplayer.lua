@@ -48,6 +48,7 @@ local g_tWarned = {};           -- host: players already named as not confirmed
 local g_tSeen = {};             -- host: playerID -> os.time() since it is in the room without a confirmation
 local g_tDropAt = {};           -- host: playerID -> os.time() of the removal (false once removed)
 local g_fNextHostCheck = 0;
+local g_fNextPlayerCheck = 0;
 
 -------------------------------------------------
 -- Activated mods and active DLC of this machine
@@ -429,7 +430,21 @@ local function MismatchText(tLines)
 	return strText;
 end
 
--- One per-frame handler for this screen: a pending leave (player) and HostTick
+-- Player, about once a second while the room is shown: also notices a host that
+-- publishes no mods, when nothing else changes in the room.
+local function PlayerTick()
+	if g_bLeaving or Matchmaking.IsHost() or PreGame.IsHotSeatGame() or ContextPtr:IsHidden() then
+		return;
+	end
+	local fNow = os.time();
+	if fNow < g_fNextPlayerCheck then
+		return;
+	end
+	g_fNextPlayerCheck = fNow + 1;
+	ModdedMP.CheckHost();
+end
+
+-- One per-frame handler for this screen: HostTick, PlayerTick and a pending leave (player)
 local function AddTick()
 	if g_bTickAdded then
 		return;
@@ -437,6 +452,7 @@ local function AddTick()
 	g_bTickAdded = true;
 	Events.LocalMachineAppUpdate.Add(function()
 		HostTick();
+		PlayerTick();
 		if g_strLeaveText == nil then
 			return;
 		end
