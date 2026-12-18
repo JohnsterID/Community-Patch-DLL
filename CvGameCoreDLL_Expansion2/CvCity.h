@@ -356,7 +356,6 @@ public:
 	bool IsHasImprovementLocal(ImprovementTypes eImprovement, bool bTestVisible) const;
 	bool IsHasResourceLocal(ResourceTypes eResource, bool bTestVisible) const;
 	int GetNumResourceLocal(ResourceTypes eResource, bool bImproved = false);
-	int GetNumTotalResource(ResourceTypes eResource) const;
 	void ChangeNumResourceLocal(ResourceTypes eResource, int iChange, bool bUnimproved = false);
 
 	bool IsBuildingLocalResourceValid(BuildingTypes eBuilding, bool bTestVisible, CvString* toolTipSink = NULL) const;
@@ -512,7 +511,6 @@ public:
 	int GetUnitPurchaseCooldownMod(bool bCivilian = false) const;
 	void ChangeUnitPurchaseCooldownMod(bool bCivilian = false, int iValue = 0);
 	int GetUnitFaithPurchaseCooldown(bool bCivilian = false) const;
-	void SetUnitFaithPurchaseCooldown(bool bCivilian = false, int iValue = 0);
 	void ChangeUnitFaithPurchaseCooldown(bool bCivilian = false, int iValue = 0);
 	int GetBuildingPurchaseCooldown() const;
 	void SetBuildingPurchaseCooldown(int iValue);
@@ -815,7 +813,6 @@ public:
 	int GetReducedEmpireSizeModifier(bool bForceRecalc, bool bCityOnly) const;
 	int GetNeedModifierForYield(YieldTypes eYield) const;
 	int GetTotalNeedModifierForYield(YieldTypes eYield, bool bForceRecalc) const;
-	int GetCityNeedModifierForYield(YieldTypes eYield) const;
 
 	CvString GetCityUnhappinessBreakdown(bool bIncludeMedian = false, bool bCityBanner = false);
 	CvString GetCityHappinessBreakdown();
@@ -850,7 +847,6 @@ public:
 	int getPotentialUnhappinessWithGrowthVal() const;
 
 	int GetNumPillagedPlots() const;
-	void SetNumPillagedPlots(int iValue);
 	void ChangeNumPillagedPlots(int iValue);
 
 	int GetGrowthFromEvent() const;
@@ -920,11 +916,8 @@ public:
 	void ChangeDeepWaterTileDamage(int iChange);
 	int GetDeepWaterTileDamage() const;
 
-	void ChangeNearbyMountains(int iChange);
 	int GetNearbyMountains() const;
 	void SetNearbyMountains(int iValue);
-	bool IsOwedChosenBuilding(BuildingClassTypes eBuildingClass) const;
-	void SetOwedChosenBuilding(BuildingClassTypes eBuildingClass, bool bNewValue);
 
 	//check both water and land
 	bool IsBlockadedWaterAndLand() const;
@@ -1037,7 +1030,6 @@ public:
 
 	int GetBaseYieldRateFromTerrain(YieldTypes eIndex) const;
 	void ChangeBaseYieldRateFromTerrain(YieldTypes eIndex, int iChange);
-	void SetBaseYieldRateFromTerrain(YieldTypes eIndex, int iValue);
 
 	int GetBaseYieldRateFromBuildings(YieldTypes eIndex) const;
 	void ChangeBaseYieldRateFromBuildings(YieldTypes eIndex, int iChange);
@@ -1301,14 +1293,9 @@ public:
 
 	int GetLandTourismBonus() const;
 	void ChangeLandTourismBonus(int iChange);
-	void SetLandTourismBonus(int iChange);
 
 	int GetSeaTourismBonus() const;
 	void ChangeSeaTourismBonus(int iChange);
-	void SetSeaTourismBonus(int iChange);
-
-	int GetSeaTourismFromEvent();
-	int GetLandTourismFromEvent();
 
 	void ChangeNumPreviousSpyMissions(int iChange);
 	int GetNumPreviousSpyMissions() const;
@@ -1317,7 +1304,6 @@ public:
 
 	int GetAlwaysHeal() const;
 	void ChangeAlwaysHeal(int iChange);
-	void SetAlwaysHeal(int iChange);
 
 	void ChangeResourceDiversityModifier(int iChange);
 	int GetResourceDiversityModifier() const;
