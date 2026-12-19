@@ -506,7 +506,7 @@
     <File md5="566F2184DC24DF9F921287EDFBD24BD8" import="1">Core Files/Overrides/JoiningRoom.lua</File>
     <File md5="F6F56337108E8EAA42B818062CEDAE69" import="1">Core Files/Overrides/Lobby.lua</File>
     <File md5="773A85F54C5EE94684DE11505FC40431" import="1">Core Files/Overrides/Lobby.xml</File>
-    <File md5="69024E250B0FFE8AE4C01DA5A505533F" import="1">Core Files/Overrides/ModsMenu.lua</File>
+    <File md5="6D7E067D770A2C7E1673B24764F0E831" import="1">Core Files/Overrides/ModsMenu.lua</File>
     <File md5="62BDCE9D7B5DA7E33ED1097A40E05488" import="1">Core Files/Overrides/ModsMultiplayer.lua</File>
     <File md5="6FDC08E96280CB967A1D100C5EA2BCD7" import="1">Core Files/Overrides/StagingRoom.lua</File>
     <File md5="254BDE4C5D956BFE574D23BEE1F38DF0" import="1">Core Files/Overrides/StagingRoom.xml</File>
