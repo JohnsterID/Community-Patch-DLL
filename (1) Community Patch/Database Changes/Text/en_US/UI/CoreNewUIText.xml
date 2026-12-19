@@ -4414,6 +4414,9 @@
 		<Row Tag="TXT_KEY_MODMP_MISMATCH">
 			<Text>You cannot join this game: every player needs the same mods and DLC as the host. Yours differ:</Text>
 		</Row>
+		<Row Tag="TXT_KEY_MODMP_ORDER_MISMATCH">
+			<Text>You cannot join this game: the same mods load in another order than the host's. Every player: go back to the list of mods and press Next, which puts the mods in the same order on every computer.</Text>
+		</Row>
 		<Row Tag="TXT_KEY_MODMP_MORE">
 			<Text>[ICON_BULLET] {1_Num} more</Text>
 		</Row>
@@ -4462,6 +4465,9 @@
 		</Row>
 		<Row Tag="TXT_KEY_MODMP_LOBBY_DLC">
 			<Text>[ICON_BULLET] DLC: yours differ from the host's (see the DLC column)</Text>
+		</Row>
+		<Row Tag="TXT_KEY_MODMP_LOBBY_ORDER">
+			<Text>[ICON_BULLET] The same mods load in another order than the host's.</Text>
 		</Row>
 		<Row Tag="TXT_KEY_MODMP_LOBBY_HOST_MODS">
 			<Text>[ICON_BULLET] The host uses {1_Num} mods; the list is too long to compare here.</Text>

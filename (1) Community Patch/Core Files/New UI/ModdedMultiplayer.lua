@@ -9,7 +9,8 @@
 --
 --   host -> players: PreGame game options, which the engine sends to everyone:
 --     MODMP_MODS = number of mods; per mod (i = 1..n) MODMP_M<i>_G1..G6 = ID,
---     MODMP_M<i>_V = version, MODMP_M<i>_N1..N8 = start of the name;
+--     MODMP_M<i>_V = version, MODMP_M<i>_N1..N8 = start of the name,
+--     MODMP_M<i>_P = place in the load order (0 if unknown);
 --     MODMP_DLCS = number of DLC packages; MODMP_D<i>_G1..G6 = package ID.
 --     A GUID is 32 hex digits, six numbers of up to 24 bits each.
 --   player -> host: a chat line starting with CHAT_TAG, not shown in the chat:
@@ -17,9 +18,13 @@
 --     everyone to send it again.
 --
 -- A player whose mods or DLC differ from the host's gets the list of
--- differences and leaves the room. The host cannot launch until every other
--- human in the room has sent the hash of the host's own list, so a player
--- without this check (no mods, or an older version) cannot be launched with.
+-- differences and leaves the room. The same mods must also load in the same
+-- order: when two mods change the same data, the one loaded last wins. The
+-- Mods menu puts the mods in one order on every computer (ModsMenu.lua); this
+-- check catches a game where that did not happen.
+-- The host cannot launch until every other human in the room has sent the
+-- hash of the host's own list (mods, DLC and load order), so a player without
+-- this check (no mods, or an older version) cannot be launched with.
 -- Such a player sends nothing: after DROP_UNCHECKED seconds the host says so in
 -- the room chat (which every version shows) and removes the player.
 -- A game whose launch would drop the mods (the DLL cannot keep them: BIN_HOOKS
@@ -69,17 +74,59 @@ local function FormatGuid(hex)
 	return string.format("%s-%s-%s-%s-%s", hex:sub(1, 8), hex:sub(9, 12), hex:sub(13, 16), hex:sub(17, 20), hex:sub(21, 32));
 end
 
+-- Place of each activated mod in the load order ("<ID>:<version>" -> 1..n), or
+-- nil if it cannot be known. GetActivatedMods does not list the mods in load
+-- order; GetEnabledModsByActivationOrder does, and the enabled mods are the
+-- activated ones after the Mods menu activated them.
+local function LoadPlaces(tActivated)
+	local tOrder = Modding.GetEnabledModsByActivationOrder();
+	if #tOrder ~= #tActivated then
+		return nil;
+	end
+	local tPlace = {};
+	for i, v in ipairs(tOrder) do
+		tPlace[(NormalizeGuid(v.ModID) or "") .. ":" .. v.Version] = i;
+	end
+	for _, v in ipairs(tActivated) do
+		if tPlace[(NormalizeGuid(v.ID) or "") .. ":" .. v.Version] == nil then
+			return nil;
+		end
+	end
+	return tPlace;
+end
+
 local function LocalMods()
 	local tMods = {};
-	for _, v in ipairs(Modding.GetActivatedMods()) do
+	local tActivated = Modding.GetActivatedMods();
+	local tPlace = LoadPlaces(tActivated) or {};
+	for _, v in ipairs(tActivated) do
 		local hex = NormalizeGuid(v.ID);
 		if hex then
 			local strName = Modding.GetModProperty(v.ID, v.Version, "Name") or "";
-			table.insert(tMods, { ID = hex, Version = v.Version, Name = strName });
+			table.insert(tMods, { ID = hex, Version = v.Version, Name = strName, Place = tPlace[hex .. ":" .. v.Version] or 0 });
 		end
 	end
 	table.sort(tMods, function(a, b) return a.ID < b.ID; end);
 	return tMods;
+end
+
+local function OrderKnown(tMods)
+	for _, m in ipairs(tMods) do
+		if m.Place == 0 then
+			return false;
+		end
+	end
+	return true;
+end
+
+-- The mods in load order
+local function InLoadOrder(tMods)
+	local t = {};
+	for _, m in ipairs(tMods) do
+		table.insert(t, m);
+	end
+	table.sort(t, function(a, b) return a.Place < b.Place; end);
+	return t;
 end
 
 local function LocalDLC()
@@ -105,7 +152,8 @@ local function Hash(s)
 	return string.format("%08x%08x", a, b);
 end
 
-local function ListHash(tMods, tDLC)
+-- bOrder: include the load order (if known)
+local function ListHash(tMods, tDLC, bOrder)
 	local t = {};
 	for _, m in ipairs(tMods) do
 		table.insert(t, m.ID .. ":" .. m.Version);
@@ -113,6 +161,14 @@ local function ListHash(tMods, tDLC)
 	table.insert(t, "|");
 	for _, d in ipairs(tDLC) do
 		table.insert(t, d.ID);
+	end
+	table.insert(t, "|");
+	if bOrder and OrderKnown(tMods) then
+		for _, m in ipairs(InLoadOrder(tMods)) do
+			table.insert(t, m.ID);
+		end
+	else
+		table.insert(t, "?");
 	end
 	return Hash(table.concat(t, ";"));
 end
@@ -182,7 +238,8 @@ local function HostList()
 		if hex == nil then
 			return nil;
 		end
-		table.insert(tMods, { ID = hex, Version = GetOption("MODMP_M" .. i .. "_V") or 0, Name = GetName("MODMP_M" .. i .. "_N") });
+		table.insert(tMods, { ID = hex, Version = GetOption("MODMP_M" .. i .. "_V") or 0, Name = GetName("MODMP_M" .. i .. "_N"),
+			Place = GetOption("MODMP_M" .. i .. "_P") or 0 });
 	end
 	for i = 1, iDLCs do
 		local hex = GetGuid("MODMP_D" .. i .. "_G");
@@ -198,8 +255,9 @@ end
 -- Game browser value
 -------------------------------------------------
 -- The host's game carries "<format>;<hash>;<number of mods>;<mods>" in the
--- game browser (LAN and Internet): hash = ListHash of the host's mods and
--- DLC, mods = "<key>.<version>" per mod, comma separated, key = the first 8
+-- game browser (LAN and Internet): hash = ListHash of the host's mods, DLC
+-- and load order, mods = "<key>.<version>" per mod in load order, comma
+-- separated, key = the first 8
 -- hex digits of Hash(ID) (IDs made from a template often share their start
 -- or end, so neither is used directly). The mods part
 -- is left out if the value would be longer than LOBBY_MAX: a LAN game
@@ -216,10 +274,10 @@ end
 
 local function LobbyValue(tMods, tDLC)
 	local tItems = {};
-	for _, m in ipairs(tMods) do
+	for _, m in ipairs(InLoadOrder(tMods)) do
 		table.insert(tItems, LobbyModKey(m.ID) .. "." .. m.Version);
 	end
-	local strHead = table.concat({ LOBBY_FORMAT, ListHash(tMods, tDLC), #tMods, "" }, ";");
+	local strHead = table.concat({ LOBBY_FORMAT, ListHash(tMods, tDLC, true), #tMods, "" }, ";");
 	local strValue = strHead .. table.concat(tItems, ",");
 	if #strValue > LOBBY_MAX then
 		return strHead;
@@ -279,11 +337,12 @@ function ModdedMP.HostPublish()
 	PreGame.SetGameOption("MODMP_LOBBY_MODS=" .. LobbyValue(tMods, tDLC), 0);
 	local tOldMods, tOldDLC = HostList();
 	local bChanged = ModdedMP.AllowActiveDLC();
-	if tOldMods == nil or ListHash(tOldMods, tOldDLC) ~= ListHash(tMods, tDLC) then
+	if tOldMods == nil or ListHash(tOldMods, tOldDLC, true) ~= ListHash(tMods, tDLC, true) then
 		for i, m in ipairs(tMods) do
 			SetGuid("MODMP_M" .. i .. "_G", m.ID);
 			PreGame.SetGameOption("MODMP_M" .. i .. "_V", m.Version);
 			SetName("MODMP_M" .. i .. "_N", m.Name);
+			PreGame.SetGameOption("MODMP_M" .. i .. "_P", m.Place);
 		end
 		for i, d in ipairs(tDLC) do
 			SetGuid("MODMP_D" .. i .. "_G", d.ID);
@@ -291,7 +350,8 @@ function ModdedMP.HostPublish()
 		PreGame.SetGameOption("MODMP_MODS", #tMods);
 		PreGame.SetGameOption("MODMP_DLCS", #tDLC);
 		bChanged = true;
-		print("ModdedMP: host published " .. #tMods .. " mods, " .. #tDLC .. " DLC, " .. ListHash(tMods, tDLC));
+		print("ModdedMP: host published " .. #tMods .. " mods, " .. #tDLC .. " DLC, " .. ListHash(tMods, tDLC, true)
+			.. (OrderKnown(tMods) and "" or " (load order unknown)"));
 	end
 	if bChanged then
 		Network.BroadcastGameSettings();
@@ -301,7 +361,7 @@ end
 
 -- The hash every player must send
 local function HostHash()
-	return ListHash(LocalMods(), LocalDLC());
+	return ListHash(LocalMods(), LocalDLC(), true);
 end
 
 -- Host: may the game start? Also the players it still waits for.
@@ -416,6 +476,21 @@ local function Describe(tMine, tTheirs, bMods)
 	return tLines;
 end
 
+-- The same mods in another load order: log where each mod loads here and at
+-- the host
+local function LogOrder(tMine, tTheirs)
+	local tByID = {};
+	for _, v in ipairs(tTheirs) do
+		tByID[v.ID] = v;
+	end
+	for _, v in ipairs(InLoadOrder(tMine)) do
+		local h = tByID[v.ID];
+		if h and h.Place ~= v.Place then
+			print("ModdedMP: " .. v.Name .. " loads at place " .. v.Place .. ", at the host " .. h.Place);
+		end
+	end
+end
+
 -- The text for leaving because of the differences in tLines: as many lines as
 -- the popup can show, then how many more there are.
 local function MismatchText(tLines)
@@ -506,11 +581,21 @@ function ModdedMP.CheckHost()
 		return;
 	end
 	local tMods, tDLC = LocalMods(), LocalDLC();
-	local strHash = ListHash(tMods, tDLC);
-	if strHash ~= ListHash(tHostMods, tHostDLC) then
+	-- The load order counts only if the host could publish it
+	local strHash = ListHash(tMods, tDLC, OrderKnown(tHostMods));
+	if strHash ~= ListHash(tHostMods, tHostDLC, true) then
 		local tLines = Describe(tMods, tHostMods, true);
 		for _, s in ipairs(Describe(tDLC, tHostDLC, false)) do
 			table.insert(tLines, s);
+		end
+		if #tLines == 0 then
+			-- Same mods, other load order. The remedy is the same whichever mods
+			-- moved (and with one mod moved, all after it move), so the text gives
+			-- only the remedy; the log has the places.
+			LogOrder(tMods, tHostMods);
+			print("ModdedMP: same mods as the host, other load order" .. (OrderKnown(tMods) and "" or " (own load order unknown)"));
+			Leave(Locale.ConvertTextKey("TXT_KEY_MODMP_ORDER_MISMATCH"));
+			return;
 		end
 		print("ModdedMP: differences from the host: " .. table.concat(tLines, " "));
 		Leave(MismatchText(tLines));
@@ -613,15 +698,18 @@ function ModdedMP.LobbyCheck(serverID)
 	end
 
 	local tMods, tDLC = LocalMods(), LocalDLC();
-	if strHash == ListHash(tMods, tDLC) then
+	-- A host whose load order is unknown publishes the hash without it, and the room then compares without it
+	if strHash == ListHash(tMods, tDLC, true) or strHash == ListHash(tMods, tDLC, false) then
 		return { Caption = Locale.Lookup("TXT_KEY_MODMP_LOBBY_MATCH"), ToolTip = Locale.Lookup("TXT_KEY_MODMP_LOBBY_MATCH_TT", #tMods), Sort = 3, Blocked = false };
 	end
 
 	local tLines = { Locale.Lookup("TXT_KEY_MODMP_LOBBY_DIFFER_TT") };
 	local tHost = {};
+	local tHostOrder = {};
 	local iHostMods = 0;
 	for strKey, strVersion in strItems:gmatch("(%x+)%.(%d+)") do
 		tHost[strKey] = tonumber(strVersion);
+		table.insert(tHostOrder, strKey);
 		iHostMods = iHostMods + 1;
 	end
 	if iHostMods ~= tonumber(strCount) then
@@ -645,7 +733,14 @@ function ModdedMP.LobbyCheck(serverID)
 		if iMissing > 0 then
 			table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_LOBBY_MISSING_MODS", iMissing));
 		elseif not bModsDiffer then
-			table.insert(tLines, Locale.Lookup("TXT_KEY_MODMP_LOBBY_DLC"));
+			-- Same mods: their load order or the DLC differ
+			local bOrderDiffers = false;
+			for i, m in ipairs(InLoadOrder(tMods)) do
+				if tHostOrder[i] ~= LobbyModKey(m.ID) then
+					bOrderDiffers = true;
+				end
+			end
+			table.insert(tLines, Locale.Lookup(bOrderDiffers and "TXT_KEY_MODMP_LOBBY_ORDER" or "TXT_KEY_MODMP_LOBBY_DLC"));
 		end
 	end
 	return { Caption = Locale.Lookup("TXT_KEY_MODMP_LOBBY_DIFFER"), ToolTip = table.concat(tLines, "[NEWLINE]"), Sort = 2, Blocked = true };
