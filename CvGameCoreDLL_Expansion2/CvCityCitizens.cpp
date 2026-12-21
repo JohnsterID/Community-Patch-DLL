@@ -2965,7 +2965,7 @@ void CvCityCitizens::DoSpecialists()
 			ChangeSpecialistGreatPersonProgressTimes100(eSpecialist, iGPPChange);
 
 			if (MOD_EVENTS_CITY)
-				GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityPrepared, GetCity()->getOwner(), GetCity(), eSpecialist, iGPPChange, iGPThreshold);
+				ScriptingEvents.CityPrepared.Hook(GetCity()->getOwner(), GetCity(), eSpecialist, iGPPChange, iGPThreshold);
 
 			// Enough to spawn a GP?
 			if (GetSpecialistGreatPersonProgress(eSpecialist) >= iGPThreshold)

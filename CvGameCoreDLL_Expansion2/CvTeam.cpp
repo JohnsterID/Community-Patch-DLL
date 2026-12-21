@@ -1221,36 +1221,19 @@ bool CvTeam::canDeclareWar(TeamTypes eTeam, PlayerTypes eOriginatingPlayer)
 
 	if (MOD_EVENTS_WAR_AND_PEACE) 
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_IsAbleToDeclareWar, eOriginatingPlayer, eTeam) == GAMEEVENTRETURN_FALSE) 
+		if (!ScriptingEvents.IsAbleToDeclareWar.TestAll(eOriginatingPlayer, eTeam)) 
 		{
 			return false;
 		}
 
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanDeclareWar, eOriginatingPlayer, eTeam) == GAMEEVENTRETURN_FALSE) 
+		if (!ScriptingEvents.PlayerCanDeclareWar.TestAll(eOriginatingPlayer, eTeam)) 
 		{
 			return false;
 		}
 	}
 
-	// First, obtain the Lua script system.
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		// Construct and push in some event arguments.
-		CvLuaArgsHandle args(2);
-		args->Push(GetID());
-		args->Push(eTeam);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CanDeclareWar", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-				return false;
-		}
-	}
+	if (!ScriptingEvents.CanDeclareWar.TestAll(GetID(), eTeam))
+		return false;
 
 	return true;
 }
@@ -1344,20 +1327,11 @@ void CvTeam::DoDeclareWar(PlayerTypes eOriginatingPlayer, bool bAggressor, TeamT
 
 	if (MOD_EVENTS_WAR_AND_PEACE)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_DeclareWar, eOriginatingPlayer, eTeam, bAggressor);
+		ScriptingEvents.DeclareWar.Hook(eOriginatingPlayer, eTeam, bAggressor);
 	}
 	else
 	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(GetID());
-			args->Push(eTeam);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "DeclareWar", args.get(), bResult);
-		}
+		ScriptingEvents.DeclareWar_Vanilla.Hook(GetID(), eTeam);
 	}
 
 	// anyone who WANTED to declare war becomes aggressive now
@@ -2243,20 +2217,11 @@ void CvTeam::DoMakePeace(PlayerTypes eOriginatingPlayer, bool bPacifier, TeamTyp
 
 	if (MOD_EVENTS_WAR_AND_PEACE) 
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_MakePeace, eOriginatingPlayer, eTeam, bPacifier);
+		ScriptingEvents.MakePeace.Hook(eOriginatingPlayer, eTeam, bPacifier);
 	}
 	else 
 	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(GetID());
-			args->Push(eTeam);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "MakePeace", args.get(), bResult);
-		}
+		ScriptingEvents.MakePeace_Vanilla.Hook(GetID(), eTeam);
 	}
 
 	CvTeam& kTeam = GET_TEAM(eTeam);
@@ -2668,16 +2633,7 @@ void CvTeam::meet(TeamTypes eTeam, bool bSuppressMessages)
 		makeHasMet(eTeam, bSuppressMessages);
 		GET_TEAM(eTeam).makeHasMet(GetID(), bSuppressMessages);
 
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem)
-		{
-			CvLuaArgsHandle args(2);
-			args->Push(eTeam);
-			args->Push(GetID());
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "TeamMeet", args.get(), bResult);
-		}
+		ScriptingEvents.TeamMeet.Hook(eTeam, GetID());
 	}
 }
 
@@ -7611,17 +7567,7 @@ void CvTeam::setHasTech(TechTypes eIndex, bool bNewValue, PlayerTypes ePlayer, b
 			}
 		}
 
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args(3);
-			args->Push(GetID());
-			args->Push(eIndex);
-			args->Push(iChange);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "TeamTechResearched", args.get(), bResult);
-		}
+		ScriptingEvents.TeamTechResearched.Hook(GetID(), eIndex, iChange);
 
 		if (GC.getGame().isFinalInitialized())
 		{
@@ -7991,26 +7937,11 @@ void CvTeam::testCircumnavigated()
 					}
 					DLLUI->AddMessage(0, ((PlayerTypes)iI), false, /*10*/ GD_INT_GET(EVENT_MESSAGE_TIME), strBuffer);
 
-					if (MOD_EVENTS_CIRCUMNAVIGATION)
-					{
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_CircumnavigatedGlobe, eTeamID);
-						
-						// Notifications should now be sent via the event
-						// CvString strSummary = GetLocalizedText("TXT_KEY_NOTIFICATION_SUMMARY_CIRC_GLOBE");
-						// AddNotification(NOTIFICATION_GENERIC, strBuffer, strSummary, -1, -1, -1);
-					}
-					else
-					{
-						ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-						if (pkScriptSystem)
-						{
-							CvLuaArgsHandle args;
-							args->Push(eTeamID);
-
-							bool bResult = false;
-							LuaSupport::CallHook(pkScriptSystem, "CircumnavigatedGlobe", args.get(), bResult);
-						}
-					}
+					ScriptingEvents.CircumnavigatedGlobe.Hook(eTeamID);
+					
+					// Notifications should now be sent via the event
+					// CvString strSummary = GetLocalizedText("TXT_KEY_NOTIFICATION_SUMMARY_CIRC_GLOBE");
+					// AddNotification(NOTIFICATION_GENERIC, strBuffer, strSummary, -1, -1, -1);
 				}
 			}
 		}
@@ -9268,19 +9199,10 @@ void CvTeam::SetCurrentEra(EraTypes eNewValue)
 			}
 		}
 		if (MOD_EVENTS_NEW_ERA && GetCurrentEra() != GC.getGame().getStartEra())
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TeamSetEra, GetID(), GetCurrentEra(), ((GetID() < MAX_MAJOR_CIVS) && !bAlreadyProvided));
+			ScriptingEvents.TeamSetEra.Hook(GetID(), GetCurrentEra(), (GetID() < MAX_MAJOR_CIVS) && !bAlreadyProvided);
 		else
 		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(GetID());
-				args->Push(GetCurrentEra());
-				
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "TeamSetEra", args.get(), bResult);
-			}
+			ScriptingEvents.TeamSetEra_Vanilla.Hook(GetID(), GetCurrentEra());
 		}
 	}
 }
@@ -10112,25 +10034,8 @@ bool CvTeam::canBecomeVassal(TeamTypes eTeam, bool bIgnoreAlreadyVassal) const
 	// Check Lua to see if an event has been registered to prevent vassals
 	// Create an event like follows: GameEvents.CanMakeVassal.Add(function(eMasterTeam, eVassalTeam) ...)
 
-	// First, obtain the Lua script system.
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		// Construct and push in some event arguments.
-		CvLuaArgsHandle args(2);
-		args->Push(eTeam);
-		args->Push(GetID());
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CanMakeVassal", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-				return false;
-		}
-	}
+	if (!ScriptingEvents.CanMakeVassal.TestAll(eTeam, GetID()))
+		return false;
 
 	return true;
 }

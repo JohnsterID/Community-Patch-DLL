@@ -221,7 +221,7 @@ void CvCityAI::AI_DoEventChoice(CityEventTypes eChosenEvent)
 				pLog->Msg(strBaseString);
 			}
 			//Lua Hook
-			if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_OverrideAICityEventChoice, getOwner(), GetID(), eChosenEvent) == GAMEEVENTRETURN_TRUE) 
+			if (ScriptingEvents.OverrideAICityEventChoice.TestAll(getOwner(), this, eChosenEvent)) 
 			{
 				return;
 			}

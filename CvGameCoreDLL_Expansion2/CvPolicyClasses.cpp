@@ -5055,29 +5055,14 @@ bool CvPlayerPolicies::CanAdoptPolicy(PolicyTypes eIndex, bool bIgnoreCost) cons
 		}
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	if (!ScriptingEvents.PlayerCanAdoptPolicy.TestAll(m_pPlayer->GetID(), eIndex))
 	{
-		CvLuaArgsHandle args;
-		args->Push(m_pPlayer->GetID());
-		args->Push(eIndex);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if(LuaSupport::CallTestAll(pkScriptSystem, "PlayerCanAdoptPolicy", args.get(), bResult))
-		{
-			// Check the result.
-			if(!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	if (MOD_EVENTS_IDEOLOGIES && pkPolicyEntry->GetLevel() > 0)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanAdoptTenet, m_pPlayer->GetID(), eIndex) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanAdoptTenet.TestAll(m_pPlayer->GetID(), eIndex))
 		{
 			return false;
 		}
@@ -5143,18 +5128,7 @@ void CvPlayerPolicies::DoUnlockPolicyBranch(PolicyBranchTypes eBranchType)
 		pLoopCity->GetCityCitizens()->SetDirty(true);
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(m_pPlayer->GetID());
-		args->Push(eBranchType);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "PlayerAdoptPolicyBranch", args.get(), bResult);
-	}
+	ScriptingEvents.PlayerAdoptPolicyBranch.Hook(m_pPlayer->GetID(), eBranchType);
 }
 
 /// can the player unlock eBranchType right now?
@@ -5219,24 +5193,9 @@ bool CvPlayerPolicies::CanUnlockPolicyBranch(PolicyBranchTypes eBranchType)
 		}
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	if (!ScriptingEvents.PlayerCanAdoptPolicyBranch.TestAll(m_pPlayer->GetID(), eBranchType))
 	{
-		CvLuaArgsHandle args;
-		args->Push(m_pPlayer->GetID());
-		args->Push(eBranchType);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if(LuaSupport::CallTestAll(pkScriptSystem, "PlayerCanAdoptPolicyBranch", args.get(), bResult))
-		{
-			// Check the result.
-			if(!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;
@@ -5348,7 +5307,7 @@ void CvPlayerPolicies::SetPolicyBranchUnlocked(PolicyBranchTypes eBranchType, bo
 
 		if (!bRevolution)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_IdeologyAdopted, m_pPlayer->GetID(), eBranchType);
+			ScriptingEvents.IdeologyAdopted.Hook(m_pPlayer->GetID(), eBranchType);
 		}
 	}
 
@@ -5374,16 +5333,7 @@ void CvPlayerPolicies::SetPolicyBranchUnlocked(PolicyBranchTypes eBranchType, bo
 			m_pPlayer->doPolicyGEorGM(iPolicyGEorGM);
 		}
 
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(m_pPlayer->GetID());
-			args->Push(eBranchType);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "PlayerAdoptPolicyBranch", args.get(), bResult);
-		}
+		ScriptingEvents.PlayerAdoptPolicyBranch.Hook(m_pPlayer->GetID(), eBranchType);
 	}
 }
 
@@ -5587,7 +5537,7 @@ bool CvPlayerPolicies::CanAdoptIdeology(PolicyBranchTypes eIdeology) const
 {
 	if (MOD_EVENTS_IDEOLOGIES) 
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanAdoptIdeology, m_pPlayer->GetID(), eIdeology) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanAdoptIdeology.TestAll(m_pPlayer->GetID(), eIdeology))
 			return false;
 	}
 
@@ -5605,7 +5555,7 @@ void CvPlayerPolicies::DoSwitchIdeologies(PolicyBranchTypes eNewBranchType)
 	PolicyBranchTypes eOldBranchType = GetLateGamePolicyTree();
 	PRECONDITION(eOldBranchType != eNewBranchType && eNewBranchType != NO_POLICY_BRANCH_TYPE && eOldBranchType != NO_POLICY_BRANCH_TYPE, "Illegal time for Ideology change");
 
-	GAMEEVENTINVOKE_HOOK(GAMEEVENT_IdeologySwitched, GetPlayer()->GetID(), eOldBranchType, eNewBranchType);
+	ScriptingEvents.IdeologySwitched.Hook(GetPlayer()->GetID(), eOldBranchType, eNewBranchType);
 
 	int iOldBranchTenets = GetNumPoliciesOwnedInBranch(eOldBranchType);
 	int iNewBranchTenets = max(0, iOldBranchTenets - /*2 in CP, 5 in VP*/ GD_INT_GET(SWITCH_POLICY_BRANCHES_TENETS_LOST));
@@ -5618,16 +5568,7 @@ void CvPlayerPolicies::DoSwitchIdeologies(PolicyBranchTypes eNewBranchType)
 	GetPlayer()->setJONSCultureTimes100(0);
 	GetPlayer()->ChangeNumFreeTenets(iNewBranchTenets, false /*bCountAsFreePolicies*/);
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(GetPlayer()->GetID());
-		args->Push(eNewBranchType);
-
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "PlayerAdoptPolicyBranch", args.get(), bResult);
-	}
+	ScriptingEvents.PlayerAdoptPolicyBranch.Hook(GetPlayer()->GetID(), eNewBranchType);
 
 	// Buildings enabled by the old policy branch should be destroyed.
 	int iLoop = 0;

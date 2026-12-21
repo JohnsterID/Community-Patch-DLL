@@ -798,7 +798,7 @@ void CvCity::init(int iID, PlayerTypes eOwner, int iX, int iY, bool bBumpUnits, 
 
 					if (iI == iCapitalBuilding && MOD_EVENTS_CITY_CAPITAL)
 					{
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_CapitalChanged, getOwner(), GetID(), -1);
+						ScriptingEvents.CapitalChanged.Hook(getOwner(), this, -1);
 					}
 				}
 			}
@@ -3305,7 +3305,7 @@ void CvCity::DoEvents()
 		}
 
 		//Lua Hook
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CityEventCanTake, getOwner(), GetID(), eEvent) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.CityEventCanTake.TestAll(getOwner(), this, eEvent))
 			continue;
 
 		//most expensive check last
@@ -3465,7 +3465,7 @@ void CvCity::DoStartEvent(CityEventTypes eChosenEvent, bool bSendMsg)
 				SetEventFired(eChosenEvent, true);
 			}
 			//Lua Hook
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityEventActivated, getOwner(), GetID(), eChosenEvent);
+			ScriptingEvents.CityEventActivated.Hook(getOwner(), this, eChosenEvent);
 
 			//Gamespeed.
 			int iEventDuration = pkEventInfo->getCooldown();
@@ -3526,7 +3526,7 @@ void CvCity::DoStartEvent(CityEventTypes eChosenEvent, bool bSendMsg)
 				else
 				{
 					//Lua Hook
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_OverrideAICityEvent, getOwner(), GetID(), eChosenEvent) == GAMEEVENTRETURN_TRUE)
+					if (ScriptingEvents.OverrideAICityEvent.TestAll(getOwner(), this, eChosenEvent))
 					{
 						return;
 					}
@@ -3545,7 +3545,7 @@ bool CvCity::IsCityEventValid(CityEventTypes eEvent)
 	}
 
 	//Lua Hook
-	if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CityEventCanActivate, getOwner(), GetID(), eEvent) == GAMEEVENTRETURN_FALSE)
+	if (!ScriptingEvents.CityEventCanActivate.TestAll(getOwner(), this, eEvent))
 	{
 		return false;
 	}
@@ -3961,7 +3961,7 @@ bool CvCity::IsCityEventChoiceValid(CityEventChoiceTypes eChosenEventChoice, Cit
 	}
 
 	//Lua Hook
-	if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CityEventChoiceCanTake, getOwner(), GetID(), eChosenEventChoice) == GAMEEVENTRETURN_FALSE) {
+	if (!ScriptingEvents.CityEventChoiceCanTake.TestAll(getOwner(), this, eChosenEventChoice)) {
 		return false;
 	}
 
@@ -4707,7 +4707,7 @@ void CvCity::DoCancelEventChoice(CityEventChoiceTypes eChosenEventChoice)
 	if (pkEventChoiceInfo != NULL)
 	{
 		//Lua Hook
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityEventChoiceEnded, getOwner(), GetID(), eChosenEventChoice);
+		ScriptingEvents.CityEventChoiceEnded.Hook(getOwner(), this, eChosenEventChoice);
 		bool bChanged = false;
 		if (GC.getLogging())
 		{
@@ -5345,7 +5345,7 @@ CvString CvCity::GetDisabledTooltip(CityEventChoiceTypes eChosenEventChoice, int
 	CvPlayer& kPlayer = GET_PLAYER(m_eOwner);
 
 	//Lua Hook
-	if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CityEventChoiceCanTake, getOwner(), GetID(), eChosenEventChoice) == GAMEEVENTRETURN_FALSE)
+	if (!ScriptingEvents.CityEventChoiceCanTake.TestAll(getOwner(), this, eChosenEventChoice))
 	{
 		CvString strOverrideText = GetLocalizedText(pkEventInfo->getDisabledTooltip());
 		if (!strOverrideText.empty())
@@ -6401,7 +6401,7 @@ void CvCity::DoEventChoice(CityEventChoiceTypes eEventChoice, CityEventTypes eCi
 			}
 
 			//Lua Hook
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityEventChoiceActivated, getOwner(), GetID(), eEventChoice);
+			ScriptingEvents.CityEventChoiceActivated.Hook(getOwner(), this, eEventChoice);
 
 			// apply an event to the spy owner
 			EventChoiceTypes eEventChoicePlayer = pkEventChoiceInfo->GetTriggerPlayerEventChoice();
@@ -7071,7 +7071,7 @@ void CvCity::DoEventChoice(CityEventChoiceTypes eEventChoice, CityEventTypes eCi
 								{
 									pUnit->finishMoves();
 									//Lua Hook
-									GAMEEVENTINVOKE_HOOK(GAMEEVENT_EventUnitCreated, getOwner(), eEventChoice, pUnit->GetID());
+									ScriptingEvents.EventUnitCreated.Hook(getOwner(), eEventChoice, pUnit);
 								}
 							}
 						}
@@ -7101,7 +7101,7 @@ void CvCity::DoEventChoice(CityEventChoiceTypes eEventChoice, CityEventTypes eCi
 							{
 								pUnit->finishMoves();
 								//Lua Hook
-								GAMEEVENTINVOKE_HOOK(GAMEEVENT_EventUnitCreated, getOwner(), eEventChoice, pUnit->GetID());
+								ScriptingEvents.EventUnitCreated.Hook(getOwner(), eEventChoice, pUnit);
 							}
 						}
 					}
@@ -8718,25 +8718,9 @@ bool CvCity::canTrain(UnitTypes eUnit, bool bContinue, bool bTestVisible, bool b
 		return false;
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
+	if (!ScriptingEvents.CityCanTrain.TestAll(getOwner(), this, eUnit))
 	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(eUnit);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanTrain", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;
@@ -9111,25 +9095,9 @@ bool CvCity::canConstruct(BuildingTypes eBuilding, const std::vector<int>& vPreE
 		}
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
+	if (!ScriptingEvents.CityCanConstruct.TestAll(getOwner(), this, eBuilding))
 	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(eBuilding);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanConstruct", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;
@@ -9176,25 +9144,9 @@ bool CvCity::canCreate(ProjectTypes eProject, bool bContinue, bool bTestVisible,
 		}
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
+	if (!ScriptingEvents.CityCanCreate.TestAll(getOwner(), this, eProject))
 	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(eProject);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanCreate", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;
@@ -9210,25 +9162,9 @@ bool CvCity::canMaintain(ProcessTypes eProcess, bool bContinue) const
 		return false;
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
+	if (!ScriptingEvents.CityCanMaintain.TestAll(getOwner(), this, eProcess))
 	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(eProcess);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanMaintain", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;
@@ -10466,7 +10402,7 @@ void CvCity::DoTestResourceDemanded()
 		// WLTKD over!
 		if (GetWeLoveTheKingDayCounter() == 0)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityEndsWLTKD, getOwner(), getX(), getY(), 0);
+			ScriptingEvents.CityEndsWLTKD.Hook(getOwner(), getX(), getY(), 0);
 			DoPickResourceDemanded(); // this can immediately start another WLTKD
 			eResource = GetResourceDemanded();
 		}
@@ -11670,7 +11606,7 @@ void CvCity::SetBuildingInvestment(BuildingClassTypes eBuildingClass, bool bNewV
 		return;
 	}
 
-	GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityInvestedBuilding, getOwner(), GetID(), eBuildingClass, bNewValue);
+	ScriptingEvents.CityInvestedBuilding.Hook(getOwner(), this, eBuildingClass, bNewValue);
 
 	// Calculate reduction of building production cost
 	int iProductionNeeded = getProductionNeeded(eBuilding, true);
@@ -11730,7 +11666,7 @@ void CvCity::SetUnitInvestment(UnitClassTypes eUnitClass, bool bNewValue)
 
 	if (bNewValue)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityInvestedUnit, getOwner(), GetID(), eUnitClass, bNewValue);
+		ScriptingEvents.CityInvestedUnit.Hook(getOwner(), this, eUnitClass, bNewValue);
 	}
 
 	m_abUnitInvestment[eUnitClass] = bNewValue;
@@ -16726,18 +16662,7 @@ void CvCity::setPopulation(int iNewValue, bool bReassignPop /* = true */)
 		DLLUI->setDirty(CityInfo_DIRTY_BIT, true);
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(getX());
-		args->Push(getY());
-		args->Push(iOldPopulation);
-		args->Push(iNewValue);
-
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "SetPopulation", args.get(), bResult);
-	}
+	ScriptingEvents.SetPopulation.Hook(getX(), getY(), iOldPopulation, iNewValue);
 }
 
 //	---------------------------------------------------------------------------------
@@ -17226,20 +17151,7 @@ void CvCity::DoJONSCultureLevelIncrease()
 				// The cheapest plot we can have is outside our working/buying distance, so just acquire it
 				DoAcquirePlot(pPlotToAcquire->getX(), pPlotToAcquire->getY());
 
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(pPlotToAcquire->getX());
-					args->Push(pPlotToAcquire->getY());
-					args->Push(false); // bGold
-					args->Push(true); // bFaith/bCulture
-
-					bool bResult = false;
-					LuaSupport::CallHook(pkScriptSystem, "CityBoughtPlot", args.get(), bResult);
-				}
+				ScriptingEvents.CityBoughtPlot.Hook(getOwner(), this, pPlotToAcquire->getX(), pPlotToAcquire->getY(), false, true);
 				// and also the deferred stuff
 				SetJONSCultureStoredTimes100(iOverflow);
 				ChangeJONSCultureLevel(1);
@@ -17262,27 +17174,7 @@ void CvCity::DoJONSCultureLevelIncrease()
 		// If the human is picking their own tile, the event will be sent when the tile is "bought"
 		if (bSendEvent)
 		{
-			if (MOD_EVENTS_CITY)
-			{
-				GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityBoughtPlot, getOwner(), GetID(), pPlotToAcquire->getX(), pPlotToAcquire->getY(), false, true);
-			}
-			else
-			{
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(pPlotToAcquire->getX());
-					args->Push(pPlotToAcquire->getY());
-					args->Push(false); // bGold
-					args->Push(true); // bFaith/bCulture
-
-					bool bResult = false;
-					LuaSupport::CallHook(pkScriptSystem, "CityBoughtPlot", args.get(), bResult);
-				}
-			}
+			ScriptingEvents.CityBoughtPlot.Hook(getOwner(), this, pPlotToAcquire->getX(), pPlotToAcquire->getY(), false, true);
 		}
 
 		GET_PLAYER(getOwner()).doInstantYield(INSTANT_YIELD_TYPE_BORDERS, true, NO_GREATPERSON, NO_BUILDING, 0, true, NO_PLAYER, NULL, false, this, false, true, false, NO_YIELD, NULL, pPlotToAcquire->getTerrainType());
@@ -19041,7 +18933,7 @@ bool CvCity::CanAirlift() const
 
 	if (MOD_EVENTS_CITY_AIRLIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityCanAirlift, getOwner(), GetID()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CityCanAirlift.TestAny(getOwner(), this))
 		{
 			return true;
 		}
@@ -19061,7 +18953,7 @@ bool CvCity::CanSealift() const
 
 	if (MOD_EVENTS_CITY_SEALIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityCanSealift, getOwner(), GetID()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CityCanSealift.TestAny(getOwner(), this))
 		{
 			return true;
 		}
@@ -19500,7 +19392,7 @@ void CvCity::SetPuppet(bool bValue)
 
 		if (bValue)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityPuppeted, getOwner(), GetID());
+			ScriptingEvents.CityPuppeted.Hook(getOwner(), this);
 
 			if (IsNoWarmongerYet())
 			{
@@ -22015,11 +21907,11 @@ void CvCity::ChangeWeLoveTheKingDayCounter(int iChange, bool bUATrigger)
 
 	if (bNewWLTKD)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityBeginsWLTKD, getOwner(), getX(), getY(), iChange);
+		ScriptingEvents.CityBeginsWLTKD.Hook(getOwner(), getX(), getY(), iChange);
 	}
 	else
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityExtendsWLTKD, getOwner(), getX(), getY(), iChange);
+		ScriptingEvents.CityExtendsWLTKD.Hook(getOwner(), getX(), getY(), iChange);
 	}
 
 	if (bUATrigger)
@@ -28063,25 +27955,8 @@ bool CvCity::CanBuyPlot(int iPlotX, int iPlotY, bool bIgnoreCost) const
 			return false;
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(iPlotX);
-		args->Push(iPlotY);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanBuyPlot", args.get(), bResult))
-		{
-			// Check the result.
-			if (!bResult)
-				return false;
-		}
-	}
+	if (!ScriptingEvents.CityCanBuyPlot.TestAll(getOwner(), this, iPlotX, iPlotY))
+		return false;
 
 	return true;
 }
@@ -28102,31 +27977,16 @@ bool CvCity::CanBuyAnyPlot(void)
 	if (IsPuppet() && !kOwner.GetPlayerTraits()->IsNoAnnexing())
 		return false;
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
+	if (!ScriptingEvents.CityCanBuyAnyPlot.TestAll(getOwner(), this))
 	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanBuyAnyPlot", args.get(), bResult))
+		if (GC.getLogging() && GC.getAILogging())
 		{
-			// Check the result.
-			if (!bResult)
-			{
-				if (GC.getLogging() && GC.getAILogging())
-				{
-					CvString strPlayerName = kOwner.getCivilizationShortDescription();
-					CvString strOutBuf = CvString::format("CanBuyAnyPlot failed in lua hook");
-					kOwner.GetCitySpecializationAI()->LogMsg(strOutBuf);
-				}
-
-				return false;
-			}
+			CvString strPlayerName = kOwner.getCivilizationShortDescription();
+			CvString strOutBuf = CvString::format("CanBuyAnyPlot failed in lua hook");
+			kOwner.GetCitySpecializationAI()->LogMsg(strOutBuf);
 		}
+
+		return false;
 	}
 
 	vector<int> plots;
@@ -28233,30 +28093,8 @@ void CvCity::GetBuyablePlotList(std::vector<int>& aiPlotList, bool bForPurchase,
 					continue;
 
 				// This can be used to implement a 12-mile limit
-				if (MOD_EVENTS_CITY_BORDERS)
-				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CityCanAcquirePlot, getOwner(), GetID(), pLoopPlot->getX(), pLoopPlot->getY()) == GAMEEVENTRETURN_FALSE)
-						continue;
-				}
-				else
-				{
-					ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-					if (pkScriptSystem)
-					{
-						CvLuaArgsHandle args;
-						args->Push(getOwner());
-						args->Push(GetID());
-						args->Push(pLoopPlot->getX());
-						args->Push(pLoopPlot->getY());
-
-						bool bResult = false;
-						if (LuaSupport::CallTestAll(pkScriptSystem, "CityCanAcquirePlot", args.get(), bResult))
-						{
-							if (!bResult)
-								continue;
-						}
-					}
-				}
+				if (!ScriptingEvents.CityCanAcquirePlot.TestAll(getOwner(), this, pLoopPlot->getX(), pLoopPlot->getY()))
+					continue;
 
 				SPath path = GC.GetStepFinder().GetPath(pThisPlot, pLoopPlot, data);
 				if (!path)
@@ -28881,27 +28719,7 @@ void CvCity::BuyPlot(int iPlotX, int iPlotY, bool bAutomaticPurchaseFromBuilding
 
 	DoAcquirePlot(iPlotX, iPlotY);
 
-	if (MOD_EVENTS_CITY)
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityBoughtPlot, getOwner(), GetID(), iPlotX, iPlotY, bWithGold, false);
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(GetID());
-			args->Push(iPlotX);
-			args->Push(iPlotY);
-			args->Push(bWithGold); // bGold
-			args->Push(false); // bFaith/bCulture
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "CityBoughtPlot", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.CityBoughtPlot.Hook(getOwner(), this, iPlotX, iPlotY, bWithGold, false);
 
 	//Achievement test for purchasing 1000 tiles
 	if (MOD_ENABLE_ACHIEVEMENTS && thisPlayer.isHuman(ISHUMAN_ACHIEVEMENTS) && !GC.getGame().isGameMultiPlayer() && !bAutomaticPurchaseFromBuilding)
@@ -29929,26 +29747,7 @@ void CvCity::produce(UnitTypes eTrainUnit, UnitAITypes eTrainAIUnit, bool bCanOv
 			}
 		}
 
-		if (MOD_EVENTS_CITY)
-		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityTrained, getOwner(), GetID(), pUnit->GetID(), false, false);
-		}
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(getOwner());
-				args->Push(GetID());
-				args->Push(pUnit->GetID());
-				args->Push(false); // bGold
-				args->Push(false); // bFaith/bCulture
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CityTrained", args.get(), bResult);
-			}
-		}
+		ScriptingEvents.CityTrained.Hook(getOwner(), this, pUnit, false, false);
 
 		int iProductionNeeded = getProductionNeeded(eTrainUnit) * 100;
 		if (!pUnit->IsCivilianUnit())
@@ -30015,24 +29814,7 @@ void CvCity::produce(BuildingTypes eConstructBuilding, bool bCanOverflow)
 	DEBUG_VARIABLE(bResult);
 	ASSERT(bResult, "CreateBuilding failed");
 
-	if (MOD_EVENTS_CITY)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityConstructed, getOwner(), GetID(), eConstructBuilding, false, false);
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(GetID());
-			args->Push(eConstructBuilding);
-			args->Push(false); // bGold
-			args->Push(false); // bFaith/bCulture
-
-			bool bScriptResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "CityConstructed", args.get(), bScriptResult);
-		}
-	}
+	ScriptingEvents.CityConstructed.Hook(getOwner(), this, eConstructBuilding, false, false);
 	if (bCanOverflow)
 	{
 		// max overflow is the value of the item produced (to eliminate prebuild exploits)
@@ -30085,26 +29867,7 @@ void CvCity::produce(ProjectTypes eCreateProject, bool bCanOverflow)
 	DEBUG_VARIABLE(bResult);
 	ASSERT(bResult, "Failed to create project");
 
-	if (MOD_EVENTS_CITY)
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityCreated, getOwner(), GetID(), eCreateProject, false, false);
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(GetID());
-			args->Push(eCreateProject);
-			args->Push(false); // bGold
-			args->Push(false); // bFaith/bCulture
-
-			bool bScriptResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "CityCreated", args.get(), bScriptResult);
-		}
-	}
+	ScriptingEvents.CityCreated.Hook(getOwner(), this, eCreateProject, false, false);
 
 	int iProductionNeeded = getProductionNeeded(eCreateProject) * 100;
 	if (bCanOverflow)
@@ -30518,7 +30281,7 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 		DoStartEvent(eCityEventToStart, false);
 	}
 	
-	GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityProjectComplete, getOwner(), GetID(), eProjectType);
+	ScriptingEvents.CityProjectComplete.Hook(getOwner(), this, eProjectType);
 
 	return true;
 }
@@ -31086,24 +30849,7 @@ CvUnit* CvCity::PurchaseUnit(UnitTypes eUnitType, YieldTypes ePurchaseYield)
 				}
 			}
 
-			if (MOD_EVENTS_CITY) {
-				GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityTrained, getOwner(), GetID(), pUnit->GetID(), true, false);
-			}
-			else {
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(pUnit->GetID());
-					args->Push(true); // bGold
-					args->Push(false); // bFaith/bCulture
-
-					bool bScriptResult = false;
-					LuaSupport::CallHook(pkScriptSystem, "CityTrained", args.get(), bScriptResult);
-				}
-			}
+			ScriptingEvents.CityTrained.Hook(getOwner(), this, pUnit, true, false);
 		}
 
 		kPlayer.GetTreasury()->LogExpenditure(CvString(pGameUnit->GetText()), iGoldCost, 2);
@@ -31146,24 +30892,7 @@ CvUnit* CvCity::PurchaseUnit(UnitTypes eUnitType, YieldTypes ePurchaseYield)
 			ChangeUnitFaithPurchaseCooldown(bCivilian, iCooldown);
 		}
 
-		if (MOD_EVENTS_CITY) {
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityTrained, getOwner(), GetID(), pUnit->GetID(), false, true);
-		}
-		else {
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(getOwner());
-				args->Push(GetID());
-				args->Push(pUnit->GetID());
-				args->Push(false); // bGold
-				args->Push(true); // bFaith/bCulture
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CityTrained", args.get(), bResult);
-			}
-		}
+		ScriptingEvents.CityTrained.Hook(getOwner(), this, pUnit, false, true);
 
 		// Prophets are always of the religion the player founded
 		ReligionTypes eReligion = pUnit->getUnitInfo().IsFoundReligion() ? kPlayer.GetReligions()->GetOwnedReligion() : GetCityReligions()->GetReligiousMajority();
@@ -31338,11 +31067,7 @@ bool CvCity::PurchaseBuilding(BuildingTypes eBuildingType, YieldTypes ePurchaseY
 
 			CleanUpQueue(); // cleans out items from the queue that may be invalidated by the recent construction
 
-			if (MOD_EVENTS_CITY)
-			{
-				GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityConstructed, getOwner(), GetID(), eBuildingType, true, false);
-			}
-			else
+			if (!MOD_EVENTS_CITY)
 			{
 				CvBuildingEntry* pkPurchasedBuildingInfo = GC.getBuildingInfo(eBuildingType);
 				if (pkPurchasedBuildingInfo)
@@ -31351,21 +31076,8 @@ bool CvCity::PurchaseBuilding(BuildingTypes eBuildingType, YieldTypes ePurchaseY
 					if (ePurchasedClass != NO_BUILDINGCLASS)
 						SetPurchased(ePurchasedClass, true);
 				}
-
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(eBuildingType);
-					args->Push(true); // bGold
-					args->Push(false); // bFaith/bCulture
-
-					bool bScriptResult = false;
-					LuaSupport::CallHook(pkScriptSystem, "CityConstructed", args.get(), bScriptResult);
-				}
 			}
+			ScriptingEvents.CityConstructed.Hook(getOwner(), this, eBuildingType, true, false);
 		}
 
 		kPlayer.GetTreasury()->LogExpenditure((CvString)pGameBuilding->GetText(), iGoldCost, 2);
@@ -31387,11 +31099,7 @@ bool CvCity::PurchaseBuilding(BuildingTypes eBuildingType, YieldTypes ePurchaseY
 
 		CleanUpQueue(); // cleans out items from the queue that may be invalidated by the recent construction
 
-		if (MOD_EVENTS_CITY)
-		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityConstructed, getOwner(), GetID(), eBuildingType, false, true);
-		}
-		else
+		if (!MOD_EVENTS_CITY)
 		{
 			CvBuildingEntry* pkPurchasedBuildingInfo = GC.getBuildingInfo(eBuildingType);
 			if (pkPurchasedBuildingInfo)
@@ -31402,21 +31110,8 @@ bool CvCity::PurchaseBuilding(BuildingTypes eBuildingType, YieldTypes ePurchaseY
 					SetPurchased(ePurchasedClass, true);
 				}
 			}
-
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(getOwner());
-				args->Push(GetID());
-				args->Push(eBuildingType);
-				args->Push(false); // bGold
-				args->Push(true); // bFaith/bCulture
-
-				bool bScriptResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CityConstructed", args.get(), bScriptResult);
-			}
 		}
+		ScriptingEvents.CityConstructed.Hook(getOwner(), this, eBuildingType, false, true);
 
 		kPlayer.ChangeFaith(-iFaithCost);
 
@@ -31486,24 +31181,7 @@ bool CvCity::PurchaseProject(ProjectTypes eProjectType, YieldTypes ePurchaseYiel
 		if (!CreateProject(eProjectType))
 			return false;
 
-		if (MOD_EVENTS_CITY) {
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CityCreated, getOwner(), GetID(), eProjectType, true, false);
-		}
-		else {
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(getOwner());
-				args->Push(GetID());
-				args->Push(eProjectType);
-				args->Push(true); // bGold
-				args->Push(false); // bFaith/bCulture
-
-				bool bScriptResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CityCreated", args.get(), bScriptResult);
-			}
-		}
+		ScriptingEvents.CityCreated.Hook(getOwner(), this, eProjectType, true, false);
 		break;
 	}
 	default:
@@ -33011,8 +32689,7 @@ int CvCity::getBombardRange(bool& bIndirectFireAllowed) const
 
 	if (MOD_EVENTS_CITY_BOMBARD)
 	{
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetBombardRange, getOwner(), GetID()) == GAMEEVENTRETURN_VALUE)
+		int iValue = ScriptingEvents.GetBombardRange.Accumulate(getOwner(), this);
 		{
 			// Defend against modder stupidity!
 			if (iValue != 0 && ::abs(iValue) <= /*2*/ GD_INT_GET(MAX_CITY_ATTACK_RANGE))
@@ -35305,7 +34982,7 @@ void CvCity::SetProvinceLevel(int iValue)
 	if (iValue != m_iProvinceLevel)
 	{
 		int iOldLevel = m_iProvinceLevel;
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ProvinceLevelChanged, getOwner(), GetID(), iOldLevel, iValue);
+		ScriptingEvents.ProvinceLevelChanged.Hook(getOwner(), this, iOldLevel, iValue);
 		m_iProvinceLevel = iValue;
 	}
 }
@@ -35508,7 +35185,7 @@ void CvCity::SetLoyaltyState(int iLoyalty)
 	if (iLoyalty != m_iLoyaltyStateType)
 	{
 		int iOldLoyalty = m_iLoyaltyStateType;
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_LoyaltyStateChanged, getOwner(), GetID(), iOldLoyalty, iLoyalty);
+		ScriptingEvents.LoyaltyStateChanged.Hook(getOwner(), this, iOldLoyalty, iLoyalty);
 		m_iLoyaltyStateType = iLoyalty;
 	}
 }

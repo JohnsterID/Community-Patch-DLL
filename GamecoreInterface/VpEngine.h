@@ -8,6 +8,7 @@
 #include "VpEngineLogging.h"
 #include "VpEngineFiles.h"
 #include "VpEngineScripting.h"
+#include "VpScriptEvents.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -54,6 +55,14 @@ struct IEngine {
 	//! A new Lua state of the engine for the gamecore's own scripts (e.g. a map script), with the gamecore API
 	//! registered; name identifies it in the engine's logs. NULL if the engine has none. Free it with release().
 	virtual IRemoteLuaState* createRemoteLuaState(const char* name) = 0;
+
+	// Script events (VpScriptEvents.h)
+	//! Fires the script event eventId (an index into IGamecore::getScriptEvents) with argCount arguments of the types
+	//! the registry declares. Returns whether at least one listener ran; false if there is none (or no script system).
+	//! result: NULL for a Hook; otherwise it receives the combined result (TestAll/TestAny: Boolean, Accumulate:
+	//! Integer), and is left alone when false is returned.
+	virtual bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount,
+		ScriptValue* result) = 0;
 };
 
 

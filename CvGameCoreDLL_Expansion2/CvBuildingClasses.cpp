@@ -5699,24 +5699,9 @@ bool CvCityBuildings::IsBuildingSellable(const CvBuildingEntry& kBuilding) const
 		return false;
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	if (!ScriptingEvents.CityBuildingsIsBuildingSellable.TestAll(m_pCity->getOwner(), kBuilding.GetID()))
 	{
-		CvLuaArgsHandle args;
-		args->Push(m_pCity->getOwner());
-		args->Push(kBuilding.GetID());
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if(LuaSupport::CallTestAll(pkScriptSystem, "CityBuildingsIsBuildingSellable", args.get(), bResult))
-		{
-			// Check the result.
-			if(!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	return true;

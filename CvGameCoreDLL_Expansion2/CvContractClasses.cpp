@@ -338,22 +338,16 @@ void CvPlayerContracts::StartContract(ContractTypes eContract)
 	if(pContract)
 	{
 		int iTurns = pContract->GetTurns();
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetContractDuration, m_pPlayer->GetID(), eContract) == GAMEEVENTRETURN_VALUE) 
+		int iValue = ScriptingEvents.GetContractDuration.Accumulate(m_pPlayer->GetID(), eContract);
+		if (iValue != -1)
 		{
-			if(iValue != -1)
-			{
-				iTurns = iValue;
-			}
+			iTurns = iValue;
 		}
 		int iMaintenance = pContract->GetMaintenance();
-		iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetContractMaintenance, m_pPlayer->GetID(), eContract) == GAMEEVENTRETURN_VALUE) 
+		iValue = ScriptingEvents.GetContractMaintenance.Accumulate(m_pPlayer->GetID(), eContract);
+		if (iValue != -1)
 		{
-			if(iValue != -1)
-			{
-				iMaintenance = iValue;
-			}
+			iMaintenance = iValue;
 		}
 		CvContract kContract = CvContract(eContract, m_pPlayer->GetID(), iTurns, iMaintenance);
 	
@@ -365,7 +359,7 @@ void CvPlayerContracts::StartContract(ContractTypes eContract)
 		//Add to active list.
 		GC.getGame().GetGameContracts()->StartContract(kContract);
 
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ContractStarted, m_pPlayer->GetID(), eContract, iTurns, iMaintenance);
+		ScriptingEvents.ContractStarted.Hook(m_pPlayer->GetID(), eContract, iTurns, iMaintenance);
 	}
 }
 
@@ -677,14 +671,11 @@ void CvGameContracts::DoUpdateContracts()
 			if(pkUnitEntry)
 			{
 				bool bIn = false;
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetNumContractUnit, it->m_eContract, eUnit) == GAMEEVENTRETURN_VALUE) 
-				{		
-					if(iValue > 0)
-					{
-						GC.getGame().SetContractUnits(it->m_eContract, eUnit, iValue);
-						bIn = true;
-					}
+				int iValue = ScriptingEvents.GetNumContractUnit.Accumulate(it->m_eContract, eUnit);
+				if(iValue > 0)
+				{
+					GC.getGame().SetContractUnits(it->m_eContract, eUnit, iValue);
+					bIn = true;
 				}
 				if(!bIn)
 				{
@@ -695,7 +686,7 @@ void CvGameContracts::DoUpdateContracts()
 		}
 	}
 
-	GAMEEVENTINVOKE_HOOK(GAMEEVENT_ContractsRefreshed);
+	ScriptingEvents.ContractsRefreshed.Hook();
 }
 
 // Get this contract, or NULL if it does not exist
@@ -818,7 +809,7 @@ void CvGameContracts::EndContract(ContractTypes eContract, PlayerTypes ePlayer)
 			//Erase from active list.
 			m_ActiveContracts.erase(it);
 
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_ContractEnded, eHolder, eContract);
+			ScriptingEvents.ContractEnded.Hook(eHolder, eContract);
 
 			//Initialize values.
 			kContract.m_eContractHolder = NO_PLAYER;

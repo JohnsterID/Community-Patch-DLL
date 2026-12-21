@@ -9,8 +9,6 @@
 #ifndef CVLUASUPPORT_H
 #define CVLUASUPPORT_H
 
-#include "CvLuaArgsHandle.h"
-
 typedef struct lua_State lua_State;
 typedef int(*lua_CFunction)(lua_State*);
 typedef void(*lua_CVoidFunc)(lua_State*);
@@ -29,13 +27,6 @@ namespace LuaSupport {
 	
 	// Equivalent to what include(script) does in lua
 	void RunScript(lua_State* L, const char* script);
-
-	// Fire game events
-	bool CallHook(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, bool& value);
-	bool CallTestAll(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, bool& value);
-	bool CallTestAny(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, bool& value);
-	bool CallAccumulator(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, int& value);
-	bool CallAccumulator(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, float& value);
 }
 
 #endif //CVLUASUPPORT_H

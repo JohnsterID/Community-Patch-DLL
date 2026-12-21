@@ -17,7 +17,6 @@
 #include "../CvGameCoreDLLPCH.h"
 #include "../CustomMods.h"
 #include "CvLuaGame.h"
-#include "CvLuaArgsHandle.h"
 
 #include "../CvGame.h"
 #include "../CvGameCoreUtils.h"
@@ -3625,30 +3624,10 @@ int CvLuaGame::lSpewTestEvents(lua_State* L)
 	watch.StartPerfTest();
 
 	if (iLimit > 0) {
-		for (int i = 0; i < iLimit; ++i) {
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem) {
-				CvLuaArgsHandle args;
-				args->Push(-1);
-				args->Push(-1);
-				args->Push(-1);
-				args->Push(-1);
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "TestEvent", args.get(), bResult);
-			}
-		}
+		for (int i = 0; i < iLimit; ++i)
+			ScriptingEvents.TestEvent.Hook(-1, -1, -1, -1);
 	} else {
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem) {
-			CvLuaArgsHandle args;
-			args->Push(-1);
-			args->Push(-1);
-			args->Push(-1);
-			args->Push(-1);
-
-			LuaSupport::CallAccumulator(pkScriptSystem, "TestAccumulator", args.get(), iValue);
-		}
+		iValue = ScriptingEvents.TestAccumulator.Accumulate(-1, -1, -1, -1);
 	}
 
 	watch.EndPerfTest();

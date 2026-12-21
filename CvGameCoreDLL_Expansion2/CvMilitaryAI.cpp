@@ -2104,24 +2104,9 @@ void CvMilitaryAI::UpdateMilitaryStrategies()
 				}
 
 				// Check Lua hook
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if(pkScriptSystem && bStrategyShouldBeActive)
+				if (bStrategyShouldBeActive && !ScriptingEvents.MilitaryStrategyCanActivate.TestAll(iStrategiesLoop, m_pPlayer->GetID()))
 				{
-					CvLuaArgsHandle args;
-					args->Push(iStrategiesLoop);
-					args->Push(m_pPlayer->GetID());
-
-					// Attempt to execute the game events.
-					// Will return false if there are no registered listeners.
-					bool bResult = false;
-					if(LuaSupport::CallTestAll(pkScriptSystem, "MilitaryStrategyCanActivate", args.get(), bResult))
-					{
-						// Check the result.
-						if(!bResult)
-						{
-							bStrategyShouldBeActive = false;
-						}
-					}
+					bStrategyShouldBeActive = false;
 				}
 			}
 

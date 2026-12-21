@@ -605,7 +605,7 @@ void CvUnit::initWithNameOffset(int iID, UnitTypes eUnit, int iNameOffset, UnitA
 
 				if (MOD_EVENTS_UNIT_DATA)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHaveName, getOwner(), GetID(), iIndex) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.UnitCanHaveName.TestAll(getOwner(), this, iIndex))
 					{
 						continue;
 					}
@@ -615,7 +615,7 @@ void CvUnit::initWithNameOffset(int iID, UnitTypes eUnit, int iNameOffset, UnitA
 				{
 					if (MOD_EVENTS_UNIT_DATA)
 					{
-						if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHaveGreatWork, getOwner(), GetID(), getUnitInfo().GetGreatWorks(iIndex)) == GAMEEVENTRETURN_FALSE)
+						if (!ScriptingEvents.UnitCanHaveGreatWork.TestAll(getOwner(), this, getUnitInfo().GetGreatWorks(iIndex)))
 						{
 							continue;
 						}
@@ -1183,7 +1183,7 @@ void CvUnit::initWithNameOffset(int iID, UnitTypes eUnit, int iNameOffset, UnitA
 		setupGraphical();
 
 	if (MOD_EVENTS_UNIT_CREATED)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitCreated, getOwner(), GetID(), getUnitType(), getX(), getY());
+		ScriptingEvents.UnitCreated.Hook(getOwner(), this, getUnitType(), getX(), getY());
 }
 
 
@@ -2016,7 +2016,7 @@ void CvUnit::convert(CvUnit* pUnit, bool bIsUpgrade, bool bIsGift)
 
 	if (MOD_EVENTS_UNIT_CONVERTS)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitConverted, pUnit->getOwner(),getOwner(), pUnit->GetID(), GetID(), bIsUpgrade);
+		ScriptingEvents.UnitConverted.Hook(pUnit->getOwner(), getOwner(), pUnit, this, bIsUpgrade);
 	}
 
 	pUnit->kill(true, NO_PLAYER);
@@ -2041,22 +2041,9 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 	PlayerTypes eUnitOwner = getOwner();
 	CvPlayer& kPlayer = GET_PLAYER(eUnitOwner);
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	if (ScriptingEvents.CanSaveUnit.TestAny(eUnitOwner, this))
 	{
-		CvLuaArgsHandle args;
-		args->Push(eUnitOwner);
-		args->Push(GetID());  // unit being killed
-
-		bool bResult = false;
-		if(LuaSupport::CallTestAny(pkScriptSystem, "CanSaveUnit", args.get(), bResult))
-		{
-			// Check the result.
-			if(bResult)
-			{
-				return;   // Unit was saved
-			}
-		}
+		return;   // Unit was saved
 	}
 
 	bool bCheckForMurder = ePlayer != NO_PLAYER && !GET_PLAYER(eUnitOwner).isBarbarian() && GET_PLAYER(eUnitOwner).getNumCities() <= 0 && (GET_PLAYER(eUnitOwner).getNumUnits() <= 1 || canFoundCity(NULL, true, true, true));
@@ -2395,27 +2382,7 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 		}
 	}
 
-	if (MOD_EVENTS_UNIT_PREKILL)
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitPrekill, eUnitOwner, GetID(), getUnitType(), getX(), getY(), bDelay, ePlayer);
-	}
-	else
-	{
-		if (pkScriptSystem) 
-		{
-			CvLuaArgsHandle args;
-			args->Push(((int)eUnitOwner));
-			args->Push(GetID());
-			args->Push(getUnitType());
-			args->Push(getX());
-			args->Push(getY());
-			args->Push(bDelay);
-			args->Push(ePlayer);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "UnitPrekill", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.UnitPrekill.Hook(eUnitOwner, this, getUnitType(), getX(), getY(), bDelay, ePlayer);
 
 	// Check for Difficulty Bonus
 	if (ePlayer != NO_PLAYER && !IsCivilianUnit())
@@ -2546,7 +2513,7 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 	getCaptureDefinition(&kCaptureDef);
 	
 	if (MOD_EVENTS_UNIT_CAPTURE && (kCaptureDef.eCapturingPlayer != NO_PLAYER && kCaptureDef.eCaptureUnitType != NO_UNIT)) {
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitCaptured, kCaptureDef.eCapturingPlayer, kCaptureDef.eCaptureUnitType, eUnitOwner, GetID(), false, 1);
+		ScriptingEvents.UnitCaptured.Hook(kCaptureDef.eCapturingPlayer, kCaptureDef.eCaptureUnitType, eUnitOwner, this, false, 1);
 	}
 
 	if(GC.getGame().isNetworkMultiPlayer() && pPlot && m_iMapLayer == DEFAULT_UNIT_MAP_LAYER && pPlot->getUnitIndex(this) < 0)
@@ -4364,7 +4331,7 @@ bool CvUnit::canDoCommand(CommandTypes eCommand, int iData1, int iData2, bool bT
 
 	if (MOD_EVENTS_COMMAND)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanDoCommand, getOwner(), GetID(), eCommand, iData1, iData2, getX(), getY(), bTestVisible) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.CanDoCommand.TestAll(getOwner(), this, eCommand, iData1, iData2, getX(), getY(), bTestVisible))
 			return false;
 	}
 
@@ -5163,7 +5130,7 @@ bool CvUnit::canMoveInto(const CvPlot& plot, int iMoveFlags) const
 
 	if (MOD_EVENTS_CAN_MOVE_INTO && m_pUnitInfo->IsSendCanMoveIntoEvent())
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanMoveInto, getOwner(), GetID(), plot.getX(), plot.getY(), ((iMoveFlags & CvUnit::MOVEFLAG_ATTACK) != 0), false) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.CanMoveInto.TestAll(getOwner(), this, plot.getX(), plot.getY(), (iMoveFlags & CvUnit::MOVEFLAG_ATTACK) != 0, false))
 			return false;
 	}
 
@@ -5920,7 +5887,7 @@ bool CvUnit::canScrap(bool bTestVisible, CvString* toolTipSink) const
 		}
 	}
 
-	if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanDisbandUnit, getOwner(), GetID()) == GAMEEVENTRETURN_FALSE)
+	if (!ScriptingEvents.PlayerCanDisbandUnit.TestAll(getOwner(), this))
 		return false;
 
 	return true;
@@ -6102,7 +6069,7 @@ bool CvUnit::canGift(bool bTestVisible, bool bTestTransport) const
 
 	if (MOD_EVENTS_MINORS_INTERACTION)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanGiftUnit, getOwner(), pPlot->getOwner(), GetID()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanGiftUnit.TestAll(getOwner(), pPlot->getOwner(), this))
 			return false;
 	}
 
@@ -6242,7 +6209,7 @@ bool CvUnit::CanDistanceGift(PlayerTypes eToPlayer) const
 		return false;
 	
 	if (MOD_EVENTS_MINORS_INTERACTION) {
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanGiftUnit, getOwner(), eToPlayer, GetID()) == GAMEEVENTRETURN_FALSE) {
+		if (!ScriptingEvents.PlayerCanGiftUnit.TestAll(getOwner(), eToPlayer, this)) {
 			return false;
 		}
 	}
@@ -6388,33 +6355,8 @@ bool CvUnit::canLoad(const CvPlot& targetPlot) const
 					return true;
 				}
 
-				if (MOD_EVENTS_REBASE)
-				{
-					if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanLoadAt, getOwner(), GetID(), targetPlot.getX(), targetPlot.getY()) == GAMEEVENTRETURN_TRUE)
-						return true;
-				}
-				else
-				{
-					ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-					if (pkScriptSystem)
-					{
-						CvLuaArgsHandle args;
-						args->Push(getOwner());
-						args->Push(GetID());
-						args->Push(targetPlot.getX());
-						args->Push(targetPlot.getY());
-
-						// Attempt to execute the game events.
-						// Will return false if there are no registered listeners.
-						bool bResult = false;
-						if (LuaSupport::CallTestAny(pkScriptSystem, "CanLoadAt", args.get(), bResult))
-						{
-							// Check the result.
-							if (bResult)
-								return true;
-						}
-					}
-				}
+				if (ScriptingEvents.CanLoadAt.TestAny(getOwner(), this, targetPlot.getX(), targetPlot.getY()))
+					return true;
 			}
 		}
 	}
@@ -8246,7 +8188,7 @@ const CvPlot* CvUnit::getAirliftToPlot(const CvPlot* pPlot, bool bIncludeCities)
 {
 	if (MOD_EVENTS_AIRLIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanAirliftTo, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CanAirliftTo.TestAny(getOwner(), this, pPlot->getX(), pPlot->getY()))
 		{
 			return pPlot;
 		}
@@ -8299,7 +8241,7 @@ const CvPlot* CvUnit::getAirliftFromPlot(const CvPlot* pPlot, bool bIgnoreMoves)
 
 	if (MOD_EVENTS_AIRLIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanAirliftFrom, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CanAirliftFrom.TestAny(getOwner(), this, pPlot->getX(), pPlot->getY()))
 		{
 			return pPlot;
 		}
@@ -8465,7 +8407,7 @@ const CvPlot* CvUnit::getSealiftToPlot(const CvPlot* pPlot, bool bIncludeCities)
 {
 	if (MOD_EVENTS_SEALIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanSealiftTo, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CanSealiftTo.TestAny(getOwner(), this, pPlot->getX(), pPlot->getY()))
 		{
 			return pPlot;
 		}
@@ -8521,7 +8463,7 @@ const CvPlot* CvUnit::getSealiftFromPlot(const CvPlot* pPlot, bool bIgnoreMoves)
 
 	if (MOD_EVENTS_SEALIFT)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanSealiftFrom, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CanSealiftFrom.TestAny(getOwner(), this, pPlot->getX(), pPlot->getY()))
 		{
 			return pPlot;
 		}
@@ -8805,68 +8747,14 @@ bool CvUnit::canParadrop(const CvPlot* pPlot, bool bOnlyTestVisibility, CvString
 		{
 			// We're in friendly territory, call the event to see if we CAN'T start from here anyway
 			// Custom event overrides normal behavior — no tooltip
-			if (MOD_EVENTS_PARADROPS)
-			{
-				if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CannotParadropFrom, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
-					return false;
-			}
-			else
-			{
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(((int)getOwner()));
-					args->Push(GetID());
-					args->Push(pPlot->getX());
-					args->Push(pPlot->getY());
-
-					// Attempt to execute the game events.
-					// Will return false if there are no registered listeners.
-					bool bResult = false;
-					if (LuaSupport::CallTestAll(pkScriptSystem, "CannotParadropFrom", args.get(), bResult))
-					{
-						if (bResult)
-						{
-							return false;
-						}
-					}
-				}
-			}
+			if (ScriptingEvents.CannotParadropFrom.TestAll(getOwner(), this, pPlot->getX(), pPlot->getY()))
+				return false;
 		}
 		else
 		{
 			// We're not in friendly territory, call the event to see if we CAN start from here anyway
 			// Custom event overrides normal behavior — no tooltip
-			bool bEventAllows = false;
-			if (MOD_EVENTS_PARADROPS)
-			{
-				if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanParadropFrom, getOwner(), GetID(), pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_TRUE)
-					bEventAllows = true;
-			}
-			else
-			{
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(((int)getOwner()));
-					args->Push(GetID());
-					args->Push(pPlot->getX());
-					args->Push(pPlot->getY());
-
-					// Attempt to execute the game events.
-					// Will return false if there are no registered listeners.
-					bool bResult = false;
-					if (LuaSupport::CallTestAny(pkScriptSystem, "CanParadropFrom", args.get(), bResult))
-					{
-						if (bResult)
-							bEventAllows = true;
-					}
-				}
-			}
-
-			if (bEventAllows)
+			if (ScriptingEvents.CanParadropFrom.TestAny(getOwner(), this, pPlot->getX(), pPlot->getY()))
 				return true;
 
 			if (toolTipSink == NULL)
@@ -8953,27 +8841,7 @@ bool CvUnit::paradrop(int iX, int iY, bool& bAnimationShown)
 	setMoves(GD_INT_GET(MOVE_DENOMINATOR)); //keep one move
 	setMadeAttack(true);
 
-	if (MOD_EVENTS_PARADROPS)
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ParadropAt, getOwner(), GetID(), fromPlot->getX(), fromPlot->getY(), pPlot->getX(), pPlot->getY());
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(((int)getOwner()));
-			args->Push(GetID());
-			args->Push(fromPlot->getX());
-			args->Push(fromPlot->getY());
-			args->Push(pPlot->getX());
-			args->Push(pPlot->getY());
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "ParadropAt", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.ParadropAt.Hook(getOwner(), this, fromPlot->getX(), fromPlot->getY(), pPlot->getX(), pPlot->getY());
 
 	return true;
 }
@@ -9619,7 +9487,7 @@ bool CvUnit::createGreatWork()
 		if(pCulture != NULL)
 		{
 			int iValue = (int)eGreatWorkType;
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_GreatWorkCreated, getOwner(), GetID(), iValue);
+			ScriptingEvents.GreatWorkCreated.Hook(getOwner(), this, iValue);
 		}
 
 		if (!kPlayer.isHuman(ISHUMAN_AI_TOURISM))
@@ -9979,33 +9847,8 @@ bool CvUnit::canRebaseAt(int iXDest, int iYDest, bool bIgnoreMovementPoints) con
 			bCityToRebase = true;
 		}
 
-		if (!bCityToRebase)
-		{
-			if (MOD_EVENTS_REBASE && GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanRebaseInCity, getOwner(), GetID(), iXDest, iYDest) == GAMEEVENTRETURN_TRUE)
-				bCityToRebase = true;
-			else
-			{
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem)
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(iXDest);
-					args->Push(iYDest);
-
-					// Attempt to execute the game events.
-					// Will return false if there are no registered listeners.
-					bool bResult = false;
-					if (LuaSupport::CallTestAny(pkScriptSystem, "CanRebaseInCity", args.get(), bResult))
-					{
-						// Check the result.
-						if (bResult)
-							bCityToRebase = true;
-					}
-				}
-			}
-		}
+		if (!bCityToRebase && ScriptingEvents.CanRebaseInCity.TestAny(getOwner(), this, iXDest, iYDest))
+			bCityToRebase = true;
 
 		int iUnitsThere = pToPlot->countNumAirUnits(getTeam());
 		//don't count ourselves!
@@ -10061,30 +9904,13 @@ bool CvUnit::canRebaseAt(int iXDest, int iYDest, bool bIgnoreMovementPoints) con
 
 		if (MOD_EVENTS_REBASE)
 		{
-			if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CanRebaseTo, getOwner(), GetID(), iXDest, iYDest, bCityToRebase) == GAMEEVENTRETURN_TRUE)
+			if (ScriptingEvents.CanRebaseTo.TestAny(getOwner(), this, iXDest, iYDest, bCityToRebase))
 				return true;
 		}
 		else
 		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem) 
-			{
-				CvLuaArgsHandle args;
-				args->Push(getOwner());
-				args->Push(GetID());
-				args->Push(iXDest);
-				args->Push(iYDest);
-
-				// Attempt to execute the game events.
-				// Will return false if there are no registered listeners.
-				bool bResult = false;
-				if (LuaSupport::CallTestAny(pkScriptSystem, "CanRebaseTo", args.get(), bResult))
-				{
-					// Check the result.
-					if (bResult)
-						return true;
-				}
-			}
+			if (ScriptingEvents.CanRebaseTo_Vanilla.TestAny(getOwner(), this, iXDest, iYDest))
+				return true;
 		}
 
 		return false;
@@ -10163,23 +9989,7 @@ bool CvUnit::rebase(int iX, int iY, bool bForced)
 		}
 	}
 
-	if (MOD_EVENTS_REBASE)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_RebaseTo, getOwner(), GetID(), iX, iY);
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(GetID());
-			args->Push(iX);
-			args->Push(iY);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "RebaseTo", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.RebaseTo.Hook(getOwner(), this, iX, iY);
 
 	setXY(pTargetPlot->getX(), pTargetPlot->getY(), false, bShow, false);
 	finishMoves();
@@ -10297,7 +10107,7 @@ bool CvUnit::canPillage(const CvPlot* pPlot) const
 
 	if (MOD_EVENTS_UNIT_ACTIONS)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanPillage, getOwner(), GetID(), eImprovementType, pPlot->getRouteType()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.UnitCanPillage.TestAll(getOwner(), this, eImprovementType, pPlot->getRouteType()))
 			return false;
 	}
 
@@ -10537,12 +10347,9 @@ bool CvUnit::pillage()
 
 			if (MOD_EVENTS_UNIT_ACTIONS)
 			{
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_UnitPillageGold, getOwner(), GetID(), eImprovement, pkImprovement->GetPillageGold()) == GAMEEVENTRETURN_VALUE)
-				{
-					iPillageGold = iValue;
-					CUSTOMLOG("Pillage gold is %i", iPillageGold);
-				}
+				int iValue = ScriptingEvents.UnitPillageGold.Accumulate(getOwner(), this, eImprovement, pkImprovement->GetPillageGold());
+				iPillageGold = iValue;
+				CUSTOMLOG("Pillage gold is %i", iPillageGold);
 			}
 			if (MOD_BALANCE_VP)
 			{
@@ -10766,7 +10573,7 @@ bool CvUnit::foundCity()
 	}
 
 	if (MOD_EVENTS_UNIT_FOUNDED)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitCityFounded, getOwner(), GetID(), getUnitType(), getX(), getY());
+		ScriptingEvents.UnitCityFounded.Hook(getOwner(), this, getUnitType(), getX(), getY());
 
 	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
 	gDLL->GameplayUnitVisibility(pDllUnit.get(), false);
@@ -10918,33 +10725,9 @@ bool CvUnit::CanFoundReligion(const CvPlot* pPlot) const
 	}
 
 	CvCity* pCity = pPlot->getPlotCity();
-	if (MOD_EVENTS_FOUND_RELIGION)
+	if (!ScriptingEvents.PlayerCanFoundReligion.TestAll(getOwner(), pCity))
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanFoundReligion, getOwner(), pCity->GetID()) == GAMEEVENTRETURN_FALSE)
-		{
-			return false;
-		}
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem) 
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(pCity->GetID());
-
-			// Attempt to execute the game events.
-			// Will return false if there are no registered listeners.
-			bool bResult = false;
-			if (LuaSupport::CallTestAll(pkScriptSystem, "PlayerCanFoundReligion", args.get(), bResult))
-			{
-				if (!bResult) 
-				{
-					return false;
-				}
-			}
-		}
+		return false;
 	}
 
 	if (pReligions->GetAvailableFounderBeliefs(getOwner(), NO_RELIGION).empty() || pReligions->GetAvailableFollowerBeliefs(getOwner(), NO_RELIGION).empty())
@@ -11019,13 +10802,10 @@ bool CvUnit::DoFoundReligion()
 
 					if (MOD_EVENTS_FOUND_RELIGION) 
 					{
-						int iValue = 0;
-						if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetBeliefToFound, kOwner.GetID(), eReligion) == GAMEEVENTRETURN_VALUE)
-						{
-							// Defend against modder stupidity!
-							if (iValue > NO_BELIEF && iValue < GC.getNumBeliefInfos())
-								eBeliefs[3] = (BeliefTypes)iValue;
-						}
+						int iValue = ScriptingEvents.GetBeliefToFound.Accumulate(kOwner.GetID(), eReligion);
+						// Defend against modder stupidity!
+						if (iValue > NO_BELIEF && iValue < GC.getNumBeliefInfos())
+							eBeliefs[3] = (BeliefTypes)iValue;
 					}
 
 					pReligions->FoundReligion(getOwner(), eReligion, NULL, eBeliefs[0], eBeliefs[1], eBeliefs[2], eBeliefs[3], pkCity);
@@ -11236,7 +11016,7 @@ bool CvUnit::CanSpreadReligion(const CvPlot* pPlot) const
 
 	if (MOD_EVENTS_RELIGION)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanSpreadReligion, getOwner(), GetID(), plot()->getX(), plot()->getY()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanSpreadReligion.TestAll(getOwner(), this, plot()->getX(), plot()->getY()))
 			return false;
 	}
 
@@ -11408,7 +11188,7 @@ bool CvUnit::CanRemoveHeresy(const CvPlot* pPlot) const
 
 	if (MOD_EVENTS_RELIGION)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanRemoveHeresy, getOwner(), GetID(), plot()->getX(), plot()->getY()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanRemoveHeresy.TestAll(getOwner(), this, plot()->getX(), plot()->getY()))
 			return false;
 	}
 
@@ -12151,7 +11931,7 @@ bool CvUnit::canBuyCityState(const CvPlot* pPlot, bool bTestVisible) const
 
 		if (MOD_EVENTS_MINORS_INTERACTION) 
 		{
-			if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanBuyOut, m_eOwner, pPlot->getOwner()) == GAMEEVENTRETURN_FALSE)
+			if (!ScriptingEvents.PlayerCanBuyOut.TestAll(m_eOwner, pPlot->getOwner()))
 				return false;
 		}
 	}
@@ -13295,7 +13075,7 @@ bool CvUnit::canBuild(const CvPlot* pPlot, BuildTypes eBuild, bool bTestVisible,
 
 	if (MOD_EVENTS_PLOT)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanBuild, getOwner(), GetID(), pPlot->getX(), pPlot->getY(), eBuild) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanBuild.TestAll(getOwner(), this, pPlot->getX(), pPlot->getY(), eBuild))
 		{
 			return false;
 		}
@@ -13369,7 +13149,7 @@ bool CvUnit::build(BuildTypes eBuild)
 		bFinished = pPlot->changeBuildProgress(eBuild, iWorkRateWithMoves, getOwner(), NewBuild);
 
 	if (MOD_EVENTS_PLOT)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_PlayerBuilding, getOwner(), GetID(), getX(), getY(), eBuild, (iStartedYet == 0));
+		ScriptingEvents.PlayerBuilding.Hook(getOwner(), this, getX(), getY(), eBuild, iStartedYet == 0);
 
 	finishMoves(); // needs to be at bottom because movesLeft() can affect workRate()...
 
@@ -13534,7 +13314,7 @@ bool CvUnit::build(BuildTypes eBuild)
 
 
 		if (MOD_EVENTS_PLOT)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_PlayerBuilt, getOwner(), GetID(), getX(), getY(), eBuild);
+			ScriptingEvents.PlayerBuilt.Hook(getOwner(), this, getX(), getY(), eBuild);
 	}
 	else // we are not done doing this
 	{
@@ -13724,24 +13504,7 @@ void CvUnit::promote(PromotionTypes ePromotion, int iLeaderUnitId)
 			kPlayer.doInstantYield(INSTANT_YIELD_TYPE_LEVEL_UP, false, NO_GREATPERSON, NO_BUILDING, (getLevel() - 1), false, NO_PLAYER, NULL, false, NULL, getDomainType() == DOMAIN_SEA, true, false, NO_YIELD, this);
 		}
 
-		if (MOD_EVENTS_UNIT_UPGRADES)
-		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitPromoted, getOwner(), GetID(), ePromotion);
-		}
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(((int)getOwner()));
-				args->Push(GetID());
-				args->Push(ePromotion);
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "UnitPromoted", args.get(), bResult);
-			}
-		}
+		ScriptingEvents.UnitPromoted.Hook(getOwner(), this, ePromotion);
 	}
 
 	testPromotionReady();
@@ -14084,31 +13847,11 @@ bool CvUnit::CanUpgradeTo(UnitTypes eUpgradeUnitType, bool bOnlyTestVisible, CvS
 			return false;
 	}
 
-	if (MOD_EVENTS_UNIT_UPGRADES)
-	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanHaveAnyUpgrade, getOwner(), GetID()) == GAMEEVENTRETURN_FALSE)
-			return false;
+	if (!ScriptingEvents.CanHaveAnyUpgrade.TestAll(getOwner(), this))
+		return false;
 
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHaveAnyUpgrade, getOwner(), GetID()) == GAMEEVENTRETURN_FALSE)
-			return false;
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(getOwner());
-			args->Push(GetID());
-
-			bool bResult = false;
-			if (LuaSupport::CallTestAll(pkScriptSystem, "CanHaveAnyUpgrade", args.get(), bResult))
-			{
-				if (!bResult)
-					return false;
-			}
-		}
-	}
+	if (MOD_EVENTS_UNIT_UPGRADES && !ScriptingEvents.UnitCanHaveAnyUpgrade.TestAll(getOwner(), this))
+		return false;
 
 	return true;
 }
@@ -14171,36 +13914,11 @@ UnitTypes CvUnit::GetUpgradeUnitType() const
 		{
 			eUpgradeUnitType = kOwner.GetSpecificUnitType(eUnitClass);
 
-			if (MOD_EVENTS_UNIT_UPGRADES)
+			if (!ScriptingEvents.CanHaveUpgrade.TestAll(getOwner(), this, iI, eUpgradeUnitType) ||
+				(MOD_EVENTS_UNIT_UPGRADES && !ScriptingEvents.UnitCanHaveUpgrade.TestAll(getOwner(), this, iI, eUpgradeUnitType)))
 			{
-				if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanHaveUpgrade, getOwner(), GetID(), iI, eUpgradeUnitType) == GAMEEVENTRETURN_FALSE ||
-					GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHaveUpgrade, getOwner(), GetID(), iI, eUpgradeUnitType) == GAMEEVENTRETURN_FALSE)
-				{
-					eUpgradeUnitType = NO_UNIT;
-					continue;
-				}
-			}
-			else
-			{
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if (pkScriptSystem) 
-				{
-					CvLuaArgsHandle args;
-					args->Push(getOwner());
-					args->Push(GetID());
-					args->Push(iI);
-					args->Push(eUpgradeUnitType);
-
-					bool bResult = false;
-					if (LuaSupport::CallTestAll(pkScriptSystem, "CanHaveUpgrade", args.get(), bResult)) 
-					{
-						if (!bResult) 
-						{
-							eUpgradeUnitType = NO_UNIT;
-							continue;
-						}
-					}
-				}
+				eUpgradeUnitType = NO_UNIT;
+				continue;
 			}
 
 			break;
@@ -14297,25 +14015,7 @@ CvUnit* CvUnit::DoUpgradeTo(UnitTypes eUnitType, bool bFree)
 		}
 
 		// MUST call the event before convert() as that kills the old unit
-		if (MOD_EVENTS_UNIT_UPGRADES)
-		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitUpgraded, getOwner(), GetID(), pNewUnit->GetID(), false);
-		}
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem) 
-			{
-				CvLuaArgsHandle args;
-				args->Push(((int)getOwner()));
-				args->Push(GetID());
-				args->Push(pNewUnit->GetID());
-				args->Push(false); // bGoodyHut
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "UnitUpgraded", args.get(), bResult);
-			}
-		}
+		ScriptingEvents.UnitUpgraded.Hook(getOwner(), this, pNewUnit, false);
 		
 		if (getCultureFromExperienceDisbandUpgrade() > 0)
 		{
@@ -14420,15 +14120,12 @@ UnitTypes CvUnit::getCaptureUnitType(PlayerTypes eCapturingPlayer) const
 	CivilizationTypes eCivilization = kCapturingPlayer.getCivilizationType();
 	if (MOD_EVENTS_UNIT_CAPTURE)
 	{
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_UnitCaptureType, eCapturingPlayer, GetID(), getUnitType(), eCivilization) == GAMEEVENTRETURN_VALUE)
+		int iValue = ScriptingEvents.UnitCaptureType.Accumulate(eCapturingPlayer, this, getUnitType(), eCivilization);
+		// Defend against modder stupidity!
+		UnitTypes eUnit = static_cast<UnitTypes>(iValue);
+		if (eUnit != NO_UNIT && GC.getUnitInfo(eUnit) != NULL)
 		{
-			// Defend against modder stupidity!
-			UnitTypes eUnit = static_cast<UnitTypes>(iValue);
-			if (eUnit != NO_UNIT && GC.getUnitInfo(eUnit) != NULL)
-			{
-				return eUnit;
-			}
+			return eUnit;
 		}
 	}
 
@@ -20472,22 +20169,9 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 								else
 								{
 									bool bDisplaced = false;
-									ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-									if(pkScriptSystem)
+									if (ScriptingEvents.CanDisplaceCivilian.TestAny(pLoopUnit->getOwner(), pLoopUnit))
 									{
-										CvLuaArgsHandle args;
-										args->Push(pLoopUnit->getOwner());
-										args->Push(pLoopUnit->GetID());  // captured unit
-
-										bool bResult = false;
-										if (LuaSupport::CallTestAny(pkScriptSystem, "CanDisplaceCivilian", args.get(), bResult))
-										{
-											// Check the result.
-											if(bResult)
-											{
-												bDisplaced = true;
-											}
-										}
+										bDisplaced = true;
 									}
 
 									if (!bDisplaced)
@@ -20519,7 +20203,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 										}
 										
 										if (MOD_EVENTS_UNIT_CAPTURE)
-											GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitCaptured, getOwner(), GetID(), pLoopUnit->getOwner(), pLoopUnit->GetID(), !bDoCapture, 0);
+											ScriptingEvents.UnitCaptured.Hook(getOwner(), GetID(), pLoopUnit->getOwner(), pLoopUnit, !bDoCapture, 0);
 
 										if (!bDoEvade)
 										{
@@ -21376,18 +21060,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		}
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(getOwner());
-		args->Push(GetID());
-		args->Push(getX());
-		args->Push(getY());
-
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "UnitSetXY", args.get(), bResult);
-	}
+	ScriptingEvents.UnitSetXY.Hook(getOwner(), this, getX(), getY());
 
 	//Dr. Livingstone I presume?
 	if (MOD_ENABLE_ACHIEVEMENTS && isHuman(ISHUMAN_ACHIEVEMENTS) && !isDelayedDeath())
@@ -22023,7 +21696,7 @@ void CvUnit::changeExperienceTimes100(int iChangeTimes100, int iMax, bool bFromC
 					{
 						setHasPromotion(eNewPromotion, true);
 
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_UnitPromoted, getOwner(), GetID(), eNewPromotion);
+						ScriptingEvents.UnitPromoted.Hook(getOwner(), this, eNewPromotion);
 
 						if (kPlayer.GetID() == GC.getGame().getActivePlayer())
 						{
@@ -27795,34 +27468,11 @@ bool CvUnit::canAcquirePromotion(PromotionTypes ePromotion) const
 		return false;
 	}
 
-	if (MOD_EVENTS_UNIT_UPGRADES)
-	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanHavePromotion, getOwner(), GetID(), ePromotion) == GAMEEVENTRETURN_FALSE)
-			return false;
+	if (!ScriptingEvents.CanHavePromotion.TestAll(getOwner(), this, ePromotion))
+		return false;
 
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHavePromotion, getOwner(), GetID(), ePromotion) == GAMEEVENTRETURN_FALSE)
-			return false;
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem) 
-		{
-			CvLuaArgsHandle args;
-			args->Push(((int)getOwner()));
-			args->Push(GetID());
-			args->Push(ePromotion);
-
-			bool bResult = false;
-			if (LuaSupport::CallTestAll(pkScriptSystem, "CanHavePromotion", args.get(), bResult))
-			{
-				if (!bResult) 
-				{
-					return false;
-				}
-			}
-		}
-	}
+	if (MOD_EVENTS_UNIT_UPGRADES && !ScriptingEvents.UnitCanHavePromotion.TestAll(getOwner(), this, ePromotion))
+		return false;
 
 	return true;
 }
@@ -29505,7 +29155,7 @@ bool CvUnit::canRangeStrikeAt(int iX, int iY, bool bNeedWar, bool bNoncombatAllo
 			{
 				if (MOD_EVENTS_UNIT_RANGEATTACK)
 				{
-					if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_UnitCanRangeAttackAt, getOwner(), GetID(), iX, iY, bNeedWar) == GAMEEVENTRETURN_TRUE)
+					if (ScriptingEvents.UnitCanRangeAttackAt.TestAny(getOwner(), this, iX, iY, bNeedWar))
 						return true;
 				}
 
@@ -29568,7 +29218,7 @@ bool CvUnit::canRangeStrikeAt(int iX, int iY, bool bNeedWar, bool bNoncombatAllo
 			{
 				if (MOD_EVENTS_UNIT_RANGEATTACK)
 				{
-					if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_UnitCanRangeAttackAt, getOwner(), GetID(), iX, iY, bNeedWar) == GAMEEVENTRETURN_TRUE)
+					if (ScriptingEvents.UnitCanRangeAttackAt.TestAny(getOwner(), this, iX, iY, bNeedWar))
 						return true;
 				}
 

@@ -1630,25 +1630,9 @@ void CvCityStrategyAI::DoTurn()
 					bStrategyShouldBeActive = CityStrategyAIHelpers::IsTestCityStrategy_NeedHappinessStarve(GetCity());
 
 				// Check Lua hook
-				ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-				if(pkScriptSystem && bStrategyShouldBeActive)
+				if (bStrategyShouldBeActive && !ScriptingEvents.CityStrategyCanActivate.TestAll(iCityStrategiesLoop, GetCity()->getOwner(), GetCity()))
 				{
-					CvLuaArgsHandle args;
-					args->Push(iCityStrategiesLoop);
-					args->Push(GetCity()->getOwner());
-					args->Push(GetCity()->GetID());
-
-					// Attempt to execute the game events.
-					// Will return false if there are no registered listeners.
-					bool bResult = false;
-					if(LuaSupport::CallTestAll(pkScriptSystem, "CityStrategyCanActivate", args.get(), bResult))
-					{
-						// Check the result.
-						if(!bResult)
-						{
-							bStrategyShouldBeActive = false;
-						}
-					}
+					bStrategyShouldBeActive = false;
 				}
 			}
 

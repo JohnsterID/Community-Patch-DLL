@@ -1065,22 +1065,7 @@ void CvDllNetMessageHandler::ResponseSellBuilding(PlayerTypes ePlayer, int iCity
 	{
 		pCity->GetCityBuildings()->DoSellBuilding(eBuilding);
 
-		if (MOD_EVENTS_CITY)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_CitySoldBuilding, ePlayer, iCityID, eBuilding);
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem) 
-			{
-				CvLuaArgsHandle args;
-				args->Push(ePlayer);
-				args->Push(iCityID);
-				args->Push(eBuilding);
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CitySoldBuilding", args.get(), bResult);
-			}
-		}
+		ScriptingEvents.CitySoldBuilding.Hook(ePlayer, iCityID, eBuilding);
 	}
 }
 //------------------------------------------------------------------------------

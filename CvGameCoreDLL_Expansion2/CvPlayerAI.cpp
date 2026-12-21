@@ -297,15 +297,7 @@ void CvPlayerAI::AI_unitUpdate(bool bUpdateHomelandAI)
 {
 	AI_repairGarrisonLinks();
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(GetID());
-
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "PlayerPreAIUnitUpdate", args.get(), bResult);
-	}
+	ScriptingEvents.PlayerPreAIUnitUpdate.Hook(GetID());
 
 	// this was a !hasBusyUnit around the entire rest of the function, so I tried to make it a bit flatter.
 	if(hasBusyUnitOrCity())
@@ -596,14 +588,11 @@ void CvPlayerAI::AI_chooseFreeTech()
 
 	if (MOD_EVENTS_AI_OVERRIDE_TECH && eBestTech == NO_TECH)
 	{
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_AiOverrideChooseNextTech, GetID(), true) == GAMEEVENTRETURN_VALUE)
+		int iValue = ScriptingEvents.AiOverrideChooseNextTech.Accumulate(GetID(), true);
+		// Defend against modder stupidity!
+		if (iValue >= 0 && iValue < GC.getNumTechInfos() && !GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) iValue))
 		{
-			// Defend against modder stupidity!
-			if (iValue >= 0 && iValue < GC.getNumTechInfos() && !GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) iValue))
-			{
-				eBestTech = (TechTypes)iValue;
-			}
+			eBestTech = (TechTypes)iValue;
 		}
 	}
 
@@ -652,14 +641,11 @@ void CvPlayerAI::AI_chooseResearch()
 	{
 		if (MOD_EVENTS_AI_OVERRIDE_TECH && eBestTech == NO_TECH) 
 		{
-			int iValue = 0;
-			if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_AiOverrideChooseNextTech, GetID(), false) == GAMEEVENTRETURN_VALUE) 
+			int iValue = ScriptingEvents.AiOverrideChooseNextTech.Accumulate(GetID(), false);
+			// Defend against modder stupidity!
+			if (iValue >= 0 && iValue < GC.getNumTechInfos() && !GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) iValue)) 
 			{
-				// Defend against modder stupidity!
-				if (iValue >= 0 && iValue < GC.getNumTechInfos() && !GET_TEAM(getTeam()).GetTeamTechs()->HasTech((TechTypes) iValue)) 
-				{
-					eBestTech = (TechTypes)iValue;
-				}
+				eBestTech = (TechTypes)iValue;
 			}
 		}
 
@@ -1156,7 +1142,7 @@ void CvPlayerAI::AI_DoEventChoice(EventTypes eChosenEvent)
 				pLog->Msg(strBaseString);
 			}
 			//Lua Hook
-			if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_OverrideAIEventChoice, GetID(), eChosenEvent) == GAMEEVENTRETURN_TRUE) 
+			if (ScriptingEvents.OverrideAIEventChoice.TestAny(GetID(), eChosenEvent)) 
 			{
 				return;
 			}

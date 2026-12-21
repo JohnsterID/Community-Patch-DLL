@@ -2345,27 +2345,7 @@ void CvUnitCombat::GenerateNuclearCombatInfo(CvUnit& kAttacker, CvPlot& plot, Cv
 		}
 	}
 
-	if (MOD_EVENTS_NUCLEAR_DETONATION) 
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_NuclearDetonation, kAttacker.getOwner(), plot.getX(), plot.getY(), bWar, bBystander);
-	} 
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if (pkScriptSystem) 
-		{	
-			CvLuaArgsHandle args;
-
-			args->Push(kAttacker.getOwner());
-			args->Push(plot.getX());
-			args->Push(plot.getY());
-			args->Push(bWar);
-			args->Push(bBystander);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "NuclearDetonation", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.NuclearDetonation.Hook(kAttacker.getOwner(), plot.getX(), plot.getY(), bWar, bBystander);
 
 	kAttacker.setReconPlot(&plot);
 
@@ -3043,26 +3023,23 @@ bool CvUnitCombat::ParadropIntercept(CvUnit& paraUnit, CvPlot& dropPlot)
 
 				if (MOD_EVENTS_BATTLES_DAMAGE)
 				{
-					int iValue = 0;
-					if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_BattleDamageDelta, BATTLE_UNIT_INTERCEPTOR, iInterceptionDamage) == GAMEEVENTRETURN_VALUE)
+					int iValue = ScriptingEvents.BattleDamageDelta.Accumulate(BATTLE_UNIT_INTERCEPTOR, iInterceptionDamage);
+					if (iValue != 0)
 					{
-						if (iValue != 0)
+						if (iValue < 0)
 						{
-							if (iValue < 0)
-							{
-								// Decreasing the amount of damage, in which case it can't be more than the amount inflicted (as that's called 'healing'!)
-								if (iInterceptionDamage + iValue < 0)
-									iValue = -iInterceptionDamage;
-							}
-							else
-							{
-								// Increasing the amount of damage, in which case we can't exceed unit's hit points
-								if (iInterceptionDamage + iValue > paraUnit.GetCurrHitPoints())
-									iValue = paraUnit.GetCurrHitPoints() - iInterceptionDamage;
-							}
-
-							iInterceptionDamage += iValue;
+							// Decreasing the amount of damage, in which case it can't be more than the amount inflicted (as that's called 'healing'!)
+							if (iInterceptionDamage + iValue < 0)
+								iValue = -iInterceptionDamage;
 						}
+						else
+						{
+							// Increasing the amount of damage, in which case we can't exceed unit's hit points
+							if (iInterceptionDamage + iValue > paraUnit.GetCurrHitPoints())
+								iValue = paraUnit.GetCurrHitPoints() - iInterceptionDamage;
+						}
+
+						iInterceptionDamage += iValue;
 					}
 				}
 			}
@@ -3197,9 +3174,7 @@ void CvUnitCombat::ResolveCombat(const CvCombatInfo& kInfo, uint uiParentEventID
 		// iInterceptingPlayer, iInterceptingUnit, interceptorDamage
 		// plotX, plotY		    
 		// bool bCanAttack = true;
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem)
-		{	
+		{
 			PlayerTypes iAttackingPlayer = NO_PLAYER;
 			PlayerTypes iDefendingPlayer = NO_PLAYER;
 			PlayerTypes iInterceptingPlayer = NO_PLAYER;
@@ -3262,40 +3237,16 @@ void CvUnitCombat::ResolveCombat(const CvCombatInfo& kInfo, uint uiParentEventID
 				iInterceptingUnit = pInterceptor->GetID();
 			}
 
-			CvLuaArgsHandle args;
-
-			args->Push(iAttackingPlayer);
-			args->Push(iAttackingUnit);
-			args->Push(attackerDamage);
-			args->Push(attackerFinalDamage);
-			args->Push(attackerMaxHP);
-			args->Push(iDefendingPlayer);
-			args->Push(iDefendingUnit);
-			args->Push(defenderDamage);
-			args->Push(defenderFinalDamage);
-			args->Push(defenderMaxHP);
-			args->Push(iInterceptingPlayer);
-			args->Push(iInterceptingUnit);
-			args->Push(interceptorDamage);		
-			args->Push(plotX);
-			args->Push(plotY);
-
-			bool bResult = false;
-		
-			if(MOD_EVENTS_RED_COMBAT_ABORT && LuaSupport::CallTestAll(pkScriptSystem, "MustAbortAttack", args.get(), bResult))
+			if (MOD_EVENTS_RED_COMBAT_ABORT && ScriptingEvents.MustAbortAttack.TestAll(iAttackingPlayer, iAttackingUnit, attackerDamage, attackerFinalDamage, attackerMaxHP, iDefendingPlayer, iDefendingUnit, defenderDamage, defenderFinalDamage, defenderMaxHP, iInterceptingPlayer, iInterceptingUnit, interceptorDamage, plotX, plotY))
 			{
-				// Check the result.
-				if(bResult)
-				{
-					// Abort the attack
-					// to do : this is a hack, fix that in CvTacticalAI.cpp instead.
-					bCanAttack = false;
-				}
+				// Abort the attack
+				// to do : this is a hack, fix that in CvTacticalAI.cpp instead.
+				bCanAttack = false;
 			}
 
 			if (bCanAttack && MOD_EVENTS_RED_COMBAT_RESULT) {
 				// If we can attack, send the CombatResult to Lua
-				LuaSupport::CallHook(pkScriptSystem, "CombatResult", args.get(), bResult);
+				ScriptingEvents.CombatResult.Hook(iAttackingPlayer, iAttackingUnit, attackerDamage, attackerFinalDamage, attackerMaxHP, iDefendingPlayer, iDefendingUnit, defenderDamage, defenderFinalDamage, defenderMaxHP, iInterceptingPlayer, iInterceptingUnit, interceptorDamage, plotX, plotY);
 			}
 		}
 	}
@@ -3374,9 +3325,7 @@ void CvUnitCombat::ResolveCombat(const CvCombatInfo& kInfo, uint uiParentEventID
 			// iInterceptingPlayer, iInterceptingUnit, interceptorDamage
 			// plotX, plotY		    
 
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if(pkScriptSystem)
-			{	
+			{
 				PlayerTypes iAttackingPlayer = NO_PLAYER;
 				PlayerTypes iDefendingPlayer = NO_PLAYER;
 				PlayerTypes iInterceptingPlayer = NO_PLAYER;
@@ -3437,26 +3386,7 @@ void CvUnitCombat::ResolveCombat(const CvCombatInfo& kInfo, uint uiParentEventID
 					iInterceptingUnit = pInterceptor->GetID();
 				}
 
-				CvLuaArgsHandle args;
-
-				args->Push(iAttackingPlayer);
-				args->Push(iAttackingUnit);
-				args->Push(attackerDamage);
-				args->Push(attackerFinalDamage);
-				args->Push(attackerMaxHP);
-				args->Push(iDefendingPlayer);
-				args->Push(iDefendingUnit);
-				args->Push(defenderDamage);
-				args->Push(defenderFinalDamage);
-				args->Push(defenderMaxHP);
-				args->Push(iInterceptingPlayer);
-				args->Push(iInterceptingUnit);
-				args->Push(interceptorDamage);		
-				args->Push(plotX);
-				args->Push(plotY);
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "CombatEnded", args.get(), bResult);
+				ScriptingEvents.CombatEnded.Hook(iAttackingPlayer, iAttackingUnit, attackerDamage, attackerFinalDamage, attackerMaxHP, iDefendingPlayer, iDefendingUnit, defenderDamage, defenderFinalDamage, defenderMaxHP, iInterceptingPlayer, iInterceptingUnit, interceptorDamage, plotX, plotY);
 			}
 		}
 	}
@@ -3757,14 +3687,11 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackRanged(CvUnit& kAttacker, int iX
 		{
 			if (MOD_EVENTS_UNIT_RANGEATTACK)
 			{
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_UnitRangeAttackAt, kAttacker.getOwner(), kAttacker.GetID(), iX, iY) == GAMEEVENTRETURN_VALUE)
-				{
-					if (iValue > 0)
-						return CvUnitCombat::ATTACK_COMPLETED;
+				int iValue = ScriptingEvents.UnitRangeAttackAt.Accumulate(kAttacker.getOwner(), &kAttacker, iX, iY);
+				if (iValue > 0)
+					return CvUnitCombat::ATTACK_COMPLETED;
 
-					return CvUnitCombat::ATTACK_ABORTED;
-				}
+				return CvUnitCombat::ATTACK_ABORTED;
 			}
 			return ATTACK_ABORTED;
 		}
@@ -3897,14 +3824,11 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAir(CvUnit& kAttacker, CvPlot& t
 		{
 			if (MOD_EVENTS_UNIT_RANGEATTACK)
 			{
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_UnitRangeAttackAt, kAttacker.getOwner(), kAttacker.GetID(), targetPlot.getX(), targetPlot.getY()) == GAMEEVENTRETURN_VALUE)
-				{
-					if (iValue > 0)
-						return CvUnitCombat::ATTACK_COMPLETED;
+				int iValue = ScriptingEvents.UnitRangeAttackAt.Accumulate(kAttacker.getOwner(), &kAttacker, targetPlot.getX(), targetPlot.getY());
+				if (iValue > 0)
+					return CvUnitCombat::ATTACK_COMPLETED;
 
-					return CvUnitCombat::ATTACK_ABORTED;
-				}
+				return CvUnitCombat::ATTACK_ABORTED;
 			}
 			return CvUnitCombat::ATTACK_ABORTED;
 		}

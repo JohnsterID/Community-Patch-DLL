@@ -3997,10 +3997,10 @@ PromotionTypes CvUnitPromotions::ChangePromotionAfterCombat(PromotionTypes eInde
 			{
 				if (MOD_EVENTS_UNIT_UPGRADES)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_CanHavePromotion, pThisUnit->getOwner(), pThisUnit->GetID(), iI) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.CanHavePromotion.TestAll(pThisUnit->getOwner(), pThisUnit, iI))
 						continue;
 
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_UnitCanHavePromotion, pThisUnit->getOwner(), pThisUnit->GetID(), iI) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.UnitCanHavePromotion.TestAll(pThisUnit->getOwner(), pThisUnit, iI))
 						continue;
 				}
 

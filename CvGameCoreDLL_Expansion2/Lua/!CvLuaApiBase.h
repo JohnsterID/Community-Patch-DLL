@@ -146,6 +146,7 @@ inline const char* lua_tolstring(lua_State* L, int idx, size_t* len) {
 inline const char* lua_tostring(lua_State* L, int idx) { return lua_tolstring(L, idx, NULL); }
 inline size_t lua_objlen(lua_State* L, int idx) {
 	const ScriptValue& v = CvLuaApiBase::at(L, idx);
+	if(v.type == ScriptType::String) return (size_t)v.tag;
 	if(ScriptType::isOpaque(v.type) || v.type == ScriptType::Integer || v.type == ScriptType::Number) return L->length(v);
 	return 0;
 }

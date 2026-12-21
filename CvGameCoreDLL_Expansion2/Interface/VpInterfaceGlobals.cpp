@@ -16,6 +16,7 @@ IGamecore* getGamecore() {
 			globalEnginePtr = engine;
 		}
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
+		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }
 	} VpGamecore;
 	return &VpGamecore;
 }
