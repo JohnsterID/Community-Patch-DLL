@@ -10,8 +10,8 @@
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
 #include "CvDLLUtilDefines.h"
-#include "CvDllCity.h"
-#include "CvDllPlot.h"
+#include "Legacy/CvDll/CvDllCity.h"
+#include "Legacy/CvDll/CvDllPlot.h"
 #include "CvInfosSerializationHelper.h"
 
 #include "CvTypes.h"

@@ -10,7 +10,7 @@
 #include "CvDllCity.h"
 #include "CvDllContext.h"
 #include "CvDllPlot.h"
-#include "Interface/Legacy/LegacySyncArchive.h"
+#include "Legacy/LegacySyncArchive.h"
 
 CvDllCity::CvDllCity(CvCity* pCity)
 	: m_uiRefCount(1)

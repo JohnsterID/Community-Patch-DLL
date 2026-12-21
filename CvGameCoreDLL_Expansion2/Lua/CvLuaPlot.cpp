@@ -16,7 +16,7 @@
 #include "../CvGameCoreDLLPCH.h"
 #include "CvLuaPlot.h"
 #include "../CvGameCoreUtils.h"
-#include "../CvDllNetMessageExt.h"
+#include "../Legacy/CvDll/CvDllNetMessageExt.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 

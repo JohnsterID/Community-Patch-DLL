@@ -24,7 +24,7 @@
 #include "CvInfos.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvEnumMapSerialization.h"
-#include "Exe/CvExe.h"
+#include "Legacy/Exe/CvExe.h"
 // for GUIDs
 typedef struct tagMSG* LPMSG;
 #include <objbase.h>

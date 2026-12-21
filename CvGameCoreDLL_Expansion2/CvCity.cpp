@@ -31,10 +31,10 @@
 #include "CvDiplomacyAI.h"
 #include "CvWonderProductionAI.h"
 
-#include "CvDllCity.h"
-#include "CvDllCombatInfo.h"
-#include "CvDllPlot.h"
-#include "CvDllUnit.h"
+#include "Legacy/CvDll/CvDllCity.h"
+#include "Legacy/CvDll/CvDllCombatInfo.h"
+#include "Legacy/CvDll/CvDllPlot.h"
+#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvGameQueries.h"
 
 #include "CvInfosSerializationHelper.h"
@@ -42,7 +42,7 @@
 #include "CvCityManager.h"
 #include "CvBarbarians.h"
 
-#include "CvDllNetMessageExt.h"
+#include "Legacy/CvDll/CvDllNetMessageExt.h"
 
 #include <algorithm>
 

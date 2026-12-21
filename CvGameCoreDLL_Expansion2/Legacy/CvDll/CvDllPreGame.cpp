@@ -11,7 +11,7 @@
 #include "CvDllDlcPackageInfo.h"
 #include "CvDllWorldInfo.h"
 #include "CvPreGame.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacyStream.h"
 
 CvDllPreGame::CvDllPreGame()
 {
@@ -403,7 +403,7 @@ const CvString CvDllPreGame::loadFileName()
 	return CvPreGame::loadFileName();
 }
 //------------------------------------------------------------------------------
-// loadFromIni: in Interface/Legacy/LegacyIniReader.cpp
+// loadFromIni: in Legacy/LegacyIniReader.cpp
 //------------------------------------------------------------------------------
 bool CvDllPreGame::mapNoPlayers()
 {

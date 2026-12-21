@@ -33,9 +33,9 @@
 #include "ICvDLLUserInterface.h"
 #include <math.h>
 
-#include "CvDllPlot.h"
-#include "CvDllUnit.h"
-#include "CvDllCity.h"
+#include "Legacy/CvDll/CvDllPlot.h"
+#include "Legacy/CvDll/CvDllUnit.h"
+#include "Legacy/CvDll/CvDllCity.h"
 #include "CvGameQueries.h"
 #include "CvBarbarians.h"
 

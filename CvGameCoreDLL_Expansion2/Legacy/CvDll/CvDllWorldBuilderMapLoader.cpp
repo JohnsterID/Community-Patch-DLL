@@ -13,7 +13,7 @@
 #include "CvWorldBuilderMapLoader.h"
 #define I_NEED_LEGACY_ACCESS
 #include "lua.hpp"
-#include "Interface/Legacy/LegacyScripting.h"
+#include "Legacy/LegacyScripting.h"
 
 
 CvDllWorldBuilderMapLoader::CvDllWorldBuilderMapLoader()

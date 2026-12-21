@@ -3,7 +3,7 @@
 #include <list>
 #include <FireWorks/FIGameIniParser.h>
 #include "VpIniReader.h"
-#include "CvDllPreGame.h"
+#include "Legacy/CvDll/CvDllPreGame.h"
 #include "CvPreGame.h"
 
 namespace

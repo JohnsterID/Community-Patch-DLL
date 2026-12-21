@@ -10,8 +10,8 @@
 // - Interface/VpDatabase.h, Interface/VpLocalization.h: INTERFACE_MIGRATION_HELPER::Database / ::Localization mirror
 //   the legacy namespaces so that call sites stay unchanged (pulled in with a using-directive).
 // - ICvDLLUtility.h: ICvEngineUtility1::TEMP_GameplayUnitMoved (non-virtual, implemented in
-//   Interface/Legacy/LegacyEngineUtility.cpp) and the opaque CvPlotIndexVector declaration.
-// - CvDllPreGame::loadFromIni is defined in Interface/Legacy/LegacyIniReader.cpp, not in CvDllPreGame.cpp, so that
+//   Legacy/LegacyEngineUtility.cpp) and the opaque CvPlotIndexVector declaration.
+// - CvDllPreGame::loadFromIni is defined in Legacy/LegacyIniReader.cpp, not in CvDllPreGame.cpp, so that
 //   only the bridge sees the exe's FIGameIniParser. Move it back when the CvDll* wrappers move into the bridge.
 
 #include <array>

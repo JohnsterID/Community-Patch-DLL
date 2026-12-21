@@ -9,7 +9,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacyStream.h"
 
 CvDllDeal::CvDllDeal(CvDeal* pDeal)
 	: m_uiRefCount(1)

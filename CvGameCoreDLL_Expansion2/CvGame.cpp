@@ -34,7 +34,7 @@
 #include "CvWorldBuilderMapLoader.h"
 #include "CvTypes.h"
 #include "SqliteLoggerRegistrations.h"
-#include "CvDllNetMessageExt.h"
+#include "Legacy/CvDll/CvDllNetMessageExt.h"
 
 #include "cvStopWatch.h"
 #include "CvUnitMission.h"
@@ -60,11 +60,11 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 
 #include "CvDiplomacyRequests.h"
 
-#include "CvDllPlot.h"
+#include "Legacy/CvDll/CvDllPlot.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvCityManager.h"
 #include "CvPlayerManager.h"
-#include "CvDllContext.h"
+#include "Legacy/CvDll/CvDllContext.h"
 
 #include "CvSpanSerialization.h"
 #include "CvEnumMapSerialization.h"

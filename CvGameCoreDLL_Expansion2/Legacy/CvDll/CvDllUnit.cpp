@@ -11,7 +11,7 @@
 #include "CvDllMissionData.h"
 #include "CvDllPlot.h"
 #include "CvDllUnitInfo.h"
-#include "Interface/Legacy/LegacySyncArchive.h"
+#include "Legacy/LegacySyncArchive.h"
 
 CvDllUnit::CvDllUnit(CvUnit* pUnit)
 	: m_uiRefCount(1)

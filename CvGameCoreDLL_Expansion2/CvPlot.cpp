@@ -29,12 +29,12 @@
 #include "CvInfosSerializationHelper.h"
 #include "CvBarbarians.h"
 #include "CvDiplomacyAI.h"
-#include "CvDllPlot.h"
-#include "CvDllUnit.h"
+#include "Legacy/CvDll/CvDllPlot.h"
+#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvUnitMovement.h"
 #include "CvTargeting.h"
 #include "CvTypes.h"
-#include "Exe/CvExe.h"
+#include "Legacy/Exe/CvExe.h"
 
 // Public Functions...
 

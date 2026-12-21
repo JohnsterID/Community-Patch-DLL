@@ -8,7 +8,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGlobals.h"
 #include "ICvDLLUserInterface.h"
-#include "CvDllContext.h"
+#include "Legacy/CvDll/CvDllContext.h"
 #include "Lua/CvLuaSupport.h"
 
 //------------------------------------------------------------------------------

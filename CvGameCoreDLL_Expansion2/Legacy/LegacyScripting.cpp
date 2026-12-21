@@ -4,7 +4,7 @@
 #include "ICvDLLScriptSystem.h"
 #include "LegacyScripting.h"
 #include "LegacyLogging.h"
-#include "../../Lua/CvLuaHost.h"
+#include "Lua/CvLuaHost.h"
 #include "VpGamecore.h"
 #include <string.h>
 

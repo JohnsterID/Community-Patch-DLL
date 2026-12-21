@@ -14,9 +14,9 @@
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 
-#include "CvDllCity.h"
-#include "CvDllUnit.h"
-#include "CvDllCombatInfo.h"
+#include "Legacy/CvDll/CvDllCity.h"
+#include "Legacy/CvDll/CvDllUnit.h"
+#include "Legacy/CvDll/CvDllCombatInfo.h"
 
 #define POST_QUICK_COMBAT_DELAY	110
 #define POST_COMBAT_DELAY		1

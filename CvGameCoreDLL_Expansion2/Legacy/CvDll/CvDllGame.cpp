@@ -18,8 +18,8 @@
 
 #include "CvGameTextMgr.h"
 #include "CvGameCoreUtils.h"
-#include "Exe/CvExe.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/Exe/CvExe.h"
+#include "Legacy/LegacyStream.h"
 
 CvDllGame::CvDllGame(CvGame* pGame)
 	: m_uiRefCount(1)

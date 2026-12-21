@@ -11,7 +11,7 @@
 #include "CvCity.h"
 #include "CvDiplomacyAI.h"
 #include "ICvDLLUserInterface.h"
-#include "CvDllPlot.h"
+#include "Legacy/CvDll/CvDllPlot.h"
 #if defined(MOD_ACTIVE_DIPLOMACY)
 #include "CvDiplomacyRequests.h"
 #endif
