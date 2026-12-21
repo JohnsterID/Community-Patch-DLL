@@ -14,7 +14,7 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 
-#include "Lua/CvLuaSupport.h"
+#include "Legacy/LegacyLuaSupport.h"
 #include "Lua/CvLuaHost.h"
 
 #include "CvReplayInfo.h"

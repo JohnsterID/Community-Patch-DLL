@@ -8,7 +8,8 @@
 // Optional: the engine may provide none (the IEngine getter returns NULL). The gamecore then uses a stand-in of its own
 // whose isPresent() is false, whose methods do nothing and whose getters return the neutral value given (nothing
 // unlocked, every stat query fails).
-// Reached through IEngine (getter not added yet). Valid from oneTimeInit until the dll is unloaded; gamecore thread.
+// Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
+// thread.
 
 #include "VpBasicTypes.h"
 

@@ -768,9 +768,7 @@ int CvDllGameContext::GetNUM_CITY_PLOTS() const
 {
 	int iNumCityPlots = AVG_CITY_PLOTS;
 	
-	CvInterfacePtr<ICvCity1> pCity(GC.GetEngineUserInterface()->getHeadSelectedCity());
-	if (pCity) {
-		CvCity* pkCity = GC.UnwrapCityPointer(pCity.get());
+	if (CvCity* pkCity = ObjectHandles::headSelectedCity()) {
 		iNumCityPlots = pkCity->GetNumWorkablePlots();
 	}
 
@@ -1165,8 +1163,7 @@ void CvDllGameContext::TEMPOnHexUnitChanged(ICvUnit1* pUnit)
 		CvPlot* pPlot = GC.getMap().plotByIndexUnchecked(it->iPlotIndex);
 		if(pPlot)
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(pPlot);
-			GC.GetEngineUserInterface()->AddHexToUIRange(pDllPlot.get());
+			gUI->addHexToUIRange(ObjectHandles::plotIndex(pPlot));
 		}
 	}
 }
@@ -1184,8 +1181,7 @@ void CvDllGameContext::TEMPOnHexUnitChangedAttack(ICvUnit1* pUnit)
 		CvPlot* pPlot = GC.getMap().plotByIndexUnchecked(it->iPlotIndex);
 		if(pPlot && pPlot->isVisible(pkUnit->getTeam()) && (pPlot->isVisibleEnemyUnit(pkUnit) || pPlot->isEnemyCity(*pkUnit)))
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(pPlot);
-			GC.GetEngineUserInterface()->AddHexToUIRange(pDllPlot.get());
+			gUI->addHexToUIRange(ObjectHandles::plotIndex(pPlot));
 		}
 	}
 }

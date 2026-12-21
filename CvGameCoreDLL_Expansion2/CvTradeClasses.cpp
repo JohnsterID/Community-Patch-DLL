@@ -2317,8 +2317,7 @@ void CvGameTrade::DisplayTemporaryPopupTradeRoute(int iDestX, int iDestY, TradeC
 	int iOriginY = 0;
 	PlayerTypes eOriginPlayer;
 
-	CvInterfacePtr<ICvUnit1> pSelectedUnit(GC.GetEngineUserInterface()->GetHeadSelectedUnit());
-	CvUnit* pkSelectedUnit = GC.UnwrapUnitPointer(pSelectedUnit.get());
+	CvUnit* pkSelectedUnit = ObjectHandles::headSelectedUnit();
 	ASSERT(pkSelectedUnit != NULL);
 	if (pkSelectedUnit)
 	{

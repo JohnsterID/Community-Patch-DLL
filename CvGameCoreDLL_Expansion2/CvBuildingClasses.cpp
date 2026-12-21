@@ -10,8 +10,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
 #include "CvDLLUtilDefines.h"
-#include "Legacy/CvDll/CvDllCity.h"
-#include "Legacy/CvDll/CvDllPlot.h"
 #include "CvInfosSerializationHelper.h"
 
 #include "CvTypes.h"
@@ -5832,9 +5830,8 @@ void CvCityBuildings::SetBuildingProductionTimes100(BuildingTypes eIndex, int iN
 			GC.GetEngineUserInterface()->setDirty(CityScreen_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(m_pCity);
 
-		GC.GetEngineUserInterface()->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -6026,7 +6023,6 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 
 	if(buildingEntry->GetPreferredDisplayPosition() > 0)
 	{
-		CvInterfacePtr<ICvCity1> pDllCity(new CvDllCity(m_pCity));
 
 		if(iNewValue > 0)
 		{
@@ -6035,21 +6031,21 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 			{
 				if(GetBuildingProduction(eIndex))
 				{
-					GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_EDITED, pDllCity.get(), eIndex, 1);
+					gUI->addDeferredWonderCommand(WONDER_EDITED, ObjectHandles::handle(m_pCity), eIndex, 1);
 				}
 				else
 				{
-					GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_CREATED, pDllCity.get(), eIndex, 1);
+					gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(m_pCity), eIndex, 1);
 				}
 			}
 			else
 			{
-				GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_CREATED, pDllCity.get(), eIndex, 1);
+				gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(m_pCity), eIndex, 1);
 			}
 		}
 		else
 		{
-			GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_REMOVED, pDllCity.get(), eIndex, 0);
+			gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(m_pCity), eIndex, 0);
 		}
 	}
 
@@ -6083,8 +6079,7 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 
 	if(buildingEntry->IsCityWall())
 	{
-		CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(m_pCity->plot()));
-		gDLL->GameplayWallCreated(pDllPlot.get());
+		gEvents->wallCreated(ObjectHandles::plotIndex(m_pCity->plot()));
 	}
 
 	// Update the amount of a Resource used up by this Building
@@ -6191,8 +6186,7 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 	m_pCity->updateStrengthValue();
 
 	// Building might affect City Banner stats
-	CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(m_pCity);
-	GC.GetEngineUserInterface()->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+	gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
 
 	//Test for any achievements being unlocked.
 	if (MOD_ENABLE_ACHIEVEMENTS)
@@ -6243,15 +6237,13 @@ void CvCityBuildings::SetNumFreeBuilding(BuildingTypes eIndex, int iNewValue)
 		CvBuildingEntry* buildingEntry = GC.getBuildingInfo(eIndex);
 		if (buildingEntry && buildingEntry->IsCityWall())
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(m_pCity->plot()));
-			gDLL->GameplayWallCreated(pDllPlot.get());
+			gEvents->wallCreated(ObjectHandles::plotIndex(m_pCity->plot()));
 		}
 
 		m_pCity->updateStrengthValue();
 
 		// Building might affect City Banner stats
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(m_pCity);
-		GC.GetEngineUserInterface()->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 int CvCityBuildings::IsFirstTimeBuilding(BuildingTypes eBuilding)

@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #define I_NEED_LEGACY_ACCESS
+#include "LegacyExe.h"
 #include <FireWorks/FIFile.h>
 #include "LegacyFiles.h"
 #include <string>
@@ -23,7 +24,7 @@ namespace
 	bool getUserConfigIniPath(wchar_t* wszPath, size_t cchPath)
 	{
 		// The cache folder is "<My Games>\Sid Meier's Civilization 5\cache\" in UTF-8; config.ini sits in its parent.
-		const char* szCacheFolder = gDLL ? gDLL->GetCacheFolderPath() : NULL;
+		const char* szCacheFolder = Legacy::exe() ? Legacy::exe()->GetCacheFolderPath() : NULL;
 		if (szCacheFolder && szCacheFolder[0] != '\0' && MultiByteToWideChar(CP_UTF8, 0, szCacheFolder, -1, wszPath, (int)cchPath) > 0)
 		{
 			size_t iLen = wcslen(wszPath);
@@ -77,7 +78,7 @@ namespace
 		{
 		case ENGINE_PATH_CACHE_FOLDER:
 		{
-			const char* szCacheFolder = gDLL ? gDLL->GetCacheFolderPath() : NULL;
+			const char* szCacheFolder = Legacy::exe() ? Legacy::exe()->GetCacheFolderPath() : NULL;
 			return szCacheFolder ? szCacheFolder : "";
 		}
 		case ENGINE_PATH_USER_CONFIG_INI:

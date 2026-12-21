@@ -9,7 +9,7 @@
 #include "CvGlobals.h"
 #include "ICvDLLUserInterface.h"
 #include "Legacy/CvDll/CvDllContext.h"
-#include "Lua/CvLuaSupport.h"
+#include "Legacy/LegacyLuaSupport.h"
 
 //------------------------------------------------------------------------------
 extern "C" ICvGameContext1* DllGetGameContext()

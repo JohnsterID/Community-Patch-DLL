@@ -24,7 +24,7 @@ namespace LuaSupport {
 	template<class T> void PushInstance(lua_State* L, T* p) { PushObject(L, T::getTypeTag(), ScriptingUID(p).raw()); }
 	template<class T> T* ToInstance(lua_State* L, int idx, bool bErrorOnFail) { return static_cast<T*>(ToObject(L, idx, T::getTypeTag(), bErrorOnFail)); }
 
-	// CvLuaSupport.cpp
+	// Legacy/LegacyLuaSupport.cpp
 	namespace LuaVp {
 		void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, uid_index_t index, uid_ttag_t type_tag);
 		void* luaVp_tryPushUIDObject(lua_State* L, uid_index_t index);

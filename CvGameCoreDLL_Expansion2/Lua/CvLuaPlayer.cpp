@@ -2762,8 +2762,7 @@ int CvLuaPlayer::lGetFirstReadyUnit(lua_State* L)
 int CvLuaPlayer::lGetClosestUnitNeedingOrders(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
-	CvInterfacePtr<ICvUnit1> pSelectedUnit(GC.GetEngineUserInterface()->GetHeadSelectedUnit());
-	CvUnit* pkSelectedUnit = GC.UnwrapUnitPointer(pSelectedUnit.get());
+	CvUnit* pkSelectedUnit = ObjectHandles::headSelectedUnit();
 	if (pkSelectedUnit && pkSelectedUnit->getOwner() != pkPlayer->GetID())
 		pkSelectedUnit = NULL;
 
@@ -12377,18 +12376,15 @@ int CvLuaPlayer::lGetRecommendedWorkerPlots(lua_State* L)
 	CvUnit* pWorkerUnit = NULL;
 
 	//Get first selected worker.
-	CvEnumerator<ICvUnit1> selectedUnits(GC.GetEngineUserInterface()->GetSelectedUnits());
-	while(selectedUnits.MoveNext())
+	std::vector<CvUnit*> selectedUnits;
+	ObjectHandles::selectedUnits(selectedUnits);
+	for(std::vector<CvUnit*>::const_iterator it = selectedUnits.begin(); it != selectedUnits.end(); ++it)
 	{
-		CvInterfacePtr<ICvUnit1> pUnit(selectedUnits.GetCurrent());
-		if(pUnit)
+		CvUnitEntry* pUnitEntry = GC.getUnitInfo((*it)->getUnitType());
+		if(pUnitEntry && pUnitEntry->GetWorkRate() > 0)
 		{
-			CvUnitEntry* pUnitEntry = GC.getUnitInfo(pUnit->GetUnitType());
-			if(pUnitEntry && pUnitEntry->GetWorkRate() > 0)
-			{
-				pWorkerUnit = GC.UnwrapUnitPointer(pUnit.get());
-				break;
-			}
+			pWorkerUnit = *it;
+			break;
 		}
 	}
 
@@ -12635,18 +12631,14 @@ int CvLuaPlayer::lGetRecommendedFoundCityPlots(lua_State* L)
 	CvUnit* pFoundingUnit = NULL;
 
 	//Get first selected unit that can found cities.
-	CvEnumerator<ICvUnit1> selectedUnits(GC.GetEngineUserInterface()->GetSelectedUnits());
-	while(selectedUnits.MoveNext())
+	std::vector<CvUnit*> selectedUnits;
+	ObjectHandles::selectedUnits(selectedUnits);
+	for(std::vector<CvUnit*>::const_iterator it = selectedUnits.begin(); it != selectedUnits.end(); ++it)
 	{
-		CvInterfacePtr<ICvUnit1> pUnit(selectedUnits.GetCurrent());
-		if(pUnit)
+		if((*it)->isFound())
 		{
-			CvUnit* pkUnit = GC.UnwrapUnitPointer(pUnit.get());
-			if(pkUnit != NULL && pkUnit->isFound())
-			{
-				pFoundingUnit = pkUnit;
-				break;
-			}
+			pFoundingUnit = *it;
+			break;
 		}
 	}
 

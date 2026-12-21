@@ -34,7 +34,6 @@
 #include "Legacy/CvDll/CvDllNetMessageExt.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "Legacy/CvDll/CvDllUnit.h"
 
 // statics
 CvTeam* CvTeam::m_aTeams = NULL;
@@ -4123,8 +4122,7 @@ void CvTeam::UpdateEmbarkGraphics()
 					// At sea so its graphic look needs to change too?
 					if(pLoopUnit->isEmbarked())
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitEmbark(pDllUnit.get(), true);
+						gEvents->unitEmbark(ObjectHandles::handle(pLoopUnit), true);
 					}
 				}
 			}

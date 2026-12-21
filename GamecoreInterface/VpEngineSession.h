@@ -6,7 +6,8 @@
 //
 // IEngineSession: turn scheduling and saving, the part of the engine that drives the game session. Kept apart from
 // IEngineNetwork so that the planned redesign of turn processing replaces this interface alone.
-// Reached through IEngine (getter not added yet). Valid from oneTimeInit until the dll is unloaded; gamecore thread.
+// Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
+// thread.
 
 #include "VpBasicTypes.h"
 

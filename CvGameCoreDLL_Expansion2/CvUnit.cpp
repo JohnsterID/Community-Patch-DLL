@@ -33,9 +33,6 @@
 #include "ICvDLLUserInterface.h"
 #include <math.h>
 
-#include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllUnit.h"
-#include "Legacy/CvDll/CvDllCity.h"
 #include "CvGameQueries.h"
 #include "CvBarbarians.h"
 
@@ -461,8 +458,7 @@ CvUnit::~CvUnit()
 {
 	if(gDLL && !gDLL->GetDone() && GC.IsGraphicsInitialized())  // don't need to remove entity when the app is shutting down, or crash can occur
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitDestroyed(pDllUnit.get());
+		gEvents->unitDestroyed(ObjectHandles::handle(this));
 	}
 	
 	SCRIPTING_UID_INVALIDATE_NOW();
@@ -1680,25 +1676,24 @@ void CvUnit::setupGraphical()
 		return;
 	}
 
-	ICvEngineUtility1* pDLL = GC.getDLLIFace();
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
+	LegacyEngineUtilityShim* pDLL = gDLL;
 
 	if(isEmbarked())
 	{
-		pDLL->GameplayUnitEmbark(pDllUnit.get(), true);
+		gEvents->unitEmbark(ObjectHandles::handle(this), true);
 	}
 	else
 	{
-		pDLL->GameplayUnitCreated(pDllUnit.get());
+		gEvents->unitCreated(ObjectHandles::handle(this));
 
-		pDLL->GameplayUnitShouldDimFlag(pDllUnit.get(), /*bDim*/ getMoves() <= 0);
+		gEvents->unitShouldDimFlag(ObjectHandles::handle(this), /*bDim*/ getMoves() <= 0);
 
-		pDLL->GameplayUnitFortify(pDllUnit.get(), IsFortified());
+		gEvents->unitFortify(ObjectHandles::handle(this), IsFortified());
 
 		int iNewValue = getDamage();
 		if(iNewValue > 0)
 		{
-			pDLL->GameplayUnitSetDamage(pDllUnit.get(), iNewValue, 0);
+			gEvents->unitSetDamage(ObjectHandles::handle(this), iNewValue, 0);
 		}
 
 		if(IsWork())
@@ -1706,14 +1701,14 @@ void CvUnit::setupGraphical()
 			BuildTypes currentBuild = getBuildType();
 			if(currentBuild != NO_BUILD)
 			{
-				pDLL->GameplayUnitWork(pDllUnit.get(), currentBuild);
+				gEvents->unitWork(ObjectHandles::handle(this), currentBuild);
 			}
 		}
 
 		if(IsGarrisoned())
 		{
-			pDLL->GameplayUnitVisibility(pDllUnit.get(), false);
-			pDLL->GameplayUnitGarrison(pDllUnit.get(), true);
+			gEvents->unitVisibility(ObjectHandles::handle(this), false);
+			gEvents->unitGarrison(ObjectHandles::handle(this), true);
 		}
 	}
 }
@@ -2057,11 +2052,10 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 			GC.getMap().IncrementUnitKillCount(m_eOwner, plot()->GetPlotIndex());
 	}
 
-	CvInterfacePtr<ICvUnit1> pDllThisUnit = GC.WrapUnitPointer(this);
 
 	if(IsSelected() && !bDelay)
 	{
-		DLLUI->VisuallyDeselectUnit(pDllThisUnit.get());
+		gUI->visuallyDeselectUnit(ObjectHandles::handle(this));
 	}
 
 	GET_PLAYER(eUnitOwner).removeFromArmy(m_iArmyId, GetID());
@@ -2429,7 +2423,7 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 		}
 	}
 
-	DLLUI->RemoveFromSelectionList(pDllThisUnit.get());
+	gUI->removeFromSelectionList(ObjectHandles::handle(this));
 
 	// Killing a unit while in combat is not something we really expect to happen.
 	// It is *mostly* safe for it to happen, but combat systems must be able to gracefully handle the disapperance of a unit.
@@ -2599,8 +2593,7 @@ void CvUnit::kill(bool bDelay, PlayerTypes ePlayer /*= NO_PLAYER*/)
 
 			if (pLoopUnit->getInvisibleType() == NO_INVISIBLE && pLoopUnit->getTeam() != activeTeam)
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), true /*bVisible*/, true);
+				gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), true /*bVisible*/, true);
 			}
 		}
 	}
@@ -2763,8 +2756,7 @@ bool CvUnit::getCaptureDefinition(CvUnitCaptureDefinition* pkCaptureDef, PlayerT
 
 	if(kCaptureDef.bEmbarked)
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pkCapturedUnit));
-		gDLL->GameplayUnitEmbark(pDllUnit.get(), true);
+		gEvents->unitEmbark(ObjectHandles::handle(pkCapturedUnit), true);
 		pkCapturedUnit->setEmbarked(true);
 		if (!pkCapturedUnit->jumpToNearestValidPlot())
 		{
@@ -3066,8 +3058,7 @@ void CvUnit::doTurn()
 	// If we're not busy doing anything with the turn cycle, make the Unit's Flag bright again
 	if(GetActivityType() == ACTIVITY_AWAKE)
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitShouldDimFlag(pDllUnit.get(), /*bDim*/ false);
+		gEvents->unitShouldDimFlag(ObjectHandles::handle(this), /*bDim*/ false);
 	}
 
 	// Remove any expired promotions
@@ -6983,8 +6974,7 @@ void CvUnit::embark(CvPlot* pPlot)
 	if (canChangeVisibility())
 		pPlot->changeAdjacentSight(getTeam(), visibilityRange(), true, getSeeInvisibleType(), getFacingDirection(true), this);
 
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-	gDLL->GameplayUnitEmbark(pDllUnit.get(), true);
+	gEvents->unitEmbark(ObjectHandles::handle(this), true);
 
 	if (MOD_ENABLE_ACHIEVEMENTS && isHuman(ISHUMAN_ACHIEVEMENTS) && !GC.getGame().isGameMultiPlayer() && GET_PLAYER(GC.getGame().getActivePlayer()).isLocalPlayer())
 		gDLL->UnlockAchievement(ACHIEVEMENT_UNIT_EMBARK);
@@ -7002,8 +6992,7 @@ void CvUnit::disembark(CvPlot* pPlot)
 	if (canChangeVisibility())
 		pPlot->changeAdjacentSight(getTeam(), visibilityRange(), true, getSeeInvisibleType(), getFacingDirection(true), this);
 
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-	gDLL->GameplayUnitEmbark(pDllUnit.get(), false);
+	gEvents->unitEmbark(ObjectHandles::handle(this), false);
 }
 
 //	--------------------------------------------------------------------------------
@@ -8830,8 +8819,7 @@ bool CvUnit::paradrop(int iX, int iY, bool& bAnimationShown)
 	{
 		if (!CvPreGame::quickMovement())
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitParadrop(pDllUnit.get());
+			gEvents->unitParadrop(ObjectHandles::handle(this));
 			bAnimationShown = true;
 		}
 	}
@@ -9169,8 +9157,7 @@ bool CvUnit::changeAdmiralPort(int iX, int iY)
 	{
 		//when moving out, another unit might be present to take over garrison duty
 		pkPrevGarrisonedCity->SetGarrison(pkPrevGarrisonedCity->plot()->getBestGarrison(pkPrevGarrisonedCity->getOwner()));
-		CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(pkPrevGarrisonedCity));
-		DLLUI->SetSpecificCityInfoDirty(pkDllCity.get(), CITY_UPDATE_TYPE_GARRISON);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkPrevGarrisonedCity), CITY_UPDATE_TYPE_GARRISON);
 		pkPrevGarrisonedCity->updateYield();
 	}
 
@@ -9183,8 +9170,7 @@ bool CvUnit::changeAdmiralPort(int iX, int iY)
 	{
 		//when moving out, another unit might be present to take over garrison duty
 		pkNewGarrisonedCity->SetGarrison(pkNewGarrisonedCity->plot()->getBestGarrison(pkNewGarrisonedCity->getOwner()));
-		CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(pkNewGarrisonedCity));
-		DLLUI->SetSpecificCityInfoDirty(pkDllCity.get(), CITY_UPDATE_TYPE_GARRISON);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkNewGarrisonedCity), CITY_UPDATE_TYPE_GARRISON);
 		pkNewGarrisonedCity->updateYield();
 	}
 
@@ -9449,8 +9435,7 @@ bool CvUnit::createGreatWork()
 
 		if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitActivate(pDllUnit.get());
+			gEvents->unitActivate(ObjectHandles::handle(this));
 		}
 		pCity->UpdateAllNonPlotYields(false);
 		if(IsGreatPerson())
@@ -9980,11 +9965,8 @@ bool CvUnit::rebase(int iX, int iY, bool bForced)
 		SpecialUnitTypes eSpecialUnitPlane = (SpecialUnitTypes) GC.getInfoTypeForString("SPECIALUNIT_FIGHTER");
 		if(getSpecialUnitType() == eSpecialUnitPlane)
 		{
-			CvInterfacePtr<ICvPlot1> pDllOldPlot(new CvDllPlot(oldPlot));
-			CvInterfacePtr<ICvPlot1> pDllTargetPlot(new CvDllPlot(pTargetPlot));
 
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitRebased(pDllUnit.get(), pDllOldPlot.get(), pDllTargetPlot.get());
+			gEvents->unitRebased(ObjectHandles::handle(this), ObjectHandles::plotIndex(oldPlot), ObjectHandles::plotIndex(pTargetPlot));
 			bShow = false;		// Tell the setXY to not bother showing the move
 		}
 	}
@@ -10520,8 +10502,7 @@ bool CvUnit::foundCity()
 
 	if(eActivePlayer == getOwner() && !MOD_AI_CONTROL_UNITS)
 	{
-		CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(pPlot);
-		DLLUI->lookAt(pDllPlot.get(), CAMERALOOKAT_NORMAL);
+		gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
 	}
 
 	CvPlayerAI& kPlayer = GET_PLAYER(getOwner());
@@ -10539,8 +10520,7 @@ bool CvUnit::foundCity()
 	{
 		if (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement())
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitActivate(pDllUnit.get());
+			gEvents->unitActivate(ObjectHandles::handle(this));
 		}
 
 		//Achievement
@@ -10575,8 +10555,7 @@ bool CvUnit::foundCity()
 	if (MOD_EVENTS_UNIT_FOUNDED)
 		ScriptingEvents.UnitCityFounded.Hook(getOwner(), this, getUnitType(), getX(), getY());
 
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-	gDLL->GameplayUnitVisibility(pDllUnit.get(), false);
+	gEvents->unitVisibility(ObjectHandles::handle(this), false);
 	kill(true);
 
 	return true;
@@ -10665,8 +10644,7 @@ bool CvUnit::construct(BuildingTypes eBuilding)
 
 	if(plot()->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	kill(true);
@@ -11107,8 +11085,7 @@ bool CvUnit::DoSpreadReligion()
 			bool bShow = plot()->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement() || (GET_PLAYER(pCity->getOwner()).isHuman() && !kPlayer.isHuman()));
 			if(bShow)
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-				gDLL->GameplayUnitActivate(pDllUnit.get());
+				gEvents->unitActivate(ObjectHandles::handle(this));
 			}
 
 			if(GetReligionData()->GetSpreadsLeft(this) <= 0)
@@ -11125,8 +11102,7 @@ bool CvUnit::DoSpreadReligion()
 				if(bShow)
 				{
 					// Because the "Activate" animation will possibly put the animation state into an end-state, we will force a reset, since the unit will still be alive
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-					gDLL->GameplayUnitResetAnimationState(pDllUnit.get());
+					gEvents->unitResetAnimationState(ObjectHandles::handle(this));
 				}
 
 				finishMoves();
@@ -11207,8 +11183,7 @@ bool CvUnit::DoRemoveHeresy()
 			bool bShow = plot()->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement());
 			if(bShow)
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-				gDLL->GameplayUnitActivate(pDllUnit.get());
+				gEvents->unitActivate(ObjectHandles::handle(this));
 			}
 
 			int iBeforeFollowers = pCity->GetCityReligions()->GetNumFollowers(GetReligionData()->GetReligion());
@@ -11411,8 +11386,7 @@ bool CvUnit::greatperson()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	if(IsGreatPerson())
@@ -11520,8 +11494,7 @@ bool CvUnit::discover()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	if(IsGreatPerson())
@@ -11880,8 +11853,7 @@ bool CvUnit::trade()
 	//there was a strange crash here where the unit suddenly was at an invalid plot
 	if (pPlot->isActiveVisible() && plot()==pPlot && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	// does this Unit give extra spy points on its missions?
@@ -11962,8 +11934,7 @@ bool CvUnit::buyCityState()
 
 	if (pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	if (IsGreatPerson())
@@ -12032,8 +12003,7 @@ bool CvUnit::repairFleet()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	ChangeNumRepairCharges(-1);
@@ -12225,8 +12195,7 @@ bool CvUnit::DoCultureBomb()
 
 		if(pThisPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitActivate(pDllUnit.get());
+			gEvents->unitActivate(ObjectHandles::handle(this));
 		}
 
 		setNumberOfCultureBombs(getNumberOfCultureBombs() - 1);
@@ -12666,8 +12635,7 @@ bool CvUnit::goldenAge()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 	if (kPlayer.GetPlayerTraits()->IsArtistGoldenAgeTechBoost() && getUnitClassType() == GC.getInfoTypeForString("UNITCLASS_ARTIST"))
 	{
@@ -12746,8 +12714,7 @@ bool CvUnit::givePolicies()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	if(IsGreatPerson())
@@ -12931,8 +12898,7 @@ bool CvUnit::blastTourism()
 
 	if(pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitActivate(pDllUnit.get());
+		gEvents->unitActivate(ObjectHandles::handle(this));
 	}
 
 	if(IsGreatPerson())
@@ -13218,8 +13184,7 @@ bool CvUnit::build(BuildTypes eBuild)
 			{
 				if (pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 				{
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-					gDLL->GameplayUnitActivate(pDllUnit.get());
+					gEvents->unitActivate(ObjectHandles::handle(this));
 				}
 
 				bool bIndiaException = false;
@@ -13234,8 +13199,7 @@ bool CvUnit::build(BuildTypes eBuild)
 					if (bIndiaException && pPlot->isActiveVisible() && (!MOD_UI_QUICK_ANIMATIONS || !CvPreGame::quickMovement()))
 					{
 						// Because the "Activate" animation will possibly put the animation state into an end-state, we will force a reset, since the unit will still be alive
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-						gDLL->GameplayUnitResetAnimationState(pDllUnit.get());
+						gEvents->unitResetAnimationState(ObjectHandles::handle(this));
 					}
 				}
 
@@ -13994,8 +13958,7 @@ CvUnit* CvUnit::DoUpgradeTo(UnitTypes eUnitType, bool bFree)
 	{
 		if(GC.getGame().getActivePlayer() == getOwner() && !MOD_AI_CONTROL_UNITS)
 		{
-			CvInterfacePtr<ICvUnit1> pDllNewUnit = GC.WrapUnitPointer(pNewUnit);
-			DLLUI->selectUnit(pDllNewUnit.get(), true, false, false);
+			gUI->selectUnit(ObjectHandles::handle(pNewUnit), true, false, false);
 		}
 
 		if (MOD_GLOBAL_CS_UPGRADES && thisPlayer.isMajorCiv() && !thisPlayer.CanUpgradeCSVassalTerritory() && pPlot->getOwner() != NO_PLAYER && GET_PLAYER(pPlot->getOwner()).isMinorCiv())
@@ -20285,8 +20248,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		{
 			// if pNewPlot is a valid pointer, we are leaving the city and need to visible
 			// if pNewPlot is NULL than we are "dead" (e.g. a settler) and need to blend out
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitVisibility(pDllUnit.get(), pNewPlot != NULL && !this->isInvisible(activeTeam, false));
+			gEvents->unitVisibility(ObjectHandles::handle(this), pNewPlot != NULL && !this->isInvisible(activeTeam, false));
 		}
 
 		if (canChangeVisibility())
@@ -20344,8 +20306,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 		// if entering a city, hide the unit
 		if(pNewPlot->isCity())
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitVisibility(pDllUnit.get(), false /*bVisible*/);
+			gEvents->unitVisibility(ObjectHandles::handle(this), false /*bVisible*/);
 		}
 
 		// safety if ever we call setXY directly without a mission
@@ -20390,8 +20351,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 				{
 					if (pLoopUnit->getInvisibleType() == NO_INVISIBLE && eOurTeam != activeTeam)
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitVisibility(pDllUnit.get(), true, true);
+						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), true, true);
 					}
 				}
 			}
@@ -20605,8 +20565,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 			bool bNewInvisibleVisible = pNewPlot->isInvisibleVisible(activeTeam, eInvisoType);
 			if(bOldInvisibleVisible != bNewInvisibleVisible)
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), bNewInvisibleVisible, true);
+				gEvents->unitVisibility(ObjectHandles::handle(this), bNewInvisibleVisible, true);
 			}
 		}
 		if (eOurTeam != activeTeam && (IsHiddenByNearbyUnit(pNewPlot)))
@@ -20617,16 +20576,14 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 			bool bNewInvisibleVisibleUnit = pNewPlot->isInvisibleVisibleUnit(activeTeam);
 			if (bOldInvisibleVisibleUnit != bNewInvisibleVisibleUnit)
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), bNewInvisibleVisibleUnit, true);
+				gEvents->unitVisibility(ObjectHandles::handle(this), bNewInvisibleVisibleUnit, true);
 			}
 		}
 		else if (eOurTeam != activeTeam && pOldPlot && (IsHiddenByNearbyUnit(pOldPlot)))
 		{
 			if (!IsHiddenByNearbyUnit(pNewPlot))
 			{
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), true, true);
+				gEvents->unitVisibility(ObjectHandles::handle(this), true, true);
 			}
 		}
 
@@ -21018,8 +20975,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 					CvCity* pkPlotCity = pTargetPlot->getPlotCity();
 					if (!MOD_EVENTS_CITY_BOMBARD || plotXYWithRangeCheck(getX(), getY(), iDX, iDY, pkPlotCity->getBombardRange()))
 					{
-						CvInterfacePtr<ICvCity1> pPlotCity = GC.WrapCityPointer(pkPlotCity);
-						DLLUI->SetSpecificCityInfoDirty(pPlotCity.get(), CITY_UPDATE_TYPE_ENEMY_IN_RANGE);
+						gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkPlotCity), CITY_UPDATE_TYPE_ENEMY_IN_RANGE);
 					}
 				}
 			}
@@ -21034,8 +20990,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 	{
 		//when moving out, another unit might be present to take over garrison duty
 		pkPrevGarrisonedCity->SetGarrison( pkPrevGarrisonedCity->plot()->getBestGarrison( pkPrevGarrisonedCity->getOwner() ) );
-		CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(pkPrevGarrisonedCity));
-		DLLUI->SetSpecificCityInfoDirty(pkDllCity.get(), CITY_UPDATE_TYPE_GARRISON);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkPrevGarrisonedCity), CITY_UPDATE_TYPE_GARRISON);
 		pkPrevGarrisonedCity->updateYield();
 	}
 	else if(pNewPlot)
@@ -21048,8 +21003,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 			{
 				CvCity* pkNewGarrisonedCity = pNewPlot->getPlotCity();
 				pkNewGarrisonedCity->SetGarrison(this);
-				CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(pkNewGarrisonedCity));
-				DLLUI->SetSpecificCityInfoDirty(pkDllCity.get(), CITY_UPDATE_TYPE_GARRISON);
+				gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkNewGarrisonedCity), CITY_UPDATE_TYPE_GARRISON);
 				pkNewGarrisonedCity->updateYield();
 			}
 		}
@@ -21337,16 +21291,14 @@ int CvUnit::setDamage(int iNewValue, PlayerTypes ePlayer, float fAdditionalTextD
 			DLLUI->setDirty(UnitInfo_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvPlot1> pDllSelectionPlot(DLLUI->getSelectionPlot());
-		const int iSelectionPlotIndex = (pDllSelectionPlot.get() != NULL)? pDllSelectionPlot->GetPlotIndex() : -1;
+		const int iSelectionPlotIndex = gUI->getSelectionPlot();
 
 		if(plot()->GetPlotIndex() == iSelectionPlotIndex)
 		{
 			DLLUI->setDirty(PlotListButtons_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitSetDamage(pDllUnit.get(), m_iDamage, iOldValue);
+		gEvents->unitSetDamage(ObjectHandles::handle(this), m_iDamage, iOldValue);
 
 		// send the popup text if the player can see this plot
 		if(plot()->GetActiveFogOfWarMode() == FOGOFWARMODE_OFF && !bDontShow && !isInvisible(GC.getGame().getActiveTeam(), true) && !(isCargo() && getTransportUnit()->isInvisible(GC.getGame().getActiveTeam(), true)))
@@ -21473,16 +21425,14 @@ void CvUnit::setMoves(int iNewValue)
 	{
 		m_iMoves = max(0,iNewValue);
 
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->GameplayUnitShouldDimFlag(pDllUnit.get(), /*bDim*/ getMoves() <= 0);
+		gEvents->unitShouldDimFlag(ObjectHandles::handle(this), /*bDim*/ getMoves() <= 0);
 
 		if(IsSelected())
 		{
 			DLLUI->setDirty(UnitInfo_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvPlot1> pDllSelectionPlot(DLLUI->getSelectionPlot());
-		int iSelectionPlotIndex = (pDllSelectionPlot.get() != NULL)? pDllSelectionPlot->GetPlotIndex() : -1;
+		int iSelectionPlotIndex = gUI->getSelectionPlot();
 
 		CvPlot* pPlot = plot();
 		if(pPlot && pPlot->GetPlotIndex() == iSelectionPlotIndex)
@@ -22021,8 +21971,7 @@ CvCity* CvUnit::GetGarrisonedCity() const
 //	--------------------------------------------------------------------------------
 void CvUnit::triggerFortifyAnimation(bool bState)
 {
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-	gDLL->GameplayUnitFortify(pDllUnit.get(), bState);
+	gEvents->unitFortify(ObjectHandles::handle(this), bState);
 
 	setInfoBarDirty(true);
 }
@@ -25749,8 +25698,7 @@ void CvUnit::UpdateInvisibilityFromPromotions()
 		if (GC.IsGraphicsInitialized() && eActiveTeam != NO_TEAM && plot() != NULL)
 		{
 			const bool bVisible = (getTeam() == eActiveTeam) || !isInvisible(eActiveTeam, false);
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitVisibility(pDllUnit.get(), bVisible, true, 0.01f);
+			gEvents->unitVisibility(ObjectHandles::handle(this), bVisible, true, 0.01f);
 		}
 	}
 }
@@ -25873,8 +25821,7 @@ void CvUnit::clearCombat()
 			DLLUI->setDirty(UnitInfo_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvPlot1> pDllSelectionPlot(DLLUI->getSelectionPlot());
-		int iSelectionPlotIndex = (pDllSelectionPlot.get() != NULL)? pDllSelectionPlot->GetPlotIndex() : -1;
+		int iSelectionPlotIndex = gUI->getSelectionPlot();
 		if(plot()->GetPlotIndex() == iSelectionPlotIndex)
 		{
 			DLLUI->setDirty(PlotListButtons_DIRTY_BIT, true);
@@ -29665,8 +29612,11 @@ void CvUnit::PublishQueuedVisualizationMoves()
 	VALIDATE_OBJECT();
 	if(HasQueuedVisualizationMoves())
 	{
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-		gDLL->TEMP_GameplayUnitMoved(pDllUnit.get(), m_unitMoveLocs);
+		std::vector<VpInterface::int32> plots;
+		plots.reserve(m_unitMoveLocs.size());
+		for (std::vector<CvPlot*>::const_iterator it = m_unitMoveLocs.begin(); it != m_unitMoveLocs.end(); ++it)
+			plots.push_back(ObjectHandles::plotIndex(*it));
+		gEvents->unitMoved(ObjectHandles::handle(this), ConstArray<VpInterface::int32>::make(&plots[0], (VpInterface::uint32)plots.size()));
 		m_unitMoveLocs.clear();
 	}
 }
@@ -29676,9 +29626,7 @@ void CvUnit::SetPosition(CvPlot* pkPlot)
 {
 	VALIDATE_OBJECT();
 
-	CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-	CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(pkPlot));
-	gDLL->GameplayUnitTeleported(pDllUnit.get(), pDllPlot.get());
+	gEvents->unitTeleported(ObjectHandles::handle(this), ObjectHandles::plotIndex(pkPlot));
 
 	m_unitMoveLocs.clear();
 }
@@ -29734,8 +29682,7 @@ void CvUnit::SetActivityType(ActivityTypes eNewValue)
 
 		m_eActivityType = eNewValue;
 
-		CvInterfacePtr<ICvPlot1> pDllSelectionPlot(DLLUI->getSelectionPlot());
-		int iSelectionPlotIndex = (pDllSelectionPlot.get() != NULL)? pDllSelectionPlot->GetPlotIndex() : -1;
+		int iSelectionPlotIndex = gUI->getSelectionPlot();
 		if(pPlot->GetPlotIndex() == iSelectionPlotIndex)
 		{
 			DLLUI->setDirty(PlotListButtons_DIRTY_BIT, true);
@@ -31066,8 +31013,7 @@ void CvUnit::SetMissionTimer(int iNewValue)
 
 		if(iNewTimer == 0)
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(this));
-			gDLL->GameplayUnitMissionEnd(pDllUnit.get());
+			gEvents->unitMissionEnd(ObjectHandles::handle(this));
 		}
 	}
 }

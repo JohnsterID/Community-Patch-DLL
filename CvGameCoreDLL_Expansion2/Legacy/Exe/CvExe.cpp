@@ -252,11 +252,11 @@ DWORD ReadVftable(DWORD dwObject)
 	return dwVftable;
 }
 
-//! Engine's InterfaceBuddy, found from GC.GetEngineUserInterface(), or
+//! Engine's InterfaceBuddy, found from GC.GetLegacyEngineUserInterface(), or
 //! NULL if the memory there does not match one.
 void* FindInterfaceBuddy()
 {
-	const DWORD dwUI = reinterpret_cast<DWORD>(GC.GetEngineUserInterface());
+	const DWORD dwUI = reinterpret_cast<DWORD>(GC.GetLegacyEngineUserInterface());
 
 	if (dwUI == 0)
 	{
@@ -680,7 +680,7 @@ Exe::Reason Exe::CanDisableEngineYieldIconManager()
 		return REASON_UNSUPPORTED_EXE;
 	}
 
-	if (GC.GetEngineUserInterface() == NULL)
+	if (GC.GetLegacyEngineUserInterface() == NULL)
 	{
 		return REASON_UNAVAILABLE;
 	}

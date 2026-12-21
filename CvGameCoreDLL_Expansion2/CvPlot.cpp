@@ -30,7 +30,6 @@
 #include "CvBarbarians.h"
 #include "CvDiplomacyAI.h"
 #include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvUnitMovement.h"
 #include "CvTargeting.h"
 #include "CvTypes.h"
@@ -499,13 +498,11 @@ void CvPlot::updateVisibility()
 				if (eInvisibleType != NO_INVISIBLE)
 				{
 					// This unit has visibility rules, send a message that it needs to update itself.
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-					gDLL->GameplayUnitVisibility(pDllUnit.get(), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
+					gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
 				}
 				if (pLoopUnit->IsHiddenByNearbyUnit(this))
 				{
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-					gDLL->GameplayUnitVisibility(pDllUnit.get(), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
+					gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
 				}
 			}
 		}
@@ -525,14 +522,12 @@ void CvPlot::updateVisibility()
 					if (eInvisibleType != NO_INVISIBLE)
 					{
 						// This unit has visibility rules, send a message that it needs to update itself.
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitVisibility(pDllUnit.get(), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
+						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
 					}
 					if (pLoopUnit->IsHiddenByNearbyUnit(this))
 					{
 						// This unit has visibility rules, send a message that it needs to update itself.
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitVisibility(pDllUnit.get(), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
+						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
 					}
 				}
 			}
@@ -543,8 +538,7 @@ void CvPlot::updateVisibility()
 //	--------------------------------------------------------------------------------
 void CvPlot::updateSymbols()
 {
-	CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(this));
-	gDLL->GameplayYieldMightHaveChanged(pDllPlot.get());
+	gEvents->yieldMightHaveChanged(ObjectHandles::plotIndex(this));
 }
 
 
@@ -597,15 +591,14 @@ void CvPlot::updateCenterUnit()
 
 		if(pLoopUnit)
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
 
 			if(pCenterUnit == pLoopUnit)
 			{
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), true, false, 0.01f);
+				gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), true, false, 0.01f);
 			}
 			else
 			{
-				gDLL->GameplayUnitVisibility(pDllUnit.get(), false, false, 0.01f);
+				gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), false, false, 0.01f);
 			}
 		}
 	}
@@ -7089,12 +7082,9 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 					newPlayer.SetCityDistanceHighwaterMark(bestHighWaterMark);
 					if(GC.GetEngineUserInterface()->isCityScreenUp())
 					{
-						CvInterfacePtr<ICvCity1> pHeadSelectedCity(GC.GetEngineUserInterface()->getHeadSelectedCity());
-						if(pHeadSelectedCity)
+						if(CvCity* pkHeadSelectedCity = ObjectHandles::headSelectedCity())
 						{
-							CvCity* pkHeadSelectedCity = GC.UnwrapCityPointer(pHeadSelectedCity.get());
-							CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(pkHeadSelectedCity->plot());
-							GC.GetEngineUserInterface()->lookAt(pDllPlot.get(), CAMERALOOKAT_CITY_ZOOM_IN);
+							gUI->lookAt(ObjectHandles::plotIndex(pkHeadSelectedCity->plot()), CAMERALOOKAT_CITY_ZOOM_IN);
 						}
 					}
 				}
@@ -7148,12 +7138,10 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 
 		if(GC.getGame().isDebugMode())
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(this);
-			GC.GetEngineUserInterface()->UpdateCountryBorder(pDllPlot.get());
+			gUI->updateCountryBorder(ObjectHandles::plotIndex(this));
 		}
 
-		CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(this);
-		GC.GetEngineUserInterface()->UpdateCountryBorder(pDllPlot.get());
+		gUI->updateCountryBorder(ObjectHandles::plotIndex(this));
 		GC.GetEngineUserInterface()->setDirty(NationalBorders_DIRTY_BIT, true);
 		updateSymbols();
 		setOwningCity(eNewValue, iAcquiringCityID);
@@ -7628,8 +7616,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue)
 			updateSeeFromSight(false,true);
 		}
 
-		CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(this));
-		gDLL->GameplayFeatureChanged(pDllPlot.get(), eNewValue);
+		gEvents->featureChanged(ObjectHandles::plotIndex(this), eNewValue);
 
 		if (MOD_EVENTS_TERRAFORMING) {
 			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_FEATURE, m_iX, m_iY, 0, eNewValue, m_eFeatureType, -1, -1);
@@ -12166,7 +12153,7 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 	PRECONDITION(eTeam < MAX_TEAMS, "eTeam is expected to be within maximum bounds (invalid Index)");
 
 	TeamTypes eActiveTeam = GC.getGame().getActiveTeam();
-	ICvUserInterface2* pInterface =  GC.GetEngineUserInterface();
+	LegacyUserInterfaceShim* pInterface =  GC.GetEngineUserInterface();
 
 	bool bVisibilityUpdated = false;
 	bool bRevealed = isRevealed(eTeam) != bNewValue;
@@ -12388,8 +12375,7 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 							}
 						}
 
-						CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(this));
-						gDLL->GameplayNaturalWonderRevealed(pDllPlot.get());
+						gEvents->naturalWonderRevealed(ObjectHandles::plotIndex(this));
 					}
 				}
 			}
@@ -12475,7 +12461,7 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 				}	
 			}
 
-			if (pInterface->GetHeadSelectedUnit() != NULL)
+			if (ObjectHandles::headSelectedUnit() != NULL)
 			{
 				// This is what determines if the camera jumps quickly or slowly - if we're revealing new plots go slower.  The following function sets this flag
 				pInterface->SetSelectedUnitRevealingNewPlots(true);
@@ -13176,8 +13162,7 @@ void CvPlot::changeInvisibleVisibilityCountUnit(TeamTypes eTeam, int iChange)
 
 					if (NULL != pLoopUnit && pLoopUnit->getTeam() != activeTeam && pLoopUnit->IsHiddenByNearbyUnit(pLoopUnit->plot()))
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitVisibility(pDllUnit.get(), bNewInvisibleVisible, true);
+						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), bNewInvisibleVisible, true);
 					}
 				}
 
@@ -13272,8 +13257,7 @@ void CvPlot::changeInvisibleVisibilityCount(TeamTypes eTeam, InvisibleTypes eInv
 
 					if (NULL != pLoopUnit && pLoopUnit->getTeam() != activeTeam && pLoopUnit->getInvisibleType() == eInvisible)
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-						gDLL->GameplayUnitVisibility(pDllUnit.get(), bNewInvisibleVisible, true);
+						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), bNewInvisibleVisible, true);
 					}
 				}
 
@@ -14197,10 +14181,8 @@ void CvPlot::updateLayout(bool bDebug)
 		}
 	}
 
-	CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(this));
-	gDLL->GameplayPlotStateChange
-	(
-	    pDllPlot.get(),
+	gEvents->plotStateChange(
+	    ObjectHandles::plotIndex(this),
 	    eThisResource,
 	    eThisImprovement,
 	    improvementState,

@@ -390,8 +390,7 @@ foundRequest:
 		}
 	}
 
-	CvInterfacePtr<ICvDeal1> pDeal = GC.WrapDealPointer(&kDeal);
-	DLLUI->SetScratchDeal(pDeal.get());
+	gUI->setScratchDeal(ObjectHandles::handle(&kDeal));
 
 	// Send the request
 	m_bRequestActive = true;
@@ -571,8 +570,7 @@ void CvDiplomacyRequests::SendDealRequest(PlayerTypes eFromPlayer, PlayerTypes e
 		// Deals must currently happen on the active player's turn...
 		if(GC.getGame().getActivePlayer() == eToPlayer)
 		{
-			CvInterfacePtr<ICvDeal1> pDeal = GC.WrapDealPointer(pkDeal);
-			GC.GetEngineUserInterface()->SetScratchDeal(pDeal.get());
+			gUI->setScratchDeal(ObjectHandles::handle(pkDeal));
 			SendRequest(eFromPlayer, eToPlayer, eDiploType, pszMessage, eAnimationType, -1);
 		}
 		else if (bRenew)
@@ -607,7 +605,7 @@ void CvDiplomacyRequests::DoAIDiplomacy(PlayerTypes eTargetPlayer)
 {
 	if(eTargetPlayer != NO_PLAYER)
 	{
-		ICvUserInterface2* pkIFace = GC.GetEngineUserInterface();
+		LegacyUserInterfaceShim* pkIFace = GC.GetEngineUserInterface();
 		// WARNING: Processing depends on the state of the interface!
 		ASSERT(!CvPreGame::isNetworkMultiplayerGame());
 

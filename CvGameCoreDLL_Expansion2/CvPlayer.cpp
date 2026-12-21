@@ -53,8 +53,6 @@
 #include "CvAchievementUnlocker.h"
 #include "CvInfosSerializationHelper.h"
 
-#include "Legacy/CvDll/CvDllCity.h"
-#include "Legacy/CvDll/CvDllPlot.h"
 #include "CvGoodyHuts.h"
 #include "SqliteLoggerRegistrations.h"
 
@@ -3917,8 +3915,7 @@ CvCity* CvPlayer::acquireCity(CvCity* pCity, bool bConquest, bool bGift, bool bO
 
 	// Prepare the city to be destroyed
 	pCity->PreKill();
-	CvInterfacePtr<ICvCity1> pkDllOldCity(new CvDllCity(pCity));
-	gDLL->GameplayCityCaptured(pkDllOldCity.get(), GetID());
+	gEvents->cityCaptured(ObjectHandles::handle(pCity), GetID());
 
 	// Get rid of the old city!
 	GET_PLAYER(eOldOwner).deleteCity(pCity->GetID());
@@ -11906,8 +11903,7 @@ void CvPlayer::findNewCapital()
 			if (isAlive())
 			{
 				CUSTOMLOG("Rebuilding launch pad at (%i, %i)", pBestCity->getX(), pBestCity->getY());
-				CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(pBestCity->plot()));
-				gDLL->GameplaySpaceshipEdited(pDllPlot.get(), 0x0001); // Display just the launch pad
+				gEvents->spaceshipEdited(ObjectHandles::plotIndex(pBestCity->plot()), 0x0001); // Display just the launch pad
 			}
 		}
 	}
@@ -12078,12 +12074,11 @@ void CvPlayer::disband(CvCity* pCity)
 			int iPreferredPosition = buildingInfo->GetPreferredDisplayPosition();
 			if (iPreferredPosition > 0)
 			{
-				CvInterfacePtr<ICvCity1> pDllCity(new CvDllCity(pCity));
 
 				if (iExists > 0)
 				{
 					// kill the wonder
-					GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_REMOVED, pDllCity.get(), (BuildingTypes) eBuildingType, 0);
+					gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(pCity), (BuildingTypes) eBuildingType, 0);
 				}
 				else
 				{
@@ -12093,7 +12088,7 @@ void CvPlayer::disband(CvCity* pCity)
 						// kill the half built wonder
 						if (isWorldWonderClass(buildingInfo->GetBuildingClassInfo()))
 						{
-							GC.GetEngineUserInterface()->AddDeferredWonderCommand(WONDER_REMOVED, pDllCity.get(), (BuildingTypes) eBuildingType, 0);
+							gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(pCity), (BuildingTypes) eBuildingType, 0);
 						}
 					}
 				}
@@ -12102,9 +12097,8 @@ void CvPlayer::disband(CvCity* pCity)
 	}
 
 	{
-		CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(pCity));
-		gDLL->GameplayCitySetDamage(pkDllCity.get(), 0, pCity->getDamage());
-		gDLL->GameplayCityDestroyed(pkDllCity.get(), NO_PLAYER);
+		gEvents->citySetDamage(ObjectHandles::handle(pCity), 0, pCity->getDamage());
+		gEvents->cityDestroyed(ObjectHandles::handle(pCity), NO_PLAYER);
 	}
 
 	pCity->kill();
@@ -33446,8 +33440,7 @@ void CvPlayer::disassembleSpaceship(CvPlot* pPlot)
 		if (pPlot)
 		{
 			CUSTOMLOG("Removing launch pad at (%i, %i)", pPlot->getX(), pPlot->getY());
-			CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(pPlot));
-			gDLL->GameplaySpaceshipEdited(pDllPlot.get(), 0x0000); // Remove the launch pad
+			gEvents->spaceshipEdited(ObjectHandles::plotIndex(pPlot), 0x0000); // Remove the launch pad
 		}
 	}
 }
@@ -34173,8 +34166,7 @@ void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn) // R: bDoTurn default
 				{
 					if (getCapitalCity())
 					{
-						CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(getCapitalCity()->plot());
-						GC.GetEngineUserInterface()->lookAt(pDllPlot.get(), CAMERALOOKAT_NORMAL);
+						gUI->lookAt(ObjectHandles::plotIndex(getCapitalCity()->plot()), CAMERALOOKAT_NORMAL);
 					}
 				}
 			}

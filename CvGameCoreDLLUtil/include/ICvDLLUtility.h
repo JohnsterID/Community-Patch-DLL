@@ -45,7 +45,7 @@ static const GUID guidICvEngineUtility4 =
 
 
 // The exe's list of plot indices, FFastVector<int, true, c_eMPoolTypeGame>. Only the legacy bridge defines it
-// (Interface/Legacy/LegacyEngineUtility.cpp); the gamecore only sees this declaration and passes it by reference.
+// (Legacy/LegacyGameplayEvents.cpp); the gamecore only sees this declaration and passes it by reference.
 class CvPlotIndexVector;
 
 class ICvEngineUtility1 : public ICvUnknown
@@ -231,11 +231,6 @@ public:
 
 	virtual void GameplayUnitCreated(_In_ ICvUnit1* pThisUnit) = 0;
 	virtual void GameplayUnitMoved(_In_ ICvUnit1* pThisUnit, const CvPlotIndexVector& kPlots) = 0;
-	// TEMPORARY HACK (interface migration), remove once GameplayUnitMoved moves behind the new interface.
-	// GameplayUnitMoved for the gamecore's own plot list, so that the gamecore does not need FFastVector.
-	// NOT part of the exe's interface: non-virtual (the vtable is unchanged) and implemented by the DLL in
-	// Interface/Legacy/LegacyEngineUtility.cpp.
-	void TEMP_GameplayUnitMoved(_In_ ICvUnit1* pThisUnit, const std::vector<CvPlot*>& kPlots);
 	virtual void GameplayUnitTeleported(_In_ ICvUnit1* pThisUnit, _In_ ICvPlot1* pThisPlot) = 0;
 	virtual void GameplayUnitDestroyed(_In_ ICvUnit1* pThisUnit) = 0;
 	virtual void GameplayUnitDestroyedInCombat(_In_ ICvUnit1* pUnit) = 0;

@@ -10,7 +10,6 @@
 #include "../CustomMods.h"
 #include "../CvRandom.h"
 #include "../CvGameCoreUtils.h"
-#include "CvLuaSupport.h"
 #include "!CvLuaApiInstanceTemplates.h"
 #include "!VpScriptingSupport.h"
 
