@@ -19,7 +19,7 @@
 #include "ICvDLLUserInterface.h"
 #include "CvUnitMission.h"
 #include "CvUnitCombat.h"
-#include "CvDllUnit.h"
+#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvTypes.h"
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)

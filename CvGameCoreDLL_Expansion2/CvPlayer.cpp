@@ -53,12 +53,12 @@
 #include "CvAchievementUnlocker.h"
 #include "CvInfosSerializationHelper.h"
 
-#include "CvDllCity.h"
-#include "CvDllPlot.h"
+#include "Legacy/CvDll/CvDllCity.h"
+#include "Legacy/CvDll/CvDllPlot.h"
 #include "CvGoodyHuts.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "CvDllNetMessageExt.h"
+#include "Legacy/CvDll/CvDllNetMessageExt.h"
 
 //Simply empty check utility.
 bool isEmpty(const char* szString)

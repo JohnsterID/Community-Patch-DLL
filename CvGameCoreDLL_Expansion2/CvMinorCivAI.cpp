@@ -14,7 +14,7 @@
 #include "CvDiplomacyAI.h"
 #include "CvDllInterfaces.h"
 #include "SqliteLoggerRegistrations.h"
-#include "CvDllPlot.h"
+#include "Legacy/CvDll/CvDllPlot.h"
 #include "cvStopWatch.h"
 #include "CvEconomicAI.h"
 #include "CvMilitaryAI.h"

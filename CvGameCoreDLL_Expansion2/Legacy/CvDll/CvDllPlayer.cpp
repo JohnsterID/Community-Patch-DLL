@@ -17,8 +17,8 @@
 #include "CvDiplomacyRequests.h"
 #include "CvMinorCivAI.h"
 #include "CvGameCoreUtils.h"
-#include "Interface/Legacy/LegacySyncArchive.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacySyncArchive.h"
+#include "Legacy/LegacyStream.h"
 
 
 CvDllPlayer::CvDllPlayer(CvPlayerAI* pPlayer)

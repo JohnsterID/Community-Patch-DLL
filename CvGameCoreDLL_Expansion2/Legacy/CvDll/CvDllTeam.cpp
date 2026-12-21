@@ -5,29 +5,26 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-
 #include "CvGameCoreDLLPCH.h"
-#include "CvDllCity.h"
+#include "CvDllTeam.h"
 #include "CvDllContext.h"
-#include "CvDllMap.h"
-#include "CvDllPlot.h"
 #include "CvGameCoreUtils.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacyStream.h"
 
-CvDllMap::CvDllMap(CvMap* pMap)
+CvDllTeam::CvDllTeam(CvTeam* pTeam)
 	: m_uiRefCount(1)
-	, m_pMap(pMap)
+	, m_pTeam(pTeam)
 {
 }
 //------------------------------------------------------------------------------
-CvDllMap::~CvDllMap()
+CvDllTeam::~CvDllTeam()
 {
 }
 //------------------------------------------------------------------------------
-void* CvDllMap::QueryInterface(GUID guidInterface)
+void* CvDllTeam::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
-	        guidInterface == ICvMap1::GetInterfaceId())
+	        guidInterface == ICvTeam1::GetInterfaceId())
 	{
 		IncrementReference();
 		return this;
@@ -36,13 +33,13 @@ void* CvDllMap::QueryInterface(GUID guidInterface)
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllMap::IncrementReference()
+unsigned int CvDllTeam::IncrementReference()
 {
 	++m_uiRefCount;
 	return m_uiRefCount;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllMap::DecrementReference()
+unsigned int CvDllTeam::DecrementReference()
 {
 	if(m_uiRefCount == 1)
 	{
@@ -56,152 +53,140 @@ unsigned int CvDllMap::DecrementReference()
 	}
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllMap::GetReferenceCount() const
+unsigned int CvDllTeam::GetReferenceCount() const
 {
 	return m_uiRefCount;
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Destroy()
+void CvDllTeam::Destroy()
 {
 	DecrementReference();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::operator delete(void* p)
+void CvDllTeam::operator delete(void* p)
 {
 	CvDllGameContext::Free(p);
 }
 //------------------------------------------------------------------------------
-void* CvDllMap::operator new(size_t bytes)
+void* CvDllTeam::operator new(size_t bytes)
 {
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvMap* CvDllMap::GetInstance()
+CvTeam* CvDllTeam::GetInstance()
 {
-	return m_pMap;
+	return m_pTeam;
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Init(CvMapInitData* pInitData)
+bool CvDllTeam::CanEmbarkAllWaterPassage() const
 {
-	m_pMap->init(pInitData);
+	return m_pTeam->canEmbarkAllWaterPassage();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Uninit()
+int CvDllTeam::GetAtWarCount(bool bIgnoreMinors) const
 {
-	m_pMap->uninit();
+	return m_pTeam->getAtWarCount(bIgnoreMinors);
 }
 //------------------------------------------------------------------------------
-void CvDllMap::UpdateSymbolVisibility()
+EraTypes CvDllTeam::GetCurrentEra() const
 {
-	// Unused
+	return m_pTeam->GetCurrentEra();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::UpdateLayout(bool bDebug)
+PlayerTypes CvDllTeam::GetLeaderID() const
 {
-	if (IsMapLayoutHeld(bDebug))
-	{
-		return;
-	}
-
-	m_pMap->updateLayout(bDebug);
+	return m_pTeam->getLeaderID();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::UpdateDeferredFog()
+int CvDllTeam::GetProjectCount(ProjectTypes eIndex) const
 {
-	m_pMap->updateDeferredFog();
+	return m_pTeam->getProjectCount(eIndex);
 }
 //------------------------------------------------------------------------------
-ICvCity1* CvDllMap::FindCity(int iX,
-                             int iY,
-                             PlayerTypes eOwner,
-                             TeamTypes eTeam ,
-                             bool bSameArea ,
-                             bool bCoastalOnly,
-                             TeamTypes eTeamAtWarWith,
-                             DirectionTypes eDirection,
-                             ICvCity1* pSkipCity)
+int CvDllTeam::GetTotalSecuredVotes() const
 {
-	CvCity* pkSkipCity = NULL;
-	if(pSkipCity)
-	{
-		pkSkipCity = static_cast<CvDllCity*>(pSkipCity)->GetInstance();
-	}
-
-	CvCity* pkCity = m_pMap->findCity(iX, iY, eOwner, eTeam, bSameArea, bCoastalOnly, eTeamAtWarWith, eDirection, pkSkipCity);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return 0; // DEPRECATED
 }
 //------------------------------------------------------------------------------
-int CvDllMap::NumPlots() const
+void CvDllTeam::Init(TeamTypes eID)
 {
-	return m_pMap->numPlots();
+	m_pTeam->init(eID);
 }
 //------------------------------------------------------------------------------
-int CvDllMap::PlotNum(int iX, int iY) const
+bool CvDllTeam::IsAlive() const
 {
-	return m_pMap->plotNum(iX, iY);
+	return m_pTeam->isAlive();
 }
 //------------------------------------------------------------------------------
-int CvDllMap::GetGridWidth() const
+bool CvDllTeam::IsAtWar(TeamTypes eIndex) const
 {
-	return m_pMap->getGridWidth();
+	return m_pTeam->isAtWar(eIndex);
 }
 //------------------------------------------------------------------------------
-int CvDllMap::GetGridHeight() const
+bool CvDllTeam::IsBarbarian() const
 {
-	return m_pMap->getGridHeight();
+	return m_pTeam->isBarbarian();
 }
 //------------------------------------------------------------------------------
-bool CvDllMap::IsWrapX() const
+bool CvDllTeam::IsBridgeBuilding() const
 {
-	return m_pMap->isWrapX();
+	return m_pTeam->isBridgeBuilding();
 }
 //------------------------------------------------------------------------------
-bool CvDllMap::IsWrapY() const
+bool CvDllTeam::IsHasMet(TeamTypes eIndex) const
 {
-	return m_pMap->isWrapY();
+	return m_pTeam->isHasMet(eIndex);
 }
 //------------------------------------------------------------------------------
-ICvPlot1* CvDllMap::GetPlotByIndex(int iIndex) const
+bool CvDllTeam::IsHomeOfUnitedNations() const
 {
-	if (m_pMap->numPlots() != 0)
-	{
-		CvPlot* pkPlot = m_pMap->plotByIndex(iIndex);
-		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
-	}
-	return NULL;
+	return false; // DEPRECATED
 }
 //------------------------------------------------------------------------------
-ICvPlot1* CvDllMap::GetPlot(int iX, int iY) const
+void CvDllTeam::Uninit()
 {
-	if (m_pMap->numPlots() != 0)
-	{
-		CvPlot* pkPlot = m_pMap->plot(iX, iY);
-		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
-	}
-	return NULL;
+	m_pTeam->uninit();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::RecalculateLandmasses()
-{
-	m_pMap->recalculateLandmasses();
-}
-//------------------------------------------------------------------------------
-void CvDllMap::Read(FStream_Type& legacyStream)
+void CvDllTeam::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStreamScope(legacyStream);
 	VpStream& kStream = kStreamScope.stream();
-	m_pMap->Read(kStream);
+	m_pTeam->Read(kStream);
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Write(FStream_Type& legacyStream) const
+void CvDllTeam::Write(FStream_Type& legacyStream) const
 {
 	Legacy::StreamScope kStreamScope(legacyStream);
 	VpStream& kStream = kStreamScope.stream();
-	m_pMap->Write(kStream);
+	m_pTeam->Write(kStream);
 }
 //------------------------------------------------------------------------------
-int CvDllMap::Validate()
+int CvDllTeam::GetTechCount() const
 {
-	return m_pMap->Validate();
+	CvTeamTechs* pkTeamTechs = m_pTeam->GetTeamTechs();
+	if (pkTeamTechs)
+	{
+		return pkTeamTechs->GetNumTechsKnown();
+	}
+	return 0;
+}
+//------------------------------------------------------------------------------
+int CvDllTeam::GetTechs(TechTypes* pkTechArray, uint uiArraySize) const
+{
+	int iFoundTechs = 0;
+	CvTeamTechs* pkTeamTechs = m_pTeam->GetTeamTechs();
+	if (pkTeamTechs)
+	{
+		for (int iTechLoop = 0; iTechLoop < GC.getNumTechInfos() && uiArraySize--; iTechLoop++)
+		{
+			if (pkTeamTechs->HasTech((TechTypes) iTechLoop) || pkTeamTechs->GetTechCount((TechTypes)iTechLoop) > 0)
+			{
+				*pkTechArray++ = (TechTypes)iTechLoop;
+				++iFoundTechs;
+			}
+		}
+	}
+	return iFoundTechs;
 }
 //------------------------------------------------------------------------------

@@ -31,10 +31,10 @@
 #include "CvPlayerManager.h"
 #include "CvCitySpecializationAI.h"
 #include "CvEnumMapSerialization.h"
-#include "CvDllNetMessageExt.h"
+#include "Legacy/CvDll/CvDllNetMessageExt.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "CvDllUnit.h"
+#include "Legacy/CvDll/CvDllUnit.h"
 
 // statics
 CvTeam* CvTeam::m_aTeams = NULL;

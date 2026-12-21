@@ -8,7 +8,7 @@
 // The gamecore spells VpStream as FDataStream (see Interface/VpStream.h). These headers must see FirePlace's own
 // FDataStream, the class the exe passes, so the renames are switched off around them. To the gamecore that class is
 // FStream_Type: only the inbound calls that receive it name it, and they serialize through Legacy::StreamScope
-// (Interface/Legacy/LegacyStream.h).
+// (Legacy/LegacyStream.h).
 
 #undef FDataStream
 #undef ArrayWrapper

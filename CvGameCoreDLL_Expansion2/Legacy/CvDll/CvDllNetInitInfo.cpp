@@ -9,7 +9,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetInitInfo.h"
 #include "CvDllContext.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacyStream.h"
 
 CvDllNetInitInfo::CvDllNetInitInfo() :
 	m_szLoadFileName(CvPreGame::loadFileName()),

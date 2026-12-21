@@ -31,16 +31,16 @@
 #include "CvReplayInfo.h"
 #include "CvTypes.h"
 
-#include "CvDllDatabaseUtility.h"
-#include "CvDllScriptSystemUtility.h"
+#include "Legacy/CvDll/CvDllDatabaseUtility.h"
+#include "Legacy/CvDll/CvDllScriptSystemUtility.h"
 
-#include "CvDllCity.h"
-#include "CvDllDeal.h"
-#include "CvDllContext.h"
-#include "CvDllPlayer.h"
-#include "CvDllPlot.h"
-#include "CvDllRandom.h"
-#include "CvDllUnit.h"
+#include "Legacy/CvDll/CvDllCity.h"
+#include "Legacy/CvDll/CvDllDeal.h"
+#include "Legacy/CvDll/CvDllContext.h"
+#include "Legacy/CvDll/CvDllPlayer.h"
+#include "Legacy/CvDll/CvDllPlot.h"
+#include "Legacy/CvDll/CvDllRandom.h"
+#include "Legacy/CvDll/CvDllUnit.h"
 
 #ifdef WIN32
 // CURRENT_GAMECORE_VERSION is needed by CustomFilter's crashes.log report even

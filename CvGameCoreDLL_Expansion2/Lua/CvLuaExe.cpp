@@ -2,7 +2,7 @@
 // Add every function registered here to LuaCATS/Exe.d.lua as well.
 #include "!CvLuaApi.h"
 #include "!VpScriptingSupport.h"
-#include "../Exe/CvExe.h"
+#include "../Legacy/Exe/CvExe.h"
 
 namespace
 {

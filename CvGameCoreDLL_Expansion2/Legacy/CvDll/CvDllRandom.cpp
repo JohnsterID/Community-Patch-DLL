@@ -7,24 +7,27 @@
 	------------------------------------------------------------------------------------------------------- */
 
 #include "CvGameCoreDLLPCH.h"
-#include "CvDllNetLoadGameInfo.h"
+#include "CvDllRandom.h"
 #include "CvDllContext.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "CvDllCity.h"
+#include "CvDllUnit.h"
+#include "Legacy/LegacyStream.h"
 
-CvDllNetLoadGameInfo::CvDllNetLoadGameInfo()
-    : m_slotStatus(CvPreGame::GetSlotStatus()), 
-      m_uiRefCount(1)
+CvDllRandom::CvDllRandom(CvRandom* pRandom)
+	: m_uiRefCount(1)
+	, m_pRandom(pRandom)
+{
+	ASSERT(pRandom != NULL, "SHOULD NOT HAPPEN");
+}
+//------------------------------------------------------------------------------
+CvDllRandom::~CvDllRandom()
 {
 }
 //------------------------------------------------------------------------------
-CvDllNetLoadGameInfo::~CvDllNetLoadGameInfo()
-{
-}
-//------------------------------------------------------------------------------
-void* CvDllNetLoadGameInfo::QueryInterface(GUID guidInterface)
+void* CvDllRandom::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
-	        guidInterface == ICvNetLoadGameInfo1::GetInterfaceId())
+	        guidInterface == ICvRandom1::GetInterfaceId())
 	{
 		IncrementReference();
 		return this;
@@ -33,13 +36,13 @@ void* CvDllNetLoadGameInfo::QueryInterface(GUID guidInterface)
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllNetLoadGameInfo::IncrementReference()
+unsigned int CvDllRandom::IncrementReference()
 {
 	++m_uiRefCount;
 	return m_uiRefCount;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllNetLoadGameInfo::DecrementReference()
+unsigned int CvDllRandom::DecrementReference()
 {
 	if(m_uiRefCount == 1)
 	{
@@ -53,45 +56,74 @@ unsigned int CvDllNetLoadGameInfo::DecrementReference()
 	}
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllNetLoadGameInfo::GetReferenceCount() const
+unsigned int CvDllRandom::GetReferenceCount() const
 {
 	return m_uiRefCount;
 }
 //------------------------------------------------------------------------------
-void CvDllNetLoadGameInfo::Destroy()
+void CvDllRandom::Destroy()
 {
 	DecrementReference();
 }
 //------------------------------------------------------------------------------
-void CvDllNetLoadGameInfo::operator delete(void* p)
+void CvDllRandom::operator delete(void* p)
 {
 	CvDllGameContext::Free(p);
 }
 //------------------------------------------------------------------------------
-void* CvDllNetLoadGameInfo::operator new(size_t bytes)
+void* CvDllRandom::operator new(size_t bytes)
 {
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Read(FStream_Type& legacyStream)
+CvRandom* CvDllRandom::GetInstance()
+{
+	return m_pRandom;
+}
+//------------------------------------------------------------------------------
+void CvDllRandom::Init(unsigned long ulSeed)
+{
+	m_pRandom->init(ulSeed);
+}
+//------------------------------------------------------------------------------
+void CvDllRandom::Reset(unsigned long ulSeed)
+{
+	m_pRandom->reset(ulSeed);
+}
+//------------------------------------------------------------------------------
+void CvDllRandom::CopyFrom(ICvRandom1* pOther)
+{
+	CvRandom* pkOther = GC.UnwrapRandomPointer(pOther);
+	if(pkOther != NULL)
+		m_pRandom->CopyFrom(*pkOther);
+}
+//------------------------------------------------------------------------------
+unsigned short CvDllRandom::Get(unsigned short usNum, const char* pszLog)
+{
+	return m_pRandom->get(usNum, pszLog) & USHRT_MAX;
+}
+//------------------------------------------------------------------------------
+float CvDllRandom::GetFloat()
+{
+	return m_pRandom->getFloat();
+}
+//------------------------------------------------------------------------------
+unsigned long long CvDllRandom::GetSeed() const
+{
+	return m_pRandom->getSeed();
+}
+//------------------------------------------------------------------------------
+void CvDllRandom::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStreamScope(legacyStream);
 	VpStream& kStream = kStreamScope.stream();
-	kStream >> m_slotStatus;
-	return true;
+	kStream >> *m_pRandom;
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Write(FStream_Type& legacyStream)
+void CvDllRandom::Write(FStream_Type& legacyStream) const
 {
 	Legacy::StreamScope kStreamScope(legacyStream);
 	VpStream& kStream = kStreamScope.stream();
-	kStream << m_slotStatus;
-	return true;
-}
-//------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Commit()
-{
-	CvPreGame::setAllSlotStatus(m_slotStatus);
-	return true;
+	kStream << *m_pRandom;
 }
 //------------------------------------------------------------------------------

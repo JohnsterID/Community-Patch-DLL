@@ -19,7 +19,7 @@
 
 #include "CvReplayInfo.h"
 #include "CvReplayMessage.h"
-#include "Interface/Legacy/LegacyStream.h"
+#include "Legacy/LegacyStream.h"
 //////////////////////////////////////////////////////////////////////////
 CvDllScriptSystemUtility::CvDllScriptSystemUtility()
 {

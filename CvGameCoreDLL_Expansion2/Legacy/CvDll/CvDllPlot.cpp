@@ -11,7 +11,7 @@
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllUnit.h"
-#include "Interface/Legacy/LegacySyncArchive.h"
+#include "Legacy/LegacySyncArchive.h"
 
 CvDllPlot::CvDllPlot(CvPlot* pPlot)
 	: m_uiRefCount(1)
