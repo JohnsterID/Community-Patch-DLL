@@ -439,35 +439,19 @@ bool CvDeal::IsPossibleToTradeItem(PlayerTypes ePlayer, PlayerTypes eToPlayer, T
 
 			if (MOD_EVENTS_WAR_AND_PEACE) 
 			{
-				if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_IsAbleToMakePeace, ePlayer, eToTeam) == GAMEEVENTRETURN_FALSE) 
+				if (!ScriptingEvents.IsAbleToMakePeace.TestAll(ePlayer, eToTeam)) 
 				{
 					return false;
 				}
-				if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanMakePeace, ePlayer, eToTeam) == GAMEEVENTRETURN_FALSE) 
+				if (!ScriptingEvents.PlayerCanMakePeace.TestAll(ePlayer, eToTeam)) 
 				{
 					return false;
 				}
 			}
 
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
+			if (!ScriptingEvents.IsAbleToMakePeace.TestAll(ePlayer, eToTeam))
 			{
-				// Construct and push in some event arguments.
-				CvLuaArgsHandle args;
-				args->Push(ePlayer);
-				args->Push(eToTeam);
-
-				// Attempt to execute the game events.
-				// Will return false if there are no registered listeners.
-				bool bResult = false;
-				if (LuaSupport::CallTestAll(pkScriptSystem, "IsAbleToMakePeace", args.get(), bResult)) 
-				{
-					// Check the result.
-					if (!bResult)
-					{
-						return false;
-					}
-				}
+				return false;
 			}
 
 			break;
@@ -2309,31 +2293,14 @@ CvString CvDeal::GetReasonsItemUntradeable(PlayerTypes ePlayer, PlayerTypes eToP
 			// Check Lua to see if an event has been registered to prevent vassals
 			// Create an event like follows: GameEvents.CanMakeVassal.Add(function(eMasterTeam, eVassalTeam) ...)
 
-			// First, obtain the Lua script system.
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if (pkScriptSystem)
+			if (!ScriptingEvents.CanMakeVassal.TestAll(eToTeam, eFromTeam))
 			{
-				// Construct and push in some event arguments.
-				CvLuaArgsHandle args(2);
-				args->Push(eToTeam);
-				args->Push(eFromTeam);
-
-				// Attempt to execute the game events.
-				// Will return false if there are no registered listeners.
-				bool bResult = false;
-				if (LuaSupport::CallTestAll(pkScriptSystem, "CanMakeVassal", args.get(), bResult))
-				{
-					// Check the result.
-					if (!bResult)
-					{
-						strTooltip = strDivider;
-						strTooltip += strStartColor;
-						strReason = GetLocalizedText("TXT_KEY_DIPLO_BLOCKED_GAME_RULE");
-						strTooltip += strReason;
-						strTooltip += strEndColor;
-						return strTooltip;
-					}
-				}
+				strTooltip = strDivider;
+				strTooltip += strStartColor;
+				strReason = GetLocalizedText("TXT_KEY_DIPLO_BLOCKED_GAME_RULE");
+				strTooltip += strReason;
+				strTooltip += strEndColor;
+				return strTooltip;
 			}
 
 			// AI teammate of human

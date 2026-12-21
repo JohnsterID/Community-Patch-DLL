@@ -36,6 +36,7 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Scripting
 	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
+	bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
 } LegacyEngine;
 
 

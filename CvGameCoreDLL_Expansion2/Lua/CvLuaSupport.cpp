@@ -144,13 +144,7 @@ namespace UIDSystem {
 		// Static objects are destroyed after DllMain has cleared gDLL (the support positions of the tactical AI hold plots).
 		if (!gDLL) return;
 		
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "INVALIDATE_OBJECT_SYNC", args.get(), bResult);
-		}
+		ScriptingEvents.INVALIDATE_OBJECT_SYNC.Hook();
 		
 	}
 }
@@ -456,87 +450,4 @@ namespace LuaSupport {
 
 	void RegisterScriptData( lua_State* L ) { if( !skipGamecoreCreation ) DoRegisterScriptData(L); }
 	void RunScript(lua_State* L, const char* script) { gDLL->GetScriptSystem()->LoadFile(L,script); }
-
-
-	//------------------------------------------------------------------------------
-	bool CallHook(ICvEngineScriptSystem1* pkScriptSystem, const char* szName, ICvEngineScriptSystemArgs1* args, bool& value)
-	{
-		if (MOD_API_DISABLE_LUA_HOOKS)
-			return false;
-
-		// Must release our lock so that if the main thread has the Lua lock and is waiting for the Game Core lock, we don't freeze
-		bool bHadLock = gDLL->HasGameCoreLock();
-		if(bHadLock)
-			gDLL->ReleaseGameCoreLock();
-		bool bResult = pkScriptSystem->CallHook(szName, args, value);
-		if(bHadLock)
-			gDLL->GetGameCoreLock();
-		return bResult;
-	}
-
-	//------------------------------------------------------------------------------
-	bool CallTestAll(ICvEngineScriptSystem1* pkScriptSystem, const char* szName, ICvEngineScriptSystemArgs1* args, bool& value)
-	{
-		if (MOD_API_DISABLE_LUA_HOOKS)
-			return false;
-
-		// Must release our lock so that if the main thread has the Lua lock and is waiting for the Game Core lock, we don't freeze
-		bool bHadLock = gDLL->HasGameCoreLock();
-		if(bHadLock)
-			gDLL->ReleaseGameCoreLock();
-		bool bResult = pkScriptSystem->CallTestAll(szName, args, value);
-		if(bHadLock)
-			gDLL->GetGameCoreLock();
-		return bResult;
-	}
-
-	//------------------------------------------------------------------------------
-	bool CallTestAny(ICvEngineScriptSystem1* pkScriptSystem, const char* szName, ICvEngineScriptSystemArgs1* args, bool& value)
-	{
-		if (MOD_API_DISABLE_LUA_HOOKS)
-			return false;
-
-		// Must release our lock so that if the main thread has the Lua lock and is waiting for the Game Core lock, we don't freeze
-		bool bHadLock = gDLL->HasGameCoreLock();
-		if(bHadLock)
-			gDLL->ReleaseGameCoreLock();
-		bool bResult = pkScriptSystem->CallTestAny(szName, args, value);
-		if(bHadLock)
-			gDLL->GetGameCoreLock();
-		return bResult;
-	}
-
-	//------------------------------------------------------------------------------
-	bool CallAccumulator(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, int& value)
-	{
-		if (MOD_API_DISABLE_LUA_HOOKS)
-			return false;
-
-		// Must release our lock so that if the main thread has the Lua lock and is waiting for the Game Core lock, we don't freeze
-		bool bHadLock = gDLL->HasGameCoreLock();
-		if(bHadLock)
-			gDLL->ReleaseGameCoreLock();
-		bool bResult = pkScriptSystem->CallAccumulator(szName, args, value);
-		if(bHadLock)
-			gDLL->GetGameCoreLock();
-		return bResult;
-	}
-
-	//------------------------------------------------------------------------------
-	bool CallAccumulator(_In_ ICvEngineScriptSystem1* pkScriptSystem, _In_z_ const char* szName, _In_opt_ ICvEngineScriptSystemArgs1* args, float& value)
-	{
-		if (MOD_API_DISABLE_LUA_HOOKS)
-			return false;
-
-		// Must release our lock so that if the main thread has the Lua lock and is waiting for the Game Core lock, we don't freeze
-		bool bHadLock = gDLL->HasGameCoreLock();
-		if(bHadLock)
-			gDLL->ReleaseGameCoreLock();
-		bool bResult = pkScriptSystem->CallAccumulator(szName, args, value);
-		if(bHadLock)
-			gDLL->GetGameCoreLock();
-		return bResult;
-	}
-
-	//------------------------------------------------------------------------------
 }

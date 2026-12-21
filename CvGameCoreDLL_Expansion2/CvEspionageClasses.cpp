@@ -271,7 +271,7 @@ void CvEspionageSpy::SetSpyState(PlayerTypes eSpyOwner, int iSpyIndex, CvSpyStat
 
 	if (MOD_EVENTS_ESPIONAGE) 
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_EspionageState, (int) eSpyOwner, iSpyIndex, (int) eSpyState, m_iCityX, m_iCityY);
+		ScriptingEvents.EspionageState.Hook((int) eSpyOwner, iSpyIndex, (int) eSpyState, m_iCityX, m_iCityY);
 	}
 }
 
@@ -2693,7 +2693,7 @@ bool CvPlayerEspionage::CanEverMoveSpyTo(CvCity* pCity)
 
 	if (MOD_EVENTS_ESPIONAGE)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_EspionageCanMoveSpyTo, m_pPlayer->GetID(), pCity->getOwner(), pCity->GetID()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.EspionageCanMoveSpyTo.TestAll(m_pPlayer->GetID(), pCity->getOwner(), pCity))
 			return false;
 	}
 	
@@ -3639,7 +3639,7 @@ bool CvPlayerEspionage::CanStageCoup(uint uiSpyIndex)
 
 	if (MOD_EVENTS_ESPIONAGE)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_EspionageCanStageCoup, m_pPlayer->GetID(), eCityOwner, pCity->GetID()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.EspionageCanStageCoup.TestAll(m_pPlayer->GetID(), eCityOwner, pCity))
 			return false;
 	}
 	
@@ -3663,7 +3663,7 @@ bool CvPlayerEspionage::CanStageCoup(CvCity* pCity)
 
 	if (MOD_EVENTS_ESPIONAGE)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_EspionageCanStageCoup, m_pPlayer->GetID(), eCityOwner, pCity->GetID()) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.EspionageCanStageCoup.TestAll(m_pPlayer->GetID(), eCityOwner, pCity))
 			return false;
 	}
 
@@ -4524,7 +4524,7 @@ void CvPlayerEspionage::AddSpyMessage(int iCityX, int iCityY, PlayerTypes eAttac
 	kMessage.m_iGWID = iGWID;
 
 	if (MOD_EVENTS_ESPIONAGE)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_EspionageNotificationData, iCityX, iCityY, eAttackingPlayer, m_pPlayer->GetID(), iSpyResult, eStolenTech, iAmountStolen);
+		ScriptingEvents.EspionageNotificationData.Hook(iCityX, iCityY, eAttackingPlayer, m_pPlayer->GetID(), iSpyResult, eStolenTech, iAmountStolen);
 
 	m_aSpyNotificationMessages.push_back(kMessage);
 }
@@ -6932,7 +6932,7 @@ void CvCityEspionage::SetSpyResult(PlayerTypes eSpyOwner, int iSpyIndex, int iRe
 	m_aiResult[eSpyOwner] = iResult;
 	if (MOD_EVENTS_ESPIONAGE)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_EspionageResult, (int) eSpyOwner, iSpyIndex, iResult, m_pCity->getX(), m_pCity->getY());
+		ScriptingEvents.EspionageResult.Hook((int) eSpyOwner, iSpyIndex, iResult, m_pCity->getX(), m_pCity->getY());
 	}
 }
 

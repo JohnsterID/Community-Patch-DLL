@@ -3154,7 +3154,7 @@ bool CvLeague::CanProposeEnact(ResolutionTypes eResolution, PlayerTypes ePropose
 
 	if (MOD_EVENTS_RESOLUTIONS)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanPropose, eProposer, eResolution, iChoice, true) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanPropose.TestAll(eProposer, eResolution, iChoice, true))
 			bValid = false;
 	}
 	
@@ -3202,7 +3202,7 @@ bool CvLeague::CanProposeRepeal(int iResolutionID, PlayerTypes eProposer, CvStri
 
 	if (MOD_EVENTS_RESOLUTIONS)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanPropose, eProposer, iResolutionID, iChoice, false) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanPropose.TestAll(eProposer, iResolutionID, iChoice, false))
 			bValid = false;
 	}
 	
@@ -8691,7 +8691,7 @@ void CvLeague::NotifyProposalResult(CvEnactProposal* pProposal)
 	}
 
 	if (MOD_EVENTS_RESOLUTIONS)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ResolutionResult, pProposal->GetType(), pProposal->GetProposalPlayer(), iDecision, true, pProposal->IsPassed(GetVotesSpentThisSession()));
+		ScriptingEvents.ResolutionResult.Hook(pProposal->GetType(), pProposal->GetProposalPlayer(), iDecision, true, pProposal->IsPassed(GetVotesSpentThisSession()));
 
 	for (int iPlayerLoop = 0; iPlayerLoop < MAX_PLAYERS; iPlayerLoop++)
 	{
@@ -8730,7 +8730,7 @@ void CvLeague::NotifyProposalResult(CvRepealProposal* pProposal)
 	sMessage += "[NEWLINE]" + pProposal->GetRepealDecision()->GetVotesAsText(this);
 
 	if (MOD_EVENTS_RESOLUTIONS)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ResolutionResult, pProposal->GetType(), pProposal->GetProposalPlayer(), pProposal->GetProposerDecision()->GetDecision(), false, pProposal->IsPassed(iTotalSessionVotes));
+		ScriptingEvents.ResolutionResult.Hook(pProposal->GetType(), pProposal->GetProposalPlayer(), pProposal->GetProposerDecision()->GetDecision(), false, pProposal->IsPassed(iTotalSessionVotes));
 
 	for (int iPlayerLoop = 0; iPlayerLoop < MAX_PLAYERS; iPlayerLoop++)
 	{
@@ -9514,7 +9514,7 @@ void CvGameLeagues::DoPlayerTurn(CvPlayer& kPlayer)
 						
 						if (MOD_EVENTS_RESOLUTIONS)
 						{
-							if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_ResolutionProposing, kPlayer.GetID(), it->GetID()) == GAMEEVENTRETURN_TRUE)
+							if (ScriptingEvents.ResolutionProposing.TestAny(kPlayer.GetID(), it->GetID()))
 								bAllUsed = true;
 						}
 						
@@ -9565,7 +9565,7 @@ void CvGameLeagues::DoPlayerTurn(CvPlayer& kPlayer)
 								
 								if (MOD_EVENTS_RESOLUTIONS && it->GetRemainingVotesForMember(kPlayer.GetID()) > 0)
 								{
-									if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_ResolutionVoting, kPlayer.GetID(), it->GetID()) == GAMEEVENTRETURN_TRUE)
+									if (ScriptingEvents.ResolutionVoting.TestAny(kPlayer.GetID(), it->GetID()))
 										bAllUsed = true;
 								}
 						

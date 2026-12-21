@@ -932,32 +932,9 @@ CvGameReligions::FOUNDING_RESULT CvGameReligions::CanCreatePantheon(PlayerTypes 
 		}
 	}
 
-		if (MOD_EVENTS_FOUND_RELIGION)
+		if (!ScriptingEvents.PlayerCanFoundPantheon.TestAll(ePlayer))
 		{
-			if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanFoundPantheon, ePlayer) == GAMEEVENTRETURN_FALSE)
-			{
-				return FOUNDING_INVALID_PLAYER;
-			}
-		}
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if(pkScriptSystem) 
-			{
-				CvLuaArgsHandle args;
-				args->Push(ePlayer);
-
-				// Attempt to execute the game events.
-				// Will return false if there are no registered listeners.
-				bool bResult = false;
-				if (LuaSupport::CallTestAll(pkScriptSystem, "PlayerCanFoundPantheon", args.get(), bResult))
-				{
-					if (!bResult) 
-					{
-						return FOUNDING_INVALID_PLAYER;
-					}
-				}
-			}
+			return FOUNDING_INVALID_PLAYER;
 		}
 
 	if (GetAvailablePantheonBeliefs(ePlayer).empty())
@@ -975,39 +952,10 @@ ReligionTypes CvGameReligions::GetReligionToFound(PlayerTypes ePlayer)
 		ReligionTypes eCivReligion;
 		eCivReligion = GET_PLAYER(ePlayer).getCivilizationInfo().GetReligion();
 		
-		if (MOD_EVENTS_FOUND_RELIGION)
-		{
-			int iValue = 0;
-			if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_GetReligionToFound, ePlayer, eCivReligion, HasBeenFounded(eCivReligion)) == GAMEEVENTRETURN_VALUE)
-			{
-				// Defend against modder stupidity!
-				if (iValue > RELIGION_PANTHEON && iValue < GC.getNumReligionInfos())
-				{
-					// CUSTOMLOG("GetReligionToFound: Before=%i, After=%i", eCivReligion, iValue);
-					eCivReligion = (ReligionTypes)iValue;
-				}
-			}
-		}
-		else
-		{
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if(pkScriptSystem) 
-			{
-				CvLuaArgsHandle args;
-				args->Push(ePlayer);
-				args->Push(eCivReligion);
-				args->Push(HasBeenFounded(eCivReligion));
-
-				int iValue = 0;
-				if (LuaSupport::CallAccumulator(pkScriptSystem, "GetReligionToFound", args.get(), iValue)) 
-				{
-					if (iValue >= 0 && iValue < GC.getNumReligionInfos() && iValue != RELIGION_PANTHEON)
-					{
-						eCivReligion = (ReligionTypes)iValue;
-					}
-				}
-			}
-		}
+		int iValue = ScriptingEvents.GetReligionToFound.Accumulate(ePlayer, eCivReligion, HasBeenFounded(eCivReligion));
+		// Defend against modder stupidity!
+		if (iValue > RELIGION_PANTHEON && iValue < GC.getNumReligionInfos())
+			eCivReligion = (ReligionTypes)iValue;
 
 		if (eCivReligion != NO_RELIGION && !HasBeenFounded(eCivReligion))
 		{
@@ -1146,32 +1094,18 @@ void CvGameReligions::FoundPantheon(PlayerTypes ePlayer, BeliefTypes eBelief)
 
 	if (MOD_EVENTS_FOUND_RELIGION)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_PantheonFounded, ePlayer, GET_PLAYER(ePlayer).getCapitalCity()->GetID(), RELIGION_PANTHEON, eBelief);
+		ScriptingEvents.PantheonFounded.Hook(ePlayer, GET_PLAYER(ePlayer).getCapitalCity()->GetID(), RELIGION_PANTHEON, eBelief);
 	}
-	else
+	else if (ePlayer != NO_PLAYER && !kPlayer.isMinorCiv() && !kPlayer.isBarbarian())
 	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-
-		//Bugfix?
-		if(pkScriptSystem && ePlayer != NO_PLAYER && !kPlayer.isMinorCiv() && !kPlayer.isBarbarian()) 
+		CvCity* pCapital = kPlayer.getCapitalCity();
+		if (!pCapital)
 		{
-			CvLuaArgsHandle args;
-			args->Push(ePlayer);
-
-			CvCity* pCapital = kPlayer.getCapitalCity();
-			if (!pCapital)
-			{
-				//just take the first city
-				int iIdx = 0;
-				pCapital = kPlayer.firstCity(&iIdx);
-			}
-			args->Push(pCapital ? pCapital->GetID() : 0);
-			args->Push(RELIGION_PANTHEON);
-			args->Push(eBelief);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "PantheonFounded", args.get(), bResult);
+			//just take the first city
+			int iIdx = 0;
+			pCapital = kPlayer.firstCity(&iIdx);
 		}
+		ScriptingEvents.PantheonFounded.Hook(ePlayer, pCapital ? pCapital->GetID() : 0, RELIGION_PANTHEON, eBelief);
 	}
 
 	// Spread the pantheon into each of their cities
@@ -1377,29 +1311,7 @@ void CvGameReligions::FoundReligion(PlayerTypes ePlayer, ReligionTypes eReligion
 		}
 	}
 
-	if (MOD_EVENTS_FOUND_RELIGION)
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ReligionFounded, ePlayer, pkHolyCity->GetID(), eReligion, eBelief, eBelief1, eBelief2, eBelief3, eBelief4);
-	}
-	else
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(ePlayer);
-			args->Push(pkHolyCity->GetID());
-			args->Push(eReligion);
-			args->Push(eBelief);
-			args->Push(eBelief1);
-			args->Push(eBelief2);
-			args->Push(eBelief3);
-			args->Push(eBelief4);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "ReligionFounded", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.ReligionFounded.Hook(ePlayer, pkHolyCity, eReligion, eBelief, eBelief1, eBelief2, eBelief3, eBelief4);
 
 	// Send out messaging
 	CvReligionEntry* pEntry = GC.getReligionInfo(kReligion.m_eReligion);
@@ -1616,25 +1528,7 @@ void CvGameReligions::EnhanceReligion(PlayerTypes ePlayer, ReligionTypes eReligi
 	UpdateAllCitiesThisReligion(eReligion);
 	kPlayer.UpdateReligion();
 
-	if (MOD_EVENTS_FOUND_RELIGION) 
-	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ReligionEnhanced, ePlayer, eReligion, eBelief1, eBelief2);
-	} 
-	else 
-	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem) 
-		{
-			CvLuaArgsHandle args;
-			args->Push(ePlayer);
-			args->Push(eReligion);
-			args->Push(eBelief1);
-			args->Push(eBelief2);
-
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "ReligionEnhanced", args.get(), bResult);
-		}
-	}
+	ScriptingEvents.ReligionEnhanced.Hook(ePlayer, eReligion, eBelief1, eBelief2);
 
 	if (bNotify) 
 	{
@@ -1803,7 +1697,7 @@ void CvGameReligions::AddReformationBelief(PlayerTypes ePlayer, ReligionTypes eR
 	kPlayer.UpdateReligion();
 
 	if (MOD_EVENTS_FOUND_RELIGION)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_ReligionReformed, ePlayer, eReligion, eBelief1);
+		ScriptingEvents.ReligionReformed.Hook(ePlayer, eReligion, eBelief1);
 
 	//Notify the masses
 	for (int iNotifyLoop = 0; iNotifyLoop < MAX_MAJOR_CIVS; ++iNotifyLoop)
@@ -2141,7 +2035,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailablePantheonBeliefs(PlayerType
 				bool bAvailable = true;
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS) {
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanHaveBelief, ePlayer, eBelief) == GAMEEVENTRETURN_FALSE) {
+					if (!ScriptingEvents.PlayerCanHaveBelief.TestAll(ePlayer, eBelief)) {
 						bAvailable = false;
 					}
 				}
@@ -2509,7 +2403,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailableFounderBeliefs(PlayerTypes
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_ReligionCanHaveBelief, ePlayer, eReligion, eBelief) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.ReligionCanHaveBelief.TestAll(ePlayer, eReligion, eBelief))
 						bAvailable = false;
 				}
 				if(ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).GetPlayerTraits()->IsUniqueBeliefsOnly())
@@ -2580,7 +2474,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailableFollowerBeliefs(PlayerType
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_ReligionCanHaveBelief, ePlayer, eReligion, eBelief) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.ReligionCanHaveBelief.TestAll(ePlayer, eReligion, eBelief))
 						bAvailable = false;
 				}
 				if(ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).GetPlayerTraits()->IsUniqueBeliefsOnly())
@@ -2651,7 +2545,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailableEnhancerBeliefs(PlayerType
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_ReligionCanHaveBelief, ePlayer, eReligion, eBelief) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.ReligionCanHaveBelief.TestAll(ePlayer, eReligion, eBelief))
 						bAvailable = false;
 				}
 				if(ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).GetPlayerTraits()->IsUniqueBeliefsOnly())
@@ -2722,7 +2616,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailableBonusBeliefs(PlayerTypes e
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_ReligionCanHaveBelief, ePlayer, eReligion, eBelief) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.ReligionCanHaveBelief.TestAll(ePlayer, eReligion, eBelief))
 						bAvailable = false;
 				}
 				if(ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).GetPlayerTraits()->IsUniqueBeliefsOnly())
@@ -2793,7 +2687,7 @@ std::vector<BeliefTypes> CvGameReligions::GetAvailableReformationBeliefs(PlayerT
 
 				if (MOD_EVENTS_ACQUIRE_BELIEFS)
 				{
-					if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_ReligionCanHaveBelief, ePlayer, eReligion, eBelief) == GAMEEVENTRETURN_FALSE)
+					if (!ScriptingEvents.ReligionCanHaveBelief.TestAll(ePlayer, eReligion, eBelief))
 						bAvailable = false;
 				}
 				if(ePlayer != NO_PLAYER && GET_PLAYER(ePlayer).GetPlayerTraits()->IsUniqueBeliefsOnly())
@@ -3858,11 +3752,11 @@ bool CvPlayerReligions::SetStateReligion(ReligionTypes eNewStateReligion, bool b
 
 	if(GetStateReligion() == NO_RELIGION)
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_StateReligionAdopted, m_pPlayer->GetID(), eNewStateReligion, GetStateReligion());
+		ScriptingEvents.PlayerStateReligionAdopted.Hook(m_pPlayer->GetID(), eNewStateReligion, GetStateReligion());
 	}
 	else
 	{
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_StateReligionChanged, m_pPlayer->GetID(), eNewStateReligion, GetStateReligion());
+		ScriptingEvents.PlayerStateReligionChanged.Hook(m_pPlayer->GetID(), eNewStateReligion, GetStateReligion());
 	}
 
 	// Message slightly different for founder player
@@ -5868,20 +5762,7 @@ void CvCityReligions::CityConvertsReligion(ReligionTypes eMajority, ReligionType
 			}
 		}
 
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-		if(pkScriptSystem)
-		{
-			CvLuaArgsHandle args;
-			args->Push(m_pCity->getOwner());
-			args->Push(eMajority);
-			args->Push(m_pCity->getX());
-			args->Push(m_pCity->getY());
-
-			// Attempt to execute the game events.
-			// Will return false if there are no registered listeners.
-			bool bResult = false;
-			LuaSupport::CallHook(pkScriptSystem, "CityConvertsReligion", args.get(), bResult);
-		}
+		ScriptingEvents.CityConvertsReligion.Hook(m_pCity->getOwner(), eMajority, m_pCity->getX(), m_pCity->getY());
 	}
 }
 
@@ -5900,19 +5781,7 @@ void CvCityReligions::CityConvertsPantheon()
 		kOwnerPlayer.GetNotifications()->Add(NOTIFICATION_PANTHEON_FOUNDED_ACTIVE_PLAYER, strMessage.toUTF8(), strSummary.toUTF8(), m_pCity->getX(), m_pCity->getY(), -1);
 	}
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if (pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(m_pCity->getOwner());
-		args->Push(m_pCity->getX());
-		args->Push(m_pCity->getY());
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "CityConvertsPantheon", args.get(), bResult);
-	}
+	ScriptingEvents.CityConvertsPantheon.Hook(m_pCity->getOwner(), m_pCity->getX(), m_pCity->getY());
 }
 
 /// Log a message with status information
@@ -7024,18 +6893,12 @@ ReligionTypes CvReligionAI::GetReligionToSpread(bool bConsiderForeign) const
 	m_eReligionToSpread = NO_RELIGION;
 	m_iTurnReligionToSpreadUpdated = GC.getGame().getGameTurn();
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	// Any answer of a listener is taken (-2: no listener)
+	int iValue = ScriptingEvents.GetReligionToSpread.Accumulate(m_pPlayer->GetID());
+	if (iValue != -2)
 	{
-		CvLuaArgsHandle args;
-		args->Push(m_pPlayer->GetID());
-
-		int iValue = 0;
-		if (LuaSupport::CallAccumulator(pkScriptSystem, "GetReligionToSpread", args.get(), iValue))
-		{
-			m_eReligionToSpread = (ReligionTypes)iValue;
-			return m_eReligionToSpread;
-		}
+		m_eReligionToSpread = (ReligionTypes)iValue;
+		return m_eReligionToSpread;
 	}
 
 	//minors do not spread

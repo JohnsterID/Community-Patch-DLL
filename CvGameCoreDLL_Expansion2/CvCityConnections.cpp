@@ -288,11 +288,11 @@ void CvCityConnections::UpdateRouteInfo(void)
 	if (MOD_EVENTS_CITY_CONNECTIONS) 
 	{
 		// Events to determine if we support alternative direct and/or indirect route types
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityConnections, m_pPlayer->GetID(), true) == GAMEEVENTRETURN_TRUE) {
+		if (ScriptingEvents.CityConnections.TestAny(m_pPlayer->GetID(), true)) {
 			bCallDirectEvents = true;
 		}
 
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityConnections, m_pPlayer->GetID(), false) == GAMEEVENTRETURN_TRUE) {
+		if (ScriptingEvents.CityConnections.TestAny(m_pPlayer->GetID(), false)) {
 			bCallIndirectEvents = true;
 		}
 	}
@@ -500,13 +500,13 @@ void CvCityConnections::UpdateRouteInfo(void)
 			if (!AreCitiesDirectlyConnected(pCityA,pCityB,CONNECTION_ANY_LAND) && bCallDirectEvents)
 			{
 				// Event to determine if connected by an alternative direct route type
-				bLuaRouteFound = (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityConnected, m_pPlayer->GetID(), pCityA->getX(), pCityA->getY(), pCityB->getX(), pCityB->getY(), true) == GAMEEVENTRETURN_TRUE);
+				bLuaRouteFound = (ScriptingEvents.CityConnected.TestAny(m_pPlayer->GetID(), pCityA->getX(), pCityA->getY(), pCityB->getX(), pCityB->getY(), true));
 			}
 
 			if (!AreCitiesDirectlyConnected(pCityA,pCityB,CONNECTION_ANY_INDIRECT) && bCallIndirectEvents)
 			{
 				// Event to determine if connected by an alternative indirect route type
-				bLuaRouteFound = (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CityConnected, m_pPlayer->GetID(), pCityA->getX(), pCityA->getY(), pCityB->getX(), pCityB->getY(), false) == GAMEEVENTRETURN_TRUE);
+				bLuaRouteFound = (ScriptingEvents.CityConnected.TestAny(m_pPlayer->GetID(), pCityA->getX(), pCityA->getY(), pCityB->getX(), pCityB->getY(), false));
 			}
 
 			if (bLuaRouteFound)

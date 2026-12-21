@@ -20195,11 +20195,8 @@ void CvDiplomacyAI::SelectBestApproachTowardsMajorCiv(PlayerTypes ePlayer, bool 
 	{
 		for (int iApproachLoop = 0; iApproachLoop < NUM_CIV_APPROACHES; iApproachLoop++)
 		{
-			int iChange = 0;
-			if (GAMEEVENTINVOKE_VALUE(iChange, GAMEEVENT_AiFlatApproachChange, GetID(), iApproachLoop) == GAMEEVENTRETURN_VALUE) 
-			{
-				vApproachScores[iApproachLoop] += iChange;
-			}
+			int iChange = ScriptingEvents.AiFlatApproachChange.Accumulate(GetID(), iApproachLoop);
+			vApproachScores[iApproachLoop] += iChange;
 		}
 	}
 
@@ -20577,11 +20574,8 @@ void CvDiplomacyAI::SelectBestApproachTowardsMajorCiv(PlayerTypes ePlayer, bool 
 	{
 		for (int iApproachLoop = 0; iApproachLoop < NUM_CIV_APPROACHES; iApproachLoop++)
 		{
-			int iMod = 0;
-			if (GAMEEVENTINVOKE_VALUE(iMod, GAMEEVENT_AiPercentApproachMod, GetID(), iApproachLoop) == GAMEEVENTRETURN_VALUE) 
-			{
-				vApproachScores[iApproachLoop] = ApplyPercentageModifier(vApproachScores[iApproachLoop], max(0, 100 + iMod));
-			}
+			int iMod = ScriptingEvents.AiPercentApproachMod.Accumulate(GetID(), iApproachLoop);
+			vApproachScores[iApproachLoop] = ApplyPercentageModifier(vApproachScores[iApproachLoop], max(0, 100 + iMod));
 		}
 	}
 
@@ -49491,26 +49485,22 @@ int CvDiplomacyAI::GetDiploModifiers(PlayerTypes eToPlayer, std::vector<Opinion>
 			
 			if (pDiploModifierInfo && pDiploModifierInfo->isForFromCiv(eFromCiv) && pDiploModifierInfo->isForToCiv(eToCiv)) 
 			{
-				iModifier = 0;
-				
-				if (GAMEEVENTINVOKE_VALUE(iModifier, GAMEEVENT_GetDiploModifier, pDiploModifierInfo->GetID(), eFromPlayer, eToPlayer) == GAMEEVENTRETURN_VALUE) 
+				iModifier = ScriptingEvents.GetDiploModifier.Accumulate(pDiploModifierInfo->GetID(), eFromPlayer, eToPlayer);
+				if (iModifier != 0) 
 				{
-					if (iModifier != 0) 
-					{
-						iValue += iModifier;
-		
-						Opinion kOpinion;
-						kOpinion.m_iValue = iModifier;
-						Localization::String strOpinion = Localization::Lookup(pDiploModifierInfo->GetDescriptionKey());
-						strOpinion << iModifier;
-						strOpinion << m_pPlayer->getName();
-						strOpinion << m_pPlayer->getCivilizationDescription();
-						strOpinion << pToPlayer->getName();
-						strOpinion << pToPlayer->getCivilizationDescription();
+					iValue += iModifier;
+	
+					Opinion kOpinion;
+					kOpinion.m_iValue = iModifier;
+					Localization::String strOpinion = Localization::Lookup(pDiploModifierInfo->GetDescriptionKey());
+					strOpinion << iModifier;
+					strOpinion << m_pPlayer->getName();
+					strOpinion << m_pPlayer->getCivilizationDescription();
+					strOpinion << pToPlayer->getName();
+					strOpinion << pToPlayer->getCivilizationDescription();
 
-						kOpinion.m_str = strOpinion.toUTF8();
-						aOpinions.push_back(kOpinion);
-					}
+					kOpinion.m_str = strOpinion.toUTF8();
+					aOpinions.push_back(kOpinion);
 				}
 			}
 		}
@@ -49521,60 +49511,17 @@ int CvDiplomacyAI::GetDiploModifiers(PlayerTypes eToPlayer, std::vector<Opinion>
 
 int CvDiplomacyAI::GetScenarioModifier1(PlayerTypes ePlayer)
 {
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(GetID());
-		args->Push(ePlayer);
-
-		int iValue = 0;
-		if (LuaSupport::CallAccumulator(pkScriptSystem, "GetScenarioDiploModifier1", args.get(), iValue))
-		{
-			return iValue;
-		}
-	}
-
-	return 0;
+	return ScriptingEvents.GetScenarioDiploModifier1.Accumulate(GetID(), ePlayer);
 }
 
 int CvDiplomacyAI::GetScenarioModifier2(PlayerTypes ePlayer)
 {
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(GetID());
-		args->Push(ePlayer);
-
-		int iValue = 0;
-		if (LuaSupport::CallAccumulator(pkScriptSystem, "GetScenarioDiploModifier2", args.get(), iValue))
-		{
-			return iValue;
-		}
-	}
-
-	return 0;
+	return ScriptingEvents.GetScenarioDiploModifier2.Accumulate(GetID(), ePlayer);
 }
 
 int CvDiplomacyAI::GetScenarioModifier3(PlayerTypes ePlayer)
 {
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(GetID());
-		args->Push(ePlayer);
-
-		int iValue = 0;
-		if (LuaSupport::CallAccumulator(pkScriptSystem, "GetScenarioDiploModifier3", args.get(), iValue))
-		{
-			return iValue;
-		}
-	}
-
-	return 0;
-
+	return ScriptingEvents.GetScenarioDiploModifier3.Accumulate(GetID(), ePlayer);
 }
 
 /////////////////////////////////////////////////////////

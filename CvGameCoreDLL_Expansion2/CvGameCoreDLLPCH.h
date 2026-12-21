@@ -191,6 +191,7 @@ typedef wchar_t          wchar;
 #include "CvGameCoreStructs.h"
 #include "Interface/Legacy/LegacyInterfaces.h"
 #include "Lua/CvLuaSupport.h"
+#include "Interface/VpScriptingEvents.h"
 
 #include "CvPlayerAI.h"
 #include "CvTreasury.h"

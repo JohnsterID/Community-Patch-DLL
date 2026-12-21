@@ -683,18 +683,15 @@ void CvUnitMission::ContinueMission(CvUnit* hUnit, int iSteps)
 
 			else if (MOD_EVENTS_CUSTOM_MISSIONS)
 			{
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_CustomMissionDoStep, hUnit->getOwner(), hUnit->GetID(), kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn) == GAMEEVENTRETURN_VALUE)
+				int iValue = ScriptingEvents.CustomMissionDoStep.Accumulate(hUnit->getOwner(), hUnit, kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn);
+				if (iValue == CUSTOM_MISSION_ACTION)
+					bAction = true;
+				else if (iValue == CUSTOM_MISSION_DONE)
+					bDone = true;
+				else if (iValue == CUSTOM_MISSION_ACTION_AND_DONE)
 				{
-					if (iValue == CUSTOM_MISSION_ACTION)
-						bAction = true;
-					else if (iValue == CUSTOM_MISSION_DONE)
-						bDone = true;
-					else if (iValue == CUSTOM_MISSION_ACTION_AND_DONE)
-					{
-						bAction = true;
-						bDone = true;
-					}
+					bAction = true;
+					bDone = true;
 				}
 			}
 		}
@@ -807,7 +804,7 @@ void CvUnitMission::ContinueMission(CvUnit* hUnit, int iSteps)
 
 			if (MOD_EVENTS_CUSTOM_MISSIONS)
 			{
-				if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CustomMissionCompleted, hUnit->getOwner(), hUnit->GetID(), kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn) == GAMEEVENTRETURN_TRUE)
+				if (ScriptingEvents.CustomMissionCompleted.TestAny(hUnit->getOwner(), hUnit, kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn))
 					bDone = true;
 			}
 		}
@@ -918,16 +915,13 @@ void CvUnitMission::ContinueMission(CvUnit* hUnit, int iSteps)
 
 						if (MOD_EVENTS_CUSTOM_MISSIONS)
 						{
-							int iCameraTime = 0;
-							if (GAMEEVENTINVOKE_VALUE(iCameraTime, GAMEEVENT_CustomMissionCameraTime, hUnit->getOwner(), hUnit->GetID(), kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn) == GAMEEVENTRETURN_VALUE)
+							int iCameraTime = ScriptingEvents.CustomMissionCameraTime.Accumulate(hUnit->getOwner(), hUnit, kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn);
+							if (iCameraTime > 0 && iCameraTime <= 10)
 							{
-								if (iCameraTime > 0 && iCameraTime <= 10)
-								{
-									if (CvPreGame::quickMovement())
-										iCameraTime = 1;
+								if (CvPreGame::quickMovement())
+									iCameraTime = 1;
 
-									iWait += iCameraTime;
-								}
+								iWait += iCameraTime;
 							}
 						}
 					}
@@ -971,25 +965,9 @@ bool CvUnitMission::CanStartMission(CvUnit* hUnit, int iMission, int iData1, int
 	}
 
 	// Prevented by scripting?
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
+	if (!ScriptingEvents.CanStartMission.TestAll(hUnit->getOwner(), hUnit, iMission))
 	{
-		CvLuaArgsHandle args;
-		args->Push(hUnit->getOwner());
-		args->Push(hUnit->GetID());
-		args->Push(iMission);
-
-		// Attempt to execute the game events.
-		// Will return false if there are no registered listeners.
-		bool bResult = false;
-		if (LuaSupport::CallTestAll(pkScriptSystem, "CanStartMission", args.get(), bResult))
-		{
-			// Check the result.
-			if(!bResult)
-			{
-				return false;
-			}
-		}
+		return false;
 	}
 
 	if(pPlot == NULL)
@@ -1354,7 +1332,7 @@ bool CvUnitMission::CanStartMission(CvUnit* hUnit, int iMission, int iData1, int
 
 	if (MOD_EVENTS_CUSTOM_MISSIONS)
 	{
-		if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CustomMissionPossible, hUnit->getOwner(), hUnit->GetID(), iMission, iData1, iData2, 0, -1, pPlot->getX(), pPlot->getY(), bTestVisible) == GAMEEVENTRETURN_TRUE)
+		if (ScriptingEvents.CustomMissionPossible.TestAny(hUnit->getOwner(), hUnit, iMission, iData1, iData2, 0, -1, pPlot->getX(), pPlot->getY(), bTestVisible))
 			return true;
 	}
 
@@ -1469,18 +1447,15 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 
 		if (MOD_EVENTS_CUSTOM_MISSIONS)
 		{
-			int iValue = 0;
-			if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_CustomMissionSetActivity, hUnit->getOwner(), hUnit->GetID(), pkQueueData->eMissionType, pkQueueData->iData1, pkQueueData->iData2, pkQueueData->iFlags, pkQueueData->iPushTurn) == GAMEEVENTRETURN_VALUE)
+			int iValue = ScriptingEvents.CustomMissionSetActivity.Accumulate(hUnit->getOwner(), hUnit, pkQueueData->eMissionType, pkQueueData->iData1, pkQueueData->iData2, pkQueueData->iFlags, pkQueueData->iPushTurn);
+			if (iValue == CUSTOM_MISSION_ACTION)
+				bNotify = true;
+			else if (iValue == CUSTOM_MISSION_DONE)
+				bDelete = true;
+			else if (iValue == CUSTOM_MISSION_ACTION_AND_DONE)
 			{
-				if (iValue == CUSTOM_MISSION_ACTION)
-					bNotify = true;
-				else if (iValue == CUSTOM_MISSION_DONE)
-					bDelete = true;
-				else if (iValue == CUSTOM_MISSION_ACTION_AND_DONE)
-				{
-					bNotify = true;
-					bDelete = true;
-				}
+				bNotify = true;
+				bDelete = true;
 			}
 		}
 
@@ -1912,12 +1887,9 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 
 			if (MOD_EVENTS_CUSTOM_MISSIONS)
 			{
-				int iValue = 0;
-				if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_CustomMissionStart, hUnit->getOwner(), hUnit->GetID(), pkQueueData->eMissionType, pkQueueData->iData1, pkQueueData->iData2, pkQueueData->iFlags, pkQueueData->iPushTurn) == GAMEEVENTRETURN_VALUE)
-				{
-					if (iValue == CUSTOM_MISSION_ACTION)
-						bAction = true;
-				}
+				int iValue = ScriptingEvents.CustomMissionStart.Accumulate(hUnit->getOwner(), hUnit, pkQueueData->eMissionType, pkQueueData->iData1, pkQueueData->iData2, pkQueueData->iFlags, pkQueueData->iPushTurn);
+				if (iValue == CUSTOM_MISSION_ACTION)
+					bAction = true;
 			}
 		}
 	}
@@ -1983,15 +1955,12 @@ CvPlot* CvUnitMission::LastMissionPlot(const CvUnit* hUnit)
 
 		if (MOD_EVENTS_CUSTOM_MISSIONS)
 		{
-			int iPlotIndex = -1;
-			if (GAMEEVENTINVOKE_VALUE(iPlotIndex, GAMEEVENT_CustomMissionTargetPlot, hUnit->getOwner(), hUnit->GetID(), pMissionNode->eMissionType, pMissionNode->iData1, pMissionNode->iData2, pMissionNode->iFlags, pMissionNode->iPushTurn) == GAMEEVENTRETURN_VALUE)
+			int iPlotIndex = ScriptingEvents.CustomMissionTargetPlot.Accumulate(hUnit->getOwner(), hUnit, pMissionNode->eMissionType, pMissionNode->iData1, pMissionNode->iData2, pMissionNode->iFlags, pMissionNode->iPushTurn);
+			if (iPlotIndex >= 0)
 			{
-				if (iPlotIndex >= 0)
-				{
-					CvPlot* pPlot = GC.getMap().plotByIndex(iPlotIndex);
-					if (pPlot)
-						return pPlot;
-				}
+				CvPlot* pPlot = GC.getMap().plotByIndex(iPlotIndex);
+				if (pPlot)
+					return pPlot;
 			}
 		}
 
@@ -2060,12 +2029,9 @@ int CvUnitMission::CalculateMissionTimer(CvUnit* hUnit, int iSteps)
 
 		if (MOD_EVENTS_CUSTOM_MISSIONS)
 		{
-			int iValue = 0;
-			if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_CustomMissionTimerInc, hUnit->getOwner(), hUnit->GetID(), kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn) == GAMEEVENTRETURN_VALUE)
-			{
-				if (iValue != 0)
-					iTime += iValue;
-			}
+			int iValue = ScriptingEvents.CustomMissionTimerInc.Accumulate(hUnit->getOwner(), hUnit, kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn);
+			if (iValue != 0)
+				iTime += iValue;
 		}
 
 		if(hUnit->isHuman() && (hUnit->IsAutomated() /*|| (GET_PLAYER((GC.getGame().isNetworkMultiPlayer()) ? hUnit->getOwner() : GC.getGame().getActivePlayer()).isOption(PLAYEROPTION_QUICK_MOVES))*/))
@@ -2371,7 +2337,7 @@ bool CvUnitMission::HasCompletedMoveMission(CvUnit* hUnit)
 		}
 		if (MOD_EVENTS_CUSTOM_MISSIONS)
 		{
-			if (GAMEEVENTINVOKE_TESTANY(GAMEEVENT_CustomMissionCompleted, hUnit->getOwner(), hUnit->GetID(), kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn) == GAMEEVENTRETURN_TRUE)
+			if (ScriptingEvents.CustomMissionCompleted.TestAny(hUnit->getOwner(), hUnit, kMissionData.eMissionType, kMissionData.iData1, kMissionData.iData2, kMissionData.iFlags, kMissionData.iPushTurn))
 				return true;
 		}
 	}

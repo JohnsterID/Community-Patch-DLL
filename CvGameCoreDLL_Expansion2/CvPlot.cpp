@@ -2860,7 +2860,7 @@ bool CvPlot::canHaveImprovement(ImprovementTypes eImprovement, PlayerTypes ePlay
 
 	if (MOD_EVENTS_PLOT)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlotCanImprove, getX(), getY(), eImprovement) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlotCanImprove.TestAll(getX(), getY(), eImprovement))
 			return false;
 	}
 
@@ -5763,7 +5763,7 @@ void CvPlot::setArea(int iNewValue)
 
 		if (MOD_EVENTS_TERRAFORMING)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_AREA, m_iX, m_iY, 0, iNewValue, m_iArea, -1, -1);
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_AREA, m_iX, m_iY, 0, iNewValue, m_iArea, -1, -1);
 		}
 
 		m_iArea = iNewValue;
@@ -5791,7 +5791,7 @@ void CvPlot::setLandmass(int iNewValue)
 		}
 
 		if (MOD_EVENTS_TERRAFORMING)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_LANDMASS, m_iX, m_iY, 0, iNewValue, m_iLandmass, -1, -1);
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_LANDMASS, m_iX, m_iY, 0, iNewValue, m_iLandmass, -1, -1);
 
 		m_iLandmass = iNewValue;
 
@@ -6321,7 +6321,7 @@ void CvPlot::setNEOfRiver(bool bNewValue, FlowDirectionTypes eRiverDir)
 		if (MOD_EVENTS_TERRAFORMING)
 		{
 			// Not sure if this works. The parameters for TERRAFORMINGEVENT_RIVER seem to be different from other terraform types.
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_NORTHEAST, bNewValue, isNEOfRiver(), eRiverDir, getRiverSWFlowDirection());
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_NORTHEAST, bNewValue, isNEOfRiver(), eRiverDir, getRiverSWFlowDirection());
 		}
 
 		m_bNEOfRiver = bNewValue;
@@ -6369,7 +6369,7 @@ void CvPlot::setWOfRiver(bool bNewValue, FlowDirectionTypes eRiverDir)
 		if (MOD_EVENTS_TERRAFORMING)
 		{
 			// Not sure if this works. The parameters for TERRAFORMINGEVENT_RIVER seem to be different from other terraform types.
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_WEST, bNewValue, isWOfRiver(), eRiverDir, getRiverEFlowDirection());
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_WEST, bNewValue, isWOfRiver(), eRiverDir, getRiverEFlowDirection());
 		}
 
 		m_bWOfRiver = bNewValue;
@@ -6417,7 +6417,7 @@ void CvPlot::setNWOfRiver(bool bNewValue, FlowDirectionTypes eRiverDir)
 		if (MOD_EVENTS_TERRAFORMING)
 		{
 			// Not sure if this works. The parameters for TERRAFORMINGEVENT_RIVER seem to be different from other terraform types.
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_NORTHWEST, bNewValue, isNWOfRiver(), eRiverDir, getRiverSEFlowDirection());
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_RIVER, m_iX, m_iY, DIRECTION_NORTHWEST, bNewValue, isNWOfRiver(), eRiverDir, getRiverSEFlowDirection());
 		}
 
 		m_bNWOfRiver = bNewValue;
@@ -6878,7 +6878,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 		m_eOwner = eNewValue;
 
 		if (MOD_EVENTS_TILE_IMPROVEMENTS) {
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileOwnershipChanged, getX(), getY(), getOwner(), eOldOwner);
+			ScriptingEvents.TileOwnershipChanged.Hook(getX(), getY(), getOwner(), eOldOwner);
 			// lua modders likely will want to mess with improvements/resources on the tile, so do this *before* that is calculated and re-check
 			eBuilder = GetPlayerThatBuiltImprovement();
 			eImprovement = getImprovementType();
@@ -7266,7 +7266,7 @@ void CvPlot::setPlotType(PlotTypes eNewValue, bool bRecalculate, bool bRebuildGr
 	updateSeeFromSight(false, bRecalculate);
 
 	if (MOD_EVENTS_TERRAFORMING)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_PLOT, m_iX, m_iY, 0, eNewValue, m_ePlotType, -1, -1);
+		ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_PLOT, m_iX, m_iY, 0, eNewValue, m_ePlotType, -1, -1);
 
 	TerrainTypes eTerrain = isHills() ? TERRAIN_HILL : (isMountain() ? TERRAIN_MOUNTAIN : NO_TERRAIN);
 	if (eTerrain != NO_TERRAIN)
@@ -7510,7 +7510,7 @@ void CvPlot::setTerrainType(TerrainTypes eNewValue, bool bRecalculate, bool bReb
 		}
 
 		if (MOD_EVENTS_TERRAFORMING)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_TERRAIN, m_iX, m_iY, 0, eNewValue, m_eTerrainType, -1, -1);
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_TERRAIN, m_iX, m_iY, 0, eNewValue, m_eTerrainType, -1, -1);
 
 		m_eTerrainType = eNewValue;
 
@@ -7632,7 +7632,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue)
 		gDLL->GameplayFeatureChanged(pDllPlot.get(), eNewValue);
 
 		if (MOD_EVENTS_TERRAFORMING) {
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_FEATURE, m_iX, m_iY, 0, eNewValue, m_eFeatureType, -1, -1);
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_FEATURE, m_iX, m_iY, 0, eNewValue, m_eFeatureType, -1, -1);
 		}
 
 		m_eFeatureType = eNewValue;
@@ -7753,7 +7753,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue)
 		}
 
 		if (MOD_EVENTS_TILE_IMPROVEMENTS)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileFeatureChanged, getX(), getY(), getOwner(), eOldFeature, eNewValue);
+			ScriptingEvents.TileFeatureChanged.Hook(getX(), getY(), getOwner(), eOldFeature, eNewValue);
 	}
 }
 
@@ -8164,7 +8164,7 @@ void CvPlot::setIsCity(bool bValue, int iCityID, int iWorkRange)
 		}
 
 		if (MOD_EVENTS_TERRAFORMING)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_CITY, m_iX, m_iY, 0, -1, getOwner(), -1, getOwningCityID());
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_CITY, m_iX, m_iY, 0, -1, getOwner(), -1, getOwningCityID());
 	}
 	
 	//setting flag
@@ -8201,7 +8201,7 @@ void CvPlot::setIsCity(bool bValue, int iCityID, int iWorkRange)
 		}
 
 		if (MOD_EVENTS_TERRAFORMING)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_CITY, m_iX, m_iY, 0, getOwner(), -1, getOwningCityID(), -1);
+			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_CITY, m_iX, m_iY, 0, getOwner(), -1, getOwningCityID(), -1);
 	}
 
 	m_bIsCity = bValue;
@@ -8585,7 +8585,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 			CvBarbarians::ActivateBarbSpawner(this);
 
 			if (MOD_EVENTS_BARBARIANS)
-				GAMEEVENTINVOKE_HOOK(GAMEEVENT_BarbariansCampFounded, getX(), getY());
+				ScriptingEvents.BarbariansCampFounded.Hook(getX(), getY());
 		}
 
 		setUpgradeProgress(0);
@@ -9075,7 +9075,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 	{
 		if (MOD_EVENTS_TILE_IMPROVEMENTS)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileImprovementChanged, getX(), getY(), getOwner(), eOldImprovement, eNewValue, IsImprovementPillaged());
+			ScriptingEvents.TileImprovementChanged.Hook(getX(), getY(), getOwner(), eOldImprovement, eNewValue, IsImprovementPillaged());
 		}
 
 		if (MOD_IMPROVEMENTS_EXTENSIONS && eNewValue != NO_IMPROVEMENT)
@@ -9320,7 +9320,7 @@ void CvPlot::SetImprovementPillaged(bool bPillaged, bool bEvents)
 		
 		if (bEvents && MOD_EVENTS_TILE_IMPROVEMENTS)
 		{
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileImprovementChanged, getX(), getY(), getOwner(), getImprovementType(), getImprovementType(), IsImprovementPillaged());
+			ScriptingEvents.TileImprovementChanged.Hook(getX(), getY(), getOwner(), getImprovementType(), getImprovementType(), IsImprovementPillaged());
 		}
 	}
 
@@ -9452,7 +9452,7 @@ void CvPlot::setRouteType(RouteTypes eNewValue, PlayerTypes eBuilder)
 		updateYield();
 
 		if (MOD_EVENTS_TILE_IMPROVEMENTS)
-			GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileRouteChanged, getX(), getY(), getOwner(), eOldRoute, eNewValue, IsRoutePillaged());
+			ScriptingEvents.TileRouteChanged.Hook(getX(), getY(), getOwner(), eOldRoute, eNewValue, IsRoutePillaged());
 	}
 }
 
@@ -9487,7 +9487,7 @@ void CvPlot::SetRoutePillaged(bool bPillaged, bool bEvents)
 	m_bRoutePillaged = bPillaged;
 
 	if (bEvents && MOD_EVENTS_TILE_IMPROVEMENTS)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileRouteChanged, getX(), getY(), getOwner(), getRouteType(), getRouteType(), IsRoutePillaged());
+		ScriptingEvents.TileRouteChanged.Hook(getX(), getY(), getOwner(), getRouteType(), getRouteType(), IsRoutePillaged());
 }
 
 //	--------------------------------------------------------------------------------
@@ -12214,23 +12214,11 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 
 					if (MOD_EVENTS_NW_DISCOVERY)
 					{
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_NaturalWonderDiscovered, eTeam, getFeatureType(), getX(), getY(), (getNumMajorCivsRevealed() == 0), (pUnit?pUnit->getOwner():NO_PLAYER), (pUnit?pUnit->GetID():-1));
+						ScriptingEvents.NaturalWonderDiscovered.Hook(eTeam, getFeatureType(), getX(), getY(), getNumMajorCivsRevealed() == 0, pUnit?pUnit->getOwner():NO_PLAYER, pUnit);
 					}
 					else
 					{
-						ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-						if (pkScriptSystem) 
-						{
-							CvLuaArgsHandle args;
-							args->Push(eTeam);
-							args->Push(getFeatureType());
-							args->Push(getX());
-							args->Push(getY());
-							args->Push((getNumMajorCivsRevealed() == 0)); // bFirst
-
-							bool bResult = false;
-							LuaSupport::CallHook(pkScriptSystem, "NaturalWonderDiscovered", args.get(), bResult);
-						}
+						ScriptingEvents.NaturalWonderDiscovered_Vanilla.Hook(eTeam, getFeatureType(), getX(), getY(), getNumMajorCivsRevealed() == 0);
 					}
 					
 					Localization::String strText = Localization::Lookup("TXT_KEY_NOTIFICATION_FOUND_NATURAL_WONDER");
@@ -12556,7 +12544,7 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 	}
 	
 	if (MOD_EVENTS_TILE_REVEALED && bNewValue && bRevealed)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_TileRevealed, getX(), getY(), eTeam, eFromTeam, (kTeam.isMajorCiv() && iRevealedMajors == 0), (pUnit ? pUnit->getOwner() : NO_PLAYER), (pUnit ? pUnit->GetID() : -1));
+		ScriptingEvents.TileRevealed.Hook(getX(), getY(), eTeam, eFromTeam, kTeam.isMajorCiv() && iRevealedMajors == 0, pUnit ? pUnit->getOwner() : NO_PLAYER, pUnit);
 
 	// This is badly named, as it's actually an on/off "revealed to any major" flag, not a counter
 	if (getNumMajorCivsRevealed() == 0)
@@ -13066,18 +13054,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, PlayerTypes ePl
 
 			bFinished = true;
 
-			ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-			if(pkScriptSystem)
-			{
-				CvLuaArgsHandle args;
-				args->Push(ePlayer);
-				args->Push(getX());
-				args->Push(getY());
-				args->Push(eImprovement);
-
-				bool bResult = false;
-				LuaSupport::CallHook(pkScriptSystem, "BuildFinished", args.get(), bResult);
-			}
+			ScriptingEvents.BuildFinished.Hook(ePlayer, getX(), getY(), eImprovement);
 		}
 	}
 
@@ -14583,7 +14560,7 @@ char CvPlot::GetContinentType() const
 void CvPlot::SetContinentType(const char cContinent)
 {
 	if (MOD_EVENTS_TERRAFORMING)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingPlot, TERRAFORMINGEVENT_CONTINENT, m_iX, m_iY, 0, cContinent, m_cContinentType, -1, -1);
+		ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_CONTINENT, m_iX, m_iY, 0, cContinent, m_cContinentType, -1, -1);
 
 	m_cContinentType = cContinent;
 }

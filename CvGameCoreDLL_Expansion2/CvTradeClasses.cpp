@@ -739,7 +739,7 @@ bool CvGameTrade::CanCreateTradeRoute(CvCity* pOriginCity, CvCity* pDestCity, Do
 	}
 	if (MOD_EVENTS_TRADE_ROUTES)
 	{
-		if (GAMEEVENTINVOKE_TESTALL(GAMEEVENT_PlayerCanCreateTradeRoute, pOriginCity->getOwner(), pOriginCity->GetID(), pDestCity->getOwner(), pDestCity->GetID(), eDomain, eConnectionType) == GAMEEVENTRETURN_FALSE)
+		if (!ScriptingEvents.PlayerCanCreateTradeRoute.TestAll(pOriginCity->getOwner(), pOriginCity, pDestCity->getOwner(), pDestCity, eDomain, eConnectionType))
 			return false;
 	}
 
@@ -2797,7 +2797,7 @@ void CvPlayerTrade::MoveUnits (void)
 					}
 					if(pDestCity != NULL && pOriginCity != NULL)
 					{
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_PlayerTradeRouteCompleted, pOriginCity->getOwner(), pOriginCity->GetID(), pDestCity->getOwner(), pDestCity->GetID(), eDomain, pTradeConnection->m_eConnectionType);
+						ScriptingEvents.PlayerTradeRouteCompleted.Hook(pOriginCity->getOwner(), pOriginCity, pDestCity->getOwner(), pDestCity, eDomain, pTradeConnection->m_eConnectionType);
 					}
 				}
 
@@ -5272,7 +5272,7 @@ bool CvPlayerTrade::PlunderTradeRoute(int iTradeConnectionID, CvUnit* pUnit)
 	}
 
 	if (MOD_EVENTS_TRADE_ROUTE_PLUNDERED)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_PlayerPlunderedTradeRoute, pUnit->getOwner(), pUnit->GetID(), iPlunderGoldValue, pOriginCity->getOwner(), pOriginCity->GetID(), pDestCity->getOwner(), pDestCity->GetID(), eConnectionType, eDomain);
+		ScriptingEvents.PlayerPlunderedTradeRoute.Hook(pUnit->getOwner(), pUnit, iPlunderGoldValue, pOriginCity->getOwner(), pOriginCity, pDestCity->getOwner(), pDestCity, eConnectionType, eDomain);
 
 	 if(!pTradeConnection->m_aPlotList.empty())
 	 {

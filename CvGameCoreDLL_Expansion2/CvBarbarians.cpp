@@ -161,7 +161,7 @@ bool CvBarbarians::ShouldSpawnBarbFromCamp(CvPlot* pPlot)
 	if (GC.getGame().getElapsedGameTurns() < /*10*/ GD_INT_GET(BARBARIAN_INITIAL_SPAWN_TURN_FROM_SPAWNER))
 		return false;
 
-	if (MOD_EVENTS_BARBARIANS && GAMEEVENTINVOKE_TESTALL(GAMEEVENT_BarbariansCampCanSpawnUnit, pPlot->getX(), pPlot->getY()) == GAMEEVENTRETURN_FALSE)
+	if (MOD_EVENTS_BARBARIANS && !ScriptingEvents.BarbariansCampCanSpawnUnit.TestAll(pPlot->getX(), pPlot->getY()))
 		return false;
 
 	return GetBarbSpawnerCounter(pPlot) == 0;
@@ -367,7 +367,7 @@ void CvBarbarians::DoBarbCampCleared(CvPlot* pPlot, PlayerTypes ePlayer, CvUnit*
 	}
 
 	if (MOD_EVENTS_BARBARIANS)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_BarbariansCampCleared, pPlot->getX(), pPlot->getY(), ePlayer);
+		ScriptingEvents.BarbariansCampCleared.Hook(pPlot->getX(), pPlot->getY(), ePlayer);
 }
 
 /// Barbarian city captured, so reset counter
@@ -763,7 +763,7 @@ void CvBarbarians::DoCamps()
 			continue;
 
 		// Custom rule preventing Barbarian camps from spawning here?
-		if (MOD_EVENTS_BARBARIANS && GAMEEVENTINVOKE_TESTALL(GAMEEVENT_BarbariansCanFoundCamp, pLoopPlot->getX(), pLoopPlot->getY()) == GAMEEVENTRETURN_FALSE)
+		if (MOD_EVENTS_BARBARIANS && !ScriptingEvents.BarbariansCanFoundCamp.TestAll(pLoopPlot->getX(), pLoopPlot->getY()))
 			continue;
 
 		// No camps on plots in sight of a civ or City-State in Community Patch only
@@ -1191,7 +1191,7 @@ void CvBarbarians::SpawnBarbarianUnits(CvPlot* pPlot, int iNumUnits, BarbSpawnRe
 				pUnit->finishMoves();
 
 				if (MOD_EVENTS_BARBARIANS)
-					GAMEEVENTINVOKE_HOOK(GAMEEVENT_BarbariansSpawnedUnit, pPlot->getX(), pPlot->getY(), eUnit);
+					ScriptingEvents.BarbariansSpawnedUnit.Hook(pPlot->getX(), pPlot->getY(), eUnit);
 			}
 		}
 	}
@@ -1319,7 +1319,7 @@ void CvBarbarians::SpawnBarbarianUnits(CvPlot* pPlot, int iNumUnits, BarbSpawnRe
 					}
 
 					if (MOD_EVENTS_BARBARIANS)
-						GAMEEVENTINVOKE_HOOK(GAMEEVENT_BarbariansSpawnedUnit, pSpawnPlot->getX(), pSpawnPlot->getY(), eUnit);
+						ScriptingEvents.BarbariansSpawnedUnit.Hook(pSpawnPlot->getX(), pSpawnPlot->getY(), eUnit);
 				}
 			}
 
@@ -1545,15 +1545,12 @@ UnitTypes CvBarbarians::GetRandomBarbarianUnitType(CvPlot* pPlot, UnitAITypes eP
 	//custom override
 	if (MOD_EVENTS_BARBARIANS)
 	{
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_BarbariansCampGetSpawnUnit, pPlot->getX(), pPlot->getY(), eBestUnit) == GAMEEVENTRETURN_VALUE) 
+		int iValue = ScriptingEvents.BarbariansCampGetSpawnUnit.Accumulate(pPlot->getX(), pPlot->getY(), eBestUnit);
+		// Defend against modder stupidity!
+		UnitTypes eUnitType = (UnitTypes)iValue;
+		if (eUnitType != NO_UNIT && GC.getUnitInfo(eUnitType) != NULL)
 		{
-			// Defend against modder stupidity!
-			UnitTypes eUnitType = (UnitTypes)iValue;
-			if (eUnitType != NO_UNIT && GC.getUnitInfo(eUnitType) != NULL)
-			{
-				eBestUnit = eUnitType;
-			}
+			eBestUnit = eUnitType;
 		}
 	}
 

@@ -345,39 +345,36 @@ int CvCombatInfo::getDamageInflicted(BattleUnitTypes unitType) const
 
 	if (MOD_EVENTS_BATTLES_DAMAGE)
 	{
-		int iValue = 0;
-		if (GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_BattleDamageDelta, unitType, iDamage) == GAMEEVENTRETURN_VALUE)
+		int iValue = ScriptingEvents.BattleDamageDelta.Accumulate(unitType, iDamage);
+		if (iValue < 0)
 		{
-			if (iValue < 0)
+			// Decreasing the amount of damage, in which case it can't be more than the amount inflicted (as that's called 'healing'!)
+			if (iDamage + iValue < 0)
 			{
-				// Decreasing the amount of damage, in which case it can't be more than the amount inflicted (as that's called 'healing'!)
-				if (iDamage + iValue < 0)
-				{
-					iValue = -iDamage;
-				}
+				iValue = -iDamage;
 			}
-			else if (iValue > 0)
-			{
-				// Increasing the amount of damage, in which case we can't exceed unit/city hit points
-				CvCity* pCity = m_pCities[unitType];
-				if (pCity)
-				{
-					if (iDamage + iValue + pCity->getDamage() > pCity->GetMaxHitPoints())
-					{
-						iValue = pCity->GetMaxHitPoints() - pCity->getDamage() - iDamage;
-					}
-				}
-				else
-				{
-					if (iDamage + iValue > m_pUnits[unitType]->GetCurrHitPoints())
-					{
-						iValue = m_pUnits[unitType]->GetCurrHitPoints() - iDamage;
-					}
-				}
-			}
-
-			iDamage += iValue;
 		}
+		else if (iValue > 0)
+		{
+			// Increasing the amount of damage, in which case we can't exceed unit/city hit points
+			CvCity* pCity = m_pCities[unitType];
+			if (pCity)
+			{
+				if (iDamage + iValue + pCity->getDamage() > pCity->GetMaxHitPoints())
+				{
+					iValue = pCity->GetMaxHitPoints() - pCity->getDamage() - iDamage;
+				}
+			}
+			else
+			{
+				if (iDamage + iValue > m_pUnits[unitType]->GetCurrHitPoints())
+				{
+					iValue = m_pUnits[unitType]->GetCurrHitPoints() - iDamage;
+				}
+			}
+		}
+
+		iDamage += iValue;
 	}
 
 	return iDamage;

@@ -87,3 +87,77 @@ IRemoteLuaState* legacyCreateRemoteLuaState(const char* name)
 		return NULL;
 	return new LegacyLuaState(L, true);
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Script events: the exe's GameEvents, called by name
+
+bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result)
+{
+	// The registry never changes while the dll is loaded
+	static const ScriptEventDesc* s_events = NULL;
+	static VpInterface::uint32 s_eventCount = 0;
+	if(s_events == NULL)
+		s_events = getGamecore()->getScriptEvents(&s_eventCount);
+	if(eventId >= s_eventCount)
+		return false;
+	const ScriptEventDesc& desc = s_events[eventId];
+
+	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
+	if(pkScriptSystem == NULL)
+		return false;
+
+	ICvEngineScriptSystemArgs1* pkArgs = pkScriptSystem->CreateArgs();
+	for(VpInterface::int32 i = 0; i < argCount; ++i)
+	{
+		const ScriptValue& value = args[i];
+		switch(value.type)
+		{
+		case ScriptType::Boolean: pkArgs->Push(value.i != 0); break;
+		case ScriptType::Integer: pkArgs->Push((int)value.i); break;
+		case ScriptType::Number:  pkArgs->Push((float)value.n); break;
+		case ScriptType::String:  pkArgs->Push(value.text, value.tag); break;
+		default:                  pkArgs->PushNULL(); break;
+		}
+	}
+
+	// Must release the gamecore lock: if the main thread holds the Lua lock and waits for the gamecore lock, we would
+	// freeze
+	const bool bHadLock = gDLL->HasGameCoreLock();
+	if(bHadLock)
+		gDLL->ReleaseGameCoreLock();
+
+	bool bRan = false;
+	switch(desc.kind)
+	{
+	case ScriptEventKind::Hook:
+	{
+		bool bIgnored = false;
+		bRan = pkScriptSystem->CallHook(desc.name, pkArgs, bIgnored);
+		break;
+	}
+	case ScriptEventKind::TestAll:
+	case ScriptEventKind::TestAny:
+	{
+		bool bValue = false;
+		bRan = desc.kind == ScriptEventKind::TestAll
+			? pkScriptSystem->CallTestAll(desc.name, pkArgs, bValue)
+			: pkScriptSystem->CallTestAny(desc.name, pkArgs, bValue);
+		if(bRan && result)
+			*result = ScriptValue::boolean(bValue);
+		break;
+	}
+	case ScriptEventKind::Accumulate:
+	{
+		int iValue = 0;
+		bRan = pkScriptSystem->CallAccumulator(desc.name, pkArgs, iValue);
+		if(bRan && result)
+			*result = ScriptValue::integer(iValue);
+		break;
+	}
+	}
+
+	if(bHadLock)
+		gDLL->GetGameCoreLock();
+	pkScriptSystem->DestroyArgs(pkArgs);
+	return bRan;
+}

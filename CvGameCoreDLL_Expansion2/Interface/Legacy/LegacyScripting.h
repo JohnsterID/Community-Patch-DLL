@@ -31,4 +31,7 @@ private:
 
 IRemoteLuaState* legacyCreateRemoteLuaState(const char* name);
 
+//! IEngine::fireScriptEvent: the exe's GameEvents, called by the event's name.
+bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result);
+
 #endif

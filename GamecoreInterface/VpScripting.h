@@ -14,9 +14,9 @@
 //  - The gamecore registers its API through IScriptApi::registerApi. Each function comes as a ScriptFunction and an
 //    info word (ScriptFunctionInfo), which the host hands back to IScriptApi::execute unchanged.
 //  - To call a function the host constructs its ScriptCall and calls IScriptApi::execute; 0 means success.
-//  - Primitives (nil, boolean, integer, number, UID, aux function) are read and written inline. Everything else
-//    (strings, records, tables, lists, foreign values) is opaque: the payload belongs to the host and the gamecore reaches it only through the
-//    virtual functions of ScriptCall.
+//  - Primitives (nil, boolean, integer, number, string, UID, aux function) are read and written inline. Everything
+//    else (records, tables, lists, foreign values) is opaque: the payload belongs to the host and the gamecore reaches it
+//    only through the virtual functions of ScriptCall.
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Values
@@ -31,10 +31,12 @@ namespace ScriptType {
 		UID         = 4, // payload uid: a gamecore object's UID (see ScriptUID); tag: its type tag (bits 24-31 of uid)
 		AuxFunction = 5, // no payload: the aux function of the called function (IScriptApiTable::addFunctionWithAux);
 		                 // output only
+		String      = 6, // payload text: UTF-8, zero-terminated; tag: its length in bytes (without the terminator).
+		                 // Whoever makes the value keeps the text valid for as long as the value is (see ScriptCall and
+		                 // IEngine::fireScriptEvent); the value never owns it.
 
 		// Opaque: payload and tag belong to the host
 		FirstOpaque = 16,
-		String      = 16,
 		Other       = 17, // anything the gamecore does not take (tables, functions, other userdata, threads, ...):
 		                  // input only, can be passed through
 		Record      = 18, // a record the gamecore created in this call (see "Records, tables and lists")
@@ -67,12 +69,13 @@ namespace ScriptUID {
 //! a reference to host data (copying it copies the reference); it stays valid until the ScriptCall it came from ends.
 struct ScriptValue {
 	VpInterface::int32 type; // ScriptType::Type
-	VpInterface::int32 tag;  // UID: its type tag. Opaque: host-defined. Otherwise 0.
+	VpInterface::int32 tag;  // UID: its type tag. String: its length. Opaque: host-defined. Otherwise 0.
 	union {
 		VpInterface::int64 i;
 		double n;
 		VpInterface::uint64 uid;
 		VpInterface::uint64 opaque;
+		const char* text; // ScriptType::String
 	};
 
 	//! The nil value. Constant-initialized (ScriptValue is an aggregate): no initialization guard, thread-safe.
@@ -81,6 +84,12 @@ struct ScriptValue {
 	static ScriptValue integer(VpInterface::int64 i) { ScriptValue v; v.type = ScriptType::Integer; v.tag = 0; v.i = i; return v; }
 	static ScriptValue number(double n) { ScriptValue v; v.type = ScriptType::Number; v.tag = 0; v.n = n; return v; }
 	static ScriptValue fromUID(VpInterface::uint64 uid) { ScriptValue v; v.type = ScriptType::UID; v.tag = ScriptUID::tag(uid); v.uid = uid; return v; }
+	//! A string referring to text (not copied: see ScriptType::String). NULL gives nil.
+	static ScriptValue fromString(const char* text, VpInterface::uint32 length) {
+		if(!text) return nil();
+		ScriptValue v; v.type = ScriptType::String; v.tag = (VpInterface::int32)length; v.i = 0; v.text = text; return v;
+	}
+	static ScriptValue fromString(const char* text) { return fromString(text, text ? (VpInterface::uint32)strlen(text) : 0); }
 	static ScriptValue auxFunction() { ScriptValue v; v.type = ScriptType::AuxFunction; v.tag = 0; v.i = 0; return v; }
 };
 VP_ASSERT_SIZE(ScriptValue, 16, 16);
@@ -92,8 +101,11 @@ VP_ASSERT_SIZE(ScriptValue, 16, 16);
 //! with the arguments and the first result slots, and passes it to IScriptApi::execute. Valid for the duration of the call;
 //! a host may reset an object for another call once the previous one has ended.
 //!
-//! Lifetime: every opaque value the call receives or creates and every text returned by toString stay valid until the
-//! call ends, wherever the ScriptValue is kept. Values of one call are invalid in any other call.
+//! Lifetime: every opaque value the call receives or creates, the text of every string it receives or creates with
+//! newString, and every text returned by toString stay valid until the call ends, wherever the ScriptValue is kept:
+//! the host guarantees it. Values of one call are invalid in any other call. A string the gamecore makes itself
+//! (ScriptValue::fromString) must refer to text that stays valid until the call ends (in practice a literal); anything
+//! else goes through newString, which copies.
 //!
 //! Records, tables and lists: the only structured values, and output only. A table passed by the script arrives as
 //! ScriptType::Other (it can be passed through, but not read).
@@ -101,7 +113,7 @@ VP_ASSERT_SIZE(ScriptValue, 16, 16);
 //!  - A table is a sequence of records (rows) with the same fields (columns), named once when the table is created.
 //!    In the script it is a sequence (1..n) of such records.
 //!  - A list is a sequence of values. In the script it is a sequence (1..n).
-//!  - Fields, cells and items are primitives, strings or values passed through; never records, tables or lists. A nil
+//!  - Fields, cells and items are primitives (strings included) or values passed through; never records, tables or lists. A nil
 //!    field or cell is left out.
 //!  - Names (fields, columns, and the column array itself) must stay valid until the call ends: the host may keep the
 //!    pointers instead of copying (in practice they are string literals).
@@ -175,7 +187,14 @@ struct ScriptCall {
 	//! A string (numbers convert); NULL for nil, booleans and other values without text. Valid until the call returns.
 	const char* argString(VpInterface::int32 index, VpInterface::uint32* length = 0) {
 		const ScriptValue& v = arg(index);
-		if(v.type == ScriptType::Nil || v.type == ScriptType::Boolean) return 0;
+		if(v.type == ScriptType::String) {
+			if(length) *length = (VpInterface::uint32)v.tag;
+			return v.text;
+		}
+		if(v.type != ScriptType::Integer && v.type != ScriptType::Number) {
+			if(length) *length = 0;
+			return 0;
+		}
 		return toString(v, length);
 	}
 
@@ -204,13 +223,15 @@ struct ScriptCall {
 	// (e.g. numeric strings, numbers outside the gamecore's integer range). false: not convertible.
 	virtual bool toInteger(const ScriptValue& value, VpInterface::int64* result) = 0;
 	virtual bool toNumber(const ScriptValue& value, double* result) = 0;
-	//! The text of a string (or of a value the language converts to one). NULL if there is none. Valid until the call
-	//! returns. length (optional) receives the length in bytes; the text is also zero-terminated.
+	//! The text of a value the language converts to a string (numbers; a string gives its own text). NULL if there is
+	//! none. Valid until the call returns. length (optional) receives the length in bytes; the text is also
+	//! zero-terminated.
 	virtual const char* toString(const ScriptValue& value, VpInterface::uint32* length) = 0;
-	//! The length of a string (the language's length operator).
+	//! The language's length operator (strings: their length).
 	virtual VpInterface::uint32 length(const ScriptValue& value) = 0;
 
-	// A new string in slot (any ScriptValue: a slot of the output stack or a local)
+	//! A new string in slot (any ScriptValue: a slot of the output stack or a local): a ScriptType::String whose text
+	//! is a copy owned by the host, valid until the call ends.
 	virtual void newString(ScriptValue& slot, const char* text, VpInterface::uint32 length) = 0;
 
 	// Records, tables and lists (see above). Names are UTF-8.

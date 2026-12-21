@@ -7,7 +7,8 @@
 //!		payload is the node's address. Lua is read when the call starts and
 //!		written when it returns, never while the gamecore runs.
 //!		 - Arguments are read once. Strings point into Lua's buffers (the
-//!		   arguments stay on the Lua stack until the call returns).
+//!		   arguments stay on the Lua stack until the call returns); strings
+//!		   the gamecore creates point into texts owned by the call.
 //!		 - Gamecore objects are userdata holding their UID (ScriptType::UID).
 //!		   Everything else the gamecore does not take (tables, functions,
 //!		   other userdata, threads) arrives as ScriptType::Other and is passed
@@ -34,11 +35,9 @@ namespace LuaSupport {
 		// The upvalues of a gamecore function's closure
 		enum { UPVALUE_API = 1, UPVALUE_FUNCTION, UPVALUE_INFO, UPVALUE_AUX };
 
-		//! Plain data (no constructor), so that pools of them cost nothing until used.
-		struct StringNode {
-			const char* text; // zero-terminated: into a Lua string, into small, or into an OwnedText
-			size_t length;
-			char small[24];   // short owned texts
+		//! Short owned texts. Plain data (no constructor), so that pools of them cost nothing until used.
+		struct SmallText {
+			char text[32];
 		};
 
 		//! Longer owned texts, freed when the call ends.
@@ -118,7 +117,7 @@ namespace LuaSupport {
 			ReturnChunk* returnLast;
 			int returnLastUsed;
 			std::string error;
-			NodePool<StringNode, 8> strings;
+			NodePool<SmallText, 8> smallTexts;
 			NodePool<ForeignNode, 4> foreigns;
 			OwnedText* ownedTexts;
 			StructNode* structs;
@@ -138,29 +137,22 @@ namespace LuaSupport {
 			// ---------------------------------------------------------------------------------------------------------
 			// Nodes
 
-			ScriptValue makeString(const char* text, size_t length, bool copy) {
-				StringNode* s = strings.alloc();
-				if(!copy) {
-					s->text = text;
-				}
-				else if(length < sizeof(s->small)) {
-					memcpy(s->small, text, length);
-					s->small[length] = 0;
-					s->text = s->small;
+			//! A string with a copy of text, owned by the call.
+			ScriptValue copyString(const char* text, size_t length) {
+				char* copy;
+				if(length < sizeof(SmallText().text)) {
+					copy = smallTexts.alloc()->text;
 				}
 				else {
 					OwnedText* o = static_cast<OwnedText*>(malloc(sizeof(OwnedText) + length));
 					if(!o) throw std::bad_alloc();
-					memcpy(o->text, text, length);
-					o->text[length] = 0;
 					o->next = ownedTexts;
 					ownedTexts = o;
-					s->text = o->text;
+					copy = o->text;
 				}
-				s->length = length;
-				ScriptValue v;
-				setNode(v, ScriptType::String, s);
-				return v;
+				memcpy(copy, text, length);
+				copy[length] = 0;
+				return ScriptValue::fromString(copy, (VpInterface::uint32)length);
 			}
 			ScriptValue makeForeign(int argIndex) {
 				ForeignNode* f = foreigns.alloc();
@@ -198,7 +190,7 @@ namespace LuaSupport {
 				case LUA_TSTRING: {
 					size_t len = 0;
 					const char* text = lua_tolstring(L, idx, &len); // a string: no conversion, no allocation
-					v = makeString(text, len, false);
+					v = ScriptValue::fromString(text, (VpInterface::uint32)len);
 					break;
 				}
 				case LUA_TUSERDATA:
@@ -223,11 +215,9 @@ namespace LuaSupport {
 			//! Pushes a field, cell or item value (no records, tables or lists). The caller makes room.
 			bool pushPlain(const ScriptValue& v) {
 				switch(v.type) {
-				case ScriptType::String: {
-					const StringNode* s = nodeOf<StringNode>(v);
-					lua_pushlstring(L, s->text, s->length);
+				case ScriptType::String:
+					lua_pushlstring(L, v.text, (size_t)v.tag);
 					return true;
-				}
 				case ScriptType::Other:
 					lua_pushvalue(L, nodeOf<ForeignNode>(v)->argIndex);
 					return true;
@@ -344,8 +334,7 @@ namespace LuaSupport {
 			bool pushConvertible(const ScriptValue& value) {
 				if(!room(1)) return false;
 				if(value.type == ScriptType::String) {
-					const StringNode* s = nodeOf<StringNode>(value);
-					lua_pushlstring(L, s->text, s->length);
+					lua_pushlstring(L, value.text, (size_t)value.tag);
 					return true;
 				}
 				if(ScriptType::isOpaque(value.type)) return false;
@@ -370,24 +359,25 @@ namespace LuaSupport {
 				return ok;
 			}
 			virtual const char* toString(const ScriptValue& value, VpInterface::uint32* length) {
-				const StringNode* s = NULL;
+				ScriptValue s = ScriptValue::nil();
 				if(value.type == ScriptType::String) {
-					s = nodeOf<StringNode>(value);
+					s = value;
 				}
 				else if((value.type == ScriptType::Integer || value.type == ScriptType::Number) && room(1)) {
 					pushPrimitive(L, value);
 					size_t len = 0;
 					const char* text = lua_tolstring(L, -1, &len);
-					s = nodeOf<StringNode>(makeString(text, len, true));
+					s = copyString(text, len);
 					lua_pop(L, 1);
 				}
-				if(length) *length = s ? (VpInterface::uint32)s->length : 0;
-				return s ? s->text : NULL;
+				const bool ok = s.type == ScriptType::String;
+				if(length) *length = ok ? (VpInterface::uint32)s.tag : 0;
+				return ok ? s.text : NULL;
 			}
 			virtual VpInterface::uint32 length(const ScriptValue& value) {
 				switch(value.type) {
 				case ScriptType::String:
-					return (VpInterface::uint32)nodeOf<StringNode>(value)->length;
+					return (VpInterface::uint32)value.tag;
 				case ScriptType::Integer:
 				case ScriptType::Number: {
 					VpInterface::uint32 len = 0;
@@ -400,7 +390,7 @@ namespace LuaSupport {
 			}
 
 			virtual void newString(ScriptValue& slot, const char* text, VpInterface::uint32 length) {
-				slot = makeString(text, length, true);
+				slot = copyString(text, length);
 			}
 
 			virtual void newRecord(ScriptValue& slot, VpInterface::int32 fieldHint) {

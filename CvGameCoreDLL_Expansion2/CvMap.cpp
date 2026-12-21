@@ -2257,7 +2257,7 @@ void CvMap::Read(FDataStream& kStream)
 	gDLL->DoMapSetup(numPlots());
 
 	if (MOD_EVENTS_TERRAFORMING)
-		GAMEEVENTINVOKE_HOOK(GAMEEVENT_TerraformingMap, TERRAFORMINGEVENT_LOAD, 1);
+		ScriptingEvents.TerraformingMap.Hook(TERRAFORMINGEVENT_LOAD, 1);
 }
 
 //	--------------------------------------------------------------------------------

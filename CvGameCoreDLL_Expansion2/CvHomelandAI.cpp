@@ -2806,19 +2806,7 @@ bool CvHomelandAI::ExecuteExplorerMoves(CvUnit* pUnit)
 	if(!pUnit || !pUnit->canMove())
 		return true;
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
-	if(pkScriptSystem)
-	{
-		CvLuaArgsHandle args;
-		args->Push(pUnit->getOwner());
-		args->Push(pUnit->GetID());
-
-		bool bResult = false;
-		LuaSupport::CallHook(pkScriptSystem, "UnitGetSpecialExploreTarget", args.get(), bResult);
-
-		if (bResult)
-			return true;
-	}
+	ScriptingEvents.UnitGetSpecialExploreTarget.Hook(pUnit->getOwner(), pUnit);
 
 	if (!m_pPlayer->isHuman(ISHUMAN_AI_UNITS) && pUnit->CanStartMission(CvTypes::getMISSION_SELL_EXOTIC_GOODS(), -1, -1))
 	{
