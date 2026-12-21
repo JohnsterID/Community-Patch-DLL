@@ -7,6 +7,7 @@
 #include "LegacyLogging.h"
 #include "LegacyFiles.h"
 #include "LegacyScripting.h"
+#include "LegacyServices.h"
 
 
 static struct LegacyBridgeImplementation : IEngine {
@@ -37,6 +38,26 @@ static struct LegacyBridgeImplementation : IEngine {
 	// Scripting
 	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
 	bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
+
+	// Engine services
+	IEngineSession* getSession() { return legacySession(); }
+	IEngineNetwork* getNetwork() { return legacyNetwork(); }
+	IEngineUserInterface* getUserInterface() { return legacyUserInterface(); }
+	IEngineGameplayEvents* getGameplayEvents() { return legacyGameplayEvents(); }
+	IEngineAchievements* getAchievements() { return legacyAchievements(); }
+
+	// Mods and DLC
+	bool isModActivated(const char* modId) { return legacyIsModActivated(modId); }
+	bool isDLCValid(VpInterface::int32 package) { return legacyIsDLCValid(package); }
+
+	// Database and map scripts
+	bool shouldValidateGameDatabase() { return legacyShouldValidateGameDatabase(); }
+	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
+
+	// Application state
+	bool getPlayerOption(VpInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }
+	bool getDone() { return legacyGetDone(); }
+	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 } LegacyEngine;
 
 

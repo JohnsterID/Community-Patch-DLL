@@ -10,6 +10,11 @@
 #include "VpEngineFiles.h"
 #include "VpEngineScripting.h"
 #include "VpScriptEvents.h"
+#include "VpEngineSession.h"
+#include "VpEngineNetwork.h"
+#include "VpEngineUserInterface.h"
+#include "VpEngineGameplayEvents.h"
+#include "VpEngineAchievements.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -87,14 +92,27 @@ struct IEngine {
 	virtual bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount,
 		ScriptValue* result) = 0;
 
+	// Engine services. The gamecore queries them once, in oneTimeInit; each pointer stays valid until the dll is
+	// unloaded.
+	//! Never NULL.
+	virtual IEngineSession* getSession() = 0;
+	//! Never NULL.
+	virtual IEngineNetwork* getNetwork() = 0;
+	//! NULL if the engine has no user interface; the gamecore then uses its stand-in (VpEngineUserInterface.h).
+	virtual IEngineUserInterface* getUserInterface() = 0;
+	//! NULL if the engine shows no gameplay events; the gamecore then uses its stand-in (VpEngineGameplayEvents.h).
+	virtual IEngineGameplayEvents* getGameplayEvents() = 0;
+	//! NULL if the engine has no achievements; the gamecore then uses its stand-in (VpEngineAchievements.h).
+	virtual IEngineAchievements* getAchievements() = 0;
+
 	// DRAFT for review: the remaining small services of the legacy ICvEngineUtility.
 	// Not mirrored: GetScriptSystem (scripting interface), netMessageDebugLog (log), the gamecore lock and thread
 	// queries (threading model), stripSpecialCharacters (moves into the gamecore), Init/UninitGlobals (init/shutdown
 	// protocol), GetAudioTagIndex (only needed by the info classes), GetAutorun (IEngineSession).
 
 	// Mods and DLC
-	//! Whether the mod (its id, UTF-8) is active in the given version.
-	virtual bool isModActivated(const char* modId, VpInterface::int32 version) = 0;
+	//! Whether the mod (its id, UTF-8) is active, in any version.
+	virtual bool isModActivated(const char* modId) = 0;
 	//! Whether the package (FiraxisPackage) is installed and owned by the current user.
 	virtual bool isDLCValid(VpInterface::int32 package) = 0;
 

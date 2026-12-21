@@ -12,7 +12,7 @@
 
 struct ScriptingEventList
 {
-	// Lua object UIDs (Lua/CvLuaSupport.cpp)
+	// Object UIDs (Lua/CvScriptingUID.cpp)
 	SCRIPT_HOOK_0(INVALIDATE_OBJECT_SYNC)
 
 	// Battles (MOD_EVENTS_BATTLES, the BATTLE_* macros of CustomMods.h). The combatant of BattleJoined is a unit or a

@@ -14,6 +14,7 @@
 //  PURPOSE: Group of functions to load in the xml files for Civilization 5
 //
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyLuaSupport.h"
 #include <algorithm>
 #include "CvDllDatabaseUtility.h"
 #include "CvDllContext.h"

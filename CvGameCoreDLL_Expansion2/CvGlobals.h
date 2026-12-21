@@ -2593,7 +2593,15 @@ public:
 		m_pEngineUI = pUI;
 	}
 
-	ICvUserInterface2* GetEngineUserInterface()
+	//! TEMPORARY (interface migration): the user interface call shim (Interface/!LegacyCallShims.h); NULL
+	//! while the exe has not set its user interface
+	LegacyUserInterfaceShim* GetEngineUserInterface()
+	{
+		return legacyUserInterfaceShim();
+	}
+
+	//! The exe's own user interface, for the legacy bridge only (Legacy/LegacyExe.h)
+	ICvUserInterface2* GetLegacyEngineUserInterface()
 	{
 		return m_pEngineUI;
 	}
@@ -2821,7 +2829,9 @@ protected:
 //
 extern CvGlobals gGlobals;
 #define GC gGlobals
-#define gDLL GC.getDLLIFace()
+// TEMPORARY (interface migration): the call shim (Interface/!LegacyCallShims.h); NULL while the exe has not
+// handed over its utility interface. The legacy bridge reaches the exe through Legacy/LegacyExe.h.
+#define gDLL (legacyEngineUtilityShim())
 #define DB (*GC.GetGameDatabase())
 #define DLLUI (GC.GetEngineUserInterface())
 #define DLLUIClass CvDLLInterfaceIFaceBase

@@ -1,12 +1,23 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpGamecore.h"
 #include "VpInterfaceGlobals.h"
+#include "VpEngineStandIns.h"
 #include "Lua/!VpScriptingSupport.h"
 
 static IEngine* globalEnginePtr;
+static IEngineSession* globalSessionPtr;
+static IEngineNetwork* globalNetworkPtr;
+static IEngineUserInterface* globalUserInterfacePtr;
+static IEngineGameplayEvents* globalGameplayEventsPtr;
+static IEngineAchievements* globalAchievementsPtr;
 
 IEngine* getEngine() { return globalEnginePtr; }
 IEngine* getEngineSafe() { PRECONDITION(globalEnginePtr!=NULL,"Engine not yet set!"); return globalEnginePtr; }
+IEngineSession* getEngineSession() { return globalSessionPtr; }
+IEngineNetwork* getEngineNetwork() { return globalNetworkPtr; }
+IEngineUserInterface* getEngineUserInterface() { return globalUserInterfacePtr; }
+IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPtr; }
+IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
 
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {
@@ -14,6 +25,15 @@ IGamecore* getGamecore() {
 			PRECONDITION(globalEnginePtr==NULL,"Engine already set!");
 			PRECONDITION(engine!=NULL,"IEngine* is NULL!");
 			globalEnginePtr = engine;
+			globalSessionPtr = engine->getSession();
+			globalNetworkPtr = engine->getNetwork();
+			PRECONDITION(globalSessionPtr!=NULL && globalNetworkPtr!=NULL,"The engine has no session or network!");
+			globalUserInterfacePtr = engine->getUserInterface();
+			if(!globalUserInterfacePtr) globalUserInterfacePtr = UserInterfaceStandIn::getInstance();
+			globalGameplayEventsPtr = engine->getGameplayEvents();
+			if(!globalGameplayEventsPtr) globalGameplayEventsPtr = GameplayEventsStandIn::getInstance();
+			globalAchievementsPtr = engine->getAchievements();
+			if(!globalAchievementsPtr) globalAchievementsPtr = AchievementsStandIn::getInstance();
 		}
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }

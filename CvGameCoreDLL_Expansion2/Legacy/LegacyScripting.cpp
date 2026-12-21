@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #define I_NEED_LEGACY_ACCESS
+#include "LegacyExe.h"
 #include "lua.hpp"
 #include "ICvDLLScriptSystem.h"
 #include "LegacyScripting.h"
@@ -41,7 +42,7 @@ namespace
 
 	bool runProtected(lua_State* L, const char* szCode, const char* szFilename)
 	{
-		ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
+		ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem();
 		if(pkScriptSystem == NULL || L == NULL)
 			return false;
 		ChunkArgs kArgs = { pkScriptSystem, szCode, szFilename, false };
@@ -72,14 +73,14 @@ void LegacyLuaState::release()
 {
 	if(!owned)
 		return;
-	if(ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem())
+	if(ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem())
 		pkScriptSystem->FreeLuaThread(L);
 	delete this;
 }
 
 IRemoteLuaState* legacyCreateRemoteLuaState(const char* name)
 {
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
+	ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem();
 	if(pkScriptSystem == NULL)
 		return NULL;
 	lua_State* L = pkScriptSystem->CreateLuaThread(name ? name : "Gamecore");
@@ -102,7 +103,7 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 		return false;
 	const ScriptEventDesc& desc = s_events[eventId];
 
-	ICvEngineScriptSystem1* pkScriptSystem = gDLL->GetScriptSystem();
+	ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem();
 	if(pkScriptSystem == NULL)
 		return false;
 
@@ -122,9 +123,9 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 
 	// Must release the gamecore lock: if the main thread holds the Lua lock and waits for the gamecore lock, we would
 	// freeze
-	const bool bHadLock = gDLL->HasGameCoreLock();
+	const bool bHadLock = Legacy::exe()->HasGameCoreLock();
 	if(bHadLock)
-		gDLL->ReleaseGameCoreLock();
+		Legacy::exe()->ReleaseGameCoreLock();
 
 	bool bRan = false;
 	switch(desc.kind)
@@ -157,7 +158,7 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 	}
 
 	if(bHadLock)
-		gDLL->GetGameCoreLock();
+		Legacy::exe()->GetGameCoreLock();
 	pkScriptSystem->DestroyArgs(pkArgs);
 	return bRan;
 }

@@ -12,7 +12,8 @@
 // Optional: the engine may provide none (the IEngine getter returns NULL). The gamecore then uses a stand-in of its own
 // whose isPresent() is false, whose methods do nothing and whose getters return the neutral value given (no local user:
 // nothing selected, no screen open, the turn cannot be ended by the user).
-// Reached through IEngine (getter not added yet). Valid from oneTimeInit until the dll is unloaded; gamecore thread.
+// Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
+// thread.
 // Objects: VpGameObjects.h. Texts: UTF-8, valid for the duration of the call; NULL where noted.
 
 #include "VpArray.h"

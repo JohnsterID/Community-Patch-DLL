@@ -220,11 +220,10 @@ DealOfferResponseTypes CvDealAI::DoHumanOfferDealToThisAI(CvDeal* pDeal)
 		if(GET_PLAYER(eFromPlayer).isHuman(ISHUMAN_AI_DIPLOMACY))
 		{
 			GC.GetEngineUserInterface()->SetDealInTransit(true);
-			CvInterfacePtr<ICvDeal1> pDllDeal = GC.WrapDealPointer(&kDeal);
 			bool bFromMe = (kDeal.GetFromPlayer() == GetPlayer()->GetID());
 			int iValueImOffering = bFromMe ? kDeal.GetFromPlayerValue() : kDeal.GetToPlayerValue();
 			int iValueTheyreOffering = bFromMe ? kDeal.GetToPlayerValue() : kDeal.GetFromPlayerValue();
-			gDLL->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), pDllDeal.get(), iDealValue, iValueImOffering, iValueTheyreOffering);
+			gNetwork->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), ObjectHandles::handle(&kDeal), iDealValue, iValueImOffering, iValueTheyreOffering);
 		}
 		// Deal between AI players, we can process it immediately
 		else
@@ -420,8 +419,7 @@ DemandResponseTypes CvDealAI::DoHumanDemand(CvDeal* pDeal)
 		//gDLL->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), kDeal, -1, -1, -1);
 		GC.GetEngineUserInterface()->SetDealInTransit(true);
 
-		CvInterfacePtr<ICvDeal1> pDllDeal = GC.WrapDealPointer(&kDeal);
-		gDLL->sendNetDemandAccepted(eFromPlayer, eMyPlayer, pDllDeal.get());
+		gNetwork->sendNetDemandAccepted(eFromPlayer, eMyPlayer, ObjectHandles::handle(&kDeal));
 	}
 
 	return eResponse;
@@ -6157,8 +6155,7 @@ void CvDealAI::DoTradeScreenOpened()
 		if(ePeaceTreatyImWillingToOffer >= PEACE_TREATY_WHITE_PEACE && ePeaceTreatyImWillingToAccept >= PEACE_TREATY_WHITE_PEACE)
 		{
 			// Clear out UI deal first, we're going to add a couple things to it
-			CvInterfacePtr<ICvDeal1> pUIDeal(GC.GetEngineUserInterface()->GetScratchDeal());
-			CvDeal* pkUIDeal = GC.UnwrapDealPointer(pUIDeal.get());
+			CvDeal* pkUIDeal = ObjectHandles::scratchDeal();
 			pkUIDeal->ClearItems();
 
 			CvDeal* pDeal = GC.getGame().GetGameDeals().GetTempDeal();

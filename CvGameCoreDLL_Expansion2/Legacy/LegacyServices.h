@@ -1,0 +1,27 @@
+#pragma once
+#ifndef INCLUDED_LEGACY_SERVICES
+#define INCLUDED_LEGACY_SERVICES
+
+#include "VpEngine.h"
+
+// The engine services of the legacy engine (IEngine::get*), on the exe's ICvEngineUtility4 (gDLL) and
+// ICvUserInterface2. The objects exist from the start: the gamecore queries them in oneTimeInit, before the exe has
+// handed over its interfaces, so every call looks those up when it is made. The legacy engine always has a user
+// interface, gameplay events and achievements.
+
+IEngineSession* legacySession();
+IEngineNetwork* legacyNetwork();
+IEngineUserInterface* legacyUserInterface();
+IEngineGameplayEvents* legacyGameplayEvents();
+IEngineAchievements* legacyAchievements();
+
+// The remaining small services of ICvEngineUtility4 (IEngine)
+bool legacyIsModActivated(const char* modId);
+bool legacyIsDLCValid(VpInterface::int32 package);
+bool legacyShouldValidateGameDatabase();
+bool legacyGetEvaluatedMapScriptPath(const char* path, const Array<char>& buffer);
+bool legacyGetPlayerOption(VpInterface::int32 playerOption);
+bool legacyGetDone();
+bool legacyTunerEverConnected();
+
+#endif

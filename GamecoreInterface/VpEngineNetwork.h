@@ -7,7 +7,8 @@
 // IEngineNetwork: connections and the commands a client sends for its local player. A command is not applied when it
 // is sent: every client applies it when it arrives (the inbound net message handler). Turn control (turn complete,
 // AI processed, reminders) is in IEngineSession.
-// Reached through IEngine (getter not added yet). Valid from oneTimeInit until the dll is unloaded; gamecore thread.
+// Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
+// thread.
 //
 // Ids in commands (unitId, cityId, ...) are plain ids of the sending player's objects (VpGameObjects.h). Coordinates in
 // commands stay coordinates, like the ids: they are packet contents.

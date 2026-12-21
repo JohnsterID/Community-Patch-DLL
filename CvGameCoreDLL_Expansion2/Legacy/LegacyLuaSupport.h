@@ -6,8 +6,8 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
-#ifndef CVLUASUPPORT_H
-#define CVLUASUPPORT_H
+#ifndef INCLUDED_LEGACY_LUA_SUPPORT
+#define INCLUDED_LEGACY_LUA_SUPPORT
 
 typedef struct lua_State lua_State;
 typedef int(*lua_CFunction)(lua_State*);
@@ -29,4 +29,4 @@ namespace LuaSupport {
 	void RunScript(lua_State* L, const char* script);
 }
 
-#endif //CVLUASUPPORT_H
+#endif

@@ -19,7 +19,6 @@
 #include "ICvDLLUserInterface.h"
 #include "CvUnitMission.h"
 #include "CvUnitCombat.h"
-#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvTypes.h"
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)
@@ -244,8 +243,7 @@ void CvUnitMission::PopMission(CvUnit* hUnit)
 			}
 		}
 
-		CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-		gDLL->GameplayUnitWork(pDllUnit.get(), -1);
+		gEvents->unitWork(ObjectHandles::handle(hUnit), -1);
 	}
 
 	MissionData* pTailNode = TailMissionData(hUnit->m_missionQueue);
@@ -823,8 +821,7 @@ void CvUnitMission::ContinueMission(CvUnit* hUnit, int iSteps)
 			{
 				if(hUnit->IsWork())
 				{
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-					gDLL->GameplayUnitWork(pDllUnit.get(), -1);
+					gEvents->unitWork(ObjectHandles::handle(hUnit), -1);
 				}
 
 				// update the amount of a Resource used up by cancelled Build
@@ -1498,8 +1495,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 
 				if(pkQueueData->eMissionType == CvTypes::getMISSION_ROUTE_TO())
 				{
-					CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-					gDLL->GameplayUnitWork(pDllUnit.get(), 0);
+					gEvents->unitWork(ObjectHandles::handle(hUnit), 0);
 				}
 			}
 
@@ -1542,8 +1538,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					// The Paradrop needs to have GameplayUnitMissionEnd, so if no mission timer will be started, do it now.
 					if (bAction && (!hUnit->isHuman() || !hUnit->plot()->isVisibleToWatchingHuman() || CalculateMissionTimer(hUnit) == 0))
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-						gDLL->GameplayUnitMissionEnd(pDllUnit.get());
+						gEvents->unitMissionEnd(ObjectHandles::handle(hUnit));
 					}
 				}
 			}
@@ -1564,8 +1559,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					// The Rebase needs to have GameplayUnitMissionEnd, so if no mission timer will be started, do it now.
 					if (hUnit->plot()->isActiveVisible() && (!hUnit->isHuman() || !hUnit->plot()->isVisibleToWatchingHuman() || CalculateMissionTimer(hUnit) == 0))
 					{
-						CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-						gDLL->GameplayUnitMissionEnd(pDllUnit.get());
+						gEvents->unitMissionEnd(ObjectHandles::handle(hUnit));
 					}
 				}
 			}
@@ -1821,8 +1815,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					}
 				}
 
-				CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(hUnit));
-				gDLL->GameplayUnitWork(pDllUnit.get(),currentBuild);
+				gEvents->unitWork(ObjectHandles::handle(hUnit),currentBuild);
 			}
 
 			else if(pkQueueData->eMissionType == CvTypes::getMISSION_LEAD())
@@ -2058,7 +2051,7 @@ void CvUnitMission::UpdateMissionTimer(CvUnit* hUnit, int iSteps)
 /// happened. With quick movement there is nothing to see, so a unit that can't act any more hands over right away.
 void CvUnitMission::WaitBeforeNextUnit(CvUnit* hUnit, int iTime)
 {
-	ICvUserInterface2* pUI = GC.GetEngineUserInterface();
+	LegacyUserInterfaceShim* pUI = GC.GetEngineUserInterface();
 	if(CvPreGame::quickMovement() && !hUnit->ReadyToSelect() && pUI->GetLengthSelectionList() == 1 &&
 		!pUI->isFocused() && !pUI->isCitySelection() && !pUI->isDiploOrPopupWaiting())
 	{

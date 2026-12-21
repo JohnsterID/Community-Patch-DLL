@@ -14,7 +14,6 @@
 #include "CvDiplomacyAI.h"
 #include "CvDllInterfaces.h"
 #include "SqliteLoggerRegistrations.h"
-#include "Legacy/CvDll/CvDllPlot.h"
 #include "cvStopWatch.h"
 #include "CvEconomicAI.h"
 #include "CvMilitaryAI.h"
@@ -5415,8 +5414,7 @@ void CvMinorCivAI::DoFirstContactWithMajor(PlayerTypes eMeetingPlayer, bool bSup
 			{
 				if (pLoopCity->plot()->isRevealed(eTeam))
 				{
-					CvInterfacePtr<ICvCity1> pDllLoopCity = GC.WrapCityPointer(pLoopCity);
-					GC.GetEngineUserInterface()->SetSpecificCityInfoDirty(pDllLoopCity.get(), CITY_UPDATE_TYPE_BANNER);
+					gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pLoopCity), CITY_UPDATE_TYPE_BANNER);
 				}
 			}
 		}
@@ -15861,8 +15859,7 @@ void CvMinorCivAI::DoTileImprovementGiftFromMajor(PlayerTypes eMajor, int iPlotX
 	}
 
 	// VFX
-	CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(pPlot));
-	gDLL->GameplayDoFX(pDllPlot.get());
+	gEvents->doFX(ObjectHandles::plotIndex(pPlot));
 
 	const int iCost = GetGiftTileImprovementCost(eMajor);
 	GET_PLAYER(eMajor).GetTreasury()->LogExpenditure(GetPlayer()->GetMinorCivAI()->GetNamesListAsString( CivsList(1,GetPlayer()->GetID()) ), iCost,5);

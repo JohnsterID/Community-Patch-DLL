@@ -31,10 +31,6 @@
 #include "CvDiplomacyAI.h"
 #include "CvWonderProductionAI.h"
 
-#include "Legacy/CvDll/CvDllCity.h"
-#include "Legacy/CvDll/CvDllCombatInfo.h"
-#include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllUnit.h"
 #include "CvGameQueries.h"
 
 #include "CvInfosSerializationHelper.h"
@@ -1777,9 +1773,8 @@ void CvCity::setupGraphical()
 	CvPlayer& player = GET_PLAYER(getOwner());
 	EraTypes eCurrentEra = player.GetCurrentEra();
 
-	CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(this));
-	gDLL->GameplayCityCreated(pkDllCity.get(), eCurrentEra);
-	gDLL->GameplayCitySetDamage(pkDllCity.get(), getDamage(), 0);
+	gEvents->cityCreated(ObjectHandles::handle(this), eCurrentEra);
+	gEvents->citySetDamage(ObjectHandles::handle(this), getDamage(), 0);
 
 	// setup the wonders
 	setupWonderGraphics();
@@ -1815,8 +1810,7 @@ void CvCity::setupWonderGraphics()
 			if (iExists > 0)
 			{
 				// display the wonder
-				CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-				gDLL->GameplayWonderCreated(ePlayerID, pDllPlot.get(), eBuilding, 1);
+				gEvents->wonderCreated(ePlayerID, ObjectHandles::plotIndex(plot()), eBuilding, 1);
 			}
 			else
 			{
@@ -1871,8 +1865,7 @@ void CvCity::setupWonderGraphics()
 
 					if (bShowHalfBuilt)
 					{
-						CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-						gDLL->GameplayWonderCreated(ePlayerID, pDllPlot.get(), eBuilding, 0);
+						gEvents->wonderCreated(ePlayerID, ObjectHandles::plotIndex(plot()), eBuilding, 0);
 					}
 				}
 			}
@@ -1894,8 +1887,7 @@ void CvCity::setupBuildingGraphics()
 			int iExists = m_pCityBuildings->GetNumBuilding(eBuilding);
 			if (iExists > 0 && buildingInfo->IsCityWall())
 			{
-				CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-				gDLL->GameplayWallCreated(pDllPlot.get());
+				gEvents->wallCreated(ObjectHandles::plotIndex(plot()));
 			}
 		}
 	}
@@ -1930,9 +1922,8 @@ void CvCity::setupSpaceshipGraphics()
 			eConstructed = 0x0080,
 		};
 
-		CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-		gDLL->GameplaySpaceshipRemoved(pDllPlot.get());
-		gDLL->GameplaySpaceshipCreated(pDllPlot.get(), eUnderConstruction + eFrame);
+		gEvents->spaceshipRemoved(ObjectHandles::plotIndex(plot()));
+		gEvents->spaceshipCreated(ObjectHandles::plotIndex(plot()), eUnderConstruction + eFrame);
 
 		spaceshipState = eFrame;
 
@@ -1966,7 +1957,7 @@ void CvCity::setupSpaceshipGraphics()
 			spaceshipState += eBooster3;
 		}
 
-		gDLL->GameplaySpaceshipEdited(pDllPlot.get(), spaceshipState);
+		gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), spaceshipState);
 	}
 }
 
@@ -2015,8 +2006,7 @@ void CvCity::PreKill()
 		// Only show units that belong to this city's owner - that way we don't show units on EVERY city capture (since the old city is deleted in this case)
 		if (getOwner() == pLoopUnit->getOwner())
 		{
-			CvInterfacePtr<ICvUnit1> pDllUnit(new CvDllUnit(pLoopUnit));
-			gDLL->GameplayUnitVisibility(pDllUnit.get(), !pLoopUnit->isInvisible(GC.getGame().getActiveTeam(), true) /*bVisible*/);
+			gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), !pLoopUnit->isInvisible(GC.getGame().getActiveTeam(), true) /*bVisible*/);
 		}
 	}
 
@@ -2640,9 +2630,8 @@ void CvCity::doTurn()
 bool CvCity::isCitySelected()
 {
 	VALIDATE_OBJECT();
-	CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
 
-	return DLLUI->isCitySelected(pCity.get());
+	return gUI->isCitySelected(ObjectHandles::handle(this));
 }
 
 
@@ -16639,8 +16628,7 @@ void CvCity::setPopulation(int iNewValue, bool bReassignPop /* = true */)
 
 		setLayoutDirty(true);
 		{
-			CvInterfacePtr<ICvCity1> pkDllCity(new CvDllCity(this));
-			gDLL->GameplayCityPopulationChanged(pkDllCity.get(), iNewValue);
+			gEvents->cityPopulationChanged(ObjectHandles::handle(this), iNewValue);
 		}
 
 		plot()->plotAction(PUF_makeInfoBarDirty);
@@ -19159,8 +19147,7 @@ void CvCity::ChangeResistanceTurns(int iChange)
 	{
 		m_iResistanceTurns += iChange;
 
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-		DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -19196,8 +19183,7 @@ void CvCity::ChangeRazingTurns(int iChange)
 	{
 		m_iRazingTurns += iChange;
 
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-		DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -26907,8 +26893,7 @@ void CvCity::setName(const char* szNewValue, bool bFound, bool bForceChange)
 			}
 
 
-			CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-			DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+			gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
 		}
 		if (bFound)
 		{
@@ -27058,8 +27043,7 @@ void CvCity::setProjectProductionTimes100(ProjectTypes eIndex, int iNewValue)
 			DLLUI->setDirty(CityScreen_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-		DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -27152,8 +27136,7 @@ void CvCity::setUnitProductionTimes100(UnitTypes eIndex, int iNewValue)
 			DLLUI->setDirty(CityScreen_DIRTY_BIT, true);
 		}
 
-		CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-		DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -27751,8 +27734,7 @@ void CvCity::setDamage(int iValue, bool noMessage)
 	if (iValue != getDamage())
 	{
 		int iOldValue = getDamage();
-		CvInterfacePtr<ICvCity1> pDllCity(new CvDllCity(this));
-		gDLL->GameplayCitySetDamage(pDllCity.get(), iValue, iOldValue);
+		gEvents->citySetDamage(ObjectHandles::handle(this), iValue, iOldValue);
 
 		// send the popup text if the player can see this plot
 		if (!noMessage && plot()->GetActiveFogOfWarMode() == FOGOFWARMODE_OFF)
@@ -29257,8 +29239,7 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 
 	DLLUI->setDirty(CityInfo_DIRTY_BIT, true);
 
-	CvInterfacePtr<ICvCity1> pCity = GC.WrapCityPointer(this);
-	DLLUI->SetSpecificCityInfoDirty(pCity.get(), CITY_UPDATE_TYPE_PRODUCTION);
+	gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_PRODUCTION);
 }
 
 
@@ -30092,9 +30073,8 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 		CvCity* theCapital = thisPlayer.getCapitalCity();
 		if (theCapital)
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(theCapital->plot()));
-			gDLL->GameplaySpaceshipRemoved(pDllPlot.get());
-			gDLL->GameplaySpaceshipCreated(pDllPlot.get(), eUnderConstruction + eFrame);
+			gEvents->spaceshipRemoved(ObjectHandles::plotIndex(theCapital->plot()));
+			gEvents->spaceshipCreated(ObjectHandles::plotIndex(theCapital->plot()), eUnderConstruction + eFrame);
 		}
 	}
 	else if (GC.getProjectInfo(eProjectType)->IsSpaceship())
@@ -30103,8 +30083,7 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 
 		if (NO_VICTORY != eVictory && GET_TEAM(getTeam()).canLaunch(eVictory))
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-			gDLL->GameplaySpaceshipEdited(pDllPlot.get(), eConstructed);
+			gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), eConstructed);
 			gDLL->sendLaunch(getOwner(), eVictory);
 		}
 		else
@@ -30144,8 +30123,7 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 				spaceshipState += eBooster3;
 			}
 
-			CvInterfacePtr<ICvPlot1> pDllPlot(new CvDllPlot(plot()));
-			gDLL->GameplaySpaceshipEdited(pDllPlot.get(), spaceshipState);
+			gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), spaceshipState);
 		}
 	}
 
@@ -31327,8 +31305,7 @@ bool CvCity::doCheckProduction()
 					}
 
 					// Remove world map model
-					CvInterfacePtr<ICvCity1> pDllCity(new CvDllCity(this));
-					DLLUI->AddDeferredWonderCommand(WONDER_REMOVED, pDllCity.get(), eBuilding, 0);
+					gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(this), eBuilding, 0);
 
 					// Add "achievement" for sucking it up
 					if (MOD_ENABLE_ACHIEVEMENTS)
@@ -31656,8 +31633,7 @@ void CvCity::doProduction(bool bAllowNoProduction)
 				{
 					if (m_pCityBuildings->GetBuildingProduction(eBuilding) == 0)  // otherwise we are probably already showing this
 					{
-						CvInterfacePtr<ICvCity1> pDllCity(new CvDllCity(this));
-						DLLUI->AddDeferredWonderCommand(WONDER_CREATED, pDllCity.get(), eBuilding, 0);
+						gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(this), eBuilding, 0);
 					}
 				}
 			}
@@ -32831,14 +32807,12 @@ CityTaskResult CvCity::rangeStrike(int iX, int iY)
 		bool isTargetVisibleToActivePlayer = pPlot->isActiveVisible();
 		if (isTargetVisibleToActivePlayer)
 		{
-			CvInterfacePtr<ICvPlot1> pDllPlot = GC.WrapPlotPointer(pPlot);
-			DLLUI->lookAt(pDllPlot.get(), CAMERALOOKAT_NORMAL);
+			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
 		}
 
 		kCombatInfo.setVisualizeCombat(pPlot->isActiveVisible());
 
-		CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(&kCombatInfo));
-		uiParentEventID = gDLL->GameplayCityCombat(pDllCombatInfo.get());
+		uiParentEventID = gEvents->cityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 		// Set the combat units so that other missions do not continue until combat is over.
 		pDefender->setCombatCity(this);

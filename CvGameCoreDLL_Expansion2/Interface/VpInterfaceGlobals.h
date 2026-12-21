@@ -8,8 +8,20 @@
 IEngine* getEngine();
 IEngine* getEngineSafe();
 
+//! The engine services, queried in oneTimeInit. Never NULL after it: the optional ones fall back to the gamecore's
+//! stand-ins (VpEngineStandIns.h), whose isPresent() is false.
+IEngineSession* getEngineSession();
+IEngineNetwork* getEngineNetwork();
+IEngineUserInterface* getEngineUserInterface();
+IEngineGameplayEvents* getEngineGameplayEvents();
+IEngineAchievements* getEngineAchievements();
 
 #define gEngine (getEngine())
 #define gEngineSafe (getEngineSafe())
+#define gSession (getEngineSession())
+#define gNetwork (getEngineNetwork())
+#define gUI (getEngineUserInterface())
+#define gEvents (getEngineGameplayEvents())
+#define gAchievements (getEngineAchievements())
 
 #endif
