@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyExe.h"
 #include "CvExe.h"
 #include "CvExeApi.h"
 #include "CvExeBuild.h"
@@ -749,7 +750,7 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 	}
 
 	// The records belong to the main thread
-	if (gDLL->IsGameCoreThread())
+	if (Legacy::exe()->IsGameCoreThread())
 	{
 		return Refuse("TryRepairCityArt", REASON_NOT_UI_THREAD);
 	}
@@ -943,7 +944,7 @@ Exe::Reason Exe::TryCompactTerrain()
 	}
 
 	// The engine builds and reads the terrain on the main thread
-	if (gDLL->IsGameCoreThread())
+	if (Legacy::exe()->IsGameCoreThread())
 	{
 		return Refuse("TryCompactTerrain", REASON_NOT_UI_THREAD);
 	}

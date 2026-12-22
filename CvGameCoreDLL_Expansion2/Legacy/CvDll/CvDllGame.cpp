@@ -20,19 +20,20 @@
 #include "CvGameCoreUtils.h"
 #include "Legacy/Exe/CvExe.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacyExe.h"
 
 CvDllGame::CvDllGame(CvGame* pGame)
 	: m_uiRefCount(1)
 	, m_pGame(pGame)
 {
-	if(gDLL)
-		gDLL->GetGameCoreLock();
+	if(Legacy::exe())
+		Legacy::exe()->GetGameCoreLock();
 }
 //------------------------------------------------------------------------------
 CvDllGame::~CvDllGame()
 {
-	if(gDLL)
-		gDLL->ReleaseGameCoreLock();
+	if(Legacy::exe())
+		Legacy::exe()->ReleaseGameCoreLock();
 }
 //------------------------------------------------------------------------------
 void* CvDllGame::QueryInterface(GUID guidInterface)

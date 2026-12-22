@@ -38,7 +38,11 @@ namespace ScriptEventSupport
 		if(MOD_API_DISABLE_LUA_HOOKS)
 			return false;
 		IEngine* engine = getEngine();
-		return engine != NULL && engine->fireScriptEvent(m_id, args, argCount, result);
+		if(engine == NULL)
+			return false;
+		// Must hold no lock: another thread can be inside a script, holding the scripting system's lock, and wait for ours
+		Threading::LiftScope kLiftScope;
+		return engine->fireScriptEvent(m_id, args, argCount, result);
 	}
 
 	const ScriptEventDesc* getRegistry(VpInterface::uint32* count)

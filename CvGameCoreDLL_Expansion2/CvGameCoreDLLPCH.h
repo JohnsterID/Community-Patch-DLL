@@ -192,6 +192,7 @@ typedef wchar_t          wchar;
 #include "Legacy/LegacyInterfaces.h"
 #include "Interface/!LegacyCallShims.h"
 #include "Interface/VpInterfaceGlobals.h"
+#include "!VpThreading.h"
 #include "Interface/VpObjectHandles.h"
 #include "Interface/VpScriptingEvents.h"
 

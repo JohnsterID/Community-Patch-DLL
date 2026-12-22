@@ -12510,7 +12510,7 @@ int CvLuaPlayer::lGetWorkerPlanRevision(lua_State* L)
 // The builder AI is updated on the game core thread, don't read it from the UI meanwhile
 static bool IsBuilderAIBusy()
 {
-	return gDLL->IsGameCoreExecuting() && !gDLL->IsGameCoreThread();
+	return Threading::isBusy() && !Threading::isUpdateThread();
 }
 
 int CvLuaPlayer::lGetWorkerPlanOverview(lua_State* L)

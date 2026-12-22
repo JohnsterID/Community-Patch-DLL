@@ -139,14 +139,6 @@ public:
 	bool TunerEverConnected();
 
 	// TEMP: no engine service yet; these go to the exe directly.
-	// Threading: the exe calls the gamecore from its own threads too (UI Lua), and the gamecore picks data copies and
-	// locks by these. Until the threading model replaces them they must keep their real answers.
-	void GetGameCoreLock();
-	void ReleaseGameCoreLock();
-	bool TryGameCoreLock();
-	bool HasGameCoreLock();
-	bool IsGameCoreThread();
-	bool IsGameCoreExecuting();
 	bool IsProcessingGameCoreMessages();
 	// Others
 	void netMessageDebugLog(const std::string& logMessage);

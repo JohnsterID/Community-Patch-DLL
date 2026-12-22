@@ -4232,7 +4232,7 @@ void CvGlobals::InitializePathfinders(int iX, int iY, bool bWx, bool bWy)
 CvTwoLayerPathFinder& CvGlobals::GetPathFinder()
 {
 	//important, avoid deadlocks
-	return gDLL->IsGameCoreThread() ? *m_pathFinder : *m_interfacePathFinder;
+	return Threading::isUpdateThread() ? *m_pathFinder : *m_interfacePathFinder;
 }
 
 CvStepFinder& CvGlobals::GetStepFinder()

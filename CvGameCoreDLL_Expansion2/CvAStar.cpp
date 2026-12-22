@@ -3292,16 +3292,12 @@ bool CvStepFinder::Configure(const SPathFinderUserData& config)
 SPath CvPathFinder::GetPath(int iXstart, int iYstart, int iXdest, int iYdest, const SPathFinderUserData& data, TurnCountMode eMode)
 {
 	//make sure we don't call this from dll and lua at the same time
-	bool bHadLock = gDLL->HasGameCoreLock();
-	if(!bHadLock)
-		gDLL->GetGameCoreLock();
+	Threading::ExclusiveReadScope kLock;
 
 	SPath result;
 	if (Configure(data) && CvAStar::FindPathWithCurrentConfiguration(iXstart, iYstart, iXdest, iYdest))
 		result = CvAStar::GetCurrentPath(eMode);
 
-	if(!bHadLock)
-		gDLL->ReleaseGameCoreLock();
 	return result;
 }
 
@@ -3373,14 +3369,10 @@ int CvPathFinder::GetPathLengthInTurns(const CvPlot * pStartPlot, const CvPlot *
 ReachablePlots CvPathFinder::GetPlotsInReach(int iXstart, int iYstart, const SPathFinderUserData& data, bool bCreateIndex)
 {
 	//make sure we don't call this from dll and lua at the same time
-	bool bHadLock = gDLL->HasGameCoreLock();
-	if(!bHadLock)
-		gDLL->GetGameCoreLock();
+	Threading::ExclusiveReadScope kLock;
 
 	if (!Configure(data))
 	{
-		if(!bHadLock)
-			gDLL->ReleaseGameCoreLock();
 		return ReachablePlots();
 	}
 
@@ -3412,9 +3404,6 @@ ReachablePlots CvPathFinder::GetPlotsInReach(int iXstart, int iYstart, const SPa
 		}
 	}
 
-	if(!bHadLock)
-		gDLL->ReleaseGameCoreLock();
-
 	if (bCreateIndex)
 		plots.createIndex();
 	return plots;
@@ -3431,16 +3420,12 @@ ReachablePlots CvPathFinder::GetPlotsInReach(const CvPlot * pStartPlot, const SP
 map<int,SPath> CvPathFinder::GetMultiplePaths(const CvPlot* pStartPlot, vector<CvPlot*> vDestPlots, const SPathFinderUserData& data)
 {
 	//make sure we don't call this from dll and lua at the same time
-	bool bHadLock = gDLL->HasGameCoreLock();
-	if(!bHadLock)
-		gDLL->GetGameCoreLock();
+	Threading::ExclusiveReadScope kLock;
 
 	map<int,SPath> result;
 
 	if (!Configure(data) || !pStartPlot)
 	{
-		if(!bHadLock)
-			gDLL->ReleaseGameCoreLock();
 		return result;
 	}
 
@@ -3501,8 +3486,6 @@ map<int,SPath> CvPathFinder::GetMultiplePaths(const CvPlot* pStartPlot, vector<C
 		}
 	}
 
-	if(!bHadLock)
-		gDLL->ReleaseGameCoreLock();
 	return result;
 }
 
@@ -4042,7 +4025,7 @@ void CvStepFinder::DeInit()
 // Only UpdateTradePathCache uses this entry point. Other callers may have different flags or destinations.
 map<int, SPath> CvStepFinder::GetTradePaths(const CvPlot* origin, const vector<CvPlot*>& destinations, const SPathFinderUserData& data)
 {
-	if (!CvGame::IsGameCoreUpdate() || !origin || data.iFlags || data.ePlayer == NO_PLAYER ||
+	if (!Threading::isUpdateThread() || !origin || data.iFlags || data.ePlayer == NO_PLAYER ||
 		data.iMaxTurns != INT_MAX || data.iMinMovesLeft != 0 ||
 		(data.ePath != PT_TRADE_LAND && data.ePath != PT_TRADE_WATER) ||
 		!origin->isRevealed(GET_PLAYER(data.ePlayer).getTeam()))

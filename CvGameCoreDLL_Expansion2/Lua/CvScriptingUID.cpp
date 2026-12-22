@@ -29,6 +29,21 @@ namespace UIDSystem {
 			}
 		} page_table;
 		
+		// The records' own lock: ids are also taken and released outside the game state (copies of deals on the UI
+		// thread, static storage), where the gamecore's locks (!VpThreading.h) are not to be had. Held for a few
+		// instructions, with nothing else acquired inside. Zero-initialized, so it works before any constructor runs.
+		volatile LONG s_lRecordLock = 0;
+		class RecordLock
+		{
+		public:
+			RecordLock() { while(InterlockedCompareExchange(&s_lRecordLock, 1, 0) != 0) Sleep(0); }
+			~RecordLock() { InterlockedExchange(&s_lRecordLock, 0); }
+
+		private:
+			RecordLock(const RecordLock&);
+			RecordLock& operator=(const RecordLock&);
+		};
+
 		static serial_t serial_number = 0;
 		static index_t unused_chain_start_index = 0;
 		
@@ -50,20 +65,22 @@ namespace UIDSystem {
 	
 	void UIDObjectBase::syncRegisterType(ttag_t* tag, const char* name)
 	{
-		DLLLOCK_BEGIN();
+		{
+		RecordLock kLock;
 		if(tag && !(*tag))
 		{
 			ASSERT(tag_counter != (ttag_t)-1, "UIDSystem: out of type tags");
 			*tag = ++tag_counter;
 		}
-		DLLLOCK_END();
+		}
 	}
 
 	void UIDObjectBase::syncAcquireUID(UID_RECORD** rec, void* obj, ttag_t type_tag)
 	{
 		if (page_table.deleted) {*rec = NULL; return;}
 		
-		DLLLOCK_BEGIN();
+		{
+		RecordLock kLock;
 		
 		index_t index = 0;
 		if (unused_chain_start_index)
@@ -94,7 +111,7 @@ namespace UIDSystem {
 		record.setTypeTag(type_tag);
 		record.setSerial(++serial_number);
 		
-		DLLLOCK_END();
+		}
 	}
 
 	void UIDObjectBase::syncReleaseUID(UID_RECORD** rec)
@@ -102,7 +119,8 @@ namespace UIDSystem {
 		if (!rec || !(*rec)) return;
 		if (page_table.deleted) {*rec = NULL; return;}
 		
-		DLLLOCK_BEGIN();
+		{
+		RecordLock kLock;
 		
 		UID_RECORD& record = **rec;
 		*rec = NULL;
@@ -110,7 +128,7 @@ namespace UIDSystem {
 		unused_chain_start_index = record.index();
 		record.invalidate(index);
 		
-		DLLLOCK_END();
+		}
 		
 		
 		ScriptingEvents.INVALIDATE_OBJECT_SYNC.Hook();
