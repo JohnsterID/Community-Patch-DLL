@@ -10,6 +10,7 @@ static IEngineNetwork* globalNetworkPtr;
 static IEngineUserInterface* globalUserInterfacePtr;
 static IEngineGameplayEvents* globalGameplayEventsPtr;
 static IEngineAchievements* globalAchievementsPtr;
+static IEngineBinaryPatches* globalBinaryPatchesPtr;
 
 IEngine* getEngine() { return globalEnginePtr; }
 IEngine* getEngineSafe() { PRECONDITION(globalEnginePtr!=NULL,"Engine not yet set!"); return globalEnginePtr; }
@@ -18,6 +19,7 @@ IEngineNetwork* getEngineNetwork() { return globalNetworkPtr; }
 IEngineUserInterface* getEngineUserInterface() { return globalUserInterfacePtr; }
 IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPtr; }
 IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
+IEngineBinaryPatches* getEngineBinaryPatches() { return globalBinaryPatchesPtr; }
 
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {
@@ -34,6 +36,8 @@ IGamecore* getGamecore() {
 			if(!globalGameplayEventsPtr) globalGameplayEventsPtr = GameplayEventsStandIn::getInstance();
 			globalAchievementsPtr = engine->getAchievements();
 			if(!globalAchievementsPtr) globalAchievementsPtr = AchievementsStandIn::getInstance();
+			globalBinaryPatchesPtr = engine->getBinaryPatches();
+			if(!globalBinaryPatchesPtr) globalBinaryPatchesPtr = BinaryPatchesStandIn::getInstance();
 		}
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }

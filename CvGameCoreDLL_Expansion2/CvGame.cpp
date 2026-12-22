@@ -34,7 +34,7 @@
 #include "CvWorldBuilderMapLoader.h"
 #include "CvTypes.h"
 #include "SqliteLoggerRegistrations.h"
-#include "Legacy/CvDll/CvDllNetMessageExt.h"
+#include "CvDllNetMessageExt.h"
 
 #include "cvStopWatch.h"
 #include "CvUnitMission.h"
@@ -8595,7 +8595,7 @@ void CvGame::doTurn()
 		{
 			setDesynced(false);
 			CvString strWarningText = GetLocalizedText("TXT_KEY_VP_MP_WARNING_DESYNC");
-			gGlobals.getDLLIFace()->sendChat(strWarningText, CHATTARGET_ALL, NO_PLAYER);
+			gNetwork->sendChat(strWarningText.c_str(), CHATTARGET_ALL, NO_PLAYER);
 		}
 	}
 }

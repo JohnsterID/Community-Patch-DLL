@@ -18,7 +18,7 @@
 #include "ICvDLLScriptSystem.h"
 #include "LegacyExe.h"
 #include "LegacyLuaSupport.h"
-#include "Lua/CvLuaHost.h"
+#include "LegacyLuaHost.h"
 #include "Lua/!CvScriptingUID.h"
 #include "Lua/!VpScriptingSupport.h"
 #include "VpGamecore.h"

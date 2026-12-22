@@ -222,4 +222,33 @@ struct AchievementsStandIn : IEngineAchievements
 	bool recordLeaderboardScore(int32 /*score*/) { return false; }
 };
 
+struct BinaryPatchesStandIn : IEngineBinaryPatches
+{
+	typedef VpInterface::int32 int32;
+	typedef VpInterface::uint32 uint32;
+
+	static IEngineBinaryPatches* getInstance()
+	{
+		static BinaryPatchesStandIn s_instance;
+		return &s_instance;
+	}
+
+	bool isPresent() { return false; }
+	const char* getBuildName() { return "Unknown"; }
+	const char* getReasonName(int32 /*reason*/) { return "unsupported_exe"; } // the only reason it gives
+	int32 canScheduleResync() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryScheduleResync() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 canEnableTunerInMultiplayer() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryEnableTunerInMultiplayer() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 canDisableEngineYieldIconManager() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryDisableEngineYieldIconManager() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 canGrowUICommandStream() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryGrowUICommandStream() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 canGetUICommandStreamUsage() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryGetUICommandStreamUsage(uint32* /*used*/, uint32* /*capacity*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryReadEventStreamStats(EventStreamStats* /*stats*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 canRepairCityArt() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryRepairCityArt(CityHandle /*city*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+};
+
 #endif

@@ -381,7 +381,7 @@ void CvTacticalAI::UpdateVisibilityFromUnits(CvPlot* pPlot)
 				{
 					CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** UpdateVisibilityFromUnits: NULL unit at index %d on plot (%d,%d). Plot reports %d units.",
 						iI, pPlot->getX(), pPlot->getY(), pPlot->getNumUnits());
-					gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+					gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 				}
 				continue;
 			}

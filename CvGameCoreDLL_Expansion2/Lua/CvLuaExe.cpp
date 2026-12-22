@@ -2,35 +2,22 @@
 // Add every function registered here to LuaCATS/Exe.d.lua as well.
 #include "!CvLuaApi.h"
 #include "!VpScriptingSupport.h"
-#include "../Legacy/Exe/CvExe.h"
 
 namespace
 {
 //! Pushes `ok` and, when refused, the reason name. Returns the number pushed.
-int PushResult(lua_State* L, Exe::Reason eReason)
+int PushResult(lua_State* L, VpInterface::int32 iReason)
 {
-	lua_pushboolean(L, eReason == Exe::REASON_OK);
+	lua_pushboolean(L, iReason == BinaryPatch::REASON_OK);
 
-	if (eReason == Exe::REASON_OK)
+	if (iReason == BinaryPatch::REASON_OK)
 	{
 		return 1;
 	}
 
-	lua_pushstring(L, Exe::GetReasonName(eReason));
+	lua_pushstring(L, gBinaryPatches->getReasonName(iReason));
 
 	return 2;
-}
-
-//! Exe is in every Lua state, but GameEvents hooks run on the game-core
-//! thread and the EXE features are for the UI thread.
-int PushResultFromUIThread(lua_State* L, Exe::Reason (*pfnCall)())
-{
-	if (gDLL->IsGameCoreThread())
-	{
-		return PushResult(L, Exe::REASON_NOT_UI_THREAD);
-	}
-
-	return PushResult(L, pfnCall());
 }
 } // namespace
 
@@ -39,70 +26,65 @@ namespace CvLuaExe {
 //------------------------------------------------------------------------------
 static int lGetBuildName(lua_State* L)
 {
-	lua_pushstring(L, Exe::GetBuildName());
+	lua_pushstring(L, gBinaryPatches->getBuildName());
 	return 1;
 }
 
 static int lCanScheduleResync(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::CanScheduleResync);
+	return PushResult(L, gBinaryPatches->canScheduleResync());
 }
 
 static int lTryScheduleResync(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::TryScheduleResync);
+	return PushResult(L, gBinaryPatches->tryScheduleResync());
 }
 
 static int lCanDisableEngineYieldIconManager(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::CanDisableEngineYieldIconManager);
+	return PushResult(L, gBinaryPatches->canDisableEngineYieldIconManager());
 }
 
 static int lTryDisableEngineYieldIconManager(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::TryDisableEngineYieldIconManager);
+	return PushResult(L, gBinaryPatches->tryDisableEngineYieldIconManager());
 }
 
 static int lCanEnableTunerInMultiplayer(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::CanEnableTunerInMultiplayer);
+	return PushResult(L, gBinaryPatches->canEnableTunerInMultiplayer());
 }
 
 static int lTryEnableTunerInMultiplayer(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::TryEnableTunerInMultiplayer);
+	return PushResult(L, gBinaryPatches->tryEnableTunerInMultiplayer());
 }
 
 static int lCanGrowUICommandStream(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::CanGrowUICommandStream);
+	return PushResult(L, gBinaryPatches->canGrowUICommandStream());
 }
 
 static int lTryGrowUICommandStream(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::TryGrowUICommandStream);
+	return PushResult(L, gBinaryPatches->tryGrowUICommandStream());
 }
 
 static int lCanGetUICommandStreamUsage(lua_State* L)
 {
-	return PushResultFromUIThread(L, Exe::CanGetUICommandStreamUsage);
+	return PushResult(L, gBinaryPatches->canGetUICommandStreamUsage());
 }
 
 static int lTryGetUICommandStreamUsage(lua_State* L)
 {
-	if (gDLL->IsGameCoreThread())
-	{
-		return PushResult(L, Exe::REASON_NOT_UI_THREAD);
-	}
+	VpInterface::uint32 uiUsed = 0;
+	VpInterface::uint32 uiCapacity = 0;
+	const VpInterface::int32 iReason =
+		gBinaryPatches->tryGetUICommandStreamUsage(&uiUsed, &uiCapacity);
 
-	unsigned int uiUsed = 0;
-	unsigned int uiCapacity = 0;
-	const Exe::Reason eReason =
-		Exe::TryGetUICommandStreamUsage(uiUsed, uiCapacity);
-
-	if (eReason != Exe::REASON_OK)
+	if (iReason != BinaryPatch::REASON_OK)
 	{
-		return PushResult(L, eReason);
+		return PushResult(L, iReason);
 	}
 
 	lua_pushboolean(L, true);

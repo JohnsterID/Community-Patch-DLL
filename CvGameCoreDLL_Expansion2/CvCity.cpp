@@ -38,7 +38,7 @@
 #include "CvCityManager.h"
 #include "CvBarbarians.h"
 
-#include "Legacy/CvDll/CvDllNetMessageExt.h"
+#include "CvDllNetMessageExt.h"
 
 #include <algorithm>
 

@@ -31,7 +31,7 @@
 #include "CvPlayerManager.h"
 #include "CvCitySpecializationAI.h"
 #include "CvEnumMapSerialization.h"
-#include "Legacy/CvDll/CvDllNetMessageExt.h"
+#include "CvDllNetMessageExt.h"
 #include "SqliteLoggerRegistrations.h"
 
 

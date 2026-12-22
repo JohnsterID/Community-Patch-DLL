@@ -56,7 +56,7 @@
 #include "CvGoodyHuts.h"
 #include "SqliteLoggerRegistrations.h"
 
-#include "Legacy/CvDll/CvDllNetMessageExt.h"
+#include "CvDllNetMessageExt.h"
 
 //Simply empty check utility.
 bool isEmpty(const char* szString)
@@ -42306,7 +42306,7 @@ void CvPlayer::deleteUnit(int iID)
 			{
 				CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** deleteUnit: unit (owner %d, id %d) is still on plot (%d,%d) when being deleted from player!",
 					GetID(), iID, pPlot->getX(), pPlot->getY());
-				gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+				gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 			}
 		}
 	}

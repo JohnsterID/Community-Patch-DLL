@@ -15,6 +15,7 @@ IEngineNetwork* getEngineNetwork();
 IEngineUserInterface* getEngineUserInterface();
 IEngineGameplayEvents* getEngineGameplayEvents();
 IEngineAchievements* getEngineAchievements();
+IEngineBinaryPatches* getEngineBinaryPatches();
 
 #define gEngine (getEngine())
 #define gEngineSafe (getEngineSafe())
@@ -23,5 +24,6 @@ IEngineAchievements* getEngineAchievements();
 #define gUI (getEngineUserInterface())
 #define gEvents (getEngineGameplayEvents())
 #define gAchievements (getEngineAchievements())
+#define gBinaryPatches (getEngineBinaryPatches())
 
 #endif

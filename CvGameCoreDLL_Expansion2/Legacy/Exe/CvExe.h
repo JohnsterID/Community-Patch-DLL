@@ -3,29 +3,14 @@
 #ifndef CV_EXE_H
 #define CV_EXE_H
 
+#include "VpEngineBinaryPatches.h"
+
 class CvCity;
 
 namespace Exe
 {
-	//! Why a CanX / TryX refused; Lua gets GetReasonName().
-	enum Reason
-	{
-		REASON_OK,
-		REASON_BIN_HOOKS_OFF,
-		REASON_UNSUPPORTED_EXE,
-		REASON_NOT_NETWORK_GAME,
-		REASON_NOT_HOST,
-		REASON_UNAVAILABLE,
-		REASON_NOT_UI_THREAD,
-		REASON_WRONG_EVENT_CHANNEL,
-		REASON_NOT_MULTIPLAYER,
-		REASON_TUNER_OFF,
-		REASON_ALREADY_ENABLED,
-		REASON_PENDING,
-		REASON_NOT_IMPLEMENTED,
-		REASON_BUSY,
-		NUM_REASONS
-	};
+	//! Reason: why a CanX / TryX refused; Lua gets GetReasonName().
+	using namespace BinaryPatch;
 
 	const char* GetReasonName(Reason eReason);
 

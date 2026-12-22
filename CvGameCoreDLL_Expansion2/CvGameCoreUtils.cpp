@@ -208,7 +208,7 @@ static void FormatErrorDetail(char* szOut, size_t cchOut, const char* expr, cons
 // Returns false if the network interface is not available (caller falls back).
 static bool TrySendErrorChat(const char* szKind, const char* expr, const char* szFile, unsigned int uiLine, const char* msg)
 {
-	if (!GC.getDLLIFace())
+	if (!gDLL) // the exe has not handed over its interface yet
 		return false;
 
 	bool bMsg = msg && msg[0] != '\0';
@@ -223,7 +223,7 @@ static bool TrySendErrorChat(const char* szKind, const char* expr, const char* s
 		bMsg ? "Message: " : "", bMsg ? msg : "", bMsg ? ", " : "",
 		expr, ShortenFilePath(szFile), uiLine
 	);
-	GC.getDLLIFace()->sendChat(CvString(szBuffer), CHATTARGET_ALL, NO_PLAYER);
+	gNetwork->sendChat(szBuffer, CHATTARGET_ALL, NO_PLAYER);
 	return true;
 }
 
