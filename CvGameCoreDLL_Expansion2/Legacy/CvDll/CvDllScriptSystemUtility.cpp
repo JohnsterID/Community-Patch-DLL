@@ -15,7 +15,7 @@
 #include "CvDllUnit.h"
 
 #include "Legacy/LegacyLuaSupport.h"
-#include "Lua/CvLuaHost.h"
+#include "Legacy/LegacyLuaHost.h"
 
 #include "CvReplayInfo.h"
 #include "CvReplayMessage.h"

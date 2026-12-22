@@ -33,7 +33,6 @@
 #include "CvUnitMovement.h"
 #include "CvTargeting.h"
 #include "CvTypes.h"
-#include "Legacy/Exe/CvExe.h"
 
 // Public Functions...
 
@@ -13432,7 +13431,7 @@ CvUnit* CvPlot::getUnitByIndex(int iIndex) const
 		{
 			CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** getUnitByIndex: stale IDInfo at index %d (owner %d, id %d) on plot (%d,%d). Plot has %d units.",
 				iIndex, (int)pUnitNode->eOwner, pUnitNode->iID, getX(), getY(), getNumUnits());
-			gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+			gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 		}
 		return pUnit;
 	}
@@ -13484,7 +13483,7 @@ void CvPlot::addUnit(CvUnit* pUnit, bool bUpdate)
 			{
 				CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** addUnit: stale IDInfo (owner %d, id %d) on plot (%d,%d) while adding unit (owner %d, id %d). Removing stale entry. Plot has %d units.",
 					(int)pUnitNode->eOwner, pUnitNode->iID, getX(), getY(), (int)pUnit->getOwner(), pUnit->GetID(), getNumUnits());
-				gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+				gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 			}
 			m_units.deleteNode(pUnitNode);
 			pUnitNode = headUnitNode();
@@ -13532,7 +13531,7 @@ void CvPlot::removeUnit(CvUnit* pUnit, bool bUpdate, bool bExpectAtPlot)
 			{
 				CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** removeUnit: stale IDInfo (owner %d, id %d) on plot (%d,%d) while removing unit (owner %d, id %d). Removing stale entry.",
 					(int)pUnitNode->eOwner, pUnitNode->iID, getX(), getY(), (int)pUnit->getOwner(), pUnit->GetID());
-				gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+				gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 			}
 			m_units.deleteNode(pUnitNode);
 			pUnitNode = headUnitNode();
@@ -13555,7 +13554,7 @@ void CvPlot::removeUnit(CvUnit* pUnit, bool bUpdate, bool bExpectAtPlot)
 	{
 		CvString msg; CvString::format(msg, "*** PLOT UNIT DESYNC *** removeUnit: unit (owner %d, id %d) not found on plot (%d,%d). Unit coords: (%d,%d). Plot has %d units.",
 			(int)pUnit->getOwner(), pUnit->GetID(), getX(), getY(), pUnit->getX(), pUnit->getY(), getNumUnits());
-		gGlobals.getDLLIFace()->sendChat(msg, CHATTARGET_ALL, NO_PLAYER);
+		gNetwork->sendChat(msg.c_str(), CHATTARGET_ALL, NO_PLAYER);
 	}
 
 	GC.getMap().plotManager().RemoveUnit(pUnit->GetIDInfo(), m_iX, m_iY, static_cast<uint>(-1));
@@ -14022,7 +14021,7 @@ enum eRoadTypes
 /// not saved.
 void CvPlot::SetCityArtRepairNeeded()
 {
-	if (!GC.IsGraphicsInitialized() || Exe::CanRepairCityArt() != Exe::REASON_OK)
+	if (!GC.IsGraphicsInitialized() || gBinaryPatches->canRepairCityArt() != BinaryPatch::REASON_OK)
 		return;
 
 	m_bCityArtRepairNeeded = true;
@@ -14037,7 +14036,7 @@ bool CvPlot::RepairCityArt()
 		return false;
 
 	CvCity* pCity = getPlotCity();
-	if (pCity != NULL && Exe::TryRepairCityArt(*pCity) == Exe::REASON_BUSY)
+	if (pCity != NULL && gBinaryPatches->tryRepairCityArt(ObjectHandles::handle(pCity)) == BinaryPatch::REASON_BUSY)
 		return true;
 
 	m_bCityArtRepairNeeded = false;

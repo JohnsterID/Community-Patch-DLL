@@ -15,6 +15,7 @@
 #include "VpEngineUserInterface.h"
 #include "VpEngineGameplayEvents.h"
 #include "VpEngineAchievements.h"
+#include "VpEngineBinaryPatches.h"
 
 // World Builder maps: VpEngineWorldBuilder.h
 struct WbMap;
@@ -104,6 +105,8 @@ struct IEngine {
 	virtual IEngineGameplayEvents* getGameplayEvents() = 0;
 	//! NULL if the engine has no achievements; the gamecore then uses its stand-in (VpEngineAchievements.h).
 	virtual IEngineAchievements* getAchievements() = 0;
+	//! NULL if the engine has no binary patches; the gamecore then uses its stand-in (VpEngineBinaryPatches.h).
+	virtual IEngineBinaryPatches* getBinaryPatches() = 0;
 
 	// DRAFT for review: the remaining small services of the legacy ICvEngineUtility.
 	// Not mirrored: GetScriptSystem (scripting interface), netMessageDebugLog (log), the gamecore lock and thread

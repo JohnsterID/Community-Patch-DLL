@@ -1,5 +1,5 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//!	 \file		CvLuaScriptCall.cpp
+//!	 \file		LegacyLuaScriptCall.cpp
 //!  \brief     Calls into the gamecore's script functions from real Lua: the Lua
 //!				implementation of ScriptCall (VpScripting.h).
 //!
@@ -24,7 +24,7 @@
 //!		   they are converted.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
-#include "CvLuaHost.h"
+#include "LegacyLuaHost.h"
 
 namespace LuaSupport {
 

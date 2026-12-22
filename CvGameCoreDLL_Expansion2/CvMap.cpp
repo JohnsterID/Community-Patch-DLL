@@ -24,7 +24,6 @@
 #include "CvInfos.h"
 #include "CvInfosSerializationHelper.h"
 #include "CvEnumMapSerialization.h"
-#include "Legacy/Exe/CvExe.h"
 // for GUIDs
 typedef struct tagMSG* LPMSG;
 #include <objbase.h>
@@ -41,14 +40,14 @@ bool g_bInGameUiLoaded = false;
 
 bool ReadSwapCounter(DWORD& dwSwapCounter)
 {
-	Exe::LocalMachineEventStreamStats kStats;
+	EventStreamStats kStats;
 
-	if (Exe::TryReadLocalMachineEventStreamStats(kStats) != Exe::REASON_OK)
+	if (gBinaryPatches->tryReadEventStreamStats(&kStats) != BinaryPatch::REASON_OK)
 	{
 		return false;
 	}
 
-	dwSwapCounter = kStats.dwSwapCounter;
+	dwSwapCounter = kStats.swapCounter;
 
 	return true;
 }
@@ -63,8 +62,8 @@ void SendChatLines(const CvString& strText)
 	while (true)
 	{
 		const std::string::size_type uiEnd = strText.find(strNewline, uiStart);
-		GC.getDLLIFace()->sendChat(
-			CvString(strText.substr(uiStart, uiEnd - uiStart)),
+		gNetwork->sendChat(
+			strText.substr(uiStart, uiEnd - uiStart).c_str(),
 			CHATTARGET_ALL,
 			NO_PLAYER
 		);
@@ -85,38 +84,38 @@ void WarnIfEventStreamFull()
 	static bool s_bNearFullReported = false;
 	static bool s_bOverflowReported = false;
 
-	Exe::LocalMachineEventStreamStats kStats;
+	EventStreamStats kStats;
 
 	if (
 		!g_bInGameUiLoaded
 		|| s_bOverflowReported
-		|| Exe::TryReadLocalMachineEventStreamStats(kStats) != Exe::REASON_OK
-		|| kStats.dwBufferCapacity < 100
+		|| gBinaryPatches->tryReadEventStreamStats(&kStats) != BinaryPatch::REASON_OK
+		|| kStats.bufferCapacity < 100
 	)
 	{
 		return;
 	}
 
 	const DWORD dwPeak = std::max(
-		kStats.dwMaxPublishedSize,
-		std::max(kStats.adwPublishedSize[0], kStats.adwPublishedSize[1])
+		kStats.maxPublishedSize,
+		std::max(kStats.publishedSize[0], kStats.publishedSize[1])
 	);
 
-	if (dwPeak > kStats.dwBufferCapacity)
+	if (dwPeak > kStats.bufferCapacity)
 	{
 		s_bOverflowReported = true;
 		SendChatLines(
 			GetLocalizedText(
 				"TXT_KEY_VP_EVENT_STREAM_OVERFLOW",
 				static_cast<int>(dwPeak / 1024),
-				static_cast<int>(kStats.dwBufferCapacity / 1024)
+				static_cast<int>(kStats.bufferCapacity / 1024)
 			)
 		);
 
 		return;
 	}
 
-	const DWORD dwPercent = dwPeak / (kStats.dwBufferCapacity / 100);
+	const DWORD dwPercent = dwPeak / (kStats.bufferCapacity / 100);
 
 	if (!s_bNearFullReported && dwPercent >= STREAM_WARNING_PERCENT)
 	{

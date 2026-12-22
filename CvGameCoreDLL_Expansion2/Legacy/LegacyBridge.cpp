@@ -45,6 +45,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	IEngineUserInterface* getUserInterface() { return legacyUserInterface(); }
 	IEngineGameplayEvents* getGameplayEvents() { return legacyGameplayEvents(); }
 	IEngineAchievements* getAchievements() { return legacyAchievements(); }
+	IEngineBinaryPatches* getBinaryPatches() { return legacyBinaryPatches(); }
 
 	// Mods and DLC
 	bool isModActivated(const char* modId) { return legacyIsModActivated(modId); }

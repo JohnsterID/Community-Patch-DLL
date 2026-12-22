@@ -1,17 +1,17 @@
 #pragma once
-#ifndef CVLUAHOST_H
-#define CVLUAHOST_H
+#ifndef INCLUDED_LEGACY_LUA_HOST
+#define INCLUDED_LEGACY_LUA_HOST
 
 // The Lua host of the scripting interface (legacy): runs the gamecore's script functions (VpScripting.h) from the
 // engine's real Lua states. Only for files that use the real Lua headers.
 
 #include "lua.hpp"
 #include "VpScripting.h"
-#include "!CvScriptingUID.h"
+#include "Lua/!CvScriptingUID.h"
 
 namespace LuaSupport {
 
-	// CvLuaScriptCall.cpp
+	// LegacyLuaScriptCall.cpp
 	//! Pushes a Lua function that calls function through api (IScriptApi::execute).
 	void PushFunction(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info);
 	//! The same, with aux as the function's aux function (ScriptType::AuxFunction).
@@ -24,7 +24,7 @@ namespace LuaSupport {
 	template<class T> void PushInstance(lua_State* L, T* p) { PushObject(L, T::getTypeTag(), ScriptingUID(p).raw()); }
 	template<class T> T* ToInstance(lua_State* L, int idx, bool bErrorOnFail) { return static_cast<T*>(ToObject(L, idx, T::getTypeTag(), bErrorOnFail)); }
 
-	// Legacy/LegacyLuaSupport.cpp
+	// LegacyLuaSupport.cpp
 	namespace LuaVp {
 		void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, uid_index_t index, uid_ttag_t type_tag);
 		void* luaVp_tryPushUIDObject(lua_State* L, uid_index_t index);

@@ -14,6 +14,7 @@ IEngineNetwork* legacyNetwork();
 IEngineUserInterface* legacyUserInterface();
 IEngineGameplayEvents* legacyGameplayEvents();
 IEngineAchievements* legacyAchievements();
+IEngineBinaryPatches* legacyBinaryPatches();
 
 // The remaining small services of ICvEngineUtility4 (IEngine)
 bool legacyIsModActivated(const char* modId);
