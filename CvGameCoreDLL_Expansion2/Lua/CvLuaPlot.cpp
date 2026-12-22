@@ -2402,7 +2402,7 @@ int CvLuaPlot::lIsMainRoutePlan(lua_State* L)
 	PlayerTypes ePlayer = (PlayerTypes)lua_tointeger(L, 2);
 
 	// The builder AI is updated on the game core thread, don't read it from the UI meanwhile
-	bool bResult = !(gDLL->IsGameCoreExecuting() && !gDLL->IsGameCoreThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsMainRoutePlot(pPlot);
+	bool bResult = !(Threading::isBusy() && !Threading::isUpdateThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsMainRoutePlot(pPlot);
 	lua_pushboolean(L, bResult);
 	return 1;
 }
@@ -2415,7 +2415,7 @@ int CvLuaPlot::lIsShortcutRoutePlan(lua_State* L)
 	PlayerTypes ePlayer = (PlayerTypes)lua_tointeger(L, 2);
 
 	// The builder AI is updated on the game core thread, don't read it from the UI meanwhile
-	bool bResult = !(gDLL->IsGameCoreExecuting() && !gDLL->IsGameCoreThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsShortcutRoutePlot(pPlot);
+	bool bResult = !(Threading::isBusy() && !Threading::isUpdateThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsShortcutRoutePlot(pPlot);
 	lua_pushboolean(L, bResult);
 	return 1;
 }
@@ -2428,7 +2428,7 @@ int CvLuaPlot::lIsStrategicRoutePlan(lua_State* L)
 	PlayerTypes ePlayer = (PlayerTypes)lua_tointeger(L, 2);
 
 	// The builder AI is updated on the game core thread, don't read it from the UI meanwhile
-	bool bResult = !(gDLL->IsGameCoreExecuting() && !gDLL->IsGameCoreThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsStrategicRoutePlot(pPlot);
+	bool bResult = !(Threading::isBusy() && !Threading::isUpdateThread()) && GET_PLAYER(ePlayer).GetBuilderTaskingAI()->IsStrategicRoutePlot(pPlot);
 	lua_pushboolean(L, bResult);
 	return 1;
 }

@@ -14229,11 +14229,10 @@ vector<STacticalAssignment> TacticalAIHelpers::FindBestUnitAssignments(
 			break;
 
 		//be a good citizen and let the UI run in between ... stupid design
-		if (iOldPauseCount!=iNewPauseCount && gDLL->HasGameCoreLock())
+		if (iOldPauseCount!=iNewPauseCount && Threading::hasWriteLock())
 		{
-			gDLL->ReleaseGameCoreLock();
+			Threading::LiftScope kLiftScope;
 			Sleep(1);
-			gDLL->GetGameCoreLock();
 		}
 
 		//did we run out of resources?
@@ -14722,11 +14721,10 @@ bool TacticalAIHelpers::AddSupportMoves(CvTacticalPosition& positionAfterCombatM
 			break;
 
 		//be a good citizen and let the UI run in between ... stupid design
-		if (iOldPauseCount != iNewPauseCount && gDLL->HasGameCoreLock())
+		if (iOldPauseCount != iNewPauseCount && Threading::hasWriteLock())
 		{
-			gDLL->ReleaseGameCoreLock();
+			Threading::LiftScope kLiftScope;
 			Sleep(1);
-			gDLL->GetGameCoreLock();
 		}
 	}
 

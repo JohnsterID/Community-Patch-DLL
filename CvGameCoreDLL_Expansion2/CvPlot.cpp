@@ -5683,10 +5683,7 @@ CvArea* CvPlot::area() const
 const std::vector<int>& CvPlot::getAllAdjacentAreas() const
 {
 	static std::vector<int> result;
-	// Added a check to make sure we deal with locks properly
-	bool bHadLock = gDLL->HasGameCoreLock();
-	if (!bHadLock)
-		gDLL->GetGameCoreLock();
+	Threading::ExclusiveReadScope kLock;
 	result.clear();
 
 	CvPlot** aNeighbors = GC.getMap().getNeighborsUnchecked(this);
@@ -5699,8 +5696,6 @@ const std::vector<int>& CvPlot::getAllAdjacentAreas() const
 				result.push_back(pAdjacentPlot->getArea());
 	}
 
-	if (!bHadLock)
-		gDLL->ReleaseGameCoreLock();
 	return result;
 }
 

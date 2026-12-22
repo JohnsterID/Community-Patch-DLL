@@ -325,7 +325,7 @@ bool ContinueDeferredLayout()
 		return g_bLoadScreenLayout;
 	}
 
-	if (gDLL->IsGameCoreThread())
+	if (Threading::isUpdateThread())
 	{
 		return true;
 	}
@@ -339,7 +339,7 @@ bool ContinueDeferredLayout()
 		return false;
 	}
 
-	if (gDLL->IsGameCoreExecuting() || !LastBatchDispatched())
+	if (Threading::isBusy() || !LastBatchDispatched())
 	{
 		return true;
 	}

@@ -67,7 +67,6 @@ public:
 	void DoGameStarted();
 
 	void update();
-	static bool IsGameCoreUpdate();
 	void updateScore(bool bForce = false);
 
 	int GetMapScoreMod() const;

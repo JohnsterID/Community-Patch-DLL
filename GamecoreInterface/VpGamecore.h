@@ -14,6 +14,24 @@ struct IGamecore {
 	//! The registry of all script events the gamecore fires (VpScriptEvents.h): *count entries, indexed by event id.
 	//! Valid from oneTimeInit until the dll is unloaded; it never changes in between.
 	virtual const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) = 0;
+
+	// Threading. The gamecore owns the locks on the game state. Both are recursive and belong to the calling thread.
+	// Release every successful acquire, on the same thread. Never call into scripts while holding one.
+
+	//! Shared access, needed to read game state. Waits for a writer. Always succeeds.
+	virtual void acquireReadLock() = 0;
+	virtual void releaseReadLock() = 0;
+	//! Exclusive access, needed to change game state. Waits for the writer and all readers. False, and nothing to
+	//! release, if the calling thread holds only the read lock, or if another thread is updating the game.
+	virtual bool acquireWriteLock() = 0;
+	virtual void releaseWriteLock() = 0;
+	//! Does the calling thread hold the read lock? The write lock includes it.
+	virtual bool hasReadLock() = 0;
+	virtual bool hasWriteLock() = 0;
+	//! Is the game being updated, on any thread? A snapshot: it can change right after the call.
+	virtual bool isUpdating() = 0;
+	//! Is the game being updated on the calling thread?
+	virtual bool isUpdateThread() = 0;
 };
 
 #ifdef FXS_IS_DLL

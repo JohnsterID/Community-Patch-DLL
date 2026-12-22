@@ -635,7 +635,7 @@ void CvTacticalAnalysisMap::Invalidate()
 /// so a rebuild there would give the AI zones which depend on what the UI showed and when. The UI reads the last zones instead.
 void CvTacticalAnalysisMap::RefreshIfOutdated()
 {
-	if (IsUpToDate() || !CvGame::IsGameCoreUpdate())
+	if (IsUpToDate() || !Threading::isUpdateThread())
 		return;
 
 	//this is where the sausage is made

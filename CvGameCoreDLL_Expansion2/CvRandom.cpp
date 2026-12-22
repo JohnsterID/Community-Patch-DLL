@@ -89,7 +89,7 @@ void CvRandom::reset(unsigned long long ullSeed)
 unsigned long CvRandom::get(unsigned long ulNum, const char* pszLog)
 {
 	// Thread safety check
-	if (!gDLL->IsGameCoreThread() && gDLL->IsGameCoreExecuting() && m_bSynchronous)
+	if (!Threading::isUpdateThread() && Threading::isBusy() && m_bSynchronous)
 	{
 		OutputDebugString("Warning: GUI is accessing the synchronous random number generator while the game core is running.");
 		ASSERT(false && "Invalid thread access to synchronous RNG");

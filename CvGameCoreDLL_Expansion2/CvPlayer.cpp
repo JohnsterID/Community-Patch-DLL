@@ -9716,7 +9716,7 @@ void CvPlayer::UpdateDangerPlots()
 /// different danger plots on each machine, and the units it moves would take different paths. The UI reads the last danger plots instead.
 void CvPlayer::UpdateDangerPlotsIfDirty()
 {
-	if (m_pDangerPlots->IsDirty() && CvGame::IsGameCoreUpdate())
+	if (m_pDangerPlots->IsDirty() && Threading::isUpdateThread())
 		m_pDangerPlots->UpdateDanger();
 }
 

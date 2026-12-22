@@ -41,6 +41,14 @@ IGamecore* getGamecore() {
 		}
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }
+		void acquireReadLock() { Threading::beginRead(); }
+		void releaseReadLock() { Threading::endRead(); }
+		bool acquireWriteLock() { return Threading::beginWrite(); }
+		void releaseWriteLock() { Threading::endWrite(); }
+		bool hasReadLock() { return Threading::hasReadLock(); }
+		bool hasWriteLock() { return Threading::hasWriteLock(); }
+		bool isUpdating() { return Threading::isBusy(); }
+		bool isUpdateThread() { return Threading::isUpdateThread(); }
 	} VpGamecore;
 	return &VpGamecore;
 }

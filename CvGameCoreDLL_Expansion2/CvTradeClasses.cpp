@@ -91,7 +91,7 @@ void CvGameTrade::DoTurn (void)
 int CvGameTrade::GetLongestPotentialTradeRoute(int iCityIndex, DomainTypes eDomain)
 {
 	//we have two sets of caches ...
-	const std::map<int, std::map<DomainTypes, int>>& longestRoutes = CvGame::IsGameCoreUpdate() ? m_aiLongestPotentialTradeRoute : m_aiLongestPotentialTradeRouteUi;
+	const std::map<int, std::map<DomainTypes, int>>& longestRoutes = Threading::isUpdateThread() ? m_aiLongestPotentialTradeRoute : m_aiLongestPotentialTradeRouteUi;
 
 	std::map<int, std::map<DomainTypes, int>>::const_iterator cityIt = longestRoutes.find(iCityIndex);
 	if (cityIt == longestRoutes.end())
@@ -107,7 +107,7 @@ int CvGameTrade::GetLongestPotentialTradeRoute(int iCityIndex, DomainTypes eDoma
 void CvGameTrade::SetLongestPotentialTradeRoute(int iValue, int iCityIndex, DomainTypes eDomain)
 {
 	//we have two sets of caches ...
-	std::map<int, std::map<DomainTypes, int>>& longestRoutes = CvGame::IsGameCoreUpdate() ? m_aiLongestPotentialTradeRoute : m_aiLongestPotentialTradeRouteUi;
+	std::map<int, std::map<DomainTypes, int>>& longestRoutes = Threading::isUpdateThread() ? m_aiLongestPotentialTradeRoute : m_aiLongestPotentialTradeRouteUi;
 	longestRoutes[iCityIndex].insert(std::make_pair(eDomain, iValue));
 }
 
@@ -116,7 +116,7 @@ void CvGameTrade::SetLongestPotentialTradeRoute(int iValue, int iCityIndex, Doma
 void CvGameTrade::ClearTradePathsCacheIfRequested()
 {
 	const int iClearRequests = m_iTradePathsClearRequests;
-	if (CvGame::IsGameCoreUpdate())
+	if (Threading::isUpdateThread())
 	{
 		if (m_iTradePathsClearedCore != iClearRequests)
 		{
@@ -137,7 +137,7 @@ void CvGameTrade::ClearTradePathsCacheIfRequested()
 
 TradePathLookup& CvGameTrade::GetTradePathsCache(bool bWater)
 {
-	if (CvGame::IsGameCoreUpdate())
+	if (Threading::isUpdateThread())
 	{
 		if (bWater)
 			return m_aPotentialTradePathsWater;
@@ -154,13 +154,13 @@ TradePathLookup& CvGameTrade::GetTradePathsCache(bool bWater)
 int CvGameTrade::GetTradePathsCacheUpdateCounter(PlayerTypes ePlayer)
 {
 	//we have two sets of caches ...
-	return CvGame::IsGameCoreUpdate() ? m_lastTradePathUpdate[ePlayer] : m_lastTradePathUpdateUi[ePlayer];
+	return Threading::isUpdateThread() ? m_lastTradePathUpdate[ePlayer] : m_lastTradePathUpdateUi[ePlayer];
 }
 
 void CvGameTrade::SetTradePathsCacheUpdateCounter(PlayerTypes ePlayer, int iValue)
 {
 	//we have two sets of caches ...
-	if (CvGame::IsGameCoreUpdate())
+	if (Threading::isUpdateThread())
 		m_lastTradePathUpdate[ePlayer] = iValue;
 	else
 		m_lastTradePathUpdateUi[ePlayer] = iValue;
@@ -4704,20 +4704,16 @@ const TradeConnection* CvPlayerTrade::GetTradeConnection(CvCity* pOriginCity, Cv
 
 CvPlayerTrade::SPlayerTradeStats& CvPlayerTrade::UpdateTradeStats()
 {
-	bool bGameCoreThread = CvGame::IsGameCoreUpdate();
-	SPlayerTradeStats& stats = bGameCoreThread ? m_tradeStats : m_tradeStatsUi;
+	const bool bUpdateThread = Threading::isUpdateThread();
+	SPlayerTradeStats& stats = bUpdateThread ? m_tradeStats : m_tradeStatsUi;
 	if (stats.iTurnSliceBuilt == GC.getGame().getTurnSlice())
 		return stats;
 
-	//the UI thread rebuilds under the game core lock, which route changes (ResetTradeStats) run under, so none can
-	//land in the middle. If the game core holds it right now, keep the old counts and rebuild on a later call
-	bool bTookLock = false;
-	if (!bGameCoreThread && !gDLL->HasGameCoreLock())
-	{
-		if (!gDLL->TryGameCoreLock())
-			return stats;
-		bTookLock = true;
-	}
+	//rebuild under the lock, so no route change (ResetTradeStats) can land in the middle. If the UI thread cannot have it
+	//right now, keep the old counts and rebuild on a later call
+	Threading::ExclusiveReadScope kLock(bUpdateThread ? Threading::ExclusiveReadScope::WAIT : Threading::ExclusiveReadScope::TRY);
+	if (!kLock.acquired())
+		return stats;
 
 	stats.reset();
 
@@ -4750,8 +4746,6 @@ CvPlayerTrade::SPlayerTradeStats& CvPlayerTrade::UpdateTradeStats()
 	}
 
 	stats.iTurnSliceBuilt = GC.getGame().getTurnSlice();
-	if (bTookLock)
-		gDLL->ReleaseGameCoreLock();
 	return stats;
 }
 

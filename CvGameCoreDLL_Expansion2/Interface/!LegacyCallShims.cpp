@@ -238,12 +238,6 @@ bool LegacyEngineUtilityShim::GetDone() { return gEngine->getDone(); }
 bool LegacyEngineUtilityShim::TunerEverConnected() { return gEngine->tunerEverConnected(); }
 
 // TEMP: straight to the exe
-void LegacyEngineUtilityShim::GetGameCoreLock() { Legacy::exe()->GetGameCoreLock(); }
-void LegacyEngineUtilityShim::ReleaseGameCoreLock() { Legacy::exe()->ReleaseGameCoreLock(); }
-bool LegacyEngineUtilityShim::TryGameCoreLock() { return Legacy::exe()->TryGameCoreLock(); }
-bool LegacyEngineUtilityShim::HasGameCoreLock() { return Legacy::exe()->HasGameCoreLock(); }
-bool LegacyEngineUtilityShim::IsGameCoreThread() { return Legacy::exe()->IsGameCoreThread(); }
-bool LegacyEngineUtilityShim::IsGameCoreExecuting() { return Legacy::exe()->IsGameCoreExecuting(); }
 bool LegacyEngineUtilityShim::IsProcessingGameCoreMessages() { return Legacy::exe()->IsProcessingGameCoreMessages(); }
 void LegacyEngineUtilityShim::netMessageDebugLog(const std::string& logMessage) { Legacy::exe()->netMessageDebugLog(logMessage); }
 int LegacyEngineUtilityShim::GetAudioTagIndex(const char* szTag, int iScriptType) { return Legacy::exe()->GetAudioTagIndex(szTag, iScriptType); }

@@ -19,20 +19,21 @@
 #include "CvGameCoreUtils.h"
 #include "Legacy/LegacySyncArchive.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacyExe.h"
 
 
 CvDllPlayer::CvDllPlayer(CvPlayerAI* pPlayer)
 	: m_uiRefCount(1)
 	, m_pPlayer(pPlayer)
 {
-	if(gDLL)
-		gDLL->GetGameCoreLock();
+	if(Legacy::exe())
+		Legacy::exe()->GetGameCoreLock();
 }
 //------------------------------------------------------------------------------
 CvDllPlayer::~CvDllPlayer()
 {
-	if(gDLL)
-		gDLL->ReleaseGameCoreLock();
+	if(Legacy::exe())
+		Legacy::exe()->ReleaseGameCoreLock();
 }
 //------------------------------------------------------------------------------
 void* CvDllPlayer::QueryInterface(GUID guidInterface)
