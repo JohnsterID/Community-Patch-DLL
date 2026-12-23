@@ -5,13 +5,25 @@
 #include "VpEngine.h"
 #include "!VpScripting.h"
 #include "!VpScriptEvents.h"
+#include "!VpSettings.h"
 
-// TODO: getters for ILifecycle, IPregame, IWorldBuilderMaps, IGameSetup, IGame, IGameUnsafe and INetworkResponses, once
-// they are implemented.
+// TODO: getters for IPregame, IWorldBuilderMaps, IGameSetup, IGame, IGameUnsafe and INetworkResponses, once they are
+// implemented.
 
 struct IGamecore {
-	//! Must be called exactly once immediately after the gamecore dll has been loaded.
+	//! Sets the gamecore up. Must be called exactly once after the gamecore dll has been loaded, before everything else
+	//! except getSettings. The engine must be ready for use: the gamecore takes its services and the game database from
+	//! it (IEngine::getGameDatabase). cacheGameData comes next.
 	virtual void oneTimeInit(IEngine* engine) = 0;
+	//! Loads the game data from the game database (GameDataInfoContract.md). Always assumes that the database has
+	//! changed: drops the data of an earlier call, completes the database (this writes to it) and loads everything. Slow
+	//! (seconds), so the engine calls it only when it is needed: once after oneTimeInit, and again when the contents of
+	//! the database have changed (e.g. other mods). The database must not change afterwards. No game may exist and no
+	//! other thread may use the gamecore meanwhile. false: failed.
+	virtual bool cacheGameData() = 0;
+	//! The settings shared with the engine (!VpSettings.h), to read and write directly. Never NULL; valid from the
+	//! moment the dll is loaded, also before oneTimeInit.
+	virtual CoreSettings* getSettings() = 0;
 	//! The scripting API (!VpScripting.h). Valid from oneTimeInit until the dll is unloaded.
 	virtual IScriptApi* getScriptApi() = 0;
 	//! The registry of all script events the gamecore fires (!VpScriptEvents.h): *count entries, indexed by event id.

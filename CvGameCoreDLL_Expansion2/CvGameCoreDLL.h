@@ -26,7 +26,6 @@
 #include "CvAStar.h"
 
 //DLL Interfaces (Should be moved to CvGameCoreDLLUtil?)
-#include "ICvDLLDatabaseUtility.h"
 
 
 #endif //CvGameCoreDLL_h

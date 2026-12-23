@@ -2018,22 +2018,10 @@ CvGlobals::CvGlobals() :
 	GD_INT_INIT(PRISONERS_OF_WAR_PROMOTION, -1),
 	GD_INT_INIT(MORALE_PROMOTION, -1),
 	GD_INT_INIT(UNITCOMBAT_MOUNTED, -1),
-	m_bGraphicsInitialized(false),
 	m_bDLLProfiler(false),
 	m_bTutorialDisabled(false),
-	m_bLogging(false),
-	m_iRandLogging(0),
 	m_bSynchLogging(false),
-	m_bAILogging(false),
-	m_bAIPerfLogging(false),
-	m_bBuilderAILogging(false),
-	m_bPlayerAndCityAILogSplit(false),
-	m_bTutorialLogging(false),
-	m_bTutorialDebugging(false),
-	m_bAllowRClickMovementWhileCameraScrolling(false),
-	m_bPostTurnAutosaves(false),
 	m_bOverwriteLogs(false),
-	m_bOutOfSyncDebuggingEnabled(false),
 	m_iNewPlayers(0),
 	m_bZoomOut(false),
 	m_bZoomIn(false),
@@ -4030,11 +4018,8 @@ void CvGlobals::init()
 		DIRECTION_WEST,			// DIRECTION_NORTHWEST
 	};
 
-	ASSERT(gDLL != NULL, "Civ app needs to set gDLL");
 	// Local to each machine (UI and other non-gameplay rolls), so it is not synchronous: the UI thread may use it while the game core runs
 	m_asyncRand = FNEW(CvRandom("UiRng", false), c_eCiv5GameplayDLL, 0);
-
-	gDLL->InitGlobals();	// some globals need to be allocated outside the dll
 
 	m_game = FNEW(CvGame, c_eCiv5GameplayDLL, 0);
 	m_map = FNEW(CvMap, c_eCiv5GameplayDLL, 0);
@@ -4131,9 +4116,6 @@ void CvGlobals::uninit()
 	Lazy2DArray::FreeZeroTables(); // every database entry is gone now
 
 	m_kGlobalDefinesLookup.Release();
-
-	if(gDLL)
-		gDLL->UninitGlobals();	// free globals allocated outside the dll
 
 	SAFE_DELETE(m_pathFinder);
 	SAFE_DELETE(m_interfacePathFinder);
@@ -4240,16 +4222,6 @@ CvStepFinder& CvGlobals::GetStepFinder()
 	return *m_stepFinder;
 }
 
-ICvDLLDatabaseUtility1* CvGlobals::getDatabaseLoadUtility()
-{
-	if(m_pkDatabaseLoadUtility == NULL)
-		m_pkDatabaseLoadUtility = new CvDllDatabaseUtility(DB);
-
-	//By using query interface, we implicitly increment the reference count and avoid
-	//a new allocation.
-	return m_pkDatabaseLoadUtility->QueryInterface<ICvDLLDatabaseUtility1>();
-}
-
 std::vector<CvInterfaceModeInfo*>& CvGlobals::getInterfaceModeInfo()
 {
 	return m_paInterfaceModeInfo;
@@ -4267,62 +4239,32 @@ CvInterfaceModeInfo* CvGlobals::getInterfaceModeInfo(InterfaceModeTypes e)
 
 bool CvGlobals::getLogging() const
 {
-	return m_bLogging;
-}
-
-void CvGlobals::setLogging(bool bLoggingEnabled)
-{
-	m_bLogging = bLoggingEnabled;
+	return gSettings.logging;
 }
 
 int CvGlobals::getRandLogging() const
 {
-	return m_iRandLogging;
-}
-
-void CvGlobals::setRandLogging(int iRandLoggingFlags)
-{
-	m_iRandLogging = iRandLoggingFlags;
+	return gSettings.randLogging;
 }
 
 bool CvGlobals::getAILogging() const
 {
-	return m_bAILogging;
-}
-
-void CvGlobals::setAILogging(bool bEnable)
-{
-	m_bAILogging = bEnable;
+	return gSettings.aiLogging;
 }
 
 bool CvGlobals::getAIPerfLogging() const
 {
-	return m_bAIPerfLogging;
-}
-
-void CvGlobals::setAIPerfLogging(bool bEnable)
-{
-	m_bAIPerfLogging = bEnable;
+	return gSettings.aiPerfLogging;
 }
 
 bool CvGlobals::GetBuilderAILogging() const
 {
-	return m_bBuilderAILogging;
-}
-
-void CvGlobals::SetBuilderAILogging(bool bEnable)
-{
-	m_bBuilderAILogging = bEnable;
+	return gSettings.builderAILogging;
 }
 
 bool CvGlobals::getPlayerAndCityAILogSplit() const
 {
-	return m_bPlayerAndCityAILogSplit;
-}
-
-void CvGlobals::setPlayerAndCityAILogSplit(bool bEnable)
-{
-	m_bPlayerAndCityAILogSplit = bEnable;
+	return gSettings.playerAndCityAILogSplit;
 }
 
 const CvString CvGlobals::getDiploMinorLogFileName(const CvPlayer* pPlayer) const
@@ -4347,42 +4289,22 @@ const CvString CvGlobals::getDiploPeaceLogFileName(const CvPlayer* pPlayer) cons
 
 bool CvGlobals::GetTutorialLogging() const
 {
-	return m_bTutorialLogging;
-}
-
-void CvGlobals::SetTutorialLogging(bool bEnable)
-{
-	m_bTutorialLogging = bEnable;
+	return gSettings.tutorialLogging;
 }
 
 bool CvGlobals::GetTutorialDebugging() const
 {
-	return m_bTutorialDebugging;
-}
-
-void CvGlobals::SetTutorialDebugging(bool bEnable)
-{
-	m_bTutorialDebugging = bEnable;
+	return gSettings.tutorialDebugging;
 }
 
 bool CvGlobals::GetAllowRClickMovementWhileScrolling() const
 {
-	return m_bAllowRClickMovementWhileCameraScrolling;
-}
-
-void CvGlobals::SetAllowRClickMovementWhileScrolling(bool bAllow)
-{
-	m_bAllowRClickMovementWhileCameraScrolling = bAllow;
+	return gSettings.allowRClickMovementWhileScrolling;
 }
 
 bool CvGlobals::GetPostTurnAutosaves() const
 {
-	return m_bPostTurnAutosaves;
-}
-
-void CvGlobals::SetPostTurnAutosaves(bool bEnable)
-{
-	m_bPostTurnAutosaves = bEnable;
+	return gSettings.postTurnAutosaves;
 }
 
 
@@ -8617,20 +8539,15 @@ void CvGlobals::SetGameDatabase(Database::Connection* pGameDatabase)
 
 bool CvGlobals::IsGraphicsInitialized() const
 {
-	return m_bGraphicsInitialized;
+	return gSettings.graphicsInitialized;
 }
-void CvGlobals::SetGraphicsInitialized(bool bVal)
-{
-	m_bGraphicsInitialized = bVal;
-}
-
 void CvGlobals::setOutOfSyncDebuggingEnabled(bool isEnabled)
 {
-	m_bOutOfSyncDebuggingEnabled = isEnabled;
+	gSettings.outOfSyncDebugging = isEnabled;
 }
 
 bool CvGlobals::getOutOfSyncDebuggingEnabled() const
 {
-	return m_bOutOfSyncDebuggingEnabled;
+	return gSettings.outOfSyncDebugging;
 }
 #pragma endregion NON_DEBUG_STUFF

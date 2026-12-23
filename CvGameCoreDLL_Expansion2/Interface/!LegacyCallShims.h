@@ -144,8 +144,6 @@ public:
 	void netMessageDebugLog(const std::string& logMessage);
 	int GetAudioTagIndex(const char* szTag, int iScriptType = -1);
 	void stripSpecialCharacters(CvString& szName);
-	void InitGlobals();
-	void UninitGlobals();
 };
 
 class LegacyUserInterfaceShim

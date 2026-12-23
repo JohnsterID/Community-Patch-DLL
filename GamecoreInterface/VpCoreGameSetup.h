@@ -12,8 +12,8 @@
 //
 // New game: initGame, initPlayersAndMap, laterInitPlayer for all players.
 // Loaded game: the parts of the save in the order below, recalculateLandmasses between 5 and 6, then validateMap.
-// Both then: setGraphicsInitialized(true), setupPlayerGraphical for all players, doGameStarted. After that the engine
-// may call IGameUnsafe::update.
+// Both then: CoreSettings::graphicsInitialized = true, setupPlayerGraphical for all players, doGameStarted. After that
+// the engine may call IGameUnsafe::update.
 //
 // A save holds these parts, without a mark or a size in between. The same order for writing and reading:
 //   1. the pregame settings   IPregame::write                        IPregame::read
@@ -56,9 +56,6 @@ struct IGameSetup {
 	virtual void setFinalInitialized(bool finalInitialized) = 0;
 
 	// Start
-	//! From true on, the gamecore sends gameplay events (IEngineGameplayEvents). Set it once the engine has built the
-	//! map, and back to false before it takes the map down.
-	virtual void setGraphicsInitialized(bool initialized) = 0;
 	//! Sends the gameplay events that show the player's cities and units.
 	virtual void setupPlayerGraphical(VpInterface::int32 player) = 0;
 	virtual void doGameStarted() = 0;

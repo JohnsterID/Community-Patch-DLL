@@ -51,9 +51,12 @@ namespace Logging {
 
 	void LogText(const char* channel, const char* text, int modifier)
 	{
+		IEngine* engine = getEngine();
+		if(engine == NULL)
+			return; // before oneTimeInit (e.g. an assertion while the dll loads) there is nowhere to log to
 		LogLock lock;
 		// The sinks
-		gEngineSafe->log(channel, text, modifier);
+		engine->log(channel, text, modifier);
 	}
 }
 

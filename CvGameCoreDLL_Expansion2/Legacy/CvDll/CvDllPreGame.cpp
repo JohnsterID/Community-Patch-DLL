@@ -11,6 +11,7 @@
 #include "CvDllDlcPackageInfo.h"
 #include "CvDllWorldInfo.h"
 #include "CvPreGame.h"
+#include "VpCore.h"
 #include "Legacy/LegacyStream.h"
 
 CvDllPreGame::CvDllPreGame()
@@ -259,7 +260,7 @@ bool CvDllPreGame::GetMapOption(const char* szOptionName, int& iValue)
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetPersistSettings()
 {
-	return CvPreGame::GetPersistSettings();
+	return getGamecore()->getSettings()->persistSettings;
 }
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllPreGame::gameSpeed()
@@ -447,7 +448,7 @@ MinorCivTypes CvDllPreGame::minorCivType(PlayerTypes p)
 //------------------------------------------------------------------------------
 bool CvDllPreGame::multiplayerAIEnabled()
 {
-	return CvPreGame::multiplayerAIEnabled();
+	return getGamecore()->getSettings()->multiplayerAIEnabled;
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::netID(PlayerTypes p)
@@ -861,7 +862,7 @@ void CvDllPreGame::setMinorCiv(PlayerTypes p, bool isMinor)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMultiplayerAIEnabled(bool isEnabled)
 {
-	CvPreGame::setMultiplayerAIEnabled(isEnabled);
+	getGamecore()->getSettings()->multiplayerAIEnabled = isEnabled;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setNetID(PlayerTypes p, int id)
@@ -881,7 +882,7 @@ void CvDllPreGame::setNumMinorCivs(int n)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPersistSettings(bool bPersist)
 {
-	CvPreGame::setPersistSettings(bPersist);
+	getGamecore()->getSettings()->persistSettings = bPersist;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPlayable(PlayerTypes p, bool playable)

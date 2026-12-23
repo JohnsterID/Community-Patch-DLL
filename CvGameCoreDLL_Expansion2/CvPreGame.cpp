@@ -8,7 +8,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGameCoreUtils.h"
 #include "CvPreGame.h"
-#include "ICvDLLDatabaseUtility.h"
 #include "CvInfosSerializationHelper.h"
 #include "VpEngineIniReader.h"
 
@@ -266,7 +265,6 @@ typedef std::map<uint, uint> HashToOptionMap;
 HashToOptionMap s_GameOptionsHash;
 HashToOptionMap s_MapOptionsHash;
 
-bool s_multiplayerAIEnabled = true; // default for RTM, change to true on street patch
 
 
 std::map<PlayerTypes, CvString> s_displayNicknames; // JAR - workaround duplicate IDs vs display names
@@ -1172,17 +1170,6 @@ bool isPitBoss()
 	return false;
 }
 
-bool g_bPersistSettings = false;
-bool GetPersistSettings()
-{
-	return g_bPersistSettings;
-}
-
-void setPersistSettings(bool bPersist)
-{
-	g_bPersistSettings = bPersist;
-}
-
 bool isPlayable(PlayerTypes p)
 {
 	if(p >= 0 && p < MAX_PLAYERS)
@@ -1437,7 +1424,7 @@ void loadFromIni(IIniReader& kIni)
 	setMaxTurns(iHolder);
 
 	iHolder = kIni.getInt("GAME", "EnableMultiplayerAI", "Allow AI in multiplayer games", 1);
-	setMultiplayerAIEnabled(iHolder != 0);
+	gSettings.multiplayerAIEnabled = iHolder != 0;
 
 	// Pitboss SMTP info
 	//iniParser.SetGroupKey("CONFIG");
@@ -1587,10 +1574,6 @@ MinorCivTypes minorCivType(PlayerTypes p)
 	return NO_MINORCIV;
 }
 
-bool multiplayerAIEnabled()
-{
-	return s_multiplayerAIEnabled;
-}
 bool multiplayerOptionEnabled(MultiplayerOptionTypes o)
 {
 	if(o < NUM_MPOPTION_TYPES)
@@ -3156,11 +3139,6 @@ void setMinorCiv(PlayerTypes p, bool isMinor)
 {
 	if(p >= 0 && p < MAX_PLAYERS)
 		s_minorNationCivs[p] = isMinor;
-}
-
-void setMultiplayerAIEnabled(bool enabled)
-{
-	s_multiplayerAIEnabled = enabled;
 }
 
 void setMultiplayerOption(MultiplayerOptionTypes o, bool enabled)
