@@ -18,7 +18,7 @@
 
 namespace
 {
-	CvMapInitData* s_pkMapInitData = NULL;
+	MapInitData* s_pkMapInitData = NULL;
 	CvGameInitialItemsOverrides* s_pkOverrides = NULL;
 	bool s_bReceived = false;
 
@@ -26,7 +26,7 @@ namespace
 	//! table; nil leaves a field alone.
 	int lReceiveMapInitData(ScriptCall* call)
 	{
-		CvMapInitData* pkData = s_pkMapInitData;
+		MapInitData* pkData = s_pkMapInitData;
 		if(pkData == NULL)
 			return 0;
 		if(!call->argIsNil(0)) pkData->m_iGridW = (int)call->argInteger(0);
@@ -91,7 +91,7 @@ CvMapGenerator::~CvMapGenerator()
 		m_pkLuaState->release();
 }
 //------------------------------------------------------------------------------
-bool CvMapGenerator::GetMapInitData(CvMapInitData& kData, WorldSizeTypes eWorldSize)
+bool CvMapGenerator::GetMapInitData(MapInitData& kData, WorldSizeTypes eWorldSize)
 {
 	CvWorldInfo	kWorldInfo;
 	Database::Connection& db = *GC.GetGameDatabase();

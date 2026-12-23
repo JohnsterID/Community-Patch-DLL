@@ -13,6 +13,31 @@
 class VpWorldBuilderMap;
 struct IRemoteLuaState;
 
+//! The size of the loaded map and what it holds (GetCurrentMapInfo)
+struct CvWorldBuilderMapInfo
+{
+	unsigned int uiWidth;
+	unsigned int uiHeight;
+	unsigned int uiPlayers;
+	unsigned int uiCityStates;
+	unsigned int uiMajorCivStartingPositions;
+	unsigned int uiMinorCivStartingPositions;
+	bool bWorldWrap;
+	bool bRandomResources;
+
+	CvWorldBuilderMapInfo() 
+		: uiWidth(0)
+		, uiHeight(0)
+		, uiPlayers(0)
+		, uiCityStates(0)
+		, uiMajorCivStartingPositions(0)
+		, uiMinorCivStartingPositions(0)
+		, bWorldWrap(false)
+		, bRandomResources(false)
+	{
+	}
+};
+
 //! A map file's properties for the setup screens (GetMapPreview). Texts stay valid until the next preview call.
 struct CvWorldBuilderMapPreview
 {
@@ -39,7 +64,7 @@ class CvWorldBuilderMapLoader
 {
 public:
 
-	static const CvWorldBuilderMapLoaderMapInfo& GetCurrentMapInfo();
+	static const CvWorldBuilderMapInfo& GetCurrentMapInfo();
 
 	// Map Loading.  Start with preload.  Then call setup functions.
 	static bool Preload(_In_z_ const wchar_t* wszFilename, bool bScenario);

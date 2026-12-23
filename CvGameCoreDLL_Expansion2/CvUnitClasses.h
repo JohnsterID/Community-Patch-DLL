@@ -228,8 +228,6 @@ public:
 	int GetPower() const;
 	void DoUpdatePower();
 
-	UnitMoveRate GetMoveRate(int numHexes) const;
-
 private:
 
 	int m_iProductionCost;
@@ -390,8 +388,6 @@ private:
 	CvString m_strUnitArtInfoTag;
 	bool m_bUnitArtInfoCulturalVariation;
 	bool m_bUnitArtInfoEraVariation;
-
-	UnitMoveRate m_unitMoveRate[12];
 
 	// Arrays
 	int* m_piPrereqAndTechs;

@@ -538,41 +538,6 @@ bool CvUnitEntry::CacheResults(Database::Results& kResults, CvDatabaseUtility& k
 		}
 	}
 
-	//MovementRates
-	{
-		std::string strKey = "Units - MovementRates";
-		Database::Results* pMovementRates = kUtility.GetResults(strKey);
-		if(pMovementRates == NULL)
-		{
-			pMovementRates = kUtility.PrepareResults(strKey, "SELECT * FROM MovementRates where Type = ? ORDER BY NumHexes");
-		}
-
-		const char* szMovementRate = kResults.GetText("MoveRate");
-		pMovementRates->Bind(1, szMovementRate, -1, false);
-		while(pMovementRates->Step())
-		{
-			int f0 = pMovementRates->GetInt("NumHexes") - 1;
-			float f1 = pMovementRates->GetFloat("TotalTime");
-			float f2 = pMovementRates->GetFloat("EaseIn");
-			float f3 = pMovementRates->GetFloat("EaseOut");
-			float f4 = pMovementRates->GetFloat("IndividualOffset");
-			float f5 = pMovementRates->GetFloat("RowOffset");
-			float f6 = pMovementRates->GetFloat("CurveRoll");
-			int   iPathSubdivision = pMovementRates->GetInt("PathSubdivision");
-			if(f0 >= 0 && f0 <= 11)
-			{
-				m_unitMoveRate[f0].m_fTotalMoveRate    = f1;
-				m_unitMoveRate[f0].m_fEaseIn           = f2;
-				m_unitMoveRate[f0].m_fEaseOut          = f3;
-				m_unitMoveRate[f0].m_fIndividualOffset = f4;
-				m_unitMoveRate[f0].m_fRowOffset        = f5;
-				m_unitMoveRate[f0].m_fCurveRoll        = f6;
-				m_unitMoveRate[f0].m_iPathSubdivision  = iPathSubdivision;
-			}
-		}
-		pMovementRates->Reset();
-
-	}
 	//Populate m_ppiEraUnitCombatType
 	{
 		const int iNumUnitCombats = kUtility.MaxRows("UnitCombatInfos");
@@ -2026,15 +1991,6 @@ void CvUnitEntry::DoUpdatePower()
 	//OutputDebugString(temp);
 
 	m_iCachedPower = iPower;
-}
-
-UnitMoveRate CvUnitEntry::GetMoveRate(int numHexes) const
-{
-	if(numHexes < 0)
-		numHexes = 0;
-	if(numHexes > 11)
-		numHexes = 11;
-	return m_unitMoveRate[numHexes];
 }
 
 //=====================================

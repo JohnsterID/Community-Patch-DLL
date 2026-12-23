@@ -9,7 +9,7 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllImprovementInfo.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacySoundscapes.h"
+#include "Legacy/LegacyInfoData.h"
 
 CvDllImprovementInfo::CvDllImprovementInfo(CvImprovementEntry* pImprovementInfo)
 	: m_uiRefCount(1)

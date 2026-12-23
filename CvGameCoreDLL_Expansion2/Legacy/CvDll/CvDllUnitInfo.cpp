@@ -9,6 +9,7 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllUnitInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyInfoData.h"
 
 CvDllUnitInfo::CvDllUnitInfo(CvUnitEntry* pUnitInfo)
 	: m_uiRefCount(1)
@@ -94,7 +95,7 @@ const char* CvDllUnitInfo::GetText() const
 //------------------------------------------------------------------------------
 UnitMoveRate CvDllUnitInfo::GetMoveRate(int numHexes) const
 {
-	return m_pUnitInfo->GetMoveRate(numHexes);
+	return Legacy::moveRate(m_pUnitInfo->GetID(), numHexes);
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitInfo::GetUnitArtInfoTag() const

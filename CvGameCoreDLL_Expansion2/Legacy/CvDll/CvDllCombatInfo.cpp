@@ -119,7 +119,7 @@ void* CvDllCombatInfo::TEMPGetRawCombatInfo() const
 const CvCombatMemberEntry* CvDllCombatInfo::GetDamageMember(int iIndex) const
 {
 	if(iIndex < CvCombatInfo::getMaxDamageMemberCount())
-		return &m_pCombatInfo->getDamageMembers()[iIndex];
+		return Legacy::asLegacyEntry(&m_pCombatInfo->getDamageMembers()[iIndex]);
 	return NULL;
 }
 //------------------------------------------------------------------------------

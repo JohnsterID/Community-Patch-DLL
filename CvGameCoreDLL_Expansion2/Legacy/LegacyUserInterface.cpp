@@ -13,8 +13,8 @@ namespace
 	inline ICvUserInterface2* ui() { return Legacy::exeUI(); }
 
 	//! The exe's id of a unit or city; (NO_PLAYER, -1) for a stale handle
-	inline IDInfo idInfo(UnitHandle h) { CvUnit* p = Legacy::unit(h); return p ? p->GetIDInfo() : IDInfo(); }
-	inline IDInfo idInfo(CityHandle h) { CvCity* p = Legacy::city(h); return p ? p->GetIDInfo() : IDInfo(); }
+	inline IDInfo idInfo(UnitHandle h) { CvUnit* p = Legacy::unit(h); return p ? Legacy::idInfo(p->GetIDInfo()) : IDInfo(); }
+	inline IDInfo idInfo(CityHandle h) { CvCity* p = Legacy::city(h); return p ? Legacy::idInfo(p->GetIDInfo()) : IDInfo(); }
 
 	// The handles of the objects behind the exe's wrappers (owned references, released here)
 	inline void unwrapTo(ICvUnit1* p, UnitHandle* out) { CvInterfacePtr<ICvUnit1> ref(p); *out = Legacy::unwrap(ref.get()); }
@@ -286,7 +286,7 @@ namespace
 			uint32 count = 0;
 			for (IDInfo* pNode = ui()->headSelectedCitiesNode(); pNode != NULL; pNode = ui()->nextSelectedCitiesNode(pNode))
 			{
-				CvCity* pkCity = ::GetPlayerCity(*pNode);
+				CvCity* pkCity = ::GetPlayerCity(Legacy::ownedID(*pNode));
 				if (!pkCity)
 					continue;
 				if (count < cities.count)

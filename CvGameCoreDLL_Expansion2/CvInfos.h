@@ -2801,6 +2801,13 @@ private:
 	CvEraInfo& operator=(const CvEraInfo&);
 };
 
+struct ColorRGBA
+{
+	ColorRGBA(float fr, float fg, float fb, float fa) : r(fr), g(fg), b(fb), a(fa) {}
+	ColorRGBA() : r(0.0f), g(0.0f), b(0.0f), a(0.0f) {}
+	float r, g, b, a;
+};
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //  class : CvColorInfo
 //  DESC:   Used to manage different types of Art Styles
@@ -2808,12 +2815,12 @@ private:
 class CvColorInfo : public CvBaseInfo
 {
 public:
-	const CvColorA& GetColor() const;
+	const ColorRGBA& GetColor() const;
 
 	virtual bool CacheResults(Database::Results& kResults, CvDatabaseUtility& kUtility);
 
 protected:
-	CvColorA m_Color;
+	ColorRGBA m_Color;
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

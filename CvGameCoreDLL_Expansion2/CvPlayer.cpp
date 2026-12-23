@@ -34963,24 +34963,6 @@ PlayerColorTypes CvPlayer::getPlayerColor() const
 	return CvPreGame::playerColor(GetID());
 }
 
-const CvColorA& CvPlayer::getPlayerTextColor() const
-{
-	PRECONDITION(getPlayerColor() != NO_PLAYERCOLOR, "getPlayerColor() is not expected to be equal with NO_PLAYERCOLOR");
-	CvPlayerColorInfo* pkPlayerColorInfo = GC.GetPlayerColorInfo(getPlayerColor());
-	CvColorInfo* pkColorInfo = NULL;
-	if(pkPlayerColorInfo)
-	{
-		ColorTypes eTextColor = static_cast<ColorTypes>(pkPlayerColorInfo->GetColorTypeText());
-		pkColorInfo = GC.GetColorInfo(eTextColor);
-		if(pkColorInfo)
-			return pkColorInfo->GetColor();
-	}
-
-	//Default to black text if no color exists.
-	static CvColorA black(0,0,0,1.0f);
-	return black;
-}
-
 int CvPlayer::getSeaPlotYield(YieldTypes eIndex) const
 {
 	PRECONDITION(eIndex >= 0, "eIndex is expected to be non-negative (invalid Index)");

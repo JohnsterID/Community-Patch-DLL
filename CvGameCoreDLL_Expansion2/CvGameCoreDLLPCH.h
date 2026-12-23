@@ -183,7 +183,7 @@ typedef wchar_t          wchar;
 #include "CvEnums.h"
 #include "Utils/CvAssert.h"
 #include "Utils/CvString.h"
-#include "CvStructs.h"
+#include "Interface/!LegacyStructShims.h"
 #include "Interface/MigrationWorkarounds.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"

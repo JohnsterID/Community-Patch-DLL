@@ -498,12 +498,12 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 	const bool bWBSave = CvPreGame::isWBMapScript();
 	if(bWBSave)
 	{
-		const CvWorldBuilderMapLoaderMapInfo& kWBMapInfo =
+		const CvWorldBuilderMapInfo& kWBMapInfo =
 		    CvWorldBuilderMapLoader::GetCurrentMapInfo();
 
 		if(kWBMapInfo.uiWidth * kWBMapInfo.uiHeight != 0)
 		{
-			CvMapInitData kMapInitData;
+			MapInitData kMapInitData;
 			kMapInitData.m_bWrapX = kWBMapInfo.bWorldWrap;
 			kMapInitData.m_bWrapY = false;
 			kMapInitData.m_iGridW = kWBMapInfo.uiWidth;
@@ -529,7 +529,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 			ASSERT(0, "Empty World Builder Map!");
 
 			// Make the map at least 1 x 1 to avoid crashes
-			CvMapInitData kMapInitData;
+			MapInitData kMapInitData;
 			kMapInitData.m_bWrapX = false;
 			kMapInitData.m_bWrapY = false;
 			kMapInitData.m_iGridW = 1;
@@ -547,7 +547,7 @@ bool CvGame::InitMap(CvGameInitialItemsOverrides& kGameInitialItemsOverrides)
 
 		CvMapGenerator* pGenerator = FNEW(CvMapGenerator(strMapName.c_str()), c_eMPoolTypeGame, 0);
 
-		CvMapInitData kData;
+		MapInitData kData;
 		if(pGenerator->GetMapInitData(kData, CvPreGame::worldSize()))
 			kMap.init(&kData);
 		else

@@ -9062,7 +9062,7 @@ bool CvEraInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility& kUt
 //------------------------------------------------------------------------------
 // CvColorInfo
 //------------------------------------------------------------------------------
-const CvColorA& CvColorInfo::GetColor() const
+const ColorRGBA& CvColorInfo::GetColor() const
 {
 	return m_Color;
 }
@@ -9074,10 +9074,10 @@ bool CvColorInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility& k
 		return false;
 	}
 
-	m_Color = CvColorA(kResults.GetFloat("Red"),
-	                   kResults.GetFloat("Green"),
-	                   kResults.GetFloat("Blue"),
-	                   kResults.GetFloat("Alpha"));
+	m_Color = ColorRGBA(kResults.GetFloat("Red"),
+	                    kResults.GetFloat("Green"),
+	                    kResults.GetFloat("Blue"),
+	                    kResults.GetFloat("Alpha"));
 
 	return true;
 }

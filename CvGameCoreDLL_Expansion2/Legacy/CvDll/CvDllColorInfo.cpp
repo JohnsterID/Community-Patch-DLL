@@ -9,6 +9,7 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllColorInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyInfoData.h"
 
 CvDllColorInfo::CvDllColorInfo(CvColorInfo* pColorInfo)
 	: m_uiRefCount(1)
@@ -85,6 +86,6 @@ const char* CvDllColorInfo::GetType()
 //------------------------------------------------------------------------------
 const CvColorA& CvDllColorInfo::GetColor()
 {
-	return m_pColorInfo->GetColor();
+	return Legacy::color(m_pColorInfo->GetID());
 }
 //------------------------------------------------------------------------------

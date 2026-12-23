@@ -1070,7 +1070,7 @@ void CvMap::InitPlots()
 }
 
 //	--------------------------------------------------------------------------------
-void CvMap::init(CvMapInitData* pInitInfo/*=NULL*/)
+void CvMap::init(MapInitData* pInitInfo/*=NULL*/)
 {
 	CvString strMemState = CvString::format("CvMap::init begin - world size=%s, climate=%s, sealevel=%s",
 	                                        getWorldInfo().GetDescription(),
@@ -1208,7 +1208,7 @@ void CvMap::uninit()
 //	--------------------------------------------------------------------------------
 // FUNCTION: reset()
 // Initializes data members that are serialized.
-void CvMap::reset(CvMapInitData* pInitInfo)
+void CvMap::reset(MapInitData* pInitInfo)
 {
 	//--------------------------------
 	// Uninit class
@@ -2241,7 +2241,7 @@ void CvMap::Serialize(Map& map, Visitor& visitor)
 //
 void CvMap::Read(FDataStream& kStream)
 {
-	CvMapInitData defaultMapData;
+	MapInitData defaultMapData;
 
 	// Init data before load
 	reset(&defaultMapData);
@@ -2276,7 +2276,7 @@ void CvMap::Write(FDataStream& kStream) const
 //
 void CvMap::rebuild(int iGridW, int iGridH, int iTopLatitude, int iBottomLatitude, bool bWrapX, bool bWrapY, WorldSizeTypes eWorldSize, ClimateTypes eClimate, SeaLevelTypes eSeaLevel)
 {
-	CvMapInitData initData(iGridW, iGridH, iTopLatitude, iBottomLatitude, bWrapX, bWrapY);
+	MapInitData initData(iGridW, iGridH, iTopLatitude, iBottomLatitude, bWrapX, bWrapY);
 
 	// Set init core data
 	CvPreGame::setWorldSize(eWorldSize, true);

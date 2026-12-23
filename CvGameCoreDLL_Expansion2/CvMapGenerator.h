@@ -17,7 +17,7 @@ public:
 	virtual ~CvMapGenerator();
 
 	//! Call the map script to obtain map overrides.
-	bool GetMapInitData(CvMapInitData& kData, WorldSizeTypes eWorldSize);
+	bool GetMapInitData(MapInitData& kData, WorldSizeTypes eWorldSize);
 
 	//! Call the map script to generate random map.
 	void GenerateRandomMap();

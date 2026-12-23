@@ -9,7 +9,7 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllTerrainInfo.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacySoundscapes.h"
+#include "Legacy/LegacyInfoData.h"
 
 CvDllTerrainInfo::CvDllTerrainInfo(CvTerrainInfo* pTerrainInfo)
 	: m_uiRefCount(1)

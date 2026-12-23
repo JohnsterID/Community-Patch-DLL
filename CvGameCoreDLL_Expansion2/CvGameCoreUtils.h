@@ -9,7 +9,6 @@
 #ifndef CIV5_GAMECORE_UTILS_H
 #define CIV5_GAMECORE_UTILS_H
 
-#include "CvStructs.h"
 #include "CvGlobals.h"
 #include "Interface/VpLocalization.h"
 

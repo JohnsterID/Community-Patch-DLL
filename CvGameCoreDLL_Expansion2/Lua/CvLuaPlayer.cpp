@@ -10205,14 +10205,14 @@ int CvLuaPlayer::lGetPlayerColors(lua_State* L)
 	{
 		luaL_error(L, "Could not find primary color at row %d", ePrimaryColor);
 	}
-	const CvColorA& kPrimaryColor = pkPrimaryColor->GetColor();
+	const ColorRGBA& kPrimaryColor = pkPrimaryColor->GetColor();
 
 	CvColorInfo* pkSecondaryColor = GC.GetColorInfo(eSecondaryColor);
 	if(pkSecondaryColor == NULL)
 	{
 		luaL_error(L, "Could not find secondary color at row %d", eSecondaryColor);
 	}
-	const CvColorA& kSecondaryColor = pkSecondaryColor->GetColor();
+	const ColorRGBA& kSecondaryColor = pkSecondaryColor->GetColor();
 
 	//Now export colors
 	ScriptCall::Record kPrimaryRecord = L->pushCreateRecord(4);
