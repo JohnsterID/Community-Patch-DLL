@@ -11,6 +11,8 @@
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllUnit.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacySyncArchive.h"
 
 CvDllPlot::CvDllPlot(CvPlot* pPlot)
@@ -93,7 +95,7 @@ FogOfWarModeTypes CvDllPlot::GetActiveFogOfWarMode() const
 //------------------------------------------------------------------------------
 void CvDllPlot::UpdateCenterUnit()
 {
-	m_pPlot->updateCenterUnit();
+	Legacy::gameUnsafe()->updateCenterUnit(m_pPlot->GetPlotIndex());
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsAdjacent(ICvPlot1* pPlot) const
@@ -305,7 +307,7 @@ bool CvDllPlot::GetAnyBuildProgress() const
 //------------------------------------------------------------------------------
 void CvDllPlot::UpdateLayout(bool bDebug)
 {
-	UpdatePlotLayoutBatched(*m_pPlot, bDebug);
+	Legacy::gameUnsafe()->updatePlotLayout(m_pPlot->GetPlotIndex(), bDebug);
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlot::GetCenterUnit()
@@ -327,32 +329,12 @@ ICvUnit1* CvDllPlot::GetUnitByIndex(int iIndex) const
 //------------------------------------------------------------------------------
 void CvDllPlot::AddUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	CvUnit* pkUnit = (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-	// units on another map layer (trade units) are not in the plot's unit list, same as in CvUnit::setXY
-	if (pkUnit && pkUnit->GetMapLayer() != DEFAULT_UNIT_MAP_LAYER)
-	{
-		GC.getMap().plotManager().AddUnit(pkUnit->GetIDInfo(), m_pPlot->getX(), m_pPlot->getY(), pkUnit->GetMapLayer());
-		if (bUpdate)
-			m_pPlot->updateCenterUnit();
-		return;
-	}
-	m_pPlot->addUnit(pkUnit, bUpdate);
+	Legacy::gameUnsafe()->addUnitToPlot(m_pPlot->GetPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::RemoveUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	CvUnit* pkUnit = (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-	// units on another map layer (trade units) are not in the plot's unit list, same as in CvUnit::setXY
-	if (pkUnit && pkUnit->GetMapLayer() != DEFAULT_UNIT_MAP_LAYER)
-	{
-		GC.getMap().plotManager().RemoveUnit(pkUnit->GetIDInfo(), m_pPlot->getX(), m_pPlot->getY(), pkUnit->GetMapLayer());
-		if (bUpdate)
-			m_pPlot->updateCenterUnit();
-		return;
-	}
-	// the game calls this only after a unit sync check has changed the unit's coordinates, to move the unit from its
-	// old plot to the new one: the unit is no longer at this plot, so skip the position check
-	m_pPlot->removeUnit(pkUnit, bUpdate, false);
+	Legacy::gameUnsafe()->removeUnitFromPlot(m_pPlot->GetPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
 }
 //------------------------------------------------------------------------------
 const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const

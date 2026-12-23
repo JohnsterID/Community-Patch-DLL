@@ -11,7 +11,7 @@
 class CvDllGame : public ICvGame2
 {
 public:
-	CvDllGame(CvGame* pGame);
+	CvDllGame();
 	virtual ~CvDllGame();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -24,8 +24,6 @@ public:
 	static void* operator new(size_t bytes);
 
 	ICvPlayer1* DLLCALL GetPlayer(const PlayerTypes ePlayer);
-
-	CvGame* GetInstance();
 
 	PlayerTypes DLLCALL GetActivePlayer();
 	TeamTypes DLLCALL GetActiveTeam();
@@ -122,5 +120,4 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvGame* m_pGame;
 };

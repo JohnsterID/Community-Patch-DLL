@@ -51,7 +51,8 @@
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyServices.h"
 #include "CvDllDatabaseUtility.h"
-#include "VpCore.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 
 CvDllGameContext* CvDllGameContext::s_pSingleton = NULL;
 HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
@@ -67,99 +68,6 @@ CvDllGameContext::CvDllGameContext() :
 	m_pNetMessageHandler = new CvDllNetMessageHandler();
 	m_pScriptSystemUtility = new CvDllScriptSystemUtility();
 	m_pWorldBuilderMapLoader = new CvDllWorldBuilderMapLoader();
-}
-//------------------------------------------------------------------------------
-// Copy constructor
-CvDllGameContext::CvDllGameContext(const CvDllGameContext& other) :
-	m_uiRngCounter(other.m_uiRngCounter),
-	m_uiNetInitInfoCounter(other.m_uiNetInitInfoCounter),
-	m_uiNetLoadGameInfoCounter(other.m_uiNetLoadGameInfoCounter)
-{
-	m_pNetworkSyncronizer = new CvDllNetworkSyncronization(*other.m_pNetworkSyncronizer);
-	m_pNetMessageHandler = new CvDllNetMessageHandler(*other.m_pNetMessageHandler);
-	m_pScriptSystemUtility = new CvDllScriptSystemUtility(*other.m_pScriptSystemUtility);
-	m_pWorldBuilderMapLoader = new CvDllWorldBuilderMapLoader(*other.m_pWorldBuilderMapLoader);
-
-	for (std::vector<std::pair<uint, CvRandom*> >::const_iterator it = other.m_RandomNumberGenerators.begin();
-		it != other.m_RandomNumberGenerators.end(); ++it)
-	{
-		m_RandomNumberGenerators.push_back(std::make_pair(it->first, it->second->Clone()));
-	}
-
-	for (std::vector<std::pair<uint, CvDllNetInitInfo*> >::const_iterator it = other.m_NetInitInfos.begin();
-		it != other.m_NetInitInfos.end(); ++it)
-	{
-		m_NetInitInfos.push_back(std::make_pair(it->first, new CvDllNetInitInfo(*it->second)));
-	}
-
-	for (std::vector<std::pair<uint, CvDllNetLoadGameInfo*> >::const_iterator it = other.m_NetLoadGameInfos.begin();
-		it != other.m_NetLoadGameInfos.end(); ++it)
-	{
-		m_NetLoadGameInfos.push_back(std::make_pair(it->first, new CvDllNetLoadGameInfo(*it->second)));
-	}
-}
-//------------------------------------------------------------------------------
-// Assignment operator
-CvDllGameContext& CvDllGameContext::operator=(const CvDllGameContext& other)
-{
-	if (this != &other)
-	{
-		// Free existing resources
-		delete m_pNetworkSyncronizer;
-		delete m_pNetMessageHandler;
-		delete m_pScriptSystemUtility;
-		delete m_pWorldBuilderMapLoader;
-
-		for (std::vector<std::pair<uint, CvRandom*> >::iterator it = m_RandomNumberGenerators.begin();
-			it != m_RandomNumberGenerators.end(); ++it)
-		{
-			delete it->second;
-		}
-		m_RandomNumberGenerators.clear();
-
-		for (std::vector<std::pair<uint, CvDllNetInitInfo*> >::iterator it = m_NetInitInfos.begin();
-			it != m_NetInitInfos.end(); ++it)
-		{
-			delete it->second;
-		}
-		m_NetInitInfos.clear();
-
-		for (std::vector<std::pair<uint, CvDllNetLoadGameInfo*> >::iterator it = m_NetLoadGameInfos.begin();
-			it != m_NetLoadGameInfos.end(); ++it)
-		{
-			delete it->second;
-		}
-		m_NetLoadGameInfos.clear();
-
-		// Copy new resources
-		m_uiRngCounter = other.m_uiRngCounter;
-		m_uiNetInitInfoCounter = other.m_uiNetInitInfoCounter;
-		m_uiNetLoadGameInfoCounter = other.m_uiNetLoadGameInfoCounter;
-
-		m_pNetworkSyncronizer = new CvDllNetworkSyncronization(*other.m_pNetworkSyncronizer);
-		m_pNetMessageHandler = new CvDllNetMessageHandler(*other.m_pNetMessageHandler);
-		m_pScriptSystemUtility = new CvDllScriptSystemUtility(*other.m_pScriptSystemUtility);
-		m_pWorldBuilderMapLoader = new CvDllWorldBuilderMapLoader(*other.m_pWorldBuilderMapLoader);
-
-		for (std::vector<std::pair<uint, CvRandom*> >::const_iterator it = other.m_RandomNumberGenerators.begin();
-			it != other.m_RandomNumberGenerators.end(); ++it)
-		{
-			m_RandomNumberGenerators.push_back(std::make_pair(it->first, it->second->Clone()));
-		}
-
-		for (std::vector<std::pair<uint, CvDllNetInitInfo*> >::const_iterator it = other.m_NetInitInfos.begin();
-			it != other.m_NetInitInfos.end(); ++it)
-		{
-			m_NetInitInfos.push_back(std::make_pair(it->first, new CvDllNetInitInfo(*it->second)));
-		}
-
-		for (std::vector<std::pair<uint, CvDllNetLoadGameInfo*> >::const_iterator it = other.m_NetLoadGameInfos.begin();
-			it != other.m_NetLoadGameInfos.end(); ++it)
-		{
-			m_NetLoadGameInfos.push_back(std::make_pair(it->first, new CvDllNetLoadGameInfo(*it->second)));
-		}
-	}
-	return *this;
 }
 //------------------------------------------------------------------------------
 CvDllGameContext::~CvDllGameContext()
@@ -306,25 +214,22 @@ ICvPreGame1* CvDllGameContext::GetPreGame()
 //------------------------------------------------------------------------------
 ICvGame1* CvDllGameContext::GetGame()
 {
-	CvGame* pkGame = GC.getGamePointer();
-	if(pkGame)
-		return new CvDllGame(pkGame);
+	if(GC.getGamePointer())
+		return new CvDllGame();
 	return NULL;
 }
 //------------------------------------------------------------------------------
 ICvGameAsynch1* CvDllGameContext::GetGameAsynch()
 {
-	CvGame* pkGame = GC.getGamePointer();
-	if(pkGame)
-		return new CvDllGameAsynch(pkGame);
+	if(GC.getGamePointer())
+		return new CvDllGameAsynch();
 	return NULL;
 }
 //------------------------------------------------------------------------------
 ICvMap1* CvDllGameContext::GetMap()
 {
-	CvMap* pkMap = GC.getMapPointer();
-	if(pkMap)
-		return new CvDllMap(pkMap);
+	if(GC.getMapPointer())
+		return new CvDllMap();
 	return NULL;
 }
 //------------------------------------------------------------------------------
@@ -771,23 +676,30 @@ int CvDllGameContext::GetNUM_CITY_PLOTS() const
 //------------------------------------------------------------------------------
 const char** CvDllGameContext::GetHexDebugLayerNames()
 {
-	return GC.GetHexDebugLayerNames();
+	// The exe expects a list that ends with NULL and stays. The names never change.
+	static std::vector<const char*> s_aszNames;
+	if (s_aszNames.empty())
+	{
+		const uint uiCount = Legacy::game()->getNumHexDebugLayers();
+		for (uint i = 0; i < uiCount; ++i)
+			s_aszNames.push_back(Legacy::game()->getHexDebugLayerName(i));
+		s_aszNames.push_back(NULL);
+	}
+	return &s_aszNames[0];
 }
 //------------------------------------------------------------------------------
 float CvDllGameContext::GetHexDebugLayerScale(const char* szLayerName)
 {
-	return GC.GetHexDebugLayerScale(szLayerName);
+	return Legacy::game()->getHexDebugLayerScale(szLayerName);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetHexDebugLayerString(ICvPlot1* pPlot, const char* szLayerName, PlayerTypes ePlayer, char* szBuffer, unsigned int uiBufferLength)
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	if(pkPlot != NULL)
-	{
-		return GC.GetHexDebugLayerString(pkPlot, szLayerName, ePlayer, szBuffer, uiBufferLength);
-	}
-
-	return false;
+	if (pPlot == NULL)
+		return false;
+	Legacy::gameUnsafe()->getHexDebugLayerString(szLayerName, Legacy::unwrapPlot(pPlot), ePlayer,
+		Array<char>::make(szBuffer, uiBufferLength));
+	return true;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::Init()
@@ -996,36 +908,8 @@ void CvDllGameContext::SetOutOfSyncDebuggingEnabled(bool isEnabled)
 //------------------------------------------------------------------------------
 bool CvDllGameContext::RandomNumberGeneratorSyncCheck(PlayerTypes ePlayer, ICvRandom1* pRandom, bool bIsHost)
 {
-	// uh oh! Check the Random number generator!
-	const CvRandom& localSimRandomNumberGenerator = GC.getGame().getJonRand();
-	CvRandom* pkRandom = GC.UnwrapRandomPointer(pRandom);
-
-	if(localSimRandomNumberGenerator != *pkRandom)
-	{
-		FILogFile* logFile = LOGFILEMGR.GetLog("net_message_debug.log", 0);
-
-		char formatBuf[128] = {"\0"};
-		std::string rngLogMessage = "Game Random Number Generators are out of sync : local.seed=";
-		_i64toa_s(localSimRandomNumberGenerator.getSeed(), formatBuf, 127, 10);	rngLogMessage += formatBuf;
-		rngLogMessage += ", remote.seed=";
-		_i64toa_s(pkRandom->getSeed(), formatBuf, 127, 10);	rngLogMessage += formatBuf; 
-		rngLogMessage += "\n\tlocal.callCount=";
-		_itoa_s(localSimRandomNumberGenerator.getCallCount(), formatBuf, 10); rngLogMessage += formatBuf;
-		rngLogMessage += ", remote.callCount=";
-		_itoa_s(pkRandom->getCallCount(), formatBuf, 10); rngLogMessage += formatBuf;
-		rngLogMessage += "\n\tlocal.resetCount=";
-		_itoa_s(localSimRandomNumberGenerator.getResetCount(), formatBuf, 10); rngLogMessage += formatBuf;
-		rngLogMessage += ", remote.resetCount=";
-		_itoa_s(pkRandom->getResetCount(), formatBuf, 10); rngLogMessage += formatBuf;
-		rngLogMessage += "\n";
-
-		if(logFile)
-			logFile->DebugMsg(rngLogMessage.c_str());
-
-		return false;
-	}
-
-	return true;
+	const SyncRandomState kState = static_cast<CvDllRandom*>(pRandom)->GetState();
+	return Legacy::networkResponses()->checkSyncRandomState(&kState);
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllGameContext::CreateRandomNumberGenerator()
@@ -1148,78 +1032,56 @@ void CvDllGameContext::DestroyNetLoadGameInfo(unsigned int index)
 	}
 }
 //------------------------------------------------------------------------------
+static void showReachablePlots(ICvUnit1* pUnit, bool bAttack)
+{
+	const UnitHandle unit = Legacy::unwrap(pUnit);
+	std::vector<VpInterface::int32> aiPlots(256);
+	uint uiCount = Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], aiPlots.size()));
+	if (uiCount > aiPlots.size())
+	{
+		aiPlots.resize(uiCount);
+		uiCount = min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], uiCount)));
+	}
+	for (uint i = 0; i < uiCount; ++i)
+		gUI->addHexToUIRange(aiPlots[i]);
+}
+//------------------------------------------------------------------------------
 void CvDllGameContext::TEMPOnHexUnitChanged(ICvUnit1* pUnit)
 {
-	CvUnit* pkUnit = GC.UnwrapUnitPointer(pUnit);
-	SPathFinderUserData data(pkUnit,CvUnit::MOVEFLAG_IGNORE_STACKING_SELF,1);
-
-	//potential deadlock - need to use special pathfinder instance
-	ReachablePlots plots = GC.GetPathFinder().GetPlotsInReach(pkUnit->getX(),pkUnit->getY(),data);
-	for (ReachablePlots::iterator it = plots.begin(); it != plots.end(); ++it)
-	{
-		CvPlot* pPlot = GC.getMap().plotByIndexUnchecked(it->iPlotIndex);
-		if(pPlot)
-		{
-			gUI->addHexToUIRange(ObjectHandles::plotIndex(pPlot));
-		}
-	}
+	showReachablePlots(pUnit, false);
 }
 
 //------------------------------------------------------------------------------
 void CvDllGameContext::TEMPOnHexUnitChangedAttack(ICvUnit1* pUnit)
 {
-	CvUnit* pkUnit = GC.UnwrapUnitPointer(pUnit);
-	SPathFinderUserData data(pkUnit,CvUnit::MOVEFLAG_ATTACK,1);
-
-	//potential deadlock - need to use special pathfinder instance
-	ReachablePlots plots = GC.GetPathFinder().GetPlotsInReach(pkUnit->getX(),pkUnit->getY(),data);
-	for (ReachablePlots::iterator it = plots.begin(); it != plots.end(); ++it)
-	{
-		CvPlot* pPlot = GC.getMap().plotByIndexUnchecked(it->iPlotIndex);
-		if(pPlot && pPlot->isVisible(pkUnit->getTeam()) && (pPlot->isVisibleEnemyUnit(pkUnit) || pPlot->isEnemyCity(*pkUnit)))
-		{
-			gUI->addHexToUIRange(ObjectHandles::plotIndex(pPlot));
-		}
-	}
+	showReachablePlots(pUnit, true);
 }
 
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllGameContext::TEMPCalculatePathFinderUpdates(ICvUnit1* pHeadSelectedUnit, int iMouseMapX, int iMouseMapY)
 {
-	static TurnCountMode eMode = TC_UI; //change this to TC_DEBUG if interested
-	CvUnit* pkUnit = GC.UnwrapUnitPointer(pHeadSelectedUnit);
-
-	//no caching!
-	SPathFinderUserData data(pkUnit,0);
-	//use TC_DEBUG to see path costs in the UI
-	SPath path = GC.GetPathFinder().GetPath(pkUnit->getX(), pkUnit->getY(), iMouseMapX, iMouseMapY, data, eMode);
-
-	if (!!path)
+	const UnitHandle unit = Legacy::unwrap(pHeadSelectedUnit);
+	const int iPlot = Legacy::map()->getPlotIndex(iMouseMapX, iMouseMapY);
+	// One path at a time: usually the first call has room for all of it
+	std::vector<PathPreviewStep> aSteps(64);
+	uint uiCount = Legacy::game()->getPathPreview(unit, iPlot, Array<PathPreviewStep>::make(&aSteps[0], aSteps.size()));
+	if (uiCount == 0)
+		return NULL;
+	if (uiCount > aSteps.size())
 	{
-		int size = path.vPlots.size();
-		std::vector<CvDllPathFinderUpdateListData> pUpdateData;
-		pUpdateData.reserve(size);
-
-		// now fill out the event array
-		for (int i=0; i<size; i++)
-		{
-			CvDllPathFinderUpdateListData update;
-			update.iX = path.vPlots[i].x;
-			update.iY = path.vPlots[i].y;
-
-			if (eMode==TC_DEBUG)
-				//in debug mode just use the raw number, it's actually the known cost (in debug mode)
-				update.iTurnNumber = path.vPlots[i].turns;
-			else
-				update.iTurnNumber = PathHelpers::GetUITurnNumber(pkUnit, path.vPlots[i]);
-
-			pUpdateData.push_back(update);
-		}
-
-		return new CvDllPathFinderUpdateList(pUpdateData);
+		aSteps.resize(uiCount);
+		uiCount = min(uiCount, (uint)Legacy::game()->getPathPreview(unit, iPlot, Array<PathPreviewStep>::make(&aSteps[0], uiCount)));
 	}
 
-	return NULL;
+	const int iGridWidth = Legacy::map()->getGridWidth();
+	std::vector<CvDllPathFinderUpdateListData> aUpdates(uiCount);
+	for (uint i = 0; i < uiCount; i++)
+	{
+		aUpdates[i].iX = aSteps[i].plot % iGridWidth;
+		aUpdates[i].iY = aSteps[i].plot / iGridWidth;
+		aUpdates[i].iTurnNumber = aSteps[i].turnNumber;
+	}
+	return new CvDllPathFinderUpdateList(aUpdates);
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::ResetPathFinder()

@@ -12,7 +12,7 @@ bool legacyIsModActivated(const char* modId)
 	return Legacy::exe()->IsModActivated(modId);
 }
 
-bool legacyIsDLCValid(int32 package)
+namespace
 {
 	// The package GUIDs, indexed by FiraxisPackage::Type
 	static const char* const s_packageGUIDs[FiraxisPackage::COUNT] = {
@@ -32,12 +32,36 @@ bool legacyIsDLCValid(int32 package)
 		"8871E748-29A4-4910-8C57-8C99E32D0167", // SHARED
 		"CBE91AF6-0683-4326-BC77-58BB489E509F", // TABLET
 	};
-	if (package < 0 || package >= FiraxisPackage::COUNT)
-		return false;
+
+	bool packageGUID(int32 package, GUID& id)
+	{
+		return package >= 0 && package < FiraxisPackage::COUNT && ExtractGUID(s_packageGUIDs[package], id);
+	}
+}
+
+bool legacyIsDLCValid(int32 package)
+{
 	GUID guid;
-	if (!ExtractGUID(s_packageGUIDs[package], guid))
-		return false;
-	return Legacy::exe()->IsDLCValid(guid);
+	return packageGUID(package, guid) && Legacy::exe()->IsDLCValid(guid);
+}
+
+GUID legacyPackageGUID(int32 package)
+{
+	GUID guid;
+	if (!packageGUID(package, guid))
+		memset(&guid, 0, sizeof(guid));
+	return guid;
+}
+
+int32 legacyPackageFromGUID(const GUID& id)
+{
+	for (int32 i = 0; i < FiraxisPackage::COUNT; ++i)
+	{
+		GUID guid;
+		if (packageGUID(i, guid) && memcmp(&guid, &id, sizeof(GUID)) == 0)
+			return i;
+	}
+	return -1;
 }
 
 bool legacyShouldValidateGameDatabase()

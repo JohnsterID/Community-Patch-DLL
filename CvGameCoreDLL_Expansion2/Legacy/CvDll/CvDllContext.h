@@ -20,8 +20,6 @@ class CvDllGameContext : public ICvGameContext3
 {
 public:
     CvDllGameContext(); // Constructor
-    CvDllGameContext(const CvDllGameContext& other); // Copy constructor
-    CvDllGameContext& operator=(const CvDllGameContext& other); // Assignment operator
     virtual ~CvDllGameContext(); // Destructor
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -208,6 +206,9 @@ protected:
 
 
 private:
+	CvDllGameContext(const CvDllGameContext&);
+	CvDllGameContext& operator=(const CvDllGameContext&);
+
 	static CvDllGameContext* s_pSingleton;
 	static HANDLE s_hHeap;
 

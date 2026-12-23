@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpCore.h"
 #include "VpInterfaceGlobals.h"
+#include "VpCoreImplementations.h"
 #include "VpEngineStandIns.h"
 #include "Lua/!VpScriptingSupport.h"
 #include "CvGameDataLoader.h"
@@ -73,6 +74,12 @@ IGamecore* getGamecore() {
 		}
 		bool cacheGameData() { return CvGameDataLoader().CacheGameData(); }
 		CoreSettings* getSettings() { return &gSettings; }
+		IPregame* getPregame() { return getPregameImplementation(); }
+		IWorldBuilderMaps* getWorldBuilderMaps() { return getWorldBuilderMapsImplementation(); }
+		IGameSetup* getGameSetup() { return getGameSetupImplementation(); }
+		IGame* getGame() { return getGameImplementation(); }
+		IGameUnsafe* getGameUnsafe() { return getGameUnsafeImplementation(); }
+		INetworkResponses* getNetworkResponses() { return getNetworkResponsesImplementation(); }
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }
 		void acquireReadLock() { Threading::beginRead(); }

@@ -39,7 +39,6 @@
 #include "Legacy/CvDll/CvDllContext.h"
 #include "Legacy/CvDll/CvDllPlayer.h"
 #include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllRandom.h"
 #include "Legacy/CvDll/CvDllUnit.h"
 
 #ifdef WIN32
@@ -4160,16 +4159,6 @@ CvPlot* CvGlobals::UnwrapPlotPointer(ICvPlot1* pPlot)
 CvInterfacePtr<ICvPlot1> CvGlobals::WrapPlotPointer(CvPlot* pPlot)
 {
 	return CvInterfacePtr<ICvPlot1>((NULL != pPlot)? new CvDllPlot(pPlot) : NULL);
-}
-//------------------------------------------------------------------------------
-CvRandom* CvGlobals::UnwrapRandomPointer(ICvRandom1* pRandom)
-{
-	return (NULL != pRandom)? static_cast<CvDllRandom*>(pRandom)->GetInstance() : NULL;
-}
-//------------------------------------------------------------------------------
-CvInterfacePtr<ICvRandom1> CvGlobals::WrapRandomPointer(CvRandom* pRandom)
-{
-	return CvInterfacePtr<ICvRandom1>((NULL != pRandom)? new CvDllRandom(pRandom) : NULL);
 }
 //------------------------------------------------------------------------------
 CvInterfacePtr<ICvUnit1> CvGlobals::WrapUnitPointer(CvUnit* pUnit)

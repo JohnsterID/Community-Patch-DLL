@@ -21,6 +21,7 @@ namespace Legacy
 		~StreamScope() { ReleaseStream(m_pBase); }
 
 		VpStream& stream() { return m_stream; }
+		VpStreamBase* base() { return m_pBase; }
 
 	private:
 		StreamScope(const StreamScope&);

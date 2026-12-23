@@ -11,20 +11,16 @@
 #include "CvDllContext.h"
 #include "CvDllGameDeals.h"
 #include "CvDllPlayer.h"
-#include "CvDllPlot.h"
 #include "CvDllRandom.h"
-#include "CvDllUnit.h"
-#include "CvDllCity.h"
 
-#include "CvGameTextMgr.h"
-#include "CvGameCoreUtils.h"
 #include "Legacy/Exe/CvExe.h"
-#include "Legacy/LegacyStream.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyExe.h"
+#include "Legacy/LegacyObjects.h"
+#include "Legacy/LegacyStream.h"
 
-CvDllGame::CvDllGame(CvGame* pGame)
+CvDllGame::CvDllGame()
 	: m_uiRefCount(1)
-	, m_pGame(pGame)
 {
 	if(Legacy::exe())
 		Legacy::exe()->GetGameCoreLock();
@@ -94,187 +90,181 @@ ICvPlayer1* CvDllGame::GetPlayer(const PlayerTypes ePlayer)
 	return new CvDllPlayer(&CvPlayerAI::getPlayer(ePlayer));
 }
 //------------------------------------------------------------------------------
-CvGame* CvDllGame::GetInstance()
-{
-	return m_pGame;
-}
-//------------------------------------------------------------------------------
 PlayerTypes CvDllGame::GetActivePlayer()
 {
-	return m_pGame->getActivePlayer();
+	return (PlayerTypes)Legacy::game()->getActivePlayer();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllGame::GetActiveTeam()
 {
-	return m_pGame->getActiveTeam();
+	return (TeamTypes)Legacy::game()->getActiveTeam();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetGameTurn() const
 {
-	return m_pGame->getGameTurn();
+	return Legacy::game()->getGameTurn();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::ChangeNumGameTurnActive(int iChange, const char* why)
 {
-	std::string strWhy;
-	if(why != NULL && strlen(why) > 0)
-		strWhy = why;
-
-	m_pGame->changeNumGameTurnActive(iChange, strWhy);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::CountHumanPlayersAlive() const
 {
-	return m_pGame->countHumanPlayersAlive();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllGame::CountNumHumanGameTurnActive()
 {
-	return m_pGame->countNumHumanGameTurnActive();
+	return Legacy::game()->countNumHumanGameTurnActive();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::CyclePlotUnits(ICvPlot1* pPlot, bool bForward, bool bAuto, int iCount)
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	return m_pGame->cyclePlotUnits(pkPlot, bForward, bAuto, iCount);
+	return Legacy::gameUnsafe()->cyclePlotUnits(Legacy::unwrapPlot(pPlot), bForward, bAuto, iCount);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::CycleUnits(bool bClear, bool bForward, bool bWorkers)
 {
-	m_pGame->cycleUnits(bClear, bForward, bWorkers);
+	Legacy::gameUnsafe()->cycleUnits(bClear, bForward, bWorkers);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::DoGameStarted()
 {
-	m_pGame->DoGameStarted();
+	Legacy::gameSetup()->doGameStarted();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::EndTurnTimerReset()
 {
-	m_pGame->endTurnTimerReset();
+	Legacy::gameUnsafe()->endTurnTimerReset();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::EndTurnTimerSemaphoreDecrement()
 {
-	m_pGame->endTurnTimerSemaphoreDecrement();
+	Legacy::gameUnsafe()->endTurnTimerSemaphoreDecrement();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::EndTurnTimerSemaphoreIncrement()
 {
-	m_pGame->endTurnTimerSemaphoreIncrement();
+	Legacy::gameUnsafe()->endTurnTimerSemaphoreIncrement();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetAction(int iKeyStroke, bool bAlt, bool bShift, bool bCtrl)
 {
-	return m_pGame->GetAction(iKeyStroke, bAlt, bShift, bCtrl);
+	return Legacy::game()->getAction(iKeyStroke, bAlt, bShift, bCtrl);
 }
 //------------------------------------------------------------------------------
 int CvDllGame::IsAction(int iKeyStroke, bool bAlt, bool bShift, bool bCtrl)
 {
-	return m_pGame->IsAction(iKeyStroke, bAlt, bShift, bCtrl);
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 ImprovementTypes CvDllGame::GetBarbarianCampImprovementType()
 {
-	return m_pGame->GetBarbarianCampImprovementType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_IMPROVEMENT;
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetElapsedGameTurns() const
 {
-	return m_pGame->getElapsedGameTurns();
+	return Legacy::game()->getElapsedGameTurns();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::GetFOW()
 {
-	return m_pGame->getFOW();
+	return Legacy::game()->isFOW();
 }
 //------------------------------------------------------------------------------
 ICvGameDeals1* CvDllGame::GetGameDeals()
 {
-	return new CvDllGameDeals(&m_pGame->GetGameDeals());
+	return new CvDllGameDeals(&GC.getGame().GetGameDeals());
 }
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllGame::GetGameSpeedType() const
 {
-	return m_pGame->getGameSpeedType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_GAMESPEED;
 }
 //------------------------------------------------------------------------------
 GameStateTypes CvDllGame::GetGameState()
 {
-	return m_pGame->getGameState();
+	return (GameStateTypes)Legacy::game()->getGameState();
 }
 //------------------------------------------------------------------------------
 HandicapTypes CvDllGame::GetHandicapType() const
 {
-	return m_pGame->getHandicapType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_HANDICAP;
 }
 //------------------------------------------------------------------------------
 ICvRandom1* CvDllGame::GetRandomNumberGenerator()
 {
-	return new CvDllRandom(&m_pGame->getJonRand());
+	return new CvDllRandom(NULL);
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetJonRandNum(int iNum, const char* pszLog)
 {
-	return m_pGame->getJonRandNum(iNum, pszLog);
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetMaxTurns() const
 {
-	return m_pGame->getMaxTurns();
+	return Legacy::game()->getMaxTurns();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetNumGameTurnActive()
 {
-	return m_pGame->getNumGameTurnActive();
+	return Legacy::game()->getNumGameTurnActive();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllGame::GetPausePlayer()
 {
-	return m_pGame->getPausePlayer();
+	return (PlayerTypes)Legacy::game()->getPausePlayer();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::GetPbemTurnSent() const
 {
-	return m_pGame->getPbemTurnSent();
+	return Legacy::game()->getPbemTurnSent();
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllGame::GetPlotUnit(ICvPlot1* pPlot, int iIndex)
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	CvUnit* pkUnit = m_pGame->getPlotUnit(pkPlot, iIndex);
-
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllGame::GetVariableCitySizeFromPopulation(unsigned int nPopulation)
 {
-	return m_pGame->GetVariableCitySizeFromPopulation(nPopulation);
+	return Legacy::game()->getVariableCitySizeFromPopulation(nPopulation);
 }
 //------------------------------------------------------------------------------
 VictoryTypes CvDllGame::GetVictory() const
 {
-	return m_pGame->getVictory();
+	return (VictoryTypes)Legacy::game()->getVictory();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetVotesNeededForDiploVictory() const
 {
-	return m_pGame->GetVotesNeededForDiploVictory();
+	return Legacy::game()->getVotesNeededForDiploVictory();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllGame::GetWinner() const
 {
-	return m_pGame->getWinner();
+	return (TeamTypes)Legacy::game()->getWinner();
 }
 //------------------------------------------------------------------------------
 int CvDllGame::GetWinningTurn() const
 {
-	return m_pGame->GetWinningTurn();
+	return Legacy::game()->getWinningTurn();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::HandleAction(int iAction)
 {
-	m_pGame->handleAction(iAction);
+	Legacy::gameUnsafe()->handleAction(iAction);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::HasTurnTimerExpired()
@@ -285,34 +275,35 @@ bool CvDllGame::HasTurnTimerExpired()
 //------------------------------------------------------------------------------
 bool CvDllGame::HasTurnTimerExpired(PlayerTypes playerID)
 {
-	return m_pGame->hasTurnTimerExpired(playerID);
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 void CvDllGame::TurnTimerSync(float fCurTurnTime, float fTurnStartTime)
 {
-	m_pGame->TurnTimerSync(fCurTurnTime, fTurnStartTime);
+	Legacy::gameUnsafe()->turnTimerSync(fCurTurnTime, fTurnStartTime);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::GetTurnTimerData(float& fCurTurnTime, float& fTurnStartTime)
 {
-	m_pGame->GetTurnTimerData(fCurTurnTime, fTurnStartTime);
+	Legacy::game()->getTurnTimerData(&fCurTurnTime, &fTurnStartTime);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::Init(HandicapTypes eHandicap)
 {
 	// Before the engine builds this game's map
 	Exe::TryReleaseTerrainReserve();
-	m_pGame->init(eHandicap);
+	Legacy::gameSetup()->initGame(eHandicap);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::Init2()
 {
-	return m_pGame->init2();
+	return Legacy::gameSetup()->initPlayersAndMap();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::InitScoreCalculation()
 {
-	m_pGame->initScoreCalculation();
+	Legacy::gameSetup()->initScoreCalculation();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::InitTacticalAnalysisMap(int iNumPlots)
@@ -322,158 +313,144 @@ void CvDllGame::InitTacticalAnalysisMap(int iNumPlots)
 //------------------------------------------------------------------------------
 bool CvDllGame::IsCityScreenBlocked()
 {
-	return m_pGame->IsCityScreenBlocked();
+	return Legacy::game()->isCityScreenBlocked();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::CanOpenCityScreen(PlayerTypes eOpener, ICvCity1* pkCity)
 {
-	CvCity* pCity = GC.UnwrapCityPointer(pkCity);
-	return m_pGame->CanOpenCityScreen(eOpener, pCity);
+	return Legacy::game()->canOpenCityScreen(eOpener, Legacy::unwrap(pkCity));
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsDebugMode() const
 {
-	return m_pGame->isDebugMode();
+	return Legacy::game()->isDebugMode();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsFinalInitialized() const
 {
-	return m_pGame->isFinalInitialized();
+	return Legacy::game()->isFinalInitialized();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsGameMultiPlayer() const
 {
-	return m_pGame->isGameMultiPlayer();
+	return Legacy::game()->isGameMultiPlayer();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsHotSeat() const
 {
-	return m_pGame->isHotSeat();
+	return Legacy::game()->isHotSeat();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsMPOption(MultiplayerOptionTypes eIndex) const
 {
-	return m_pGame->isMPOption(eIndex);
+	return Legacy::game()->isMPOption(eIndex);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsNetworkMultiPlayer() const
 {
-	return m_pGame->isNetworkMultiPlayer();
+	return Legacy::game()->isNetworkMultiPlayer();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsOption(GameOptionTypes eIndex) const
 {
-	return m_pGame->isOption(eIndex);
+	return Legacy::game()->isOption(eIndex);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsPaused()
 {
-	return m_pGame->isPaused();
+	return Legacy::game()->isPaused();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsPbem() const
 {
-	return m_pGame->isPbem();
+	return Legacy::game()->isPbem();
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::IsTeamGame() const
 {
-	return m_pGame->isTeamGame();
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 void CvDllGame::LogGameState(bool bLogHeaders)
 {
-	m_pGame->LogGameState(bLogHeaders);
+	Legacy::game()->logGameState(bLogHeaders);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::ResetTurnTimer()
 {
-	m_pGame->resetTurnTimer();
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SelectAll(ICvPlot1* pPlot)
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	m_pGame->selectAll(pkPlot);
+	Legacy::gameUnsafe()->selectAll(Legacy::unwrapPlot(pPlot));
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SelectGroup(ICvUnit1* pUnit, bool bShift, bool bCtrl, bool bAlt)
 {
-	CvUnit* pkUnit = (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-	m_pGame->selectGroup(pkUnit, bShift, bCtrl, bAlt);
+	Legacy::gameUnsafe()->selectGroup(Legacy::unwrap(pUnit), bShift, bCtrl, bAlt);
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::SelectionListIgnoreBuildingDefense()
 {
-	return m_pGame->selectionListIgnoreBuildingDefense();
+	return Legacy::game()->selectionListIgnoreBuildingDefense();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SelectionListMove(ICvPlot1* pPlot, bool bShift)
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	m_pGame->selectionListMove(pkPlot, bShift);
+	Legacy::gameUnsafe()->selectionListMove(Legacy::unwrapPlot(pPlot), bShift);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SelectSettler()
 {
-	m_pGame->SelectSettler();
+	Legacy::gameUnsafe()->selectSettler();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SelectUnit(ICvUnit1* pUnit, bool bClear, bool bToggle, bool bSound)
 {
-	CvUnit* pkUnit = (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-	m_pGame->selectUnit(pkUnit, bClear, bToggle, bSound);
+	Legacy::gameUnsafe()->selectUnit(Legacy::unwrap(pUnit), bClear, bToggle, bSound);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SendPlayerOptions(bool bForce)
 {
-	m_pGame->sendPlayerOptions(bForce);
+	Legacy::gameUnsafe()->sendPlayerOptions(bForce);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetDebugMode(bool bDebugMode)
 {
-	m_pGame->setDebugMode(bDebugMode);
+	Legacy::gameUnsafe()->setDebugMode(bDebugMode);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetFinalInitialized(bool bNewValue)
 {
-	m_pGame->setFinalInitialized(bNewValue);
+	Legacy::gameSetup()->setFinalInitialized(bNewValue);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetInitialTime(unsigned int uiNewValue)
 {
-	m_pGame->setInitialTime(uiNewValue);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetMPOption(MultiplayerOptionTypes eIndex, bool bEnabled)
 {
-	m_pGame->setMPOption(eIndex, bEnabled);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetPausePlayer(PlayerTypes eNewValue)
 {
-	m_pGame->setPausePlayer(eNewValue);
+	Legacy::gameUnsafe()->setPausePlayer(eNewValue);
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetTimeStr(_Inout_z_cap_c_(256) char* szString, int iGameTurn, bool bSave)
 {
-	if(szString)
-	{
-		CvString strString;
-		CvGameTextMgr::setDateStr(strString,
-		                          iGameTurn,
-		                          bSave,
-		                          m_pGame->getCalendar(),
-		                          m_pGame->getStartYear(),
-		                          m_pGame->getGameSpeedType());
-
-		strcpy_s(szString, 256, strString.c_str());
-	}
+	if (szString)
+		Legacy::game()->getDateString(iGameTurn, bSave, Array<char>::make(szString, 256));
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::TunerEverConnected() const
 {
-	return m_pGame->TunerEverConnected();
+	return Legacy::game()->wasTunerEverConnected();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::Uninit()
@@ -484,121 +461,87 @@ void CvDllGame::Uninit()
 	// Because the first step of the shutdown process deinitializes the game instance, this
 	// should trap before the program has a chance to enter a broken state which hopefully
 	// protects users from any exploits that could be leveraged while the state is broken.
-	if (CvPreGame::gameStarted())
+	if (Legacy::pregame()->isGameStarted())
 		BUILTIN_TRAP();
 
-	m_pGame->uninit();
+	Legacy::gameSetup()->uninitGame();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::UnitIsMoving()
 {
-	m_pGame->unitIsMoving();
+	Legacy::gameUnsafe()->unitIsMoving();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::Update()
 {
 	Exe::AnnounceTunerAfterLoad();
-	m_pGame->update();
+	Legacy::gameUnsafe()->update();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::UpdateSelectionList()
 {
-	m_pGame->updateSelectionList();
+	Legacy::gameUnsafe()->updateSelectionList();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::UpdateTestEndTurn()
 {
-	m_pGame->updateTestEndTurn();
+	Legacy::gameUnsafe()->updateTestEndTurn();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
+	Legacy::StreamScope kStream(legacyStream);
 	// Before the load allocates the game's data and the engine builds its map
 	Exe::TryReleaseTerrainReserve();
-	m_pGame->Read(kStream);
+	Legacy::gameSetup()->readGame(kStream.base());
 	Exe::OnGameLoaded();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::Write(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pGame->Write(kStream);
-#ifdef EA_EVENT_GAME_SAVE // Paz - set m_bSavedOnce = true AFTER the first save
-	m_pGame->SetGameEventsSaveGame(true);
-#endif
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameUnsafe()->writeGame(kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllGame::ReadSupportingClassData(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pGame->ReadSupportingClassData(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameSetup()->readSupportingClassData(kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllGame::WriteSupportingClassData(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pGame->WriteSupportingClassData(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::game()->writeSupportingClassData(kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllGame::WriteReplay(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pGame->writeReplay(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameUnsafe()->writeReplay(kStream.base());
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::CanMoveUnitTo(ICvUnit1* pUnit, ICvPlot1* pPlot) const
 {
-	if(pUnit == NULL || pPlot == NULL)
-	{
-		return false;
-	}
-
-	CvUnit* pkUnit = GC.UnwrapUnitPointer(pUnit);
-	CvPlot* pkPlot = GC.UnwrapPlotPointer(pPlot);
-
-	SPathFinderUserData data(pkUnit,CvUnit::MOVEFLAG_IGNORE_DANGER | CvUnit::MOVEFLAG_IGNORE_STACKING_SELF,1);
-
-	// can the unit actually walk there
-	return GC.GetPathFinder().DoesPathExist(pkUnit->getX(), pkUnit->getY(), pkPlot->getX(), pkPlot->getY(), data);
+	return Legacy::game()->canMoveUnitTo(Legacy::unwrap(pUnit), Legacy::unwrapPlot(pPlot));
 }
 
 //------------------------------------------------------------------------------
 void CvDllGame::NetMessageStaticsReset()
 {
-	m_pGame->NetMessageStaticsReset();
+	// Nothing to reset
 }
 //------------------------------------------------------------------------------
 bool CvDllGame::GetGreatWorkAudio(int GreatWorkIndex, char* strSound, int length)
 {
-	if (GreatWorkIndex == -1)
-	{
+	char szAudio[512];
+	const uint uiLength = Legacy::game()->getGreatWorkAudio(GreatWorkIndex, Array<char>::make(szAudio, sizeof(szAudio)));
+	if (uiLength == 0 || uiLength >= sizeof(szAudio) || (int)uiLength >= length)
 		return false;
-	}
-
-	const GreatWorkType eType = m_pGame->GetGameCulture()->GetGreatWorkType(GreatWorkIndex);
-	if(eType != NO_GREAT_WORK)
-	{
-		const CvString audio = CultureHelpers::GetGreatWorkAudio(eType);
-
-		if(audio.GetLength() <= length)
-		{
-			if(strcpy_s(strSound, length, audio.c_str()) == 0)
-			{
-				return true;
-			}
-		}
-	}
-
-	return false;
+	return strcpy_s(strSound, length, szAudio) == 0;
 }
 //------------------------------------------------------------------------------
 void CvDllGame::SetLastTurnAICivsProcessed()
 {
-	m_pGame->SetLastTurnAICivsProcessed();
+	Legacy::gameUnsafe()->setLastTurnAICivsProcessed();
 }

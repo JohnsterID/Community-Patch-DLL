@@ -10,6 +10,7 @@
 #include "CvDllDiplomacyAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
 
 CvDllDiplomacyAI::CvDllDiplomacyAI(CvDiplomacyAI* pDiplomacyAI)
 	: m_uiRefCount(1)
@@ -80,16 +81,16 @@ CvDiplomacyAI* CvDllDiplomacyAI::GetInstance()
 //------------------------------------------------------------------------------
 void CvDllDiplomacyAI::DoBeginDiploWithHuman()
 {
-	m_pDiplomacyAI->DoBeginDiploWithHuman();
+	Legacy::gameUnsafe()->doBeginDiploWithHuman(m_pDiplomacyAI->GetPlayer()->GetID());
 }
 //------------------------------------------------------------------------------
 const char* CvDllDiplomacyAI::GetDiploStringForMessage(DiploMessageTypes eDiploMessage, PlayerTypes eForPlayer, const char* szOptionalKey1)
 {
-	return m_pDiplomacyAI->GetDiploStringForMessage(eDiploMessage, eForPlayer, szOptionalKey1);
+	return Legacy::gameUnsafe()->getDiploStringForMessage(m_pDiplomacyAI->GetPlayer()->GetID(), eDiploMessage, eForPlayer, szOptionalKey1);
 }
 //------------------------------------------------------------------------------
 void CvDllDiplomacyAI::TestUIDiploStatement(PlayerTypes eToPlayer, DiploStatementTypes eStatement, int iArg1)
 {
-	m_pDiplomacyAI->TestUIDiploStatement(eToPlayer, eStatement, iArg1);
+	Legacy::gameUnsafe()->testUIDiploStatement(m_pDiplomacyAI->GetPlayer()->GetID(), eToPlayer, eStatement, iArg1);
 }
 //------------------------------------------------------------------------------

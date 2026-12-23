@@ -7,11 +7,13 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCoreNetwork.h"
 
 class CvDllRandom : public ICvRandom1
 {
 public:
-	CvDllRandom(_In_ CvRandom* pRandom);
+	//! pRandom: NULL for the generator of the game
+	explicit CvDllRandom(CvRandom* pRandom);
 	virtual ~CvDllRandom();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +25,7 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvRandom* GetInstance();
+	SyncRandomState GetState() const;
 
 	void DLLCALL Init(unsigned long ulSeed);
 	void DLLCALL Reset(unsigned long ulSeed = 0);

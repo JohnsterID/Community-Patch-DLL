@@ -10,6 +10,8 @@
 #include "CvDllGameDeals.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 
 CvDllGameDeals::CvDllGameDeals(CvGameDeals* pGameDeals)
 	: m_uiRefCount(1)
@@ -80,22 +82,12 @@ CvGameDeals* CvDllGameDeals::GetInstance()
 //------------------------------------------------------------------------------
 void CvDllGameDeals::AddProposedDeal(ICvDeal1* pDeal)
 {
-	CvDeal* pkDeal = (NULL != pDeal)? static_cast<CvDllDeal*>(pDeal)->GetInstance() : NULL;
-	if(pkDeal != NULL)
-	{
-		m_pGameDeals->AddProposedDeal(*pkDeal);
-	}
+	Legacy::gameUnsafe()->addProposedDeal(Legacy::unwrap(pDeal));
 }
 //------------------------------------------------------------------------------
 bool CvDllGameDeals::FinalizeDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, bool bAccepted)
 {
-	// was getting errors in the diplomacy log for human-human deals, bypassing seems ok.
-	if((!GET_PLAYER(eFromPlayer).isHuman(ISHUMAN_AI_DIPLOMACY) || !GET_PLAYER(eToPlayer).isHuman(ISHUMAN_AI_DIPLOMACY)) && GC.getGame().isReallyNetworkMultiPlayer() && MOD_ACTIVE_DIPLOMACY)
-	{
-		return m_pGameDeals->FinalizeMPDealLatest(eFromPlayer, eToPlayer, bAccepted, true);
-	}
-	else
-		return m_pGameDeals->FinalizeDeal(eFromPlayer, eToPlayer, bAccepted);
+	return Legacy::gameUnsafe()->finalizeDeal(eFromPlayer, eToPlayer, bAccepted);
 }
 //------------------------------------------------------------------------------
 ICvDeal1* CvDllGameDeals::GetTempDeal()
@@ -106,21 +98,17 @@ ICvDeal1* CvDllGameDeals::GetTempDeal()
 //------------------------------------------------------------------------------
 void CvDllGameDeals::SetTempDeal(ICvDeal1* pDeal)
 {
-	CvDeal* pkDeal = (NULL != pDeal)? static_cast<CvDllDeal*>(pDeal)->GetInstance() : NULL;
-	m_pGameDeals->SetTempDeal(pkDeal);
+	Legacy::gameUnsafe()->setTempDeal(Legacy::unwrap(pDeal));
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllGameDeals::HasMadeProposal(PlayerTypes eFromPlayer)
 {
-	return m_pGameDeals->HasMadeProposal(eFromPlayer);
+	return (PlayerTypes)Legacy::gameDeals()->hasMadeProposal(eFromPlayer);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameDeals::ProposedDealExists(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
 {
-	if ((!GET_PLAYER(eFromPlayer).isHuman(ISHUMAN_AI_DIPLOMACY) || !GET_PLAYER(eToPlayer).isHuman(ISHUMAN_AI_DIPLOMACY)) && GC.getGame().isReallyNetworkMultiPlayer() && MOD_ACTIVE_DIPLOMACY)
-		return m_pGameDeals->GetProposedMPDeal(eFromPlayer, eToPlayer, false) != NULL;
-
-	return m_pGameDeals->ProposedDealExists(eFromPlayer, eToPlayer);
+	return Legacy::gameDeals()->proposedDealExists(eFromPlayer, eToPlayer);
 }
 //------------------------------------------------------------------------------
 ICvDeal1* CvDllGameDeals::GetProposedDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
@@ -153,17 +141,17 @@ ICvDeal1* CvDllGameDeals::GetHistoricDeal(PlayerTypes ePlayer, unsigned int indx
 //------------------------------------------------------------------------------
 unsigned int CvDllGameDeals::GetNumCurrentDeals(PlayerTypes ePlayer)
 {
-	return m_pGameDeals->GetNumCurrentDeals(ePlayer);
+	return Legacy::gameDeals()->getNumCurrentDeals(ePlayer);
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllGameDeals::GetNumHistoricDeals(PlayerTypes ePlayer)
 {
-	return m_pGameDeals->GetNumHistoricDeals(ePlayer);
+	return Legacy::gameDeals()->getNumHistoricDeals(ePlayer);
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllGameDeals::CreateDeal()
 {
-	return m_pGameDeals->CreateDeal();
+	return Legacy::gameUnsafe()->createScratchDeal();
 }
 //------------------------------------------------------------------------------
 ICvDeal1* CvDllGameDeals::GetDeal(unsigned int index)
@@ -174,6 +162,6 @@ ICvDeal1* CvDllGameDeals::GetDeal(unsigned int index)
 //------------------------------------------------------------------------------
 void CvDllGameDeals::DestroyDeal(unsigned int index)
 {
-	m_pGameDeals->DestroyDeal(index);
+	Legacy::gameUnsafe()->destroyScratchDeal(index);
 }
 //------------------------------------------------------------------------------

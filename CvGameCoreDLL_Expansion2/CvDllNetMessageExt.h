@@ -2,7 +2,7 @@
 
 namespace NetMessageExt
 {
-	// Used in CvDllNetMessageHandler response functions to detect and translate message to the correct Response function instead of executing the normal handling code
+	// Used in network response (Interface/VpCoreNetwork.cpp) functions to detect and translate message to the correct Response function instead of executing the normal handling code
 	// All return true if the message was detected and the calling function should return immediately if that is the case.
 	namespace Process
 	{

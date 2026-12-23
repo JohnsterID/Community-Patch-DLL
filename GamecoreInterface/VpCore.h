@@ -3,12 +3,14 @@
 #define INCLUDED_VP_CORE
 
 #include "VpEngine.h"
+#include "!VpGameObjects.h"
 #include "!VpScripting.h"
 #include "!VpScriptEvents.h"
 #include "!VpSettings.h"
 
-// TODO: getters for IPregame, IWorldBuilderMaps, IGameSetup, IGame, IGameUnsafe and INetworkResponses, once they are
-// implemented.
+struct IPregame;
+struct IWorldBuilderMaps;
+struct INetworkResponses;
 
 struct IGamecore {
 	//! Sets the gamecore up. Must be called exactly once after the gamecore dll has been loaded, before everything else
@@ -24,6 +26,15 @@ struct IGamecore {
 	//! The settings shared with the engine (!VpSettings.h), to read and write directly. Never NULL; valid from the
 	//! moment the dll is loaded, also before oneTimeInit.
 	virtual CoreSettings* getSettings() = 0;
+	// The parts of the gamecore. Each is always the same object, never NULL, valid from oneTimeInit until the dll is
+	// unloaded. Which functions may be called when, and with which lock: see the header of each.
+	virtual IPregame* getPregame() = 0;                          //!< VpCorePregame.h
+	virtual IWorldBuilderMaps* getWorldBuilderMaps() = 0;        //!< VpCoreWorldBuilder.h
+	virtual IGameSetup* getGameSetup() = 0;                      //!< VpCoreGameSetup.h
+	virtual IGame* getGame() = 0;                                //!< VpCoreGame.h
+	virtual IGameUnsafe* getGameUnsafe() = 0;                    //!< VpCoreGameUnsafe.h
+	virtual INetworkResponses* getNetworkResponses() = 0;        //!< VpCoreNetwork.h
+
 	//! The scripting API (!VpScripting.h). Valid from oneTimeInit until the dll is unloaded.
 	virtual IScriptApi* getScriptApi() = 0;
 	//! The registry of all script events the gamecore fires (!VpScriptEvents.h): *count entries, indexed by event id.

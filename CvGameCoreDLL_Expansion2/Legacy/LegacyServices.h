@@ -22,6 +22,10 @@ IEngineBinaryPatches* legacyBinaryPatches();
 // The remaining small services of ICvEngineUtility4 (IEngine)
 bool legacyIsModActivated(const char* modId);
 bool legacyIsDLCValid(VpInterface::int32 package);
+//! The GUID the exe uses for a package (FiraxisPackage); empty for -1.
+GUID legacyPackageGUID(VpInterface::int32 package);
+//! The FiraxisPackage of the exe's GUID; -1 for any other.
+VpInterface::int32 legacyPackageFromGUID(const GUID& id);
 bool legacyShouldValidateGameDatabase();
 bool legacyGetEvaluatedMapScriptPath(const char* path, const Array<char>& buffer);
 bool legacyGetPlayerOption(VpInterface::int32 playerOption);

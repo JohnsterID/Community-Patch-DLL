@@ -11,7 +11,7 @@
 class CvDllMap : public ICvMap1
 {
 public:
-	CvDllMap(_In_ CvMap* pMap);
+	CvDllMap();
 	virtual ~CvDllMap();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -22,8 +22,6 @@ public:
 
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
-
-	CvMap* GetInstance();
 
 	void DLLCALL Init(CvMapInitData* pInitData=NULL);
 	void DLLCALL Uninit();
@@ -57,5 +55,4 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvMap* m_pMap;
 };

@@ -115,7 +115,7 @@ struct ScriptingEventList
 	SCRIPT_EVENT_2(Accumulate, 0, GetScenarioDiploModifier2, PlayerTypes, playerID, PlayerTypes, otherPlayerID)
 	SCRIPT_EVENT_2(Accumulate, 0, GetScenarioDiploModifier3, PlayerTypes, playerID, PlayerTypes, otherPlayerID)
 
-	// CvDllNetMessageHandler.cpp
+	// Interface/VpCoreNetwork.cpp
 	SCRIPT_HOOK_3(CitySoldBuilding, PlayerTypes, playerID, int, cityID, BuildingTypes, building)
 
 	// CvEconomicAI.cpp
