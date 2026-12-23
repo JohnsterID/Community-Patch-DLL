@@ -47,16 +47,16 @@ namespace
 			for (uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < MAX_DAMAGE_MEMBER_COUNT; ++i)
 			{
 				const CombatMember& member = info.damageMembers[i];
-				CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
+				CombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
 				if (CvUnit* pUnit = Legacy::unit(member.unit))
 				{
 					entry.SetPlayer(pUnit->getOwner());
-					entry.SetID(pUnit->GetID(), CvCombatMemberEntry::MEMBER_UNIT);
+					entry.SetID(pUnit->GetID(), CombatMemberEntry::MEMBER_UNIT);
 				}
 				else if (CvCity* pCity = Legacy::city(member.city))
 				{
 					entry.SetPlayer(pCity->getOwner());
-					entry.SetID(pCity->GetID(), CvCombatMemberEntry::MEMBER_CITY);
+					entry.SetID(pCity->GetID(), CombatMemberEntry::MEMBER_CITY);
 				}
 				else
 					continue; // gone: the exe would find nothing to show

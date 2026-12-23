@@ -60,8 +60,6 @@ class CvLeagueAI;
 class CvPlayerCulture;
 struct SPath;
 
-typedef std::list<CvPopupInfo*> CvPopupQueue;
-
 typedef std::vector< std::pair<UnitCombatTypes, PromotionTypes> > UnitCombatPromotionArray;
 typedef std::vector< std::pair<UnitClassTypes, PromotionTypes> > UnitClassPromotionArray;
 typedef std::vector< std::pair<CivilizationTypes, LeaderHeadTypes> > CivLeaderArray;
@@ -1806,7 +1804,6 @@ public:
 	bool IsAITeammateOfHuman() const;
 
 	PlayerColorTypes getPlayerColor() const;
-	const CvColorA& getPlayerTextColor() const;
 
 	int getSeaPlotYield(YieldTypes eIndex) const;
 	void changeSeaPlotYield(YieldTypes eIndex, int iChange);

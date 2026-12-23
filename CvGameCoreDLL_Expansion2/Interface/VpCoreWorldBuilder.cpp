@@ -50,7 +50,7 @@ namespace
 
 		virtual void getCurrentMapInfo(WorldBuilderMapInfo* info) const
 		{
-			const CvWorldBuilderMapLoaderMapInfo& kInfo = CvWorldBuilderMapLoader::GetCurrentMapInfo();
+			const CvWorldBuilderMapInfo& kInfo = CvWorldBuilderMapLoader::GetCurrentMapInfo();
 			info->width = kInfo.uiWidth;
 			info->height = kInfo.uiHeight;
 			info->players = kInfo.uiPlayers;

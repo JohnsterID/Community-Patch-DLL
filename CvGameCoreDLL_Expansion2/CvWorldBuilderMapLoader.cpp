@@ -40,7 +40,7 @@ static std::string GetFileTitleUTF8(const wchar_t* wszFilename)
 // The reason it's set up this was is to avoid an h file dependency
 // on VpWorldBuilderMap.
 static VpWorldBuilderMap sg_kSave;
-static CvWorldBuilderMapLoaderMapInfo sg_kMapInfo;
+static CvWorldBuilderMapInfo sg_kMapInfo;
 static VpWorldBuilderMapTypeDesc sg_kMapTypeDesc;
 static uint sg_auiPlayerSlots[MAX_CIV_PLAYERS];
 
@@ -190,7 +190,7 @@ void InitTypeDesc()
 	}
 }
 
-const CvWorldBuilderMapLoaderMapInfo& CvWorldBuilderMapLoader::GetCurrentMapInfo()
+const CvWorldBuilderMapInfo& CvWorldBuilderMapLoader::GetCurrentMapInfo()
 {
 	return sg_kMapInfo;
 }
@@ -200,7 +200,7 @@ bool CvWorldBuilderMapLoader::Preload(const wchar_t* wszFilename, bool bScenario
 	InitTypeDesc();
 
 	// Re-initialize map info
-	new(&sg_kMapInfo)CvWorldBuilderMapLoaderMapInfo();
+	new(&sg_kMapInfo)CvWorldBuilderMapInfo();
 
 	if(sg_kSave.Load(wszFilename, sg_kMapTypeDesc))
 	{

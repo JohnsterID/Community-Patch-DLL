@@ -335,13 +335,14 @@ const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::NextUnitNode(IDInfo* pNode)
 {
-	return GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->nextUnitNode(pNode);
+	CvPlot* pkPlot = GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex());
+	return Legacy::asIDInfo(pkPlot->nextUnitNode(Legacy::asOwnedID(pNode)));
 }
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::HeadUnitNode()
 {
 	// The exe walks the nodes of the gamecore's list itself: no counterpart in IPlot
-	return GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->headUnitNode();
+	return Legacy::asIDInfo(GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->headUnitNode());
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetPlotIndex() const

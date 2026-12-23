@@ -11,6 +11,8 @@
 // FStream_Type: only the inbound calls that receive it name it, and they serialize through Legacy::StreamScope
 // (Legacy/LegacyStream.h).
 
+#include "Legacy/LegacyStructs.h" // before the renames go: it declares stream operators for the gamecore's stream
+
 #undef FDataStream
 #undef ArrayWrapper
 

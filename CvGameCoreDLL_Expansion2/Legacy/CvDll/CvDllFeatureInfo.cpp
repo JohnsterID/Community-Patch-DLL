@@ -9,7 +9,7 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllFeatureInfo.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacySoundscapes.h"
+#include "Legacy/LegacyInfoData.h"
 
 CvDllFeatureInfo::CvDllFeatureInfo(CvFeatureInfo* pFeatureInfo)
 	: m_uiRefCount(1)
