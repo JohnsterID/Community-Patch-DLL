@@ -7,7 +7,6 @@
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
 #include "CvInternalGameCoreUtils.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvGameTextMgr.h"
 #include "CvEconomicAI.h"

@@ -10,11 +10,9 @@
 #include "CvUnitCombat.h"
 #include "CvUnitMission.h"
 #include "CvGameCoreUtils.h"
-#include "ICvDLLUserInterface.h"
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 
-#include "Legacy/CvDll/CvDllCombatInfo.h"
 
 #define POST_QUICK_COMBAT_DELAY	110
 #define POST_COMBAT_DELAY		1

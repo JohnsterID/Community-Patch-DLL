@@ -30,7 +30,6 @@
 #include "CvTypes.h"
 #include "CvUnitCombat.h"
 #include "CvUnitMission.h"
-#include "ICvDLLUserInterface.h"
 #include <math.h>
 
 #include "CvGameQueries.h"
@@ -26053,7 +26052,7 @@ const CvString CvUnit::getNameNoDesc() const
 void CvUnit::setName(CvString strNewValue)
 {
 	VALIDATE_OBJECT();
-	gDLL->stripSpecialCharacters(strNewValue);
+	StripSpecialCharacters(strNewValue);
 
 	m_strName = strNewValue;
 	DLLUI->setDirty(UnitInfo_DIRTY_BIT, true);

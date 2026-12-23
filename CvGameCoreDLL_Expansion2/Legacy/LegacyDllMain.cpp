@@ -6,10 +6,13 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "CvGlobals.h"
-#include "ICvDLLUserInterface.h"
+#include "Legacy/LegacyInterfaces.h"
+#include "CvGameCoreUtils.h"
 #include "Legacy/CvDll/CvDllContext.h"
+#include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyLuaSupport.h"
+
+// What the exe finds in the DLL: DllMain and the one export (CvGameCoreDLL.def)
 
 //------------------------------------------------------------------------------
 extern "C" ICvGameContext1* DllGetGameContext()
@@ -45,7 +48,7 @@ BOOL APIENTRY DllMain(HANDLE hModule,
 		timeEndPeriod(1);
 		LuaSupport::NotifyDllUnload(lpReserved != NULL); // non-NULL: the process is exiting
 		CvDllGameContext::DestroySingleton();
-		GC.setDLLIFace(NULL);
+		Legacy::setExe(NULL);
 		CloseLogsArchive(); // after the DLL's last log lines
 		break;
 	}

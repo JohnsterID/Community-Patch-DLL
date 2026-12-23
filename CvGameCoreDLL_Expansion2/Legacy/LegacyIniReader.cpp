@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "Legacy/LegacyCore.h"
 #define I_NEED_LEGACY_ACCESS
 #include <list>

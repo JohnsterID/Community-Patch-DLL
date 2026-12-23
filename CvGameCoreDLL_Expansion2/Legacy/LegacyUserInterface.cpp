@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #define I_NEED_LEGACY_ACCESS
 #include "LegacyExe.h"
 #include "LegacyServices.h"
@@ -22,7 +23,8 @@ namespace
 
 	struct LegacyUserInterface : IEngineUserInterface
 	{
-		bool isPresent() { return true; }
+		//! False until the exe has set its user interface
+		bool isPresent() { return ui() != NULL; }
 
 		//==============================================================================================================
 		// Output
@@ -316,6 +318,7 @@ namespace
 		bool canEndTurn() { return ui()->canEndTurn(); }
 		int32 getEndTurnCounter() { return ui()->getEndTurnCounter(); }
 		bool waitingForRemotePlayers() { return ui()->waitingForRemotePlayers(); }
+		bool isProcessingMessages() { return Legacy::exe()->IsProcessingGameCoreMessages(); }
 
 		// Settings and input
 		bool isSPAutoEndTurnEnabled() { return ui()->IsSPAutoEndTurnEnabled(); }

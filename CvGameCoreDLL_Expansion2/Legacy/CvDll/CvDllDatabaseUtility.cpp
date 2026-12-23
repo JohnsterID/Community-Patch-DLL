@@ -6,6 +6,8 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
+#include "Legacy/LegacySoundscapes.h"
 #include "CvDllDatabaseUtility.h"
 #include "CvDllContext.h"
 #include "Legacy/LegacyLuaSupport.h"
@@ -103,6 +105,9 @@ bool CvDllDatabaseUtility::PerformDatabasePostProcessing()
 bool CvDllDatabaseUtility::LoadIfNeeded()
 {
 	if(m_bGameDatabaseNeedsCaching)
+	{
 		m_bGameDatabaseNeedsCaching = !getGamecore()->cacheGameData();
+		Legacy::cacheSoundscapes();
+	}
 	return !m_bGameDatabaseNeedsCaching;
 }

@@ -8,7 +8,6 @@
 
 #include "CvGameCoreDLLPCH.h"
 #include "CvCitySpecializationAI.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvGrandStrategyAI.h"
 #include "CvEconomicAI.h"

@@ -1,4 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
+#include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyExe.h"
 #include "CvExe.h"
 #include "CvExeApi.h"
@@ -253,11 +255,11 @@ DWORD ReadVftable(DWORD dwObject)
 	return dwVftable;
 }
 
-//! Engine's InterfaceBuddy, found from GC.GetLegacyEngineUserInterface(), or
+//! Engine's InterfaceBuddy, found from Legacy::exeUI(), or
 //! NULL if the memory there does not match one.
 void* FindInterfaceBuddy()
 {
-	const DWORD dwUI = reinterpret_cast<DWORD>(GC.GetLegacyEngineUserInterface());
+	const DWORD dwUI = reinterpret_cast<DWORD>(Legacy::exeUI());
 
 	if (dwUI == 0)
 	{
@@ -587,7 +589,7 @@ void AnnounceTuner()
 {
 	s_bTunerAnnouncePending = false;
 
-	GC.getDLLIFace()->sendChat(
+	Legacy::exe()->sendChat(
 		GetLocalizedText("TXT_KEY_VP_MP_WARNING_FIRETUNER_ENABLED"),
 		CHATTARGET_ALL,
 		NO_PLAYER
@@ -654,7 +656,7 @@ Exe::Reason Exe::TryScheduleResync()
 		(unsigned int)reinterpret_cast<DWORD>(pFlag)
 	);
 
-	GC.getDLLIFace()->sendChat(
+	Legacy::exe()->sendChat(
 		GetLocalizedText("TXT_KEY_VP_MP_WARNING_RESYNC_SCHEDULED"),
 		CHATTARGET_ALL,
 		NO_PLAYER
@@ -681,7 +683,7 @@ Exe::Reason Exe::CanDisableEngineYieldIconManager()
 		return REASON_UNSUPPORTED_EXE;
 	}
 
-	if (GC.GetLegacyEngineUserInterface() == NULL)
+	if (Legacy::exeUI() == NULL)
 	{
 		return REASON_UNAVAILABLE;
 	}

@@ -6778,7 +6778,6 @@ CvFeatureInfo::CvFeatureInfo() :
 	m_bNaturalWonder(false),
 	m_bPseudoNaturalWonder(false),
 	m_bClearable(false),
-	m_iWorldSoundscapeScriptId(0),
 	m_iEffectProbability(0),
 	m_piYieldChange(NULL),
 	m_piRiverYieldChange(NULL),
@@ -6978,11 +6977,6 @@ void CvFeatureInfo::setArtDefineTag(const char* szTag)
 	m_strArtDefineTag = szTag;
 }
 //------------------------------------------------------------------------------
-int CvFeatureInfo::getWorldSoundscapeScriptId() const
-{
-	return m_iWorldSoundscapeScriptId;
-}
-//------------------------------------------------------------------------------
 const char* CvFeatureInfo::getEffectType() const
 {
 	return m_strEffectType;
@@ -7141,16 +7135,6 @@ bool CvFeatureInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	m_bPseudoNaturalWonder = kResults.GetBool("PseudoNaturalWonder");
 	m_strEffectType = kResults.GetText("EffectType");
 	m_strEffectTypeTag = kResults.GetText("EffectTypeTag");
-
-	const char* szWorldsoundscapeAudioScript = kResults.GetText("WorldSoundscapeAudioScript");
-	if(szWorldsoundscapeAudioScript != NULL)
-	{
-		m_iWorldSoundscapeScriptId = gDLL->GetAudioTagIndex(szWorldsoundscapeAudioScript, AUDIOTAG_SOUNDSCAPE);
-	}
-	else
-	{
-		m_iWorldSoundscapeScriptId = -1;
-	}
 
 	// Array properties
 	const char* szFeatureType = GetType();
@@ -7365,7 +7349,6 @@ CvTerrainInfo::CvTerrainInfo() :
 	m_bFound(false),
 	m_bFoundCoast(false),
 	m_bFoundFreshWater(false),
-	m_iWorldSoundscapeScriptId(0),
 	m_piYields(NULL),
 	m_piRiverYieldChange(NULL),
 	m_piHillsYieldChange(NULL),
@@ -7482,11 +7465,6 @@ void CvTerrainInfo::setArtDefineTag(const char* szTag)
 	m_strArtDefineTag = szTag;
 }
 //------------------------------------------------------------------------------
-int CvTerrainInfo::getWorldSoundscapeScriptId() const
-{
-	return m_iWorldSoundscapeScriptId;
-}
-//------------------------------------------------------------------------------
 const char* CvTerrainInfo::getEffectTypeTag() const
 {
 	return m_strEffectTypeTag;
@@ -7565,16 +7543,7 @@ bool CvTerrainInfo::CacheResults(Database::Results& kResults, CvDatabaseUtility&
 	m_iTurnDamage = kResults.GetInt("TurnDamage");
 	m_iExtraTurnDamage = kResults.GetInt("ExtraTurnDamage");
 
-	const char* szTextVal = kResults.GetText("WorldSoundscapeAudioScript");
-	if(szTextVal != NULL)
-	{
-		m_iWorldSoundscapeScriptId = gDLL->GetAudioTagIndex(szTextVal, AUDIOTAG_SOUNDSCAPE);
-	}
-	else
-	{
-		m_iWorldSoundscapeScriptId = -1;
-	}
-	szTextVal = kResults.GetText("PassableTechTerrain");
+	const char* szTextVal = kResults.GetText("PassableTechTerrain");
 	m_iPrereqTechPassable = GC.getInfoTypeForString(szTextVal, true);
 
 	szTextVal = kResults.GetText("LocationUnitFreePromotion");

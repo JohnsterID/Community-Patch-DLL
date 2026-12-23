@@ -2,8 +2,9 @@
 #ifndef INCLUDED_LEGACY_INTERFACES
 #define INCLUDED_LEGACY_INTERFACES
 
-// TEMPORARY (interface migration): the legacy exe interfaces, included once by the PCH. The ICv* classes the gamecore
-// implements (CvDllInterfaces.h, through ICvDLLUtility.h) and the services the exe provides (gDLL and the others).
+// The legacy exe interfaces, for the bridge only: every bridge source includes this right after the PCH, and nothing
+// outside Legacy/ may. The ICv* classes the bridge implements (CvDllInterfaces.h, through ICvDLLUtility.h) and the
+// services the exe provides (ICvEngineUtility4 and the others).
 //
 // The gamecore spells VpStream as FDataStream (see Interface/VpStream.h). These headers must see FirePlace's own
 // FDataStream, the class the exe passes, so the renames are switched off around them. To the gamecore that class is

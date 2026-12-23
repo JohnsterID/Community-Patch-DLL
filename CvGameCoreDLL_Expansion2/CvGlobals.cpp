@@ -12,12 +12,10 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGlobals.h"
 #include "CvRandom.h"
-#include "ICvDLLUserInterface.h"
 #include "CvMap.h"
 #include "CvPlayerAI.h"
 #include "CvTeam.h"
 #include "CvInfos.h"
-#include "ICvDLLUtility.h"
 #include "CvGameTextMgr.h"
 #include "CvDiplomacyAI.h"
 #include "CvEconomicAI.h"
@@ -31,15 +29,7 @@
 #include "CvReplayInfo.h"
 #include "CvTypes.h"
 
-#include "Legacy/CvDll/CvDllDatabaseUtility.h"
-#include "Legacy/CvDll/CvDllScriptSystemUtility.h"
 
-#include "Legacy/CvDll/CvDllCity.h"
-#include "Legacy/CvDll/CvDllDeal.h"
-#include "Legacy/CvDll/CvDllContext.h"
-#include "Legacy/CvDll/CvDllPlayer.h"
-#include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllUnit.h"
 
 #ifdef WIN32
 // CURRENT_GAMECORE_VERSION is needed by CustomFilter's crashes.log report even
@@ -2057,9 +2047,7 @@ CvGlobals::CvGlobals() :
 	m_pCorporations(NULL),
 	m_pContracts(NULL),
 	m_saveVersion(SAVE_VERSION_LATEST),
-	m_gameDataHash(),
-	m_pDLL(NULL),
-	m_pEngineUI(NULL)
+	m_gameDataHash()
 {
 }
 

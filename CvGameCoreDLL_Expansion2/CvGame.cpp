@@ -51,7 +51,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 #include "SqliteLogger.h"
 
 // interface uses
-#include "ICvDLLUserInterface.h"
 #include "CvBarbarians.h"
 #include "CvGoodyHuts.h"
 
@@ -63,7 +62,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 #include "CvInfosSerializationHelper.h"
 #include "CvCityManager.h"
 #include "CvPlayerManager.h"
-#include "Legacy/CvDll/CvDllContext.h"
 
 #include "CvSpanSerialization.h"
 #include "CvEnumMapSerialization.h"
@@ -11540,11 +11538,11 @@ CvString CvGame::getDllGuid() const
 {
 	CvString szDllGuid = "";
 	
-	GUID guid = CvDllGameContext::GetSingleton()->GetDLLGUID();
+	const GUID guid = MOD_DLL_GUID;
 	unsigned long d1 = guid.Data1;
 	unsigned short d2 = guid.Data2;
 	unsigned short d3 = guid.Data3;
-	unsigned char* d4 = guid.Data4;
+	const unsigned char* d4 = guid.Data4;
 
 	CvString::format(szDllGuid, "%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X", d1, d2, d3, d4[0], d4[1], d4[2], d4[3], d4[4], d4[5], d4[6], d4[7]);
 

@@ -144,18 +144,6 @@ class CvCorporationXMLEntries;
 class CvContractEntry;
 class CvContractXMLEntries;
 
-class CvDLLInterfaceIFaceBase;
-class ICvEngineUtility1;
-class ICvEngineUtility2;
-class ICvScriptSystemUtility1;
-class ICvCity1;
-class ICvDeal1;
-class ICvGameContext1;
-class ICvPlayer1;
-class ICvPlot1;
-class ICvRandom1;
-class ICvUnit1;
-
 
 class CvGlobals
 {
@@ -2552,32 +2540,11 @@ public:
 	////////////// END DEFINES //////////////////
 
 	public: // Note - Macros above clobber the visibility
-	void setDLLIFace(ICvEngineUtility4* pDll)
-	{
-		m_pDLL = pDll;
-	}
-
-	ICvEngineUtility4* getDLLIFace()
-	{
-		return m_pDLL;
-	}
-
-	void SetEngineUserInterface(ICvUserInterface2* pUI)
-	{
-		m_pEngineUI = pUI;
-	}
-
 	//! TEMPORARY (interface migration): the user interface call shim (Interface/!LegacyCallShims.h); NULL
-	//! while the exe has not set its user interface
+	//! while the engine has no user interface
 	LegacyUserInterfaceShim* GetEngineUserInterface()
 	{
 		return legacyUserInterfaceShim();
-	}
-
-	//! The exe's own user interface, for the legacy bridge only (Legacy/LegacyExe.h)
-	ICvUserInterface2* GetLegacyEngineUserInterface()
-	{
-		return m_pEngineUI;
 	}
 
 	bool IsGraphicsInitialized() const;
@@ -2771,12 +2738,6 @@ protected:
 	uint32 m_saveVersion;
 
 	GameDataHash m_gameDataHash;
-
-	// DLL interface
-	ICvEngineUtility4* m_pDLL;
-
-	// Engine UI interface
-	ICvUserInterface2* m_pEngineUI;
 };
 
 //extern CvGlobals gGlobals;	// for debugging
@@ -2789,12 +2750,11 @@ protected:
 //
 extern CvGlobals gGlobals;
 #define GC gGlobals
-// TEMPORARY (interface migration): the call shim (Interface/!LegacyCallShims.h); NULL while the exe has not
-// handed over its utility interface. The legacy bridge reaches the exe through Legacy/LegacyExe.h.
+// TEMPORARY (interface migration): the call shim (Interface/!LegacyCallShims.h); NULL before
+// IGamecore::oneTimeInit.
 #define gDLL (legacyEngineUtilityShim())
 #define DB (*GC.GetGameDatabase())
 #define DLLUI (GC.GetEngineUserInterface())
-#define DLLUIClass CvDLLInterfaceIFaceBase
 
 uint FStringHash(LPCWSTR pszStr);
 uint FStringHash(LPCSTR pszStr);

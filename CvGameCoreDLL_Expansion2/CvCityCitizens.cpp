@@ -7,12 +7,10 @@ All rights reserved.
 ------------------------------------------------------------------------------------------------------- */
 
 #include "CvGameCoreDLLPCH.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvCitySpecializationAI.h"
 #include "CvEconomicAI.h"
 #include "CvGrandStrategyAI.h"
-#include "CvDllInterfaces.h"
 #include "CvInfosSerializationHelper.h"
 #include "cvStopWatch.h"
 #include "CvMilitaryAI.h"

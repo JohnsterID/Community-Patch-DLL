@@ -6,13 +6,11 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvDealAI.h"
 #include "CvDealClasses.h"
 #include "CvDiplomacyAI.h"
 #include "CvMinorCivAI.h"
-#include "CvDllInterfaces.h"
 #include "CvDllNetMessageExt.h"
 #include "CvGrandStrategyAI.h"
 #include "CvMilitaryAI.h"

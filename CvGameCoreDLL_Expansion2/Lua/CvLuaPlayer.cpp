@@ -25,8 +25,6 @@
 #include "../CvEconomicAI.h"
 #include "../CvMilitaryAI.h"
 #include "../CvCitySpecializationAI.h"
-#include "ICvDLLUserInterface.h"
-#include "CvDllInterfaces.h"
 #include "CvDllNetMessageExt.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'

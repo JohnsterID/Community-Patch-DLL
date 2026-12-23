@@ -10,7 +10,6 @@
 #include "CvPlayer.h"
 #include "CvCity.h"
 #include "CvDiplomacyAI.h"
-#include "ICvDLLUserInterface.h"
 #if defined(MOD_ACTIVE_DIPLOMACY)
 #include "CvDiplomacyRequests.h"
 #endif
@@ -785,7 +784,6 @@ void CvNotifications::Activate(Notification& notification)
 		PlayerTypes ePlayer = (PlayerTypes)notification.m_iGameDataIndex;
 		if (GET_PLAYER(ePlayer).isAlive())
 		{
-			GC.GetEngineUserInterface()->SetTempString(notification.m_strMessage);
 			CvPopupInfo kPopup(BUTTONPOPUP_CITY_STATE_MESSAGE, notification.m_iGameDataIndex, iQuestFlags);
 			GC.GetEngineUserInterface()->AddPopup(kPopup);
 		}

@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #define I_NEED_LEGACY_ACCESS
 #include "LegacyExe.h"
 #include "LegacyServices.h"
@@ -84,7 +85,8 @@ bool legacyGetPlayerOption(int32 playerOption)
 
 bool legacyGetDone()
 {
-	return Legacy::exe()->GetDone();
+	// The exe is gone while the dll is being unloaded
+	return Legacy::exe() == NULL || Legacy::exe()->GetDone();
 }
 
 bool legacyTunerEverConnected()

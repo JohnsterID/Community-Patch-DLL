@@ -23,7 +23,6 @@
 #include "psapi.h"
 #include <time.h> // ShowAssertFailure
 
-#include "ICvDLLUserInterface.h"
 
 
 // Returns a shortened version of a source file path for display in assertion dialogs.
@@ -2323,4 +2322,12 @@ void PrintMemoryInfo(const char* hint)
 		CUSTOMLOG("%s:\tWorkingSetSize\t%08u kB\tPrivateUsage\t%08u kB", hint, pmc.WorkingSetSize/1024, pmc.PagefileUsage/1024);
 
 	CloseHandle(hProcess);
+}
+
+//------------------------------------------------------------------------------
+void StripSpecialCharacters(CvString& str)
+{
+	std::string::size_type i = 0;
+	while ((i = str.find_first_of("<>&", i)) != std::string::npos)
+		str.erase(i, 1);
 }

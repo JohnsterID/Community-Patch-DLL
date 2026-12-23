@@ -7,12 +7,10 @@
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
 #include "CvMinorCivAI.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
 #include "CvNotifications.h"
 #include "CvDiplomacyAI.h"
-#include "CvDllInterfaces.h"
 #include "SqliteLoggerRegistrations.h"
 #include "cvStopWatch.h"
 #include "CvEconomicAI.h"

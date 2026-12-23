@@ -13,7 +13,6 @@
 #include "CvMap.h"
 #include "CvReplayMessage.h"
 #include "CvGameTextMgr.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 
 CvReplayInfo::CvReplayInfo() :

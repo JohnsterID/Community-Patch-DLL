@@ -24,6 +24,7 @@
 //!		   they are converted.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "LegacyLuaHost.h"
 
 namespace LuaSupport {

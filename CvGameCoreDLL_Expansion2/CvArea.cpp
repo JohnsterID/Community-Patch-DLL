@@ -16,7 +16,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvInfos.h"
 
-#include "ICvDLLUserInterface.h"
 
 #include "CvInfosSerializationHelper.h"
 

@@ -16,7 +16,6 @@
 #include "CvGameCoreUtils.h"
 #include "CvMap.h"
 #include "CvPlayerAI.h"
-#include "ICvDLLUserInterface.h"
 #include "CvUnitMission.h"
 #include "CvUnitCombat.h"
 #include "CvTypes.h"

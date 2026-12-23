@@ -113,8 +113,9 @@ struct IEngine {
 
 	// DRAFT for review: the remaining small services of the legacy ICvEngineUtility.
 	// Not mirrored: GetScriptSystem (scripting interface), netMessageDebugLog (log), the gamecore lock and thread
-	// queries (threading model), stripSpecialCharacters (moves into the gamecore), Init/UninitGlobals (init/shutdown
-	// protocol), GetAudioTagIndex (only needed by the info classes), GetAutorun (IEngineSession).
+	// queries (threading model), stripSpecialCharacters (in the gamecore), Init/UninitGlobals (init/shutdown protocol),
+	// GetAudioTagIndex (the engine reads the soundscapes from the database), GetAutorun (IEngineSession),
+	// IsProcessingGameCoreMessages (IEngineUserInterface).
 
 	// Mods and DLC
 	//! Whether the mod (its id, UTF-8) is active, in any version.

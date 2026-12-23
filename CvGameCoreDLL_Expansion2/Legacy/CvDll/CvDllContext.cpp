@@ -6,6 +6,7 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "CvDllContext.h"
 
 #include "CvDllBuildingInfo.h"
@@ -871,14 +872,14 @@ void CvDllGameContext::SetGameDatabase(LegacyDatabaseConnection* pGameDatabase)
 bool CvDllGameContext::SetDLLIFace(ICvEngineUtility1* pDll)
 {
 	//Since we're using QueryInterface to allocate a new instance, we need to explicitly clean up the old reference.
-	ICvEngineUtility4* pOldDll = GC.getDLLIFace();
+	ICvEngineUtility4* pOldDll = Legacy::exe();
 	if(pOldDll != NULL)
 	{
 		pOldDll->Destroy();
 	}
 
 	ICvEngineUtility4* pDllInterface = (pDll != NULL)? pDll->QueryInterface<ICvEngineUtility4>() : NULL;
-	GC.setDLLIFace(pDllInterface);	//GameCore will claim ownership.
+	Legacy::setExe(pDllInterface);	//GameCore will claim ownership.
 
 	return pDllInterface != NULL;
 }
@@ -1091,6 +1092,6 @@ void CvDllGameContext::ResetPathFinder()
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetEngineUserInterface(ICvUserInterface2* pUI)
 {
-	GC.SetEngineUserInterface(pUI);
+	Legacy::setExeUI(pUI);
 }
 //------------------------------------------------------------------------------

@@ -26880,7 +26880,7 @@ void CvCity::setName(const char* szNewValue, bool bFound, bool bForceChange)
 {
 	VALIDATE_OBJECT();
 	CvString strName(szNewValue);
-	gDLL->stripSpecialCharacters(strName);
+	StripSpecialCharacters(strName);
 
 	if (!strName.IsEmpty())
 	{

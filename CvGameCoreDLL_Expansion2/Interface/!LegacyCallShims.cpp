@@ -1,7 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
-#define I_NEED_LEGACY_ACCESS
 #include "!LegacyCallShims.h"
-#include "Legacy/LegacyExe.h"
 #include "VpContentPackages.h"
 
 using VpInterface::int32;
@@ -217,10 +215,10 @@ bool LegacyEngineUtilityShim::GetDone() { return gEngine->getDone(); }
 bool LegacyEngineUtilityShim::TunerEverConnected() { return gEngine->tunerEverConnected(); }
 
 // TEMP: straight to the exe
-bool LegacyEngineUtilityShim::IsProcessingGameCoreMessages() { return Legacy::exe()->IsProcessingGameCoreMessages(); }
-void LegacyEngineUtilityShim::netMessageDebugLog(const std::string& logMessage) { Legacy::exe()->netMessageDebugLog(logMessage); }
-int LegacyEngineUtilityShim::GetAudioTagIndex(const char* szTag, int iScriptType) { return Legacy::exe()->GetAudioTagIndex(szTag, iScriptType); }
-void LegacyEngineUtilityShim::stripSpecialCharacters(CvString& szName) { Legacy::exe()->stripSpecialCharacters(szName); }
+void LegacyEngineUtilityShim::netMessageDebugLog(const std::string& logMessage)
+{
+	LogText("net_message_debug.log", logMessage.c_str(), LOG_TIMESTAMP);
+}
 
 //======================================================================================================================
 // LegacyUserInterfaceShim
@@ -305,7 +303,7 @@ void LegacyUserInterfaceShim::clearSelectedCities() { ui()->clearSelectedCities(
 void LegacyUserInterfaceShim::PublishActivePlayerTurnStart() { ui()->publishActivePlayerTurnStart(); }
 void LegacyUserInterfaceShim::PublishActivePlayerTurnEnd() { ui()->publishActivePlayerTurnEnd(); }
 void LegacyUserInterfaceShim::PublishRemotePlayerTurnStart() { ui()->publishRemotePlayerTurnStart(); }
-void LegacyUserInterfaceShim::PublishPlayerTurnStatus(CvDLLInterfaceIFaceBase::TURN_STATUS_TYPE eStatus, PlayerTypes ePlayer, const char* pszTag)
+void LegacyUserInterfaceShim::PublishPlayerTurnStatus(TurnStatus::Type eStatus, PlayerTypes ePlayer, const char* pszTag)
 {
 	ui()->publishPlayerTurnStatus(eStatus, ePlayer, pszTag);
 }
@@ -374,19 +372,17 @@ bool LegacyUserInterfaceShim::IsSPAutoEndTurnEnabled() { return ui()->isSPAutoEn
 bool LegacyUserInterfaceShim::IsMPAutoEndTurnEnabled() { return ui()->isMPAutoEndTurnEnabled(); }
 bool LegacyUserInterfaceShim::IsLoadedGame() { return session()->isLoadedGame(); }
 
-// TEMP: straight to the exe
-void LegacyUserInterfaceShim::SetTempString(CvString strString) { Legacy::exeUI()->SetTempString(strString); }
-
 //======================================================================================================================
 
 LegacyEngineUtilityShim* legacyEngineUtilityShim()
 {
 	static LegacyEngineUtilityShim s_shim;
-	return Legacy::exe() ? &s_shim : NULL;
+	return getEngine() ? &s_shim : NULL;
 }
 
 LegacyUserInterfaceShim* legacyUserInterfaceShim()
 {
 	static LegacyUserInterfaceShim s_shim;
-	return Legacy::exeUI() ? &s_shim : NULL;
+	IEngineUserInterface* pUI = getEngineUserInterface();
+	return pUI && pUI->isPresent() ? &s_shim : NULL;
 }

@@ -127,6 +127,7 @@ struct UserInterfaceStandIn : IEngineUserInterface
 	bool canEndTurn() { return false; }
 	int32 getEndTurnCounter() { return 0; }
 	bool waitingForRemotePlayers() { return false; }
+	bool isProcessingMessages() { return false; }
 	bool isSPAutoEndTurnEnabled() { return false; }
 	bool isMPAutoEndTurnEnabled() { return false; }
 	int32 getTutorialLevel() { return 0; }
