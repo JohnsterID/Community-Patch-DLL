@@ -6,6 +6,7 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "CvDllInterfaceModeInfo.h"
 #include "CvDllContext.h"
 

@@ -225,6 +225,9 @@ struct IEngineUserInterface {
 	virtual bool canEndTurn() = 0;
 	virtual VpInterface::int32 getEndTurnCounter() = 0;
 	virtual bool waitingForRemotePlayers() = 0;
+	//! Whether the interface is still working off what the gamecore has sent it (its display lags behind the game
+	//! state). For the scripts: Game.IsProcessingMessages.
+	virtual bool isProcessingMessages() = 0;
 
 	// Settings and input
 	virtual bool isSPAutoEndTurnEnabled() = 0;

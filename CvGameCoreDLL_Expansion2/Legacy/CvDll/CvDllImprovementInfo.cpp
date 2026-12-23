@@ -6,8 +6,10 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "CvDllImprovementInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacySoundscapes.h"
 
 CvDllImprovementInfo::CvDllImprovementInfo(CvImprovementEntry* pImprovementInfo)
 	: m_uiRefCount(1)
@@ -108,7 +110,7 @@ ImprovementUsageTypes CvDllImprovementInfo::GetImprovementUsage() const
 //------------------------------------------------------------------------------
 int CvDllImprovementInfo::GetWorldSoundscapeScriptId() const
 {
-	return m_pImprovementInfo->GetWorldSoundscapeScriptId();
+	return Legacy::soundscape(Legacy::SOUNDSCAPE_IMPROVEMENTS, m_pImprovementInfo->GetID());
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::GetTerrainMakesValid(int i) const

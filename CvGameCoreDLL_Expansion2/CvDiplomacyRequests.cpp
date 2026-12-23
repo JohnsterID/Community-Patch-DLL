@@ -8,9 +8,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDiplomacyRequests.h"
 #include "CvPlayer.h"
-#include "ICvDLLUserInterface.h"
 #include "CvDiplomacyAI.h"
-#include "CvDllInterfaces.h"
 #if defined(MOD_ACTIVE_DIPLOMACY)
 #include "CvDealAI.h"
 #endif

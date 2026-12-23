@@ -2029,7 +2029,6 @@ public:
 	const char* getArtDefineTag() const;
 	void setArtDefineTag(const char* szTag);
 
-	int getWorldSoundscapeScriptId() const;
 	const char* getEffectTypeTag() const;
 
 	const char* getEffectType() const;
@@ -2094,7 +2093,6 @@ protected:
 	// Set each time the game is started
 	bool m_bClearable;
 
-	int m_iWorldSoundscapeScriptId;
 
 	CvString m_strEffectType;
 	int m_iEffectProbability;
@@ -2204,7 +2202,6 @@ public:
 	const char* getArtDefineTag() const;
 	void setArtDefineTag(const char* szTag);
 
-	int getWorldSoundscapeScriptId() const;
 	const char* getEffectTypeTag() const;
 
 	// Arrays
@@ -2240,7 +2237,6 @@ protected:
 	bool m_bFoundCoast;
 	bool m_bFoundFreshWater;
 
-	int m_iWorldSoundscapeScriptId;
 
 	// Arrays
 	int* m_piYields;

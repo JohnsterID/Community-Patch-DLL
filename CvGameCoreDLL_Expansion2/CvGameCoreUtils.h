@@ -60,6 +60,9 @@ void CopyLogsToArchive(bool bFinal);
 void CloseLogsArchive();
 #endif
 
+//! Removes the characters with a meaning in the UI's text markup (<, > and &) from a name the user entered.
+void StripSpecialCharacters(CvString& str);
+
 inline int sqrti(int input)
 {
 	return int(sqrt((float)abs(input)));

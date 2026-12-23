@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #define I_NEED_LEGACY_ACCESS
 #include <CvLocalization.h>
 #include "LegacyLocalization.h"

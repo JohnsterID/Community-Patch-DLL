@@ -7,6 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "CvDllRandom.h"
 #include "CvDllContext.h"
 #include "Legacy/LegacyCore.h"

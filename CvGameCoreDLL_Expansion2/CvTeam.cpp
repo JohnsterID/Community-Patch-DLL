@@ -19,7 +19,6 @@
 #include "CvPlot.h"
 #include "CvTeam.h"
 #include "CvTechAI.h"
-#include "ICvDLLUserInterface.h"
 #include "CvInfos.h"
 #include "CvMinorCivAI.h"
 #include "CvGrandStrategyAI.h"

@@ -8,7 +8,6 @@
 
 #include "CvGameCoreDLLPCH.h"
 #include "CvGameCoreUtils.h"
-#include "ICvDLLUserInterface.h"
 
 //=====================================
 // CvTreasury

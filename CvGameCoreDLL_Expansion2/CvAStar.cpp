@@ -17,11 +17,9 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGameCoreUtils.h"
 #include "CvAStar.h"
-#include "ICvDLLUserInterface.h"
 #include "CvMinorCivAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvEconomicAI.h"
-#include "CvDllInterfaces.h"
 #include "cvStopWatch.h"
 #include "CvUnitMovement.h"
 #include <numeric>

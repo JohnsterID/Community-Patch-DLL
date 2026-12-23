@@ -154,7 +154,6 @@ public:
 	ImprovementUsageTypes GetImprovementUsage() const;
 	void SetImprovementUsage(const ImprovementUsageTypes usageType);
 
-	int GetWorldSoundscapeScriptId() const;
 
 	// Arrays
 
@@ -326,7 +325,6 @@ protected:
 
 	int m_iGreatPersonRateModifier;
 
-	int m_iWorldSoundscapeScriptId;
 
 	// Arrays
 	int* m_piResourceQuantityRequirements;

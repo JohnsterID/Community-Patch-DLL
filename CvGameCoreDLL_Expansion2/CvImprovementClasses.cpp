@@ -6,7 +6,6 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
-#include "ICvDLLUserInterface.h"
 #include "CvGameCoreUtils.h"
 #include "CvImprovementClasses.h"
 #include "CvInfosSerializationHelper.h"
@@ -144,7 +143,6 @@ CvImprovementEntry::CvImprovementEntry(void):
 	m_eImprovementUsageType(IMPROVEMENTUSAGE_BASIC),
 	m_eRequiredCivilization(NO_CIVILIZATION),
 	m_iGreatPersonRateModifier(0),
-	m_iWorldSoundscapeScriptId(0),
 	m_piResourceQuantityRequirements(NULL),
 	m_piPrereqNatureYield(NULL),
 	m_piYieldChange(NULL),
@@ -310,16 +308,6 @@ bool CvImprovementEntry::CacheResults(Database::Results& kResults, CvDatabaseUti
 	}
 	m_iWonderProductionModifier = kResults.GetInt("WonderProductionModifier");
 	//References
-	const char* szWorldsoundscapeAudioScript = kResults.GetText("WorldSoundscapeAudioScript");
-	if(szWorldsoundscapeAudioScript != NULL)
-	{
-		m_iWorldSoundscapeScriptId = gDLL->GetAudioTagIndex(szWorldsoundscapeAudioScript, AUDIOTAG_SOUNDSCAPE);
-	}
-	else
-	{
-		m_iWorldSoundscapeScriptId = -1;
-	}
-
 	const char* szImprovementPillage = kResults.GetText("ImprovementPillage");
 	m_iImprovementPillage = GC.getInfoTypeForString(szImprovementPillage, true);
 
@@ -1359,12 +1347,6 @@ ImprovementUsageTypes CvImprovementEntry::GetImprovementUsage() const
 void CvImprovementEntry::SetImprovementUsage(const ImprovementUsageTypes usageType)
 {
 	m_eImprovementUsageType = usageType;
-}
-
-/// DEPRECATED
-int CvImprovementEntry::GetWorldSoundscapeScriptId() const
-{
-	return m_iWorldSoundscapeScriptId;
 }
 
 /// What resource is required to build this improvement?

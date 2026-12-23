@@ -11,7 +11,6 @@
 #include "CvCitySpecializationAI.h"
 #include "CvDiplomacyAI.h"
 #include "CvMinorCivAI.h"
-#include "ICvDLLUserInterface.h"
 #include "CvSpanSerialization.h"
 
 //------------------------------------------------------------------------------

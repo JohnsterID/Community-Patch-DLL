@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #define I_NEED_LEGACY_ACCESS
 // The PCH maps these names onto the gamecore's log shim (Interface/VpLogging.h); free them for FirePlace's classes
 #undef FILogFile
@@ -88,6 +89,9 @@ namespace
 void legacyLog(const char* channel, const char* text, int modifier)
 {
 	if(channel == NULL)
+		return;
+	// Like the exe's netMessageDebugLog: its network log is only written while its logs are enabled
+	if(_stricmp(channel, "net_message_debug.log") == 0 && !FILogFileMgr::GetInstance().IsLoggingEnabled())
 		return;
 	if(text != NULL)
 	{

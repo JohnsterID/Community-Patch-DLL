@@ -6,8 +6,10 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "CvDllTerrainInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacySoundscapes.h"
 
 CvDllTerrainInfo::CvDllTerrainInfo(CvTerrainInfo* pTerrainInfo)
 	: m_uiRefCount(1)
@@ -99,7 +101,7 @@ const char* CvDllTerrainInfo::GetArtDefineTag()
 //------------------------------------------------------------------------------
 int CvDllTerrainInfo::GetWorldSoundscapeScriptId()
 {
-	return m_pTerrainInfo->getWorldSoundscapeScriptId();
+	return Legacy::soundscape(Legacy::SOUNDSCAPE_TERRAINS, m_pTerrainInfo->GetID());
 }
 //------------------------------------------------------------------------------
 const char* CvDllTerrainInfo::GetEffectTypeTag()

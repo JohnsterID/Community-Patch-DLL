@@ -138,12 +138,9 @@ public:
 	bool GetDone();
 	bool TunerEverConnected();
 
-	// TEMP: no engine service yet; these go to the exe directly.
-	bool IsProcessingGameCoreMessages();
-	// Others
+	// Log
+	//! Writes to net_message_debug.log, the exe's log of the network traffic
 	void netMessageDebugLog(const std::string& logMessage);
-	int GetAudioTagIndex(const char* szTag, int iScriptType = -1);
-	void stripSpecialCharacters(CvString& szName);
 };
 
 class LegacyUserInterfaceShim
@@ -194,7 +191,7 @@ public:
 	void PublishActivePlayerTurnStart();
 	void PublishActivePlayerTurnEnd();
 	void PublishRemotePlayerTurnStart();
-	void PublishPlayerTurnStatus(CvDLLInterfaceIFaceBase::TURN_STATUS_TYPE eStatus, PlayerTypes ePlayer, const char* pszTag = NULL);
+	void PublishPlayerTurnStatus(TurnStatus::Type eStatus, PlayerTypes ePlayer, const char* pszTag = NULL);
 	void doTurn();
 	void setCanEndTurn(bool bNewValue);
 	void UpdateEndTurn();
@@ -252,12 +249,9 @@ public:
 	bool IsSPAutoEndTurnEnabled();
 	bool IsMPAutoEndTurnEnabled();
 	bool IsLoadedGame();
-
-	// TEMP: no engine service; goes to the exe directly. No Lua reads the string back.
-	void SetTempString(CvString strString);
 };
 
-//! The shims; NULL while the exe has not handed over the interface behind them (as the legacy pointers were).
+//! The shims; NULL while there is no engine yet (before IGamecore::oneTimeInit), or while it has no user interface.
 LegacyEngineUtilityShim* legacyEngineUtilityShim();
 LegacyUserInterfaceShim* legacyUserInterfaceShim();
 

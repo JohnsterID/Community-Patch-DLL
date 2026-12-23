@@ -3229,7 +3229,7 @@ int CvLuaGame::lScorePolicyBranch(lua_State* L)
 //------------------------------------------------------------------------------
 int CvLuaGame::lIsProcessingMessages(lua_State* L)
 {
-	lua_pushboolean(L, gDLL->IsProcessingGameCoreMessages());
+	lua_pushboolean(L, gUI->isProcessingMessages());
 	return 1;
 }
 //------------------------------------------------------------------------------

@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyInterfaces.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/CvDll/CvDllCity.h"

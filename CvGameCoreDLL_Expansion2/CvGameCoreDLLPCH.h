@@ -189,7 +189,6 @@ typedef wchar_t          wchar;
 #include "CvGameCoreEnums.h"
 #include "Utils/CvEnumSerialization.h"
 #include "CvGameCoreStructs.h"
-#include "Legacy/LegacyInterfaces.h"
 #include "Interface/!LegacyCallShims.h"
 #include "Interface/VpInterfaceGlobals.h"
 #include "!VpThreading.h"
