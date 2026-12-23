@@ -25,16 +25,6 @@
 #include "VpEngineIniReader.h"
 #include "!VpStreamBase.h"
 
-//! The id of a content package: the bytes of a Windows GUID. Not the enum FiraxisPackage (VpEngine.h), because packages
-//! by others (EUI, VPUI, modpacks) are installed like a DLC, with ids of their own.
-struct PackageId {
-	VpInterface::uint32 data1;
-	VpInterface::uint16 data2;
-	VpInterface::uint16 data3;
-	VpInterface::uint8 data4[8];
-};
-VP_ASSERT_SIZE(PackageId, 16, 16);
-
 //! A copy of a part of the settings, taken when the object is made. The host of a multiplayer game writes it into a
 //! network message; the other clients read it from there and apply it. Made by IPregame::new*Snapshot.
 struct IPregameSnapshot {
@@ -207,15 +197,14 @@ struct IPregame {
 	virtual VpInterface::int32 getNumMinorCivs() const = 0;
 	virtual void setNumMinorCivs(VpInterface::int32 count) = 0;
 
-	// Civilization. A key is the type in the database, a package id the package it comes from. Setting the civilization
-	// also sets both; all bytes 0: the base game.
-	//! CivilizationTypes
+	// Civilization. A key is the type in the database, a package (FiraxisPackage) is where it comes from; -1: the base
+	// game or a mod. Setting the civilization also sets both.
 	virtual VpInterface::int32 getCivilization(VpInterface::int32 player) const = 0;
 	virtual void setCivilization(VpInterface::int32 player, VpInterface::int32 civilization) = 0;
 	virtual const char* getCivilizationKey(VpInterface::int32 player) const = 0;
 	virtual void setCivilizationKey(VpInterface::int32 player, const char* key) = 0;
-	virtual void getCivilizationKeyPackageID(VpInterface::int32 player, PackageId* package) const = 0;
-	virtual void setCivilizationKeyPackageID(VpInterface::int32 player, const PackageId* package) = 0;
+	virtual VpInterface::int32 getCivilizationKeyPackage(VpInterface::int32 player) const = 0; //!< FiraxisPackage
+	virtual void setCivilizationKeyPackage(VpInterface::int32 player, VpInterface::int32 package) = 0;
 	//! Whether the local user has the civilization.
 	virtual bool isCivilizationKeyAvailable(VpInterface::int32 player) const = 0;
 	// Names given by the user, or the text keys of the defaults: in the current language, and as they are set
@@ -238,8 +227,8 @@ struct IPregame {
 	virtual void setLeaderHead(VpInterface::int32 player, VpInterface::int32 leader) = 0;
 	virtual const char* getLeaderKey(VpInterface::int32 player) const = 0;
 	virtual void setLeaderKey(VpInterface::int32 player, const char* key) = 0;
-	virtual void getLeaderKeyPackageID(VpInterface::int32 player, PackageId* package) const = 0;
-	virtual void setLeaderKeyPackageID(VpInterface::int32 player, const PackageId* package) = 0;
+	virtual VpInterface::int32 getLeaderKeyPackage(VpInterface::int32 player) const = 0; //!< FiraxisPackage
+	virtual void setLeaderKeyPackage(VpInterface::int32 player, VpInterface::int32 package) = 0;
 	virtual bool isLeaderKeyAvailable(VpInterface::int32 player) const = 0;
 	virtual VpInterface::uint32 getLeaderName(VpInterface::int32 player, const Array<char>& buffer) const = 0;
 	virtual const char* getLeaderNameKey(VpInterface::int32 player) const = 0;
@@ -259,17 +248,19 @@ struct IPregame {
 	virtual void resetPlayers() = 0;
 
 	//==================================================================================================================
-	// Content packages
+	// Content packages: FiraxisPackage (VpEngine.h). Packages by others (UI mods, modpacks) are not known here.
 
-	virtual bool isDLCAllowed(const PackageId* package) const = 0;
-	virtual void setDLCAllowed(const PackageId* package, bool allowed) = 0;
+	virtual bool isDLCAllowed(VpInterface::int32 package) const = 0;
+	virtual void setDLCAllowed(VpInterface::int32 package, bool allowed) = 0;
 	virtual void clearDLCAllowed() = 0;
 	//! Fills packages as far as it reaches; returns how many there are.
-	virtual VpInterface::uint32 getDLCAllowed(const Array<PackageId>& packages) const = 0;
+	virtual VpInterface::uint32 getDLCAllowed(const Array<VpInterface::int32>& packages) const = 0;
 	//! Whether the player has the package.
-	virtual bool isDLCAvailable(VpInterface::int32 player, const PackageId* package) const = 0;
-	virtual VpInterface::uint32 getDLCAvailable(VpInterface::int32 player, const Array<PackageId>& packages) const = 0;
-	virtual void setDLCAvailable(VpInterface::int32 player, const ConstArray<PackageId>& packages) = 0;
+	virtual bool isDLCAvailable(VpInterface::int32 player, VpInterface::int32 package) const = 0;
+	virtual VpInterface::uint32 getDLCAvailable(VpInterface::int32 player,
+		const Array<VpInterface::int32>& packages) const = 0;
+	virtual void setDLCAvailable(VpInterface::int32 player,
+		const ConstArray<VpInterface::int32>& packages) = 0;
 
 	//==================================================================================================================
 	// Local user and application
