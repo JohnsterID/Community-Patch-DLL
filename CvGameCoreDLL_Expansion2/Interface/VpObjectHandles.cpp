@@ -79,10 +79,10 @@ namespace ObjectHandles
 		m_info.attackIsAirSweep = kInfo.getAttackIsAirSweep();
 		m_info.defenderCaptured = kInfo.getDefenderCaptured();
 
-		const CvCombatMemberEntry* pEntries = kInfo.getDamageMembers();
+		const CombatMemberEntry* pEntries = kInfo.getDamageMembers();
 		for (int i = 0; i < kInfo.getDamageMemberCount(); ++i)
 		{
-			const CvCombatMemberEntry& entry = pEntries[i];
+			const CombatMemberEntry& entry = pEntries[i];
 			const bool bValidPlayer = entry.GetPlayer() >= 0 && entry.GetPlayer() < MAX_PLAYERS;
 			CombatMember member;
 			member.unit = handle(entry.IsUnit() && bValidPlayer ? GET_PLAYER(entry.GetPlayer()).getUnit(entry.GetID()) : NULL);

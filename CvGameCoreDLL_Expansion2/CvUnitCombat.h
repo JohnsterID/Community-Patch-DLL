@@ -64,8 +64,8 @@ protected:
 	static void ResolveAirSweep(const CvCombatInfo& kCombatInfo, uint uiParentEventID);
 	static void ResolveNuclearCombat(const CvCombatInfo& kCombatInfo, uint uiParentEventID);
 
-	static int GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDamageLevel, CvUnit* pkAttacker, CvCombatMemberEntry* pkDamageArray, const int iMaxDamageMembers);
-	static uint ApplyNuclearExplosionDamage(const CvCombatMemberEntry* pkDamageArray, int iDamageMembers, CvUnit* pkAttacker, CvPlot* pkTargetPlot, int iDamageLevel);
+	static int GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDamageLevel, CvUnit* pkAttacker, CombatMemberEntry* pkDamageArray, const int iMaxDamageMembers);
+	static uint ApplyNuclearExplosionDamage(const CombatMemberEntry* pkDamageArray, int iDamageMembers, CvUnit* pkAttacker, CvPlot* pkTargetPlot, int iDamageLevel);
 
 public:
 	static void ApplyPostKillTraitEffects(CvUnit* pkWinner, CvUnit* pkLoser);

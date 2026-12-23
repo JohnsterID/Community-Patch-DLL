@@ -279,6 +279,110 @@ class CvCity;
 
 void checkBattleUnitType(BattleUnitTypes unitType);
 
+//! A single member in combat.
+struct CombatMemberEntry {
+	PlayerTypes		m_ePlayer;
+	int				m_iID;
+	uint16			m_bfFlags;
+
+	enum INFO_FLAGS
+	{
+		INFO_FLAG_IS_CITY	= (1 << 0)
+	};
+public:
+
+	enum MEMBER_TYPE
+	{
+		MEMBER_UNIT,
+		MEMBER_CITY
+	};
+
+	int16			m_iDamage;		// Amount of damage for this combat
+	int16			m_iFinalDamage;	// Amount of unit damage in total (damage this combat + previous damage)
+	int16			m_iMaxHitPoints;
+	int16			m_iX;			// Plot X
+	int16			m_iY;			// Plot X
+	UnitCombatTypes	m_eCombatType;
+	EraTypes		m_eEra;			// Era type for the unit/city
+
+	uint32			m_uiWeaponType;		// Used for cities
+	float			m_fWeaponOption;	// Used for cities
+
+	PlayerTypes GetPlayer() const { return m_ePlayer; }
+	void		SetPlayer(PlayerTypes ePlayer) { m_ePlayer = ePlayer; }
+
+	bool		IsValid() const { return m_ePlayer != NO_PLAYER && m_iID != -1; }
+	int			GetID() const { return m_iID; }
+	void		SetID(int iID, MEMBER_TYPE eType) 
+	{ 
+		m_iID = iID; 
+		if (eType == MEMBER_UNIT)
+			m_bfFlags &= ~(uint)INFO_FLAG_IS_CITY; 
+		else
+			m_bfFlags |= (uint)INFO_FLAG_IS_CITY; 
+	}
+
+	bool		IsUnit() const { return IsValid() && (m_bfFlags & (uint)INFO_FLAG_IS_CITY) == 0; }
+	int			GetUnitID() const { if (IsUnit()) return m_iID; else return -1; }
+	void		SetUnitID(int iID) { m_iID = iID; m_bfFlags &= ~(uint)INFO_FLAG_IS_CITY; }
+
+	bool		IsCity() const { return IsValid() && (m_bfFlags & (uint)INFO_FLAG_IS_CITY) != 0; }
+	int			GetCityID() const { if (IsCity()) return m_iID; else return -1; }
+	void		SetCityID(int iID) { m_iID = iID; m_bfFlags |= (uint)INFO_FLAG_IS_CITY; }
+
+	bool		IsType(MEMBER_TYPE eType) const 
+	{ 
+		if (IsValid())
+		{
+			if ((m_bfFlags & (uint)INFO_FLAG_IS_CITY) != 0)
+				return eType == MEMBER_CITY;
+			else
+				return eType == MEMBER_UNIT;
+		}
+
+		return false;
+	}
+	int			GetDamage() const { return (int)m_iDamage; }
+	void		SetDamage(int iDamage) { m_iDamage = (int16)iDamage; }
+
+	int			GetFinalDamage() const { return (int)m_iFinalDamage; }
+	void		SetFinalDamage(int iFinalDamage) { m_iFinalDamage = (int16)iFinalDamage; }
+
+	int			GetMaxHitPoints() const { return (int)m_iMaxHitPoints; }
+	void		SetMaxHitPoints(int iMaxHitPoints) { m_iMaxHitPoints = (int16)iMaxHitPoints; }
+
+	UnitCombatTypes GetCombatType() const { return m_eCombatType; }
+	void		SetCombatType(UnitCombatTypes eCombatType) { m_eCombatType = eCombatType; }
+
+	EraTypes	GetEra() const { return m_eEra; }
+	void		SetEra(EraTypes eEra) { m_eEra = eEra; }
+
+	int			GetX() const { return m_iX; }
+	int			GetY() const { return m_iY; }
+	void		SetPlot(int32 iX, int32 iY) { m_iX = (int16)iX; m_iY = (int16)iY; }
+
+	uint32		GetWeaponType() const { return m_uiWeaponType; }
+	void		SetWeaponType(uint32 uiWeaponType) { m_uiWeaponType = uiWeaponType; }
+
+	float		GetWeaponOption() const { return m_fWeaponOption; }
+	void		SetWeaponOption(float fWeaponOption) { m_fWeaponOption = fWeaponOption; }
+
+	CombatMemberEntry() 
+		: m_ePlayer(NO_PLAYER)
+		, m_iID(-1)
+		, m_bfFlags(0)
+		, m_iDamage(0)
+		, m_iFinalDamage(0)
+		, m_iMaxHitPoints(0)
+		, m_iX(0)
+		, m_iY(0)
+		, m_eCombatType(NO_UNITCOMBAT)
+		, m_eEra(NO_ERA)
+		, m_uiWeaponType(0)
+		, m_fWeaponOption(0.f)
+	{}
+};
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //  CLASS:      CvCombatInfo
 //!  \brief		Information necessary for combat.
@@ -297,7 +401,7 @@ public:
 	CvCity* getCity(BattleUnitTypes unitType) const;
 	void setCity(BattleUnitTypes unitType, CvCity* pkCity);
 
-	const CvCombatMemberEntry* getCombatMember(BattleUnitTypes unitType) const;
+	const CombatMemberEntry* getCombatMember(BattleUnitTypes unitType) const;
 
 	CvPlot* getPlot() const;
 	void setPlot(CvPlot* plot);
@@ -355,15 +459,15 @@ public:
 	bool getAttackerAdvancedVisualization() const;
 	void setAttackerAdvancedVisualization(bool bAdvance);
 
-	CvCombatMemberEntry* getDamageMembers();
-	const CvCombatMemberEntry* getDamageMembers() const;
+	CombatMemberEntry* getDamageMembers();
+	const CombatMemberEntry* getDamageMembers() const;
 	int getDamageMemberCount() const;
 	static int getMaxDamageMemberCount() ;
 	void setDamageMemberCount(int iDamageMemberCount);
 
 	// Nuclear attacks: units and cities in the blast past the getMaxDamageMemberCount() that the engine is shown. They take damage like the others.
-	const std::vector<CvCombatMemberEntry>& getExtraDamageMembers() const;
-	void setExtraDamageMembers(const std::vector<CvCombatMemberEntry>& vExtraDamageMembers);
+	const std::vector<CombatMemberEntry>& getExtraDamageMembers() const;
+	void setExtraDamageMembers(const std::vector<CombatMemberEntry>& vExtraDamageMembers);
 
 protected:
 	CvUnit* 	m_pUnits[BATTLE_UNIT_COUNT];					//!< The units involved
@@ -393,12 +497,12 @@ protected:
 
 	bool		m_bAttackedAdvancedVis;							//!< If true, the attacker has already advanced its visualization of the unit (happened during combat sim).
 
-	CvCombatMemberEntry	m_kCombatMembers[BATTLE_UNIT_COUNT];
+	CombatMemberEntry	m_kCombatMembers[BATTLE_UNIT_COUNT];
 	// Units/cities damaged in the attack.  0 for most attacks that have just the normal defenders.  Primarily used with area attacks such as the various nuclear attacks.
 	// If this is non-zero, the damage members will include the primary defenders so don't apply the damage twice!
 	int			m_iDamageMemberCount;
-	CvCombatMemberEntry	m_kDamageMembers[MAX_DAMAGE_MEMBER_COUNT];
-	std::vector<CvCombatMemberEntry> m_vExtraDamageMembers;
+	CombatMemberEntry	m_kDamageMembers[MAX_DAMAGE_MEMBER_COUNT];
+	std::vector<CombatMemberEntry> m_vExtraDamageMembers;
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

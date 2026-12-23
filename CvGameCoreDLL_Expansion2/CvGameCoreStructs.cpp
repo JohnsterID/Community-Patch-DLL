@@ -343,7 +343,8 @@ int CvCombatInfo::getDamageInflicted(BattleUnitTypes unitType) const
 	checkBattleUnitType(unitType);
 	int iDamage = m_iDamageInflicted[unitType];
 
-	if (MOD_EVENTS_BATTLES_DAMAGE)
+	// Not for a side that nobody fights on, such as a missing interceptor
+	if (MOD_EVENTS_BATTLES_DAMAGE && (m_pCities[unitType] || m_pUnits[unitType]))
 	{
 		int iValue = ScriptingEvents.BattleDamageDelta.Accumulate(unitType, iDamage);
 		if (iValue < 0)
@@ -487,19 +488,19 @@ void CvCombatInfo::setAttackNuclearLevel(int iNuclearDamageLevel)
 	m_iNuclearDamageLevel = iNuclearDamageLevel;
 }
 
-const CvCombatMemberEntry* CvCombatInfo::getCombatMember(BattleUnitTypes unitType) const
+const CombatMemberEntry* CvCombatInfo::getCombatMember(BattleUnitTypes unitType) const
 {
 	if((int)unitType < (int)BATTLE_UNIT_COUNT)
 		return &m_kCombatMembers[unitType];
 	return NULL;
 }
 
-CvCombatMemberEntry* CvCombatInfo::getDamageMembers()
+CombatMemberEntry* CvCombatInfo::getDamageMembers()
 {
 	return &m_kDamageMembers[0];
 }
 
-const CvCombatMemberEntry* CvCombatInfo::getDamageMembers() const
+const CombatMemberEntry* CvCombatInfo::getDamageMembers() const
 {
 	return &m_kDamageMembers[0];
 }
@@ -521,13 +522,13 @@ void CvCombatInfo::setDamageMemberCount(int iDamageMemberCount)
 }
 
 //------------------------------------------------------------------------------------------------
-const std::vector<CvCombatMemberEntry>& CvCombatInfo::getExtraDamageMembers() const
+const std::vector<CombatMemberEntry>& CvCombatInfo::getExtraDamageMembers() const
 {
 	return m_vExtraDamageMembers;
 }
 
 //------------------------------------------------------------------------------------------------
-void CvCombatInfo::setExtraDamageMembers(const std::vector<CvCombatMemberEntry>& vExtraDamageMembers)
+void CvCombatInfo::setExtraDamageMembers(const std::vector<CombatMemberEntry>& vExtraDamageMembers)
 {
 	m_vExtraDamageMembers = vExtraDamageMembers;
 }

@@ -7,11 +7,13 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpEngineGameplayEvents.h"
 
+//! A combat for the exe: a copy of the interface's CombatInfo, with the damage members as the exe's own struct.
 class CvDllCombatInfo : public ICvCombatInfo1
 {
 public:
-	CvDllCombatInfo(_In_ CvCombatInfo* pCombatInfo);
+	explicit CvDllCombatInfo(const CombatInfo& info);
 	virtual ~CvDllCombatInfo();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -49,5 +51,7 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvCombatInfo* m_pCombatInfo;
+	CombatInfo m_info; //!< without the damage members, which belong to the caller
+	int m_iDamageMemberCount;
+	CvCombatMemberEntry m_kDamageMembers[CombatInfo::MAX_DAMAGE_MEMBERS];
 };

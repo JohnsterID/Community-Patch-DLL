@@ -47,7 +47,7 @@ static int GetPostCombatDelay()
 
 //	---------------------------------------------------------------------------
 // Find a object in the combat member array
-static CvCombatMemberEntry* FindCombatMember(CvCombatMemberEntry* pkArray, int iMembers, IDInfo kMember, CvCombatMemberEntry::MEMBER_TYPE eType)
+static CombatMemberEntry* FindCombatMember(CombatMemberEntry* pkArray, int iMembers, IDInfo kMember, CombatMemberEntry::MEMBER_TYPE eType)
 {
 	if(iMembers > 0)
 	{
@@ -67,14 +67,14 @@ static CvCombatMemberEntry* FindCombatMember(CvCombatMemberEntry* pkArray, int i
 
 //	---------------------------------------------------------------------------
 // Add a member to the combat array
-static CvCombatMemberEntry* AddCombatMember(CvCombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, IDInfo kMember, CvCombatMemberEntry::MEMBER_TYPE eType, int iX, int iY, EraTypes eEra)
+static CombatMemberEntry* AddCombatMember(CombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, IDInfo kMember, CombatMemberEntry::MEMBER_TYPE eType, int iX, int iY, EraTypes eEra)
 {
 	if(*piMembers < iMaxMembers)
 	{
 		int iCount = *piMembers;
 		if(!FindCombatMember(pkArray, iCount, kMember, eType))
 		{
-			CvCombatMemberEntry& kEntry = pkArray[iCount];
+			CombatMemberEntry& kEntry = pkArray[iCount];
 			kEntry.SetPlayer(kMember.eOwner);
 			kEntry.SetID(kMember.iID, eType);
 			kEntry.SetDamage(0);
@@ -91,20 +91,20 @@ static CvCombatMemberEntry* AddCombatMember(CvCombatMemberEntry* pkArray, int* p
 
 //	---------------------------------------------------------------------------
 // Add a unit member to the combat array
-static CvCombatMemberEntry* AddCombatMember(CvCombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, CvUnit* pkMember)
+static CombatMemberEntry* AddCombatMember(CombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, CvUnit* pkMember)
 {
 	if(pkMember)
-		return AddCombatMember(pkArray, piMembers, iMaxMembers, pkMember->GetIDInfo(), CvCombatMemberEntry::MEMBER_UNIT, pkMember->getX(), pkMember->getY(), GET_PLAYER(pkMember->getOwner()).GetCurrentEra());
+		return AddCombatMember(pkArray, piMembers, iMaxMembers, pkMember->GetIDInfo(), CombatMemberEntry::MEMBER_UNIT, pkMember->getX(), pkMember->getY(), GET_PLAYER(pkMember->getOwner()).GetCurrentEra());
 
 	return NULL;
 }
 
 //	---------------------------------------------------------------------------
 // Add a city member to the combat array
-static CvCombatMemberEntry* AddCombatMember(CvCombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, CvCity* pkMember)
+static CombatMemberEntry* AddCombatMember(CombatMemberEntry* pkArray, int* piMembers, int iMaxMembers, CvCity* pkMember)
 {
 	if(pkMember)
-		return AddCombatMember(pkArray, piMembers, iMaxMembers, pkMember->GetIDInfo(), CvCombatMemberEntry::MEMBER_CITY, pkMember->getX(), pkMember->getY(), GET_PLAYER(pkMember->getOwner()).GetCurrentEra());
+		return AddCombatMember(pkArray, piMembers, iMaxMembers, pkMember->GetIDInfo(), CombatMemberEntry::MEMBER_CITY, pkMember->getX(), pkMember->getY(), GET_PLAYER(pkMember->getOwner()).GetCurrentEra());
 
 	return NULL;
 }
@@ -143,7 +143,7 @@ void CvUnitCombat::GenerateMeleeCombatInfo(CvUnit& kAttacker, CvUnit* pkDefender
 		{
 			//add the garrison as a bystander
 			int iDamageMembers = 0;
-			CvCombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
+			CombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
 			if(pkDamageEntry)
 			{
 				BATTLE_JOINED(pGarrison, BATTLE_UNIT_COUNT, false); // Bit of a fudge, as BATTLE_UNIT_COUNT happens to correspond to BATTLEUNIT_BYSTANDER
@@ -675,7 +675,7 @@ void CvUnitCombat::GenerateRangedCombatInfo(CvUnit& kAttacker, CvUnit* pkDefende
 		{
 			//add the garrison as a bystander
 			int iDamageMembers = 0;
-			CvCombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
+			CombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
 			if(pkDamageEntry)
 			{
 				BATTLE_JOINED(pGarrison, BATTLE_UNIT_COUNT, false); // Bit of a fudge, as BATTLE_UNIT_COUNT happens to correspond to BATTLEUNIT_BYSTANDER
@@ -1501,7 +1501,7 @@ void CvUnitCombat::GenerateAirCombatInfo(CvUnit& kAttacker, CvUnit* pkDefender, 
 		{
 			//add the garrison as a bystander
 			int iDamageMembers = 0;
-			CvCombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
+			CombatMemberEntry* pkDamageEntry = AddCombatMember(pkCombatInfo->getDamageMembers(), &iDamageMembers, CvCombatInfo::getMaxDamageMemberCount(), pGarrison);
 			if(pkDamageEntry)
 			{
 				BATTLE_JOINED(pGarrison, BATTLE_UNIT_COUNT, false); // Bit of a fudge, as BATTLE_UNIT_COUNT happens to correspond to BATTLEUNIT_BYSTANDER
@@ -2462,7 +2462,7 @@ void CvUnitCombat::GenerateNuclearCombatInfo(CvUnit& kAttacker, CvPlot& plot, Cv
 
 	// Set all of the units in the blast radius to defenders and calculate their damage.
 	// The engine is shown at most getMaxDamageMemberCount() of them; the rest are kept apart and take the damage all the same.
-	std::vector<CvCombatMemberEntry> vDamageMembers(CountNuclearExplosionVictims(&plot));
+	std::vector<CombatMemberEntry> vDamageMembers(CountNuclearExplosionVictims(&plot));
 	int iDamageMembers = vDamageMembers.empty() ? 0 : GenerateNuclearExplosionDamage(&plot, iNukeDamageLevel, &kAttacker, &vDamageMembers[0], (int)vDamageMembers.size());
 	int iShownMembers = std::min(iDamageMembers, CvCombatInfo::getMaxDamageMemberCount());
 	for (int i = 0; i < iShownMembers; i++)
@@ -2480,14 +2480,14 @@ void CvUnitCombat::GenerateNuclearCombatInfo(CvUnit& kAttacker, CvPlot& plot, Cv
 //	-------------------------------------------------------------------------------------
 uint CvUnitCombat::ApplyNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDamageLevel, CvUnit* /* pkAttacker = NULL*/)
 {
-	std::vector<CvCombatMemberEntry> vDamageMembers(CountNuclearExplosionVictims(pkTargetPlot));
-	CvCombatMemberEntry* pkDamageMembers = vDamageMembers.empty() ? NULL : &vDamageMembers[0];
+	std::vector<CombatMemberEntry> vDamageMembers(CountNuclearExplosionVictims(pkTargetPlot));
+	CombatMemberEntry* pkDamageMembers = vDamageMembers.empty() ? NULL : &vDamageMembers[0];
 	int iDamageMembers = pkDamageMembers ? GenerateNuclearExplosionDamage(pkTargetPlot, iDamageLevel, NULL, pkDamageMembers, (int)vDamageMembers.size()) : 0;
 	return ApplyNuclearExplosionDamage(pkDamageMembers, iDamageMembers, NULL, pkTargetPlot, iDamageLevel);
 }
 
 //	-------------------------------------------------------------------------------------
-uint CvUnitCombat::ApplyNuclearExplosionDamage(const CvCombatMemberEntry* pkDamageArray, int iDamageMembers, CvUnit* pkAttacker, CvPlot* pkTargetPlot, int iDamageLevel)
+uint CvUnitCombat::ApplyNuclearExplosionDamage(const CombatMemberEntry* pkDamageArray, int iDamageMembers, CvUnit* pkAttacker, CvPlot* pkTargetPlot, int iDamageLevel)
 {
 	uint uiOpposingDamageCount = 0;
 	PlayerTypes eAttackerOwner = pkAttacker?pkAttacker->getOwner():NO_PLAYER;
@@ -2496,7 +2496,7 @@ uint CvUnitCombat::ApplyNuclearExplosionDamage(const CvCombatMemberEntry* pkDama
 	// Do all the units first
 	for(int i = 0; i < iDamageMembers; ++i)
 	{
-		const CvCombatMemberEntry& kEntry = pkDamageArray[i];
+		const CombatMemberEntry& kEntry = pkDamageArray[i];
 		if(kEntry.IsUnit())
 		{
 			CvUnit* pkUnit = GET_PLAYER(kEntry.GetPlayer()).getUnit(kEntry.GetUnitID());
@@ -2586,7 +2586,7 @@ uint CvUnitCombat::ApplyNuclearExplosionDamage(const CvCombatMemberEntry* pkDama
 	// Then the cities
 	for(int i = 0; i < iDamageMembers; ++i)
 	{
-		const CvCombatMemberEntry& kEntry = pkDamageArray[i];
+		const CombatMemberEntry& kEntry = pkDamageArray[i];
 		if(kEntry.IsCity())
 		{
 			CvCity* pkCity = GET_PLAYER(kEntry.GetPlayer()).getCity(kEntry.GetCityID());
@@ -2754,7 +2754,7 @@ uint CvUnitCombat::ApplyNuclearExplosionDamage(const CvCombatMemberEntry* pkDama
 //	Generate nuclear explosion damage for all the units and cities in the radius of the specified plot.
 //	The attacker is optional - this is also called for a meltdown
 //	Returns the number of damaged entities (cities or units)
-int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDamageLevel, CvUnit* pkAttacker, CvCombatMemberEntry* pkDamageArray, const int iMaxDamageMembers)
+int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDamageLevel, CvUnit* pkAttacker, CombatMemberEntry* pkDamageArray, const int iMaxDamageMembers)
 {
 	const int iBlastRadius = /*2*/ range(GD_INT_GET(NUKE_BLAST_RADIUS), 1, 5);
 
@@ -2843,7 +2843,7 @@ int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDama
 							iNukeDamage /= 100;
 						}
 
-						CvCombatMemberEntry* pkDamageEntry = AddCombatMember(pkDamageArray, &iDamageMembers, iMaxDamageMembers, pLoopUnit);
+						CombatMemberEntry* pkDamageEntry = AddCombatMember(pkDamageArray, &iDamageMembers, iMaxDamageMembers, pLoopUnit);
 						if (pkDamageEntry)
 						{
 							if (pLoopUnit != pDefenderUnit)
@@ -2878,7 +2878,7 @@ int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDama
 						iTotalDamage = min(iTotalDamage, pLoopCity->GetMaxHitPoints() - 1);
 					}
 
-					CvCombatMemberEntry* pkDamageEntry = AddCombatMember(pkDamageArray, &iDamageMembers, iMaxDamageMembers, pLoopCity);
+					CombatMemberEntry* pkDamageEntry = AddCombatMember(pkDamageArray, &iDamageMembers, iMaxDamageMembers, pLoopCity);
 					if (pkDamageEntry)
 					{
 						if (pLoopCity != pDefenderCity)
@@ -2924,7 +2924,7 @@ void CvUnitCombat::ResolveNuclearCombat(const CvCombatInfo& kCombatInfo, uint ui
 		if(pkTargetPlot)
 		{
 			// The members the engine was shown, then the rest of the blast (GenerateNuclearCombatInfo)
-			std::vector<CvCombatMemberEntry> vDamageMembers(kCombatInfo.getDamageMembers(), kCombatInfo.getDamageMembers() + kCombatInfo.getDamageMemberCount());
+			std::vector<CombatMemberEntry> vDamageMembers(kCombatInfo.getDamageMembers(), kCombatInfo.getDamageMembers() + kCombatInfo.getDamageMemberCount());
 			vDamageMembers.insert(vDamageMembers.end(), kCombatInfo.getExtraDamageMembers().begin(), kCombatInfo.getExtraDamageMembers().end());
 			if(ApplyNuclearExplosionDamage(vDamageMembers.empty() ? NULL : &vDamageMembers[0], (int)vDamageMembers.size(), pkAttacker, pkTargetPlot, kCombatInfo.getAttackNuclearLevel() - 1) > 0)
 			{
@@ -4375,7 +4375,7 @@ void CvUnitCombat::ApplyExtraUnitDamage(CvUnit* pkAttacker, const CvCombatInfo &
 {
 	for(int i = 0; i < kCombatInfo.getDamageMemberCount(); ++i)
 	{
-		const CvCombatMemberEntry& kEntry = kCombatInfo.getDamageMembers()[i];
+		const CombatMemberEntry& kEntry = kCombatInfo.getDamageMembers()[i];
 		if(kEntry.IsUnit())
 		{
 			CvUnit* pkUnit = GET_PLAYER(kEntry.GetPlayer()).getUnit(kEntry.GetUnitID());

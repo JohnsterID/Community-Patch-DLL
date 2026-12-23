@@ -13,11 +13,43 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 #include "Legacy/LegacyObjects.h"
+#include "Legacy/LegacyCore.h"
 
-CvDllCombatInfo::CvDllCombatInfo(CvCombatInfo* pCombatInfo)
+VP_STATIC_ASSERT((int)BATTLE_UNIT_COUNT == (int)CombatInfo::SIDE_COUNT, CombatInfo_sides_differ);
+
+CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 	: m_uiRefCount(1)
-	, m_pCombatInfo(pCombatInfo)
+	, m_info(info)
+	, m_iDamageMemberCount(0)
 {
+	m_info.damageMembers = ConstArray<CombatMember>::empty();
+
+	for(VpInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < CombatInfo::MAX_DAMAGE_MEMBERS; ++i)
+	{
+		const CombatMember& member = info.damageMembers[i];
+		CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
+		if(CvUnit* pUnit = Legacy::unit(member.unit))
+		{
+			entry.SetPlayer(pUnit->getOwner());
+			entry.SetID(pUnit->GetID(), CvCombatMemberEntry::MEMBER_UNIT);
+		}
+		else if(CvCity* pCity = Legacy::city(member.city))
+		{
+			entry.SetPlayer(pCity->getOwner());
+			entry.SetID(pCity->GetID(), CvCombatMemberEntry::MEMBER_CITY);
+		}
+		else
+			continue; // gone: the exe would find nothing to show
+		entry.SetCombatType((UnitCombatTypes)member.combatType);
+		entry.SetEra((EraTypes)member.era);
+		entry.SetWeaponType(member.weaponType);
+		entry.SetWeaponOption(member.weaponOption);
+		entry.SetDamage(member.damage);
+		entry.SetFinalDamage(member.finalDamage);
+		entry.SetMaxHitPoints(member.maxHitPoints);
+		entry.SetPlot(member.x, member.y);
+		++m_iDamageMemberCount;
+	}
 }
 //------------------------------------------------------------------------------
 CvDllCombatInfo::~CvDllCombatInfo()
@@ -78,87 +110,92 @@ void* CvDllCombatInfo::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllCombatInfo::GetUnit(BattleUnitTypes unitType) const
 {
-	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getUnit(unitType)));
+	checkBattleUnitType(unitType);
+	return Legacy::newWrapper(Legacy::interfaceOf(Legacy::unit(m_info.units[unitType])));
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllCombatInfo::GetCity(BattleUnitTypes unitType) const
 {
-	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getCity(unitType)));
+	checkBattleUnitType(unitType);
+	return Legacy::newWrapper(Legacy::interfaceOf(Legacy::city(m_info.cities[unitType])));
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllCombatInfo::GetPlot() const
 {
-	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getPlot()));
+	return Legacy::newPlotWrapper(m_info.plot);
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetAttackerAdvances() const
 {
-	return m_pCombatInfo->getAttackerAdvances();
+	return m_info.attackerAdvances;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetVisualizeCombat() const
 {
-	return m_pCombatInfo->getVisualizeCombat();
+	return m_info.visualize;
 }
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetDamageInflicted(BattleUnitTypes unitType) const
 {
-	return m_pCombatInfo->getDamageInflicted(unitType);
+	checkBattleUnitType(unitType);
+	return m_info.damageInflicted[unitType];
 }
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetFinalDamage(BattleUnitTypes unitType) const
 {
-	return m_pCombatInfo->getFinalDamage(unitType);
+	checkBattleUnitType(unitType);
+	return m_info.finalDamage[unitType];
 }
 //------------------------------------------------------------------------------
 void* CvDllCombatInfo::TEMPGetRawCombatInfo() const
 {
-	return m_pCombatInfo;
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 const CvCombatMemberEntry* CvDllCombatInfo::GetDamageMember(int iIndex) const
 {
-	if(iIndex < CvCombatInfo::getMaxDamageMemberCount())
-		return Legacy::asLegacyEntry(&m_pCombatInfo->getDamageMembers()[iIndex]);
+	if(iIndex >= 0 && iIndex < CombatInfo::MAX_DAMAGE_MEMBERS)
+		return &m_kDamageMembers[iIndex];
 	return NULL;
 }
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetDamageMemberCount() const
 {
-	return m_pCombatInfo->getDamageMemberCount();
+	return m_iDamageMemberCount;
 }
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetMaxDamageMemberCount() const
 {
-	return CvCombatInfo::getMaxDamageMemberCount();
+	return CombatInfo::MAX_DAMAGE_MEMBERS;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetDefenderRetaliates() const
 {
-	return m_pCombatInfo->getDefenderRetaliates();
+	return m_info.defenderRetaliates;
 }
 //------------------------------------------------------------------------------
 int	CvDllCombatInfo::GetNuclearDamageLevel() const
 {
-	return m_pCombatInfo->getAttackNuclearLevel();
+	return m_info.nuclearDamageLevel;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetAttackIsRanged() const
 {
-	return m_pCombatInfo->getAttackIsRanged();
+	return m_info.attackIsRanged;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetAttackIsBombingMission() const
 {
-	return m_pCombatInfo->getAttackIsBombingMission();
+	return m_info.attackIsBombingMission;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetAttackIsAirSweep() const
 {
-	return m_pCombatInfo->getAttackIsAirSweep();
+	return m_info.attackIsAirSweep;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetDefenderCaptured() const
 {
-	return m_pCombatInfo->getDefenderCaptured();
+	return m_info.defenderCaptured;
 }

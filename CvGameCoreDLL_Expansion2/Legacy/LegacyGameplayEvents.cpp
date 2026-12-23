@@ -19,60 +19,6 @@ class CvPlotIndexVector : public FFastVector<int, true, c_eMPoolTypeGame>
 
 namespace
 {
-	//! A CombatInfo as the gamecore's CvCombatInfo, which the exe reads through CvDllCombatInfo. Sets the members
-	//! directly: the setters for units and cities would fire the BattleJoined script event a second time.
-	class LegacyCombatInfo : public CvCombatInfo
-	{
-	public:
-		explicit LegacyCombatInfo(const CombatInfo& info)
-		{
-			for (int i = 0; i < BATTLE_UNIT_COUNT && i < CombatInfo::SIDE_COUNT; ++i)
-			{
-				m_pUnits[i] = Legacy::unit(info.units[i]);
-				m_pCities[i] = Legacy::city(info.cities[i]);
-				m_iDamageInflicted[i] = info.damageInflicted[i];
-				m_iFinalDamage[i] = info.finalDamage[i];
-			}
-			m_pTargetPlot = Legacy::plot(info.plot);
-			m_iNuclearDamageLevel = info.nuclearDamageLevel;
-			m_bAttackerAdvances = info.attackerAdvances;
-			m_bVisualize = info.visualize;
-			m_bDefenderRetaliates = info.defenderRetaliates;
-			m_bAttackIsRanged = info.attackIsRanged;
-			m_bAttackIsBombingMission = info.attackIsBombingMission;
-			m_bAttackIsAirSweep = info.attackIsAirSweep;
-			m_bDefenderCaptured = info.defenderCaptured;
-
-			m_iDamageMemberCount = 0;
-			for (uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < MAX_DAMAGE_MEMBER_COUNT; ++i)
-			{
-				const CombatMember& member = info.damageMembers[i];
-				CombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
-				if (CvUnit* pUnit = Legacy::unit(member.unit))
-				{
-					entry.SetPlayer(pUnit->getOwner());
-					entry.SetID(pUnit->GetID(), CombatMemberEntry::MEMBER_UNIT);
-				}
-				else if (CvCity* pCity = Legacy::city(member.city))
-				{
-					entry.SetPlayer(pCity->getOwner());
-					entry.SetID(pCity->GetID(), CombatMemberEntry::MEMBER_CITY);
-				}
-				else
-					continue; // gone: the exe would find nothing to show
-				entry.SetCombatType((UnitCombatTypes)member.combatType);
-				entry.SetEra((EraTypes)member.era);
-				entry.SetWeaponType(member.weaponType);
-				entry.SetWeaponOption(member.weaponOption);
-				entry.SetDamage(member.damage);
-				entry.SetFinalDamage(member.finalDamage);
-				entry.SetMaxHitPoints(member.maxHitPoints);
-				entry.SetPlot(member.x, member.y);
-				++m_iDamageMemberCount;
-			}
-		}
-	};
-
 	struct LegacyGameplayEvents : IEngineGameplayEvents
 	{
 		bool isPresent() { return true; }
@@ -126,14 +72,12 @@ namespace
 		// Combat
 		uint32 unitCombat(const CombatInfo& info)
 		{
-			LegacyCombatInfo kCombatInfo(info);
-			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(&kCombatInfo));
+			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(info));
 			return Legacy::exe()->GameplayUnitCombat(pDllCombatInfo.get());
 		}
 		uint32 cityCombat(const CombatInfo& info)
 		{
-			LegacyCombatInfo kCombatInfo(info);
-			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(&kCombatInfo));
+			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(info));
 			return Legacy::exe()->GameplayCityCombat(pDllCombatInfo.get());
 		}
 
