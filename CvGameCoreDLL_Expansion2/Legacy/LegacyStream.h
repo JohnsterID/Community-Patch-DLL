@@ -7,26 +7,27 @@
 // serializes through VpStream, so these calls wrap the exe's stream for their duration.
 namespace Legacy
 {
-	//! A VpStream over the exe's stream. Reads go straight through; writes are collected and passed on in blocks of
+	//! A VpStreamBase over the exe's stream. Reads go straight through; writes are collected and passed on in blocks of
 	//! 64 KB, because the exe's save stream compresses every write on its own (the gamecore writes a few bytes at a time).
-	VpStream* AllocStream(FStream_Type& legacyStream);
+	VpStreamBase* AllocStream(FStream_Type& legacyStream);
 	//! Passes on the writes still collected (unless an exception is unwinding), then frees the stream.
-	void ReleaseStream(VpStream* stream);
+	void ReleaseStream(VpStreamBase* stream);
 
-	//! AllocStream and ReleaseStream for the scope of an inbound call.
+	//! AllocStream and ReleaseStream for the scope of an inbound call, with the gamecore's VpStream on top.
 	class StreamScope
 	{
 	public:
-		explicit StreamScope(FStream_Type& legacyStream) : m_pStream(AllocStream(legacyStream)) {}
-		~StreamScope() { ReleaseStream(m_pStream); }
+		explicit StreamScope(FStream_Type& legacyStream) : m_pBase(AllocStream(legacyStream)), m_stream(m_pBase) {}
+		~StreamScope() { ReleaseStream(m_pBase); }
 
-		VpStream& stream() { return *m_pStream; }
+		VpStream& stream() { return m_stream; }
 
 	private:
 		StreamScope(const StreamScope&);
 		StreamScope& operator=(const StreamScope&);
 
-		VpStream* m_pStream;
+		VpStreamBase* m_pBase;
+		VpStream m_stream;
 	};
 }
 
