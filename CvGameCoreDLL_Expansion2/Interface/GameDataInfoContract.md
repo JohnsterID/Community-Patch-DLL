@@ -65,10 +65,10 @@ them is visible when it happens.
   traffic between them.
 - `GetNum*Infos` is therefore N. A row count and `MAX(ID) + 1` are the same, so it doesn't matter which one
   an implementation uses.
-- Today the DLL enforces this itself. `CvDllDatabaseUtility::DatabaseRemapper` renumbers `ID` for every table
-  listed in the `Remapper` table. It runs in `PerformDatabasePostProcessing`, an inbound
-  `ICvDLLDatabaseUtility1` call the engine makes after all mods have been applied. So the engine, `GameInfo`
-  and the gamecore all see the renumbered ids.
+- Today the DLL enforces this itself. `CvGameDataLoader::DatabaseRemapper` renumbers `ID` for every table
+  listed in the `Remapper` table. It runs at the start of `IGamecore::cacheGameData`, which the engine calls
+  after all mods have been applied. So the engine, `GameInfo` and the gamecore all see the renumbered ids, as
+  long as nobody else keeps ids from before that call.
   - CP fills `Remapper` from `sqlite_sequence`, that is, with every table that has an `AUTOINCREMENT` id and
     at least one row.
   - It leaves out `GreatWorkClasses`, `MultiplayerOptions`, `ReplayDataSets`, `HistoricRankings` and

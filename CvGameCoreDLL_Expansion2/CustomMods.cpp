@@ -11,7 +11,7 @@ CustomMods::CustomMods() :
 }
 
 // Update CustomModOptions table from references in CustomModPostDefines
-// Based on code in CvDllDatabaseUtility::PerformDatabasePostProcessing()
+// Based on code in CvGameDataLoader::PerformDatabasePostProcessing()
 void CustomMods::prefetchCache() {
 	Database::Connection* db = GC.GetGameDatabase();
 	db->BeginTransaction();

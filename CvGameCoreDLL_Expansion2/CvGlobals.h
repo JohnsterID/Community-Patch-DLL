@@ -145,7 +145,6 @@ class CvContractEntry;
 class CvContractXMLEntries;
 
 class CvDLLInterfaceIFaceBase;
-class ICvDLLDatabaseUtility1;
 class ICvEngineUtility1;
 class ICvEngineUtility2;
 class ICvScriptSystemUtility1;
@@ -228,42 +227,30 @@ public:
 	CvTwoLayerPathFinder& GetPathFinder();
 	CvStepFinder& GetStepFinder();
 
-	ICvDLLDatabaseUtility1* getDatabaseLoadUtility();
-
 	std::vector<CvInterfaceModeInfo*>& getInterfaceModeInfo();
 	CvInterfaceModeInfo* getInterfaceModeInfo(InterfaceModeTypes e);
 
 	bool getLogging() const;
-	void setLogging(bool bLoggingEnabled);
 
 	int getRandLogging() const;
-	void setRandLogging(int iRandLoggingFlags);
 
 	bool getAILogging() const;
-	void setAILogging(bool bEnable);
 
 	bool getAIPerfLogging() const;
-	void setAIPerfLogging(bool bEnable);
 
 	bool GetBuilderAILogging() const;
-	void SetBuilderAILogging(bool bEnable);
 
 	bool getPlayerAndCityAILogSplit() const;
-	void setPlayerAndCityAILogSplit(bool bEnable);
 	const CvString getDiploMinorLogFileName(const CvPlayer* pPlayer) const;
 	const CvString getDiploPeaceLogFileName(const CvPlayer* pPlayer) const;
 
 	bool GetTutorialLogging() const;
-	void SetTutorialLogging(bool bEnable);
 
 	bool GetTutorialDebugging() const;
-	void SetTutorialDebugging(bool bEnable);
 
 	bool GetAllowRClickMovementWhileScrolling() const;
-	void SetAllowRClickMovementWhileScrolling(bool bAllow);
 
 	bool GetPostTurnAutosaves() const;
-	void SetPostTurnAutosaves(bool bEnable);
 
 	void LogMessage(const char* szMessage);
 
@@ -292,6 +279,8 @@ public:
 	//
 	//! Takes over pGameDatabase (deletes the previous one).
 	void SetGameDatabase(Database::Connection* pGameDatabase);
+	//! Lets go of the prepared Defines query; the next lookup prepares it anew.
+	void releaseGlobalDefinesLookup() { m_kGlobalDefinesLookup.Release(); }
 	Database::Connection* GetGameDatabase();
 	const Database::Connection* GetGameDatabase() const;
 
@@ -2607,7 +2596,6 @@ public:
 	}
 
 	bool IsGraphicsInitialized() const;
-	void SetGraphicsInitialized(bool bVal);
 
 	// for caching
 	bool readEventInfoArray(FDataStream& kStream);
@@ -2646,22 +2634,10 @@ public:
 
 protected:
 
-	bool m_bGraphicsInitialized;
 	bool m_bDLLProfiler;
 	bool m_bTutorialDisabled;
-	bool m_bLogging;
-	int  m_iRandLogging;
 	bool m_bSynchLogging;
-	bool m_bAILogging;
-	bool m_bAIPerfLogging;
-	bool m_bBuilderAILogging;
-	bool m_bPlayerAndCityAILogSplit;
-	bool m_bTutorialLogging;
-	bool m_bTutorialDebugging;
-	bool m_bAllowRClickMovementWhileCameraScrolling;
-	bool m_bPostTurnAutosaves;
 	bool m_bOverwriteLogs;
-	bool m_bOutOfSyncDebuggingEnabled;
 	int m_iNewPlayers;
 
 	bool m_bZoomOut;
@@ -2678,7 +2654,6 @@ protected:
 	CvTwoLayerPathFinder* m_interfacePathFinder;
 	CvStepFinder* m_stepFinder;
 	
-	ICvDLLDatabaseUtility1* m_pkDatabaseLoadUtility;
 	int m_aiPlotDirectionX[NUM_DIRECTION_TYPES+2];
 	int m_aiPlotDirectionY[NUM_DIRECTION_TYPES+2];
 

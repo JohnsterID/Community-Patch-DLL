@@ -3,6 +3,28 @@
 #include "VpInterfaceGlobals.h"
 #include "VpEngineStandIns.h"
 #include "Lua/!VpScriptingSupport.h"
+#include "CvGameDataLoader.h"
+
+// The commit id for the startup log lines
+#include "../../commit_id.inc"
+
+// Initialized with constants only, so it is usable before any constructor of the dll has run.
+CoreSettings gSettings = {
+	false, // logging
+	false, // aiLogging
+	false, // aiPerfLogging
+	false, // builderAILogging
+	false, // playerAndCityAILogSplit
+	false, // tutorialLogging
+	false, // tutorialDebugging
+	false, // outOfSyncDebugging
+	0,     // randLogging
+	false, // allowRClickMovementWhileScrolling
+	false, // postTurnAutosaves
+	false, // persistSettings
+	true,  // multiplayerAIEnabled
+	false  // graphicsInitialized
+};
 
 static IEngine* globalEnginePtr;
 static IEngineSession* globalSessionPtr;
@@ -38,7 +60,19 @@ IGamecore* getGamecore() {
 			if(!globalAchievementsPtr) globalAchievementsPtr = AchievementsStandIn::getInstance();
 			globalBinaryPatchesPtr = engine->getBinaryPatches();
 			if(!globalBinaryPatchesPtr) globalBinaryPatchesPtr = BinaryPatchesStandIn::getInstance();
+
+			CUSTOMLOG("%s - Startup (Version %u%s - Build %s %s%s)", MOD_DLL_NAME, MOD_DLL_VERSION_NUMBER, MOD_DLL_VERSION_STATUS, __DATE__, __TIME__, MOD_DLL_CUSTOM_BUILD_NAME);
+			CUSTOMLOG("Supporting %i major civilizations", MAX_MAJOR_CIVS);
+			//identify the build
+			CUSTOMLOG("Gamecore was built from git version %s\n", CURRENT_GAMECORE_VERSION);
+
+			IDbConnection* gameDatabase = engine->getGameDatabase();
+			PRECONDITION(gameDatabase!=NULL,"The engine has no game database!");
+			GC.SetGameDatabase(new Database::Connection(gameDatabase));
+			GC.init();
 		}
+		bool cacheGameData() { return CvGameDataLoader().CacheGameData(); }
+		CoreSettings* getSettings() { return &gSettings; }
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
 		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }
 		void acquireReadLock() { Threading::beginRead(); }

@@ -51,6 +51,9 @@ struct IEngine {
 	virtual ILocString* lookupLocString(const char* textKey) = 0;
 
 	// Database
+	//! The game database, open and with all mods applied by the time of IGamecore::cacheGameData. Never NULL. Always the
+	//! same handle, owned by the engine and valid until the dll is unloaded.
+	virtual IDbConnection* getGameDatabase() = 0;
 	//! A new connection, not open yet (IDbConnection::open).
 	virtual IDbConnection* newDbConnection() = 0;
 	//! New results. columns: the columns a select returns (NULL: all); kept as a pointer, so it must outlive the

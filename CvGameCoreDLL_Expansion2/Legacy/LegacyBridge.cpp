@@ -11,15 +11,12 @@
 
 
 static struct LegacyBridgeImplementation : IEngine {
-	LegacyBridgeImplementation() {
-		getGamecore()->oneTimeInit(this);
-	}
-
 	// Localization
 	ILocString* newLocString(const char* text) { return legacyNewLocString(text); }
 	ILocString* lookupLocString(const char* textKey) { return legacyLookupLocString(textKey); }
 
 	// Database
+	IDbConnection* getGameDatabase() { return legacyGetGameDatabase(); }
 	IDbConnection* newDbConnection() { return legacyNewDbConnection(); }
 	IDbResults* newDbResults(const char* columns, bool single) { return legacyNewDbResults(columns, single); }
 
@@ -60,5 +57,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	bool getDone() { return legacyGetDone(); }
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 } LegacyEngine;
+
+IEngine* legacyEngine() { return &LegacyEngine; }
 
 

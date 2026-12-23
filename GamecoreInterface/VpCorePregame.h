@@ -83,8 +83,6 @@ struct IPregame {
 	virtual float getEndTurnTimerLength() const = 0;
 	virtual void setEndTurnTimerLength(float length) = 0;
 	virtual VpInterface::int32 getPitBossTurnTime() const = 0;                           //!< set through IGameUnsafe
-	virtual bool isMultiplayerAIEnabled() const = 0;
-	virtual void setMultiplayerAIEnabled(bool enabled) = 0;
 
 	virtual bool isVictory(VpInterface::int32 victory) const = 0;                        //!< VictoryTypes
 	virtual void setVictory(VpInterface::int32 victory, bool valid) = 0;
@@ -280,9 +278,6 @@ struct IPregame {
 	virtual void setGameUpdateTime(VpInterface::int32 updateTime) = 0;
 	virtual void setAlias(const char* alias) = 0;
 	virtual void setLocalEmailAddress(const char* address) = 0;
-	//! Whether the engine keeps the settings for the next game.
-	virtual bool isPersistSettings() const = 0;
-	virtual void setPersistSettings(bool persist) = 0;
 
 	//==================================================================================================================
 	// All settings

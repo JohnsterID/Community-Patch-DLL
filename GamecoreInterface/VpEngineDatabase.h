@@ -71,7 +71,8 @@ struct IDbResults {
 //! A database connection: one the engine provides (the game database) or one opened with open.
 //! The results passed in must come from the same engine.
 struct IDbConnection {
-	//! Releases this handle. Closes the database only if it was opened through this handle.
+	//! Releases this handle. Closes the database only if it was opened through this handle. No effect on the game
+	//! database (IEngine::getGameDatabase).
 	virtual void release() = 0;
 
 	virtual bool open(const char* filename, int flags) = 0;

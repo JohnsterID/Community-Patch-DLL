@@ -242,8 +242,6 @@ bool LegacyEngineUtilityShim::IsProcessingGameCoreMessages() { return Legacy::ex
 void LegacyEngineUtilityShim::netMessageDebugLog(const std::string& logMessage) { Legacy::exe()->netMessageDebugLog(logMessage); }
 int LegacyEngineUtilityShim::GetAudioTagIndex(const char* szTag, int iScriptType) { return Legacy::exe()->GetAudioTagIndex(szTag, iScriptType); }
 void LegacyEngineUtilityShim::stripSpecialCharacters(CvString& szName) { Legacy::exe()->stripSpecialCharacters(szName); }
-void LegacyEngineUtilityShim::InitGlobals() { Legacy::exe()->InitGlobals(); }
-void LegacyEngineUtilityShim::UninitGlobals() { Legacy::exe()->UninitGlobals(); }
 
 //======================================================================================================================
 // LegacyUserInterfaceShim

@@ -3,6 +3,10 @@
 #define INCLUDED_VP_INTERFACE_GLOBALS
 
 #include "VpEngine.h"
+#include "!VpSettings.h"
+
+//! The gamecore's one instance of the settings it shares with the engine (IGamecore::getSettings).
+extern CoreSettings gSettings;
 
 //! The engine the gamecore was handed in IGamecore::oneTimeInit.
 IEngine* getEngine();

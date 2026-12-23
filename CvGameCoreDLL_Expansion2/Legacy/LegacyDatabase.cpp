@@ -62,10 +62,15 @@ namespace {
 	class LegacyDbConnection : public IDbConnection {
 	public:
 		LegacyDbConnection() : m_pConnection(new ::Database::Connection()), m_bOwned(true) {}
+		//! For a connection the exe owns; release has no effect.
 		explicit LegacyDbConnection(::Database::Connection* connection) : m_pConnection(connection), m_bOwned(false) {}
 		~LegacyDbConnection() { if (m_bOwned) delete m_pConnection; }
 
-		void release() { delete this; }
+		void release() { if (m_bOwned) delete this; }
+
+		::Database::Connection* legacy() const { return m_pConnection; }
+		//! Only for a connection the exe owns
+		void setLegacy(::Database::Connection* connection) { m_pConnection = connection; }
 
 		bool open(const char* filename, int flags) { return m_pConnection->Open(filename, flags); }
 		void close() { m_pConnection->Close(); }
@@ -112,6 +117,8 @@ namespace {
 		::Database::Connection* m_pConnection;
 		bool m_bOwned;
 	};
+
+	LegacyDbConnection s_gameDatabase(NULL);
 }
 
 IDbConnection* legacyNewDbConnection() {
@@ -122,7 +129,11 @@ IDbResults* legacyNewDbResults(const char* columns, bool single) {
 	return new LegacyDbResults(columns, single);
 }
 
-IDbConnection* legacyAdoptDbConnection(LegacyDatabaseConnection* connection) {
+void legacySetGameDatabase(LegacyDatabaseConnection* connection) {
 	// The exe's object is a ::Database::Connection; the ABI headers only name it opaquely.
-	return new LegacyDbConnection(reinterpret_cast< ::Database::Connection*>(connection));
+	s_gameDatabase.setLegacy(reinterpret_cast< ::Database::Connection*>(connection));
+}
+
+IDbConnection* legacyGetGameDatabase() {
+	return s_gameDatabase.legacy() ? &s_gameDatabase : NULL;
 }
