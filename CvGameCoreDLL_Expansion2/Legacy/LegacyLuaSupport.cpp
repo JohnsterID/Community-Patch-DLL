@@ -274,6 +274,38 @@ namespace LuaSupport {
 			lua_pushstring(supportState,event);
 			lua_pcall(supportState,1,0,0);
 		}
+
+		// The EXE may close Lua before it unloads the DLL, and doesn't tell us. A userdata in the registry does: its
+		// finalizer runs when Lua closes. It must not outlive the DLL, so it is disarmed when the DLL is unloaded first.
+		char closeWatchKey = 0; // its address is the registry key
+
+		int onLuaClosed(lua_State*) {
+			supportState = NULL;
+			return 0;
+		}
+
+		void armCloseWatch(lua_State* L) {
+			lua_pushlightuserdata(L,&closeWatchKey);
+			lua_newuserdata(L,1);
+			lua_createtable(L,0,1);
+			lua_pushcfunction(L,onLuaClosed);
+			lua_setfield(L,-2,"__gc");
+			lua_setmetatable(L,-2);
+			lua_rawset(L,LUA_REGISTRYINDEX);
+		}
+
+		void disarmCloseWatch(lua_State* L) {
+			lua_pushlightuserdata(L,&closeWatchKey);
+			lua_rawget(L,LUA_REGISTRYINDEX);
+			if( lua_isuserdata(L,-1) ) {
+				lua_pushnil(L);
+				lua_setmetatable(L,-2);
+			}
+			lua_pop(L,1);
+			lua_pushlightuserdata(L,&closeWatchKey);
+			lua_pushnil(L);
+			lua_rawset(L,LUA_REGISTRYINDEX);
+		}
 		
 
 		//! Runs GamecorePostProcess.lua in L, the context the API was just registered into: loading it defines
@@ -318,6 +350,7 @@ namespace LuaSupport {
 			skipGamecoreCreation = true;
 			supportState = sys->CreateLuaThread("!VPDLL");
 			skipGamecoreCreation = false;
+			armCloseWatch(supportState);
 			RegisterSupportStuff(supportState); 
 			RunScript(supportState,"GamecoreInit.lua");
 		}
@@ -325,8 +358,9 @@ namespace LuaSupport {
 	}
 
 	void NotifyDllUnload(bool bProcessExit) {
-		// At process exit the EXE has already closed Lua: supportState is freed memory by then.
+		// At process exit there is nothing to clean up. supportState is NULL if the EXE has already closed Lua.
 		if( bProcessExit || supportState == NULL ) return;
+		disarmCloseWatch(supportState);
 		executeSupportEvent("shutdown"); // engine's FreeLuaThread seems to not work at this point. Tell our lua context to manually clean up!
 	}
 
