@@ -219,3 +219,10 @@ void CvRandom::CopyFrom(const CvRandom& rhs)
 	m_bSynchronous = rhs.m_bSynchronous;
 	m_name = rhs.m_name + "(Copy)";
 }
+
+void CvRandom::setState(unsigned long long ullSeed, unsigned long ulCallCount, unsigned long ulResetCount)
+{
+	m_ullRandomSeed = ullSeed;
+	m_ulCallCount = ulCallCount;
+	m_ulResetCount = ulResetCount;
+}

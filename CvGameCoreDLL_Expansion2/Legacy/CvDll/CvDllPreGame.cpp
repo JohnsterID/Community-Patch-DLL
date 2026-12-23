@@ -11,8 +11,33 @@
 #include "CvDllDlcPackageInfo.h"
 #include "CvDllWorldInfo.h"
 #include "CvPreGame.h"
-#include "VpCore.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyServices.h"
 #include "Legacy/LegacyStream.h"
+
+namespace
+{
+	//! A text that IPregame makes for the call.
+	CvString playerText(VpInterface::uint32 (IPregame::*getText)(VpInterface::int32, const Array<char>&) const, PlayerTypes p)
+	{
+		char szText[256];
+		const uint uiLength = (Legacy::pregame()->*getText)(p, Array<char>::make(szText, sizeof(szText)));
+		if (uiLength < sizeof(szText))
+			return szText;
+
+		std::vector<char> aLongText(uiLength + 1);
+		(Legacy::pregame()->*getText)(p, Array<char>::make(&aLongText[0], aLongText.size()));
+		return &aLongText[0];
+	}
+
+	ICvEnumerator* packageList(const std::vector<VpInterface::int32>& aiPackages, uint uiCount)
+	{
+		PackageIDList kIDs;
+		for (uint i = 0; i < uiCount; ++i)
+			kIDs.push_back(legacyPackageGUID(aiPackages[i]));
+		return new CvDllDlcPackageInfoList(kIDs);
+	}
+}
 
 CvDllPreGame::CvDllPreGame()
 {
@@ -51,7 +76,7 @@ void* CvDllPreGame::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 PlayerTypes CvDllPreGame::activePlayer()
 {
-	return CvPreGame::activePlayer();
+	return (PlayerTypes)Legacy::pregame()->getActivePlayer();
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::advancedStartPoints()
@@ -61,201 +86,188 @@ int CvDllPreGame::advancedStartPoints()
 //------------------------------------------------------------------------------
 bool CvDllPreGame::autorun()
 {
-	return CvPreGame::autorun();
+	return Legacy::pregame()->isAutorun();
 }
 //------------------------------------------------------------------------------
 float CvDllPreGame::autorunTurnDelay()
 {
-	return CvPreGame::autorunTurnDelay();
+	LEGACY_UNUSED_FUNCTION();
+	return 0.0f;
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::autorunTurnLimit()
 {
-	return CvPreGame::autorunTurnLimit();
+	return Legacy::pregame()->getAutorunTurnLimit();
 }
 //------------------------------------------------------------------------------
 CalendarTypes CvDllPreGame::calendar()
 {
-	return CvPreGame::calendar();
+	LEGACY_UNUSED_FUNCTION();
+	return (CalendarTypes)0;
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::canReadyLocalPlayer()
 {
-	return CvPreGame::canReadyLocalPlayer();
+	return Legacy::pregame()->canReadyLocalPlayer();
 }
 //------------------------------------------------------------------------------
 CvString CvDllPreGame::civilizationAdjective(PlayerTypes p)
 {
-	return CvPreGame::civilizationAdjective(p);
+	return playerText(&IPregame::getCivilizationAdjective, p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationAdjectiveKey(PlayerTypes p)
 {
-	return CvPreGame::civilizationAdjectiveKey(p);
+	return Legacy::pregame()->getCivilizationAdjectiveKey(p);
 }
 //------------------------------------------------------------------------------
 CvString CvDllPreGame::civilizationDescription(PlayerTypes p)
 {
-	return CvPreGame::civilizationDescription(p);
+	return playerText(&IPregame::getCivilizationDescription, p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationDescriptionKey(PlayerTypes p)
 {
-	return CvPreGame::civilizationDescriptionKey(p);
+	return Legacy::pregame()->getCivilizationDescriptionKey(p);
 }
 //------------------------------------------------------------------------------
 CivilizationTypes CvDllPreGame::civilization(PlayerTypes p)
 {
-	return CvPreGame::civilization(p);
+	return (CivilizationTypes)Legacy::pregame()->getCivilization(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationPassword(PlayerTypes p)
 {
-	return CvPreGame::civilizationPassword(p);
+	return Legacy::pregame()->getCivilizationPassword(p);
 }
 //------------------------------------------------------------------------------
 CvString CvDllPreGame::civilizationShortDescription(PlayerTypes p)
 {
-	return CvPreGame::civilizationShortDescription(p);
+	return playerText(&IPregame::getCivilizationShortDescription, p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationShortDescriptionKey(PlayerTypes p)
 {
-	return CvPreGame::civilizationShortDescriptionKey(p);
+	return Legacy::pregame()->getCivilizationShortDescriptionKey(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::civilizationKey(PlayerTypes p)
 {
-	return CvPreGame::civilizationKey(p);
+	return Legacy::pregame()->getCivilizationKey(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::civilizationKeyAvailable(PlayerTypes p)
 {
-	return CvPreGame::civilizationKeyAvailable(p);
+	return Legacy::pregame()->isCivilizationKeyAvailable(p);
 }
 //------------------------------------------------------------------------------
-const GUID CvDllPreGame:: civilizationKeyPackageID(PlayerTypes p)
+const GUID CvDllPreGame::civilizationKeyPackageID(PlayerTypes p)
 {
-	return CvPreGame:: civilizationKeyPackageID(p);
+	return legacyPackageGUID(Legacy::pregame()->getCivilizationKeyPackage(p));
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::clearDLCAllowed()
 {
-	CvPreGame::clearDLCAllowed();
+	Legacy::pregame()->clearDLCAllowed();
 }
 //------------------------------------------------------------------------------
 ClimateTypes CvDllPreGame::climate()
 {
-	return CvPreGame::climate();
+	return (ClimateTypes)Legacy::pregame()->getClimate();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::closeAllSlots()
 {
-	CvPreGame::closeAllSlots();
+	Legacy::pregame()->closeAllSlots();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::closeInactiveSlots()
 {
-	CvPreGame::closeInactiveSlots();
+	Legacy::pregame()->closeInactiveSlots();
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::emailAddress(PlayerTypes p)
 {
-	return CvPreGame::emailAddress(p);
+	return Legacy::pregame()->getEmailAddress(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::emailAddress()
 {
-	return CvPreGame::emailAddress();
+	LEGACY_UNUSED_FUNCTION();
+	return "";
 }
 //------------------------------------------------------------------------------
 float CvDllPreGame::endTurnTimerLength()
 {
-	return CvPreGame::endTurnTimerLength();
+	return Legacy::pregame()->getEndTurnTimerLength();
 }
 //------------------------------------------------------------------------------
 EraTypes CvDllPreGame::era()
 {
-	return CvPreGame::era();
+	return (EraTypes)Legacy::pregame()->getEra();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllPreGame::findPlayerByNickname(const char* const name)
 {
-	return CvPreGame::findPlayerByNickname(name);
+	return (PlayerTypes)Legacy::pregame()->findPlayerByNickname(name);
 }
 //------------------------------------------------------------------------------
 GameMode CvDllPreGame::gameMode()
 {
-	return CvPreGame::gameMode();
+	return (GameMode)Legacy::pregame()->getGameMode();
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::gameName()
 {
-	return CvPreGame::gameName();
+	return Legacy::pregame()->getGameName();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::gameStarted()
 {
-	return CvPreGame::gameStarted();
+	return Legacy::pregame()->isGameStarted();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetGameOption(const char* szOptionName, int& iValue)
 {
-	return CvPreGame::GetGameOption(szOptionName, iValue);
+	return Legacy::pregame()->getGameOption(szOptionName, &iValue);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetGameOption(GameOptionTypes eOption, int& iValue)
 {
-	return CvPreGame::GetGameOption(eOption, iValue);
+	return Legacy::pregame()->getGameOptionById(eOption, &iValue);
 }
 //------------------------------------------------------------------------------
 uint CvDllPreGame::GetGameOptionCount()
 {
-	return CvPreGame::GetGameOptions().size();
+	return Legacy::pregame()->getNumGameOptions();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetGameOption(uint uiIndex, char* szOptionNameBuffer, uint nOptionNameBufferSize, int& iValue)
 {
-	const std::vector<CvPreGame::CustomOption>& kOptions = CvPreGame::GetGameOptions();
-	if(uiIndex < kOptions.size())
-	{
-		size_t nSourceBufferSize = 0;
-		const char* pszSourceBuffer = kOptions[uiIndex].GetName(nSourceBufferSize);
-		if(nOptionNameBufferSize > nSourceBufferSize)
-		{
-			strcpy_s(szOptionNameBuffer, nOptionNameBufferSize, pszSourceBuffer);
-			iValue = kOptions[uiIndex].GetValue();
-			return true;
-		}
-	}
-	return false;
+	int iOptionValue = 0;
+	const char* szOptionName = Legacy::pregame()->getGameOptionByIndex(uiIndex, &iOptionValue);
+	if (!szOptionName || strlen(szOptionName) >= nOptionNameBufferSize)
+		return false;
+	strcpy(szOptionNameBuffer, szOptionName);
+	iValue = iOptionValue;
+	return true;
 }
 //------------------------------------------------------------------------------
 uint CvDllPreGame::GetMapOptionCount()
 {
-	return CvPreGame::GetMapOptions().size();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetMapOption(uint uiIndex, char* szOptionNameBuffer, uint nOptionNameBufferSize, int& iValue)
 {
-	const std::vector<CvPreGame::CustomOption>& kOptions = CvPreGame::GetMapOptions();
-	if(uiIndex < kOptions.size())
-	{
-		size_t nSourceBufferSize = 0;
-		const char* pszSourceBuffer = kOptions[uiIndex].GetName(nSourceBufferSize);
-		if(nOptionNameBufferSize > nSourceBufferSize)
-		{
-			strcpy_s(szOptionNameBuffer, nOptionNameBufferSize, pszSourceBuffer);
-			iValue = kOptions[uiIndex].GetValue();
-			return true;
-		}
-	}
+	LEGACY_UNUSED_FUNCTION();
 	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetMapOption(const char* szOptionName, int& iValue)
 {
-	return CvPreGame::GetMapOption(szOptionName, iValue);
+	return Legacy::pregame()->getMapOption(szOptionName, &iValue);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetPersistSettings()
@@ -265,37 +277,37 @@ bool CvDllPreGame::GetPersistSettings()
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllPreGame::gameSpeed()
 {
-	return CvPreGame::gameSpeed();
+	return (GameSpeedTypes)Legacy::pregame()->getGameSpeed();
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::gameTurn()
 {
-	return CvPreGame::gameTurn();
+	return Legacy::pregame()->getGameTurn();
 }
 //------------------------------------------------------------------------------
 GameTypes CvDllPreGame::gameType()
 {
-	return CvPreGame::gameType();
+	return (GameTypes)Legacy::pregame()->getGameType();
 }
 //------------------------------------------------------------------------------
 GameStartTypes CvDllPreGame::gameStartType()
 {
-	return CvPreGame::gameStartType();
+	return (GameStartTypes)Legacy::pregame()->getGameStartType();
 }
 //------------------------------------------------------------------------------
 HandicapTypes CvDllPreGame::handicap(PlayerTypes p)
 {
-	return CvPreGame::handicap(p);
+	return (HandicapTypes)Legacy::pregame()->getHandicap(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isDLCAllowed(const GUID& kDLCID)
 {
-	return CvPreGame::isDLCAllowed(kDLCID);
+	return Legacy::pregame()->isDLCAllowed(legacyPackageFromGUID(kDLCID));
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isDLCAvailable(PlayerTypes p, const GUID& kDLCID)
 {
-	return CvPreGame::isDLCAvailable(p, kDLCID);
+	return Legacy::pregame()->isDLCAvailable(p, legacyPackageFromGUID(kDLCID));
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isEarthMap()
@@ -306,144 +318,145 @@ bool CvDllPreGame::isEarthMap()
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isHotSeat()
 {
-	return CvPreGame::isHotSeat();
+	return Legacy::pregame()->isHotSeat();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isHotSeatGame()
 {
-	return CvPreGame::isHotSeatGame();
+	return Legacy::pregame()->isHotSeatGame();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isHuman(PlayerTypes p)
 {
-	return CvPreGame::isHuman(p);
+	return Legacy::pregame()->isHuman(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isInternetGame()
 {
-	return CvPreGame::isInternetGame();
+	return Legacy::pregame()->isInternetGame();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isMinorCiv(PlayerTypes p)
 {
-	return CvPreGame::isMinorCiv(p);
+	return Legacy::pregame()->isMinorCiv(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isNetworkMultiplayerGame()
 {
-	return CvPreGame::isNetworkMultiplayerGame();
+	return Legacy::pregame()->isNetworkMultiplayerGame();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isPitBoss()
 {
-	return CvPreGame::isPitBoss();
+	return Legacy::pregame()->isPitBoss();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isPlayable(PlayerTypes p)
 {
-	return CvPreGame::isPlayable(p);
+	return Legacy::pregame()->isPlayable(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isPlayByEmail()
 {
-	return CvPreGame::isPlayByEmail();
+	return Legacy::pregame()->isPlayByEmail();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isReady(PlayerTypes p)
 {
-	return CvPreGame::isReady(p);
+	return Legacy::pregame()->isReady(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isVictory(VictoryTypes v)
 {
-	return CvPreGame::isVictory(v);
+	return Legacy::pregame()->isVictory(v);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isWBMapScript()
 {
-	return CvPreGame::isWBMapScript();
+	return Legacy::pregame()->isWBMapScript();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isWhiteFlag(PlayerTypes p)
 {
-	return CvPreGame::isWhiteFlag(p);
+	return Legacy::pregame()->isWhiteFlag(p);
 }
 //------------------------------------------------------------------------------
 LeaderHeadTypes CvDllPreGame::leaderHead(PlayerTypes p)
 {
-	return CvPreGame::leaderHead(p);
+	return (LeaderHeadTypes)Legacy::pregame()->getLeaderHead(p);
 }
 //------------------------------------------------------------------------------
 CvString CvDllPreGame::leaderName(PlayerTypes p)
 {
-	return CvPreGame::leaderName(p);
+	return playerText(&IPregame::getLeaderName, p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::leaderNameKey(PlayerTypes p)
 {
-	return CvPreGame::leaderNameKey(p);
+	return Legacy::pregame()->getLeaderNameKey(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::leaderKey(PlayerTypes p)
 {
-	return CvPreGame::leaderKey(p);
+	return Legacy::pregame()->getLeaderKey(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::leaderKeyAvailable(PlayerTypes p)
 {
-	return CvPreGame::leaderKeyAvailable(p);
+	return Legacy::pregame()->isLeaderKeyAvailable(p);
 }
 //------------------------------------------------------------------------------
 const GUID CvDllPreGame::leaderKeyPackageID(PlayerTypes p)
 {
-	return CvPreGame::leaderKeyPackageID(p);
+	return legacyPackageGUID(Legacy::pregame()->getLeaderKeyPackage(p));
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::loadFileName()
 {
-	return CvPreGame::loadFileName();
+	return Legacy::pregame()->getLoadFileName();
 }
 //------------------------------------------------------------------------------
 // loadFromIni: in Legacy/LegacyIniReader.cpp
 //------------------------------------------------------------------------------
 bool CvDllPreGame::mapNoPlayers()
 {
-	return CvPreGame::mapNoPlayers();
+	return Legacy::pregame()->isMapNoPlayers();
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllPreGame::mapRandomSeed()
 {
-	return CvPreGame::mapRandomSeed();
+	return Legacy::pregame()->getMapRandomSeed();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::loadWBScenario()
 {
-	return CvPreGame::loadWBScenario();
+	return Legacy::pregame()->isLoadWBScenario();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::overrideScenarioHandicap()
 {
-	return CvPreGame::overrideScenarioHandicap();
+	return Legacy::pregame()->isOverrideScenarioHandicap();
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::mapScriptName()
 {
-	return CvPreGame::mapScriptName();
+	return Legacy::pregame()->getMapScriptName();
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::maxCityElimination()
 {
-	return CvPreGame::maxCityElimination();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::maxTurns()
 {
-	return CvPreGame::maxTurns();
+	return Legacy::pregame()->getMaxTurns();
 }
 //------------------------------------------------------------------------------
 MinorCivTypes CvDllPreGame::minorCivType(PlayerTypes p)
 {
-	return CvPreGame::minorCivType(p);
+	return (MinorCivTypes)Legacy::pregame()->getMinorCivType(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::multiplayerAIEnabled()
@@ -453,126 +466,124 @@ bool CvDllPreGame::multiplayerAIEnabled()
 //------------------------------------------------------------------------------
 int CvDllPreGame::netID(PlayerTypes p)
 {
-	return CvPreGame::netID(p);
+	return Legacy::pregame()->getNetID(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::nickname(PlayerTypes p)
 {
-	return CvPreGame::nickname(p);
+	return Legacy::pregame()->getNickname(p);
 }
 //------------------------------------------------------------------------------
 const CvString CvDllPreGame::nicknameDisplayed(PlayerTypes p)
 {
-	return CvPreGame::nicknameDisplayed(p);
+	return Legacy::pregame()->getNicknameDisplayed(p);
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::numMinorCivs()
 {
-	return CvPreGame::numMinorCivs();
+	return Legacy::pregame()->getNumMinorCivs();
 }
 //------------------------------------------------------------------------------
 PlayerColorTypes CvDllPreGame::playerColor(PlayerTypes p)
 {
-	return CvPreGame::playerColor(p);
+	return (PlayerColorTypes)Legacy::pregame()->getPlayerColor(p);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::privateGame()
 {
-	return CvPreGame::privateGame();
+	return Legacy::pregame()->isPrivateGame();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::quickCombat()
 {
-	return CvPreGame::quickCombat();
+	return Legacy::pregame()->isQuickCombat();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::quickMovement()
 {
-	return CvPreGame::quickMovement();
+	return Legacy::pregame()->isQuickMovement();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::quickstart()
 {
-	return CvPreGame::quickstart();
+	return Legacy::pregame()->isQuickstart();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::randomWorldSize()
 {
-	return CvPreGame::randomWorldSize();
+	return Legacy::pregame()->isRandomWorldSize();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::randomMapScript()
 {
-	return CvPreGame::randomMapScript();
+	return Legacy::pregame()->isRandomMapScript();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::read(FStream_Type& legacyStream, bool bReadVersion)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& loadFrom = kStreamScope.stream();
-	CvPreGame::read(loadFrom, bReadVersion);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::pregame()->read(kStream.base(), bReadVersion);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::readPlayerSlotInfo(FStream_Type& legacyStream, bool bReadVersion)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& loadFrom = kStreamScope.stream();
-	return CvPreGame::readPlayerSlotInfo(loadFrom, bReadVersion);
+	Legacy::StreamScope kStream(legacyStream);
+	return Legacy::pregame()->readPlayerSlotInfo(kStream.base(), bReadVersion);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::resetGame()
 {
-	CvPreGame::resetGame();
+	Legacy::pregame()->resetGame();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::ResetGameOptions()
 {
-	CvPreGame::ResetGameOptions();
+	Legacy::pregame()->resetGameOptions();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::ResetMapOptions()
 {
-	CvPreGame::ResetMapOptions();
+	Legacy::pregame()->resetMapOptions();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::resetPlayer(PlayerTypes p)
 {
-	CvPreGame::resetPlayer(p);
+	Legacy::pregame()->resetPlayer(p);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::resetPlayers()
 {
-	CvPreGame::resetPlayers();
+	Legacy::pregame()->resetPlayers();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::resetSlots()
 {
-	CvPreGame::resetSlots();
+	Legacy::pregame()->resetSlots();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::restoreSlots()
 {
-	CvPreGame::restoreSlots();
+	Legacy::pregame()->restoreSlots();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::saveSlots()
 {
-	CvPreGame::saveSlots();
+	Legacy::pregame()->saveSlots();
 }
 //------------------------------------------------------------------------------
 SeaLevelTypes CvDllPreGame::seaLevel()
 {
-	return CvPreGame::seaLevel();
+	return (SeaLevelTypes)Legacy::pregame()->getSeaLevel();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setActivePlayer(PlayerTypes p)
 {
-	CvPreGame::setActivePlayer(p);
+	Legacy::gameUnsafe()->setActivePlayer(p);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAdminPassword(const CvString& p)
 {
-	CvPreGame::setAdminPassword(p);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAdvancedStartPoints(int a)
@@ -582,97 +593,97 @@ void CvDllPreGame::setAdvancedStartPoints(int a)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAlias(const CvString& a)
 {
-	CvPreGame::setAlias(a);
+	Legacy::pregame()->setAlias(a.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAutorun(bool isAutoStart)
 {
-	CvPreGame::setAutorun(isAutoStart);
+	Legacy::pregame()->setAutorun(isAutoStart);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAutorunTurnDelay(float turnDelay)
 {
-	CvPreGame::setAutorunTurnDelay(turnDelay);
+	Legacy::pregame()->setAutorunTurnDelay(turnDelay);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setAutorunTurnLimit(int turnLimit)
 {
-	CvPreGame::setAutorunTurnLimit(turnLimit);
+	Legacy::pregame()->setAutorunTurnLimit(turnLimit);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setBandwidth(BandwidthType b)
 {
-	CvPreGame::setBandwidth(b);
+	Legacy::pregame()->setBandwidth(b);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setBandwidth(const CvString& b)
 {
-	CvPreGame::setBandwidth(b);
+	Legacy::pregame()->setBandwidth(b == "broadband" ? BANDWIDTH_BROADBAND : BANDWIDTH_MODEM);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCalendar(CalendarTypes c)
 {
-	CvPreGame::setCalendar(c);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCalendar(const CvString& c)
 {
-	CvPreGame::setCalendar(c);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilization(PlayerTypes p, CivilizationTypes c)
 {
-	CvPreGame::setCivilization(p, c);
+	Legacy::pregame()->setCivilization(p, c);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationAdjective(PlayerTypes p, const CvString& a)
 {
-	CvPreGame::setCivilizationAdjective(p, a);
+	Legacy::pregame()->setCivilizationAdjective(p, a.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationDescription(PlayerTypes p, const CvString& d)
 {
-	CvPreGame::setCivilizationDescription(p, d);
+	Legacy::pregame()->setCivilizationDescription(p, d.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationPassword(PlayerTypes p, const CvString& pwd)
 {
-	CvPreGame::setCivilizationPassword(p, pwd);
+	Legacy::pregame()->setCivilizationPassword(p, pwd.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationShortDescription(PlayerTypes p, const CvString& d)
 {
-	CvPreGame::setCivilizationShortDescription(p, d);
+	Legacy::pregame()->setCivilizationShortDescription(p, d.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationKey(PlayerTypes p, const CvString& d)
 {
-	CvPreGame::setCivilizationKey(p, d);
+	Legacy::pregame()->setCivilizationKey(p, d.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCivilizationKeyPackageID(PlayerTypes p, const GUID& kKey)
 {
-	CvPreGame::setCivilizationKeyPackageID(p, kKey);
+	Legacy::pregame()->setCivilizationKeyPackage(p, legacyPackageFromGUID(kKey));
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setClimate(ClimateTypes c)
 {
-	CvPreGame::setClimate(c);
+	Legacy::pregame()->setClimate(c);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setClimate(const CvString& c)
 {
-	CvPreGame::setClimate(c);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setCustomWorldSize(int iWidth, int iHeight, int iPlayers, int iMinorCivs)
 {
-	CvPreGame::setCustomWorldSize(iWidth, iHeight, iPlayers, iMinorCivs);
+	Legacy::pregame()->setCustomWorldSize(iWidth, iHeight, iPlayers, iMinorCivs);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setDLCAllowed(const GUID& kDLCID, bool bState)
 {
-	CvPreGame::setDLCAllowed(kDLCID, bState);
+	Legacy::pregame()->setDLCAllowed(legacyPackageFromGUID(kDLCID), bState);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEarthMap(bool bIsEarthMap)
@@ -682,182 +693,178 @@ void CvDllPreGame::setEarthMap(bool bIsEarthMap)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEmailAddress(PlayerTypes p, const CvString& a)
 {
-	CvPreGame::setEmailAddress(p, a);
+	Legacy::pregame()->setEmailAddress(p, a.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEmailAddress(const CvString& a)
 {
-	CvPreGame::setEmailAddress(a);
+	Legacy::pregame()->setLocalEmailAddress(a.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEndTurnTimerLength(float f)
 {
-	CvPreGame::setEndTurnTimerLength(f);
+	Legacy::pregame()->setEndTurnTimerLength(f);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEra(EraTypes e)
 {
-	CvPreGame::setEra(e);
+	Legacy::pregame()->setEra(e);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setEra(const CvString& e)
 {
-	CvPreGame::setEra(e);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameMode(GameMode g)
 {
-	CvPreGame::setGameMode(g);
+	Legacy::pregame()->setGameMode(g);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameName(const CvString& g)
 {
-	CvPreGame::setGameName(g);
+	Legacy::pregame()->setGameName(g.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameSpeed(GameSpeedTypes g)
 {
-	CvPreGame::setGameSpeed(g);
+	Legacy::pregame()->setGameSpeed(g);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameSpeed(const CvString& g)
 {
-	CvPreGame::setGameSpeed(g);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameStarted(bool bStarted)
 {
-	CvPreGame::setGameStarted(bStarted);
+	Legacy::pregame()->setGameStarted(bStarted);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameTurn(int turn)
 {
-	CvPreGame::setGameTurn(turn);
+	Legacy::pregame()->setGameTurn(turn);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::SetGameOption(const char* szOptionName, int iValue)
 {
-	return CvPreGame::SetGameOption(szOptionName, iValue);
+	return Legacy::pregame()->setGameOption(szOptionName, iValue);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::SetGameOption(GameOptionTypes eOption, int iValue)
 {
-	return CvPreGame::SetGameOption(eOption, iValue);
+	return Legacy::pregame()->setGameOptionById(eOption, iValue);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameType(GameTypes g)
 {
-	CvPreGame::setGameType(g);
+	Legacy::pregame()->setGameType(g);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameType(GameTypes g, GameStartTypes eStartType)
 {
-	CvPreGame::setGameType(g, eStartType);
+	Legacy::pregame()->setGameType(g);
+	Legacy::pregame()->setGameStartType(eStartType);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameType(const CvString& g)
 {
-	CvPreGame::setGameType(g);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameStartType(GameStartTypes g)
 {
-	CvPreGame::setGameStartType(g);
+	Legacy::pregame()->setGameStartType(g);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setGameUpdateTime(int updateTime)
 {
-	CvPreGame::setGameUpdateTime(updateTime);
+	Legacy::pregame()->setGameUpdateTime(updateTime);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setHandicap(PlayerTypes p, HandicapTypes h)
 {
-	CvPreGame::setHandicap(p, h);
+	Legacy::gameUnsafe()->setHandicap(p, h);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setInternetGame(bool isInternetGame)
 {
-	CvPreGame::setInternetGame(isInternetGame);
+	Legacy::pregame()->setInternetGame(isInternetGame);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLeaderHead(PlayerTypes p, LeaderHeadTypes l)
 {
-	CvPreGame::setLeaderHead(p, l);
+	Legacy::pregame()->setLeaderHead(p, l);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLeaderName(PlayerTypes p, const CvString& n)
 {
-	CvPreGame::setLeaderName(p, n);
+	Legacy::pregame()->setLeaderName(p, n.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLeaderKey(PlayerTypes p, const CvString& n)
 {
-	CvPreGame::setLeaderKey(p, n);
+	Legacy::pregame()->setLeaderKey(p, n.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLeaderKeyPackageID(PlayerTypes p, const GUID& n)
 {
-	CvPreGame::setLeaderKeyPackageID(p, n);
+	Legacy::pregame()->setLeaderKeyPackage(p, legacyPackageFromGUID(n));
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLoadFileName(const CvString& fileName)
 {
-	CvPreGame::setLoadFileName(fileName);
+	Legacy::pregame()->setLoadFileName(fileName.c_str(), STORAGE_LOCAL);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMapNoPlayers(bool p)
 {
-	CvPreGame::setMapNoPlayers(p);
+	Legacy::pregame()->setMapNoPlayers(p);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMapRandomSeed(unsigned int newSeed)
 {
-	CvPreGame::setMapRandomSeed(newSeed);
+	Legacy::pregame()->setMapRandomSeed(newSeed);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setLoadWBScenario(bool b)
 {
-	CvPreGame::setLoadWBScenario(b);
+	Legacy::pregame()->setLoadWBScenario(b);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setOverrideScenarioHandicap(bool b)
 {
-	CvPreGame::setOverrideScenarioHandicap(b);
+	Legacy::pregame()->setOverrideScenarioHandicap(b);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMapScriptName(const CvString& s)
 {
-	CvPreGame::setMapScriptName(s);
+	Legacy::pregame()->setMapScriptName(s.c_str());
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::SetMapOption(const char* szOptionName, int iValue)
 {
-	return CvPreGame::SetMapOption(szOptionName, iValue);
+	return Legacy::pregame()->setMapOption(szOptionName, iValue);
 }
-//------------------------------------------------------------------------------
-//bool CvDllPreGame::SetMapOptions(const std::vector<CustomOption>& mapOptions)
-//{
-//	CvPreGame::SetMapOptions();
-//}
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMaxCityElimination(int m)
 {
-	CvPreGame::setMaxCityElimination(m);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMaxTurns(int maxTurns)
 {
-	CvPreGame::setMaxTurns(maxTurns);
+	Legacy::pregame()->setMaxTurns(maxTurns);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMinorCivType(PlayerTypes p, MinorCivTypes m)
 {
-	CvPreGame::setMinorCivType(p, m);
+	Legacy::pregame()->setMinorCivType(p, m);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMinorCiv(PlayerTypes p, bool isMinor)
 {
-	CvPreGame::setMinorCiv(p, isMinor);
+	Legacy::pregame()->setMinorCiv(p, isMinor);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMultiplayerAIEnabled(bool isEnabled)
@@ -867,17 +874,17 @@ void CvDllPreGame::setMultiplayerAIEnabled(bool isEnabled)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setNetID(PlayerTypes p, int id)
 {
-	CvPreGame::setNetID(p, id);
+	Legacy::gameUnsafe()->setNetID(p, id);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setNickname(PlayerTypes p, const CvString& n)
 {
-	CvPreGame::setNickname(p, n);
+	Legacy::gameUnsafe()->setNickname(p, n.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setNumMinorCivs(int n)
 {
-	CvPreGame::setNumMinorCivs(n);
+	Legacy::pregame()->setNumMinorCivs(n);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPersistSettings(bool bPersist)
@@ -887,177 +894,186 @@ void CvDllPreGame::setPersistSettings(bool bPersist)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPlayable(PlayerTypes p, bool playable)
 {
-	CvPreGame::setPlayable(p, playable);
+	Legacy::pregame()->setPlayable(p, playable);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPlayerColor(PlayerTypes p, PlayerColorTypes c)
 {
-	CvPreGame::setPlayerColor(p, c);
+	Legacy::pregame()->setPlayerColor(p, c);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPrivateGame(bool isPrivateGame)
 {
-	CvPreGame::setPrivateGame(isPrivateGame);
+	Legacy::pregame()->setPrivateGame(isPrivateGame);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickCombat(bool isQuickCombat)
 {
-	CvPreGame::setQuickCombat(isQuickCombat);
+	Legacy::gameUnsafe()->setQuickCombat(isQuickCombat);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickMovement(bool isQuickMovement)
 {
-	CvPreGame::setQuickMovement(isQuickMovement);
+	Legacy::gameUnsafe()->setQuickMovement(isQuickMovement);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickHandicap(HandicapTypes h)
 {
-	CvPreGame::setQuickHandicap(h);
+	Legacy::pregame()->setQuickHandicap(h);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickHandicap(const CvString& h)
 {
-	CvPreGame::setQuickHandicap(h);
+	for (int i = 0; i < GC.getNumHandicapInfos(); i++)
+	{
+		CvHandicapInfo* pkHandicapInfo = GC.getHandicapInfo((HandicapTypes)i);
+		if (pkHandicapInfo && _stricmp(h.c_str(), pkHandicapInfo->GetType()) == 0)
+			Legacy::pregame()->setQuickHandicap(i);
+	}
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickstart(bool isQuickStart)
 {
-	CvPreGame::setQuickstart(isQuickStart);
+	Legacy::pregame()->setQuickstart(isQuickStart);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setRandomWorldSize(bool isRandomWorldSize)
 {
-	CvPreGame::setRandomWorldSize(isRandomWorldSize);
+	Legacy::pregame()->setRandomWorldSize(isRandomWorldSize);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setRandomMapScript(bool isRandomWorldScript)
 {
-	CvPreGame::setRandomMapScript(isRandomWorldScript);
+	Legacy::pregame()->setRandomMapScript(isRandomWorldScript);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setReady(PlayerTypes p, bool bIsReady)
 {
-	CvPreGame::setReady(p, bIsReady);
+	Legacy::gameUnsafe()->setReady(p, bIsReady);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setSeaLevel(SeaLevelTypes s)
 {
-	CvPreGame::setSeaLevel(s);
+	Legacy::pregame()->setSeaLevel(s);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setSeaLevel(const CvString& s)
 {
-	CvPreGame::setSeaLevel(s);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setSlotClaim(PlayerTypes p, SlotClaim c)
 {
-	CvPreGame::setSlotClaim(p, c);
+	Legacy::gameUnsafe()->setSlotClaim(p, c);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setSlotStatus(PlayerTypes eID, SlotStatus eSlotStatus)
 {
-	CvPreGame::setSlotStatus(eID, eSlotStatus);
+	Legacy::gameUnsafe()->setSlotStatus(eID, eSlotStatus);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setSyncRandomSeed(unsigned int newSeed)
 {
-	CvPreGame::setSyncRandomSeed(newSeed);
+	Legacy::pregame()->setSyncRandomSeed(newSeed);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTeamType(PlayerTypes p, TeamTypes t)
 {
-	CvPreGame::setTeamType(p, t);
+	Legacy::pregame()->setTeamType(p, t);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTransferredMap(bool transferred)
 {
-	CvPreGame::setTransferredMap(transferred);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTurnTimer(TurnTimerTypes t)
 {
-	CvPreGame::setTurnTimer(t);
+	Legacy::pregame()->setTurnTimer(t);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTurnTimer(const CvString& t)
 {
-	CvPreGame::setTurnTimer(t);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::SetCityScreenBlocked(bool bCityScreenBlocked)
 {
-	CvPreGame::SetCityScreenBlocked(bCityScreenBlocked);
+	Legacy::gameUnsafe()->setCityScreenBlocked(bCityScreenBlocked);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setVersionString(const std::string& v)
 {
-	CvPreGame::setVersionString(v);
+	Legacy::pregame()->setVersionString(v.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setVictory(VictoryTypes v, bool isValid)
 {
-	CvPreGame::setVictory(v, isValid);
+	Legacy::pregame()->setVictory(v, isValid);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setVictories(const std::vector<bool>& v)
 {
-	CvPreGame::setVictories(v);
+	bool* pbValid = new bool[v.size() + 1];
+	for (size_t i = 0; i < v.size(); ++i)
+		pbValid[i] = v[i];
+	Legacy::pregame()->setVictories(ConstArray<bool>::make(pbValid, v.size()));
+	delete[] pbValid;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setWhiteFlag(PlayerTypes p, bool flag)
 {
-	CvPreGame::setWhiteFlag(p, flag);
+	Legacy::pregame()->setWhiteFlag(p, flag);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setWorldSize(WorldSizeTypes w, bool bResetSlots)
 {
-	CvPreGame::setWorldSize(w, bResetSlots);
+	Legacy::pregame()->setWorldSize(w, bResetSlots);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setWorldSize(const CvString& w)
 {
-	CvPreGame::setWorldSize(w);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 SlotClaim CvDllPreGame::slotClaim(PlayerTypes p)
 {
-	return CvPreGame::slotClaim(p);
+	return (SlotClaim)Legacy::pregame()->getSlotClaim(p);
 }
 //------------------------------------------------------------------------------
 SlotStatus CvDllPreGame::slotStatus(PlayerTypes eID)
 {
-	return CvPreGame::slotStatus(eID);
+	return (SlotStatus)Legacy::pregame()->getSlotStatus(eID);
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllPreGame::syncRandomSeed()
 {
-	return CvPreGame::syncRandomSeed();
+	return Legacy::pregame()->getSyncRandomSeed();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::transferredMap()
 {
-	return CvPreGame::transferredMap();
+	return Legacy::pregame()->isTransferredMap();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllPreGame::teamType(PlayerTypes p)
 {
-	return CvPreGame::teamType(p);
+	return (TeamTypes)Legacy::pregame()->getTeamType(p);
 }
 //------------------------------------------------------------------------------
 TurnTimerTypes CvDllPreGame::turnTimer()
 {
-	return CvPreGame::turnTimer();
+	return (TurnTimerTypes)Legacy::pregame()->getTurnTimer();
 }
 //------------------------------------------------------------------------------
 const std::string CvDllPreGame::versionString()
 {
-	return CvPreGame::versionString();
+	return Legacy::pregame()->getVersionString();
 }
 //------------------------------------------------------------------------------
 WorldSizeTypes CvDllPreGame::worldSize()
 {
-	return CvPreGame::worldSize();
+	return (WorldSizeTypes)Legacy::pregame()->getWorldSize();
 }
 //------------------------------------------------------------------------------
 ICvWorldInfo1* CvDllPreGame::GetWorldInfo()
@@ -1069,47 +1085,50 @@ ICvWorldInfo1* CvDllPreGame::GetWorldInfo()
 //------------------------------------------------------------------------------
 void CvDllPreGame::write(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& saveTo = kStreamScope.stream();
-	CvPreGame::write(saveTo);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::pregame()->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::getActiveSlotCount()
 {
-	return CvPreGame::getActiveSlotCount();
+	return Legacy::pregame()->getActiveSlotCount();
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::readActiveSlotCountFromSaveGame(FStream_Type& legacyStream, bool bReadVersion)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& loadFrom = kStreamScope.stream();
-	return CvPreGame::readActiveSlotCountFromSaveGame(loadFrom, bReadVersion);
+	Legacy::StreamScope kStream(legacyStream);
+	return Legacy::pregame()->readActiveSlotCountFromSaveGame(kStream.base(), bReadVersion);
 }
 //------------------------------------------------------------------------------
 StorageLocation CvDllPreGame::LoadFileStorage()
 {
-	return CvPreGame::loadFileStorage();
+	return (StorageLocation)Legacy::pregame()->getLoadFileStorage();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::SetLoadFileName(const char* szFileName, StorageLocation eStorage)
 {
-	CvString strFileName = szFileName;
-	CvPreGame::setLoadFileName(strFileName, eStorage);
+	Legacy::pregame()->setLoadFileName(szFileName, eStorage);
 }
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllPreGame::GetDLCAllowed()
 {
-	return new CvDllDlcPackageInfoList(CvPreGame::getDLCAllowed());
+	const uint uiCount = Legacy::pregame()->getDLCAllowed(Array<VpInterface::int32>::empty());
+	std::vector<VpInterface::int32> aiPackages(uiCount + 1);
+	Legacy::pregame()->getDLCAllowed(Array<VpInterface::int32>::make(&aiPackages[0], uiCount));
+	return packageList(aiPackages, uiCount);
 }
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllPreGame::GetDLCAvailable(PlayerTypes p)
 {
-	return new CvDllDlcPackageInfoList(CvPreGame::getDLCAvailable(p));
+	const uint uiCount = Legacy::pregame()->getDLCAvailable(p, Array<VpInterface::int32>::empty());
+	std::vector<VpInterface::int32> aiPackages(uiCount + 1);
+	Legacy::pregame()->getDLCAvailable(p, Array<VpInterface::int32>::make(&aiPackages[0], uiCount));
+	return packageList(aiPackages, uiCount);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::SetDLCAvailable(PlayerTypes p, ICvEnumerator* pList)
 {
-	PackageIDList kDLCList;
+	std::vector<VpInterface::int32> aiPackages;
 
 	// Because CvEnumerator OWNS the pointer it's passed, use QueryInterface to
 	// construct a new pointer.
@@ -1119,61 +1138,73 @@ void CvDllPreGame::SetDLCAvailable(PlayerTypes p, ICvEnumerator* pList)
 		CvInterfacePtr<ICvDlcPackageInfo1> pPackageInfo(kEnum.GetCurrent());
 		if(pPackageInfo)
 		{
-			kDLCList.push_back(pPackageInfo->GetPackageID());
+			// Only the packages of the game itself have a number
+			const VpInterface::int32 iPackage = legacyPackageFromGUID(pPackageInfo->GetPackageID());
+			if (iPackage != -1)
+				aiPackages.push_back(iPackage);
 		}
 	}
 
-	CvPreGame::setDLCAvailable(p, kDLCList);
+	Legacy::pregame()->setDLCAvailable(p, aiPackages.empty() ? ConstArray<VpInterface::int32>::empty()
+		: ConstArray<VpInterface::int32>::make(&aiPackages[0], aiPackages.size()));
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::pitBossTurnTime()
 {
-	return CvPreGame::pitBossTurnTime();
+	return Legacy::pregame()->getPitBossTurnTime();
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPitBossTurnTime(int turnTime)
 {
-	CvPreGame::setPitBossTurnTime(turnTime);
+	Legacy::gameUnsafe()->setPitBossTurnTime(turnTime);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isTurnNotifySteamInvite(PlayerTypes p) const
 {
-	return CvPreGame::isTurnNotifySteamInvite(p);
+	return Legacy::pregame()->isTurnNotifySteamInvite(p);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTurnNotifySteamInvite(PlayerTypes p, bool wantsSteamInvite)
 {
-	CvPreGame::setTurnNotifySteamInvite(p, wantsSteamInvite);
+	Legacy::gameUnsafe()->setTurnNotifySteamInvite(p, wantsSteamInvite);
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::isTurnNotifyEmail(PlayerTypes p) const
 {
-	return CvPreGame::isTurnNotifyEmail(p);
+	return Legacy::pregame()->isTurnNotifyEmail(p);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTurnNotifyEmail(PlayerTypes p, bool wantsEmail)
 {
-	CvPreGame::setTurnNotifyEmail(p, wantsEmail);
+	Legacy::gameUnsafe()->setTurnNotifyEmail(p, wantsEmail);
 }
 //------------------------------------------------------------------------------
 const CvString& CvDllPreGame::getTurnNotifyEmailAddress(PlayerTypes p) const
 {
-	return CvPreGame::getTurnNotifyEmailAddress(p);
+	// The exe gets a reference, so the text needs a place that stays
+	static CvString s_strAddresses[MAX_PLAYERS];
+	static const CvString s_strNone;
+	if (p < 0 || p >= MAX_PLAYERS)
+		return s_strNone;
+	const char* szAddress = Legacy::pregame()->getTurnNotifyEmailAddress(p);
+	if (s_strAddresses[p] != szAddress)
+		s_strAddresses[p] = szAddress;
+	return s_strAddresses[p];
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setTurnNotifyEmailAddress(PlayerTypes p, const CvString& emailAddress)
 {
-	CvPreGame::setTurnNotifyEmailAddress(p, emailAddress);
+	Legacy::gameUnsafe()->setTurnNotifyEmailAddress(p, emailAddress.c_str());
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::VerifyHandicap(PlayerTypes p)
 {
-	CvPreGame::VerifyHandicap(p);
+	Legacy::gameUnsafe()->verifyHandicap(p, false);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::ReseatConnectedPlayers()
 {
-	CvPreGame::ReseatConnectedPlayers();
+	Legacy::gameUnsafe()->reseatConnectedPlayers();
 }
 
 

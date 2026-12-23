@@ -2,6 +2,7 @@
 #define I_NEED_LEGACY_ACCESS
 #include "!LegacyCallShims.h"
 #include "Legacy/LegacyExe.h"
+#include "VpContentPackages.h"
 
 using VpInterface::int32;
 using VpInterface::uint32;
@@ -22,28 +23,6 @@ namespace
 	inline CvCity* cityOf(const IDInfo& id)
 	{
 		return (id.eOwner >= 0 && id.eOwner < MAX_PLAYERS) ? GET_PLAYER(id.eOwner).getCity(id.iID) : NULL;
-	}
-
-	//! The Firaxis package (FiraxisPackage) of a GUID; -1 for any other
-	int32 firaxisPackage(const GUID& kID)
-	{
-		static const char* const s_packageGUIDs[FiraxisPackage::COUNT] = {
-			"293C1EE3-1176-44f6-AC1F-59663826DE74", "B685D5DE-7CCA-4e75-81B4-2F60754E6330",
-			"ECF7C605-BA11-4CAC-8D80-D71306AAC471", "B3030D39-C0D8-4bc7-91B1-7AD1CAF585AB",
-			"112C22B2-5308-42b6-B734-171CCAB3037B", "BBB0D085-A0B1-4475-B007-3E549CF3ADC3",
-			"EA67AED5-5859-4875-BF3A-360FE9E55D1B", "7459BA32-5764-44ae-8E95-01AD0E0EFD48",
-			"3F49DF54-68B6-44d1-A930-A168628FAA59", "46EAEFFC-7B1D-443d-BFC8-F825DFEFB094",
-			"4255F5F7-D3AB-4e55-ACEE-4670082040ED", "0E3751A1-F840-4e1b-9706-519BF484E59D",
-			"6DA07636-4123-4018-B643-6575B4EC336B", "8871E748-29A4-4910-8C57-8C99E32D0167",
-			"CBE91AF6-0683-4326-BC77-58BB489E509F",
-		};
-		for (int32 i = 0; i < FiraxisPackage::COUNT; ++i)
-		{
-			GUID guid;
-			if (ExtractGUID(s_packageGUIDs[i], guid) && memcmp(&guid, &kID, sizeof(GUID)) == 0)
-				return i;
-		}
-		return -1;
 	}
 }
 
@@ -225,7 +204,7 @@ bool LegacyEngineUtilityShim::RecordLeaderboardScore(int score) { return achieve
 bool LegacyEngineUtilityShim::IsModActivated(const char* szModID) { return gEngine->isModActivated(szModID); }
 bool LegacyEngineUtilityShim::IsDLCValid(const GUID& kID)
 {
-	const int32 package = firaxisPackage(kID);
+	const int32 package = ContentPackages::fromGUID(kID);
 	return package >= 0 && gEngine->isDLCValid(package);
 }
 bool LegacyEngineUtilityShim::ShouldValidateGameDatabase() { return gEngine->shouldValidateGameDatabase(); }

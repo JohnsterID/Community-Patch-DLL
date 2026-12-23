@@ -7,16 +7,14 @@
 	------------------------------------------------------------------------------------------------------- */
 
 #include "CvGameCoreDLLPCH.h"
-#include "CvDllCity.h"
 #include "CvDllContext.h"
 #include "CvDllMap.h"
 #include "CvDllPlot.h"
-#include "CvGameCoreUtils.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyStream.h"
 
-CvDllMap::CvDllMap(CvMap* pMap)
+CvDllMap::CvDllMap()
 	: m_uiRefCount(1)
-	, m_pMap(pMap)
 {
 }
 //------------------------------------------------------------------------------
@@ -76,19 +74,14 @@ void* CvDllMap::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvMap* CvDllMap::GetInstance()
-{
-	return m_pMap;
-}
-//------------------------------------------------------------------------------
 void CvDllMap::Init(CvMapInitData* pInitData)
 {
-	m_pMap->init(pInitData);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllMap::Uninit()
 {
-	m_pMap->uninit();
+	Legacy::gameSetup()->uninitMap();
 }
 //------------------------------------------------------------------------------
 void CvDllMap::UpdateSymbolVisibility()
@@ -98,17 +91,12 @@ void CvDllMap::UpdateSymbolVisibility()
 //------------------------------------------------------------------------------
 void CvDllMap::UpdateLayout(bool bDebug)
 {
-	if (IsMapLayoutHeld(bDebug))
-	{
-		return;
-	}
-
-	m_pMap->updateLayout(bDebug);
+	Legacy::gameUnsafe()->updateMapLayout(bDebug);
 }
 //------------------------------------------------------------------------------
 void CvDllMap::UpdateDeferredFog()
 {
-	m_pMap->updateDeferredFog();
+	Legacy::gameUnsafe()->updateDeferredFog();
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllMap::FindCity(int iX,
@@ -121,51 +109,45 @@ ICvCity1* CvDllMap::FindCity(int iX,
                              DirectionTypes eDirection,
                              ICvCity1* pSkipCity)
 {
-	CvCity* pkSkipCity = NULL;
-	if(pSkipCity)
-	{
-		pkSkipCity = static_cast<CvDllCity*>(pSkipCity)->GetInstance();
-	}
-
-	CvCity* pkCity = m_pMap->findCity(iX, iY, eOwner, eTeam, bSameArea, bCoastalOnly, eTeamAtWarWith, eDirection, pkSkipCity);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 int CvDllMap::NumPlots() const
 {
-	return m_pMap->numPlots();
+	return Legacy::map()->getNumPlots();
 }
 //------------------------------------------------------------------------------
 int CvDllMap::PlotNum(int iX, int iY) const
 {
-	return m_pMap->plotNum(iX, iY);
+	return Legacy::map()->getPlotIndex(iX, iY);
 }
 //------------------------------------------------------------------------------
 int CvDllMap::GetGridWidth() const
 {
-	return m_pMap->getGridWidth();
+	return Legacy::map()->getGridWidth();
 }
 //------------------------------------------------------------------------------
 int CvDllMap::GetGridHeight() const
 {
-	return m_pMap->getGridHeight();
+	return Legacy::map()->getGridHeight();
 }
 //------------------------------------------------------------------------------
 bool CvDllMap::IsWrapX() const
 {
-	return m_pMap->isWrapX();
+	return Legacy::map()->isWrapX();
 }
 //------------------------------------------------------------------------------
 bool CvDllMap::IsWrapY() const
 {
-	return m_pMap->isWrapY();
+	return Legacy::map()->isWrapY();
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllMap::GetPlotByIndex(int iIndex) const
 {
-	if (m_pMap->numPlots() != 0)
+	if (Legacy::map()->getNumPlots() != 0)
 	{
-		CvPlot* pkPlot = m_pMap->plotByIndex(iIndex);
+		CvPlot* pkPlot = GC.getMap().plotByIndex(iIndex);
 		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
 	}
 	return NULL;
@@ -173,9 +155,9 @@ ICvPlot1* CvDllMap::GetPlotByIndex(int iIndex) const
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllMap::GetPlot(int iX, int iY) const
 {
-	if (m_pMap->numPlots() != 0)
+	if (Legacy::map()->getNumPlots() != 0)
 	{
-		CvPlot* pkPlot = m_pMap->plot(iX, iY);
+		CvPlot* pkPlot = GC.getMap().plot(iX, iY);
 		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
 	}
 	return NULL;
@@ -183,25 +165,23 @@ ICvPlot1* CvDllMap::GetPlot(int iX, int iY) const
 //------------------------------------------------------------------------------
 void CvDllMap::RecalculateLandmasses()
 {
-	m_pMap->recalculateLandmasses();
+	Legacy::gameSetup()->recalculateLandmasses();
 }
 //------------------------------------------------------------------------------
 void CvDllMap::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pMap->Read(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameSetup()->readMap(kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllMap::Write(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pMap->Write(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::map()->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 int CvDllMap::Validate()
 {
-	return m_pMap->Validate();
+	return Legacy::gameSetup()->validateMap();
 }
 //------------------------------------------------------------------------------

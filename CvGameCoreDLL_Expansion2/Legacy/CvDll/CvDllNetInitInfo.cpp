@@ -9,46 +9,18 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetInitInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyStream.h"
 
-CvDllNetInitInfo::CvDllNetInitInfo() :
-	m_szLoadFileName(CvPreGame::loadFileName()),
-	m_eLoadFileStorage(CvPreGame::loadFileStorage()),
-	m_szMapScriptName(CvPreGame::mapScriptName()),
-	m_bIsEarthMap(false),
-	m_bIsRandomMapScript(CvPreGame::randomMapScript()),
-	m_bIsRandomWorldSize(CvPreGame::randomWorldSize()),
-	m_bWBMapNoPlayers(CvPreGame::mapNoPlayers()),
-	m_eWorldSize(CvPreGame::worldSize()),
-	m_eClimate(CvPreGame::climate()),
-	m_eSeaLevel(CvPreGame::seaLevel()),
-	m_eEra(CvPreGame::era()),
-	m_eCalendar(CvPreGame::calendar()),
-	m_iGameTurn(CvPreGame::gameTurn()),
-	m_bGameStarted(CvPreGame::gameStarted()),
-	m_eGameSpeed(CvPreGame::gameSpeed()),
-	m_eTurnTimerEnabled(CvPreGame::turnTimer()),
-	m_iTurnTimerTime(CvPreGame::pitBossTurnTime()),
-	m_szGameName(CvPreGame::gameName()),
-	m_uiSyncRandSeed(CvPreGame::syncRandomSeed()),
-	m_uiMapRandSeed(CvPreGame::mapRandomSeed()),
-	m_abVictories(CvPreGame::victories()),
-	m_aGameOptions(CvPreGame::GetGameOptions()),
-	m_aMapOptions(CvPreGame::GetMapOptions()),
-	m_abMPOptions(CvPreGame::multiplayerOptions()),
-	m_iMaxTurns(CvPreGame::maxTurns()),
-	m_iMaxCityElimination(CvPreGame::maxCityElimination()),
-	m_iNumMinorCivs(CvPreGame::numMinorCivs()),
-	m_eMode(CvPreGame::gameMode()),
-	m_uiRefCount(1),
-	m_aiKnownPlayersTable(CvPreGame::GetKnownPlayersTable()),
-	m_iMaxMajorCivs(MAX_MAJOR_CIVS)
+CvDllNetInitInfo::CvDllNetInitInfo()
+	: m_uiRefCount(1)
+	, m_pSnapshot(Legacy::pregame()->newSettingsSnapshot())
 {
-	ZeroMemory(m_szDebugString, sizeof m_szDebugString);
 }
 //------------------------------------------------------------------------------
 CvDllNetInitInfo::~CvDllNetInitInfo()
 {
+	m_pSnapshot->release();
 }
 //------------------------------------------------------------------------------
 void* CvDllNetInitInfo::QueryInterface(GUID guidInterface)
@@ -105,178 +77,22 @@ void* CvDllNetInitInfo::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 const char* CvDllNetInitInfo::GetDebugString()
 {
-	_snprintf_s(m_szDebugString, _countof(m_szDebugString), _TRUNCATE, "NetInitInfo : m_szLoadFileName=\"%s\", "\
-	        "m_szMapScriptName=\"%s\", "\
-	        "m_bWBMapNoPlayers=\"%s\", "\
-	        "m_eWorldSize=%d, "\
-	        "m_eClimate=%d "\
-	        "m_eSeaLevel=%d "\
-	        "m_eEra=%d "\
-	        "m_eCalendar=%d "\
-	        "m_iGameTurn=%d "\
-			"m_bGameStarted=%d "\
-	        "m_eGameSpeed=%d "\
-	        "m_eTurnTimer=%d "\
-	        "m_szGameName=\"%s\" "\
-	        "m_uiSyncRandSeed=%u "\
-	        "m_uiMapRandSeed=%u "\
-			"m_aiKnownPlayersTable.size()=%u"
-	        , CvPreGame::loadFileName().c_str()
-	        , CvPreGame::mapScriptName().c_str()
-	        , CvPreGame::mapNoPlayers() ? "true" : "false"
-	        , static_cast<int>(CvPreGame::worldSize())
-	        , static_cast<int>(CvPreGame::climate())
-	        , static_cast<int>(CvPreGame::seaLevel())
-	        , static_cast<int>(CvPreGame::era())
-	        , static_cast<int>(CvPreGame::calendar())
-	        , CvPreGame::gameTurn()
-			, static_cast<int>(CvPreGame::gameStarted())
-	        , static_cast<int>(CvPreGame::gameSpeed())
-	        , static_cast<int>(CvPreGame::turnTimer())
-	        , CvPreGame::gameName().c_str()
-	        , CvPreGame::syncRandomSeed()
-	        , CvPreGame::mapRandomSeed()
-			, static_cast<unsigned int>(CvPreGame::GetKnownPlayersTable().size())
-	       );
-	return m_szDebugString;
+	return m_pSnapshot->getDebugString();
 }
 //------------------------------------------------------------------------------
 bool CvDllNetInitInfo::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream >> m_szLoadFileName;
-	kStream >> m_eLoadFileStorage;
-	kStream >> m_szMapScriptName;
-	kStream >> m_bIsEarthMap;
-	kStream >> m_bIsRandomMapScript;
-	kStream >> m_bIsRandomWorldSize;
-	kStream >> m_bWBMapNoPlayers;
-	kStream >> m_eWorldSize;
-	kStream >> m_eClimate;
-	kStream >> m_eSeaLevel;
-	kStream >> m_eEra;
-	kStream >> m_eCalendar;
-	kStream >> m_iGameTurn;
-	kStream >> m_bGameStarted;
-	kStream >> m_eGameSpeed;
-	kStream >> m_eTurnTimerEnabled;
-	kStream >> m_iTurnTimerTime;
-	kStream >> m_szGameName;
-	kStream >> m_uiSyncRandSeed;
-	kStream >> m_uiMapRandSeed;
-
-	kStream >> m_iNumVictories;
-	kStream >> m_abVictories;
-
-	kStream >> m_aGameOptions;
-	kStream >> m_aMapOptions;
-	kStream >> m_abMPOptions;
-	kStream >> m_iMaxTurns;
-	kStream >> m_iPitbossTurnTime;
-	kStream >> m_iMaxCityElimination;
-	kStream >> m_iNumMinorCivs;
-	kStream >> m_eMode;
-	kStream >> m_bStatReporting;
-	kStream >> m_aiKnownPlayersTable;
-	m_iMaxMajorCivs = -1;
-	if (!kStream.AtEnd())
-		kStream >> m_iMaxMajorCivs;
-	return true;
+	Legacy::StreamScope kStream(legacyStream);
+	return m_pSnapshot->read(kStream.base());
 }
 //------------------------------------------------------------------------------
 bool CvDllNetInitInfo::Write(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream << m_szLoadFileName;
-	kStream << m_eLoadFileStorage;
-	kStream << m_szMapScriptName;
-	kStream << m_bIsEarthMap;
-	kStream << m_bIsRandomMapScript;
-	kStream << m_bIsRandomWorldSize;
-	kStream << m_bWBMapNoPlayers;
-	kStream << m_eWorldSize;
-	kStream << m_eClimate;
-	kStream << m_eSeaLevel;
-	kStream << m_eEra;
-	kStream << m_eCalendar;
-	kStream << m_iGameTurn;
-	kStream << m_bGameStarted;
-	kStream << m_eGameSpeed;
-	kStream << m_eTurnTimerEnabled;
-	kStream << m_iTurnTimerTime;
-	kStream << m_szGameName;
-	kStream << m_uiSyncRandSeed;
-	kStream << m_uiMapRandSeed;
-	kStream << m_iNumVictories;
-	kStream << m_abVictories;
-	kStream << m_aGameOptions;
-	kStream << m_aMapOptions;
-	kStream << m_abMPOptions;
-	kStream << m_iMaxTurns;
-	kStream << m_iPitbossTurnTime;
-	kStream << m_iMaxCityElimination;
-	kStream << m_iNumMinorCivs;
-	kStream << m_eMode;
-	kStream << m_bStatReporting;
-	kStream << m_aiKnownPlayersTable;
-	kStream << m_iMaxMajorCivs;
-	return true;
+	Legacy::StreamScope kStream(legacyStream);
+	return m_pSnapshot->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 bool CvDllNetInitInfo::Commit()
 {
-	// A build with another MAX_MAJOR_CIVS reads the slots and the game state differently, so this machine
-	// cannot play in this game: leave it before the settings are applied.
-	if (m_iMaxMajorCivs >= 0 && m_iMaxMajorCivs != MAX_MAJOR_CIVS)
-	{
-		gDLL->netDisconnect();
-		ReportMajorCivCountMismatch(false, m_iMaxMajorCivs);
-		return false;
-	}
-
-	// Copy the settings into our initialization data structure
-
-	//The map script path cannot be trusted since this structure is sent over the network.
-	//Have the app search for the best candidate.
-	FILogFile* logFile = LOGFILEMGR.GetLog("net_message_debug.log", 0);
-
-	char szMapScriptPath[1040] = {0};
-	const bool bResult = gDLL->GetEvaluatedMapScriptPath(m_szMapScriptName.c_str(), szMapScriptPath, 1040);
-
-	CvString strMapScriptPath = szMapScriptPath;
-
-	logFile->DebugMsg("Evaluating Map Path: (%s)\nOriginal Path: %s\nNew Path: %s", (bResult)? "Success": "Failed", m_szMapScriptName.c_str(), strMapScriptPath.c_str());
-
-	CvPreGame::setMapScriptName(strMapScriptPath);
-	CvPreGame::setRandomMapScript(m_bIsRandomMapScript);
-	CvPreGame::setTransferredMap(false);		// We'll always set this manually
-	CvPreGame::setLoadFileName(m_szLoadFileName, m_eLoadFileStorage);
-	CvPreGame::setMapNoPlayers(m_bWBMapNoPlayers);
-	CvPreGame::setWorldSize(m_eWorldSize,false);
-	CvPreGame::setRandomWorldSize(m_bIsRandomWorldSize);
-	CvPreGame::setClimate(m_eClimate);
-	CvPreGame::setSeaLevel(m_eSeaLevel);
-	CvPreGame::setEra(m_eEra);
-	CvPreGame::setCalendar(m_eCalendar);
-	CvPreGame::setGameTurn(m_iGameTurn);
-	CvPreGame::setGameStarted(m_bGameStarted);
-	CvPreGame::setGameSpeed(m_eGameSpeed);
-	CvPreGame::setTurnTimer(m_eTurnTimerEnabled);
-	CvPreGame::setPitBossTurnTime(m_iTurnTimerTime);
-	CvPreGame::setGameName(m_szGameName);
-	CvPreGame::setSyncRandomSeed(m_uiSyncRandSeed);
-	CvPreGame::setMapRandomSeed(m_uiMapRandSeed);
-	CvPreGame::setVictories(m_abVictories);
-	CvPreGame::SetGameOptions(m_aGameOptions);
-	CvPreGame::SetMapOptions(m_aMapOptions);
-	CvPreGame::setMultiplayerOptions(m_abMPOptions);
-	CvPreGame::setMaxTurns(m_iMaxTurns);
-	CvPreGame::setMaxCityElimination(m_iMaxCityElimination);
-	CvPreGame::setNumMinorCivs(m_iNumMinorCivs);
-	CvPreGame::setGameMode(m_eMode);
-	CvPreGame::SetKnownPlayersTable(m_aiKnownPlayersTable);
-
-	return true;
+	return m_pSnapshot->apply();
 }

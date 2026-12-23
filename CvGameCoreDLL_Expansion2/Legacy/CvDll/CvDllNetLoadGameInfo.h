@@ -8,6 +8,8 @@
 #pragma once
 #include "CvDllInterfaces.h"
 
+struct IPregameSnapshot;
+
 class CvDllNetLoadGameInfo : public ICvNetLoadGameInfo1
 {
 public:
@@ -29,9 +31,9 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	// pass the slot status thats in memory to handle kicked players. only used in multiplayer -tsmith 8.10.2010
-	std::vector<SlotStatus> m_slotStatus;
+	CvDllNetLoadGameInfo(const CvDllNetLoadGameInfo&);
+	CvDllNetLoadGameInfo& operator=(const CvDllNetLoadGameInfo&);
 
 	unsigned int m_uiRefCount;
+	IPregameSnapshot* m_pSnapshot;
 };

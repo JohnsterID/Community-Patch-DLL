@@ -9,6 +9,8 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
 
 CvDllDeal::CvDllDeal(CvDeal* pDeal)
@@ -110,16 +112,13 @@ unsigned int CvDllDeal::GetEndTurn()
 //------------------------------------------------------------------------------
 void CvDllDeal::CopyFrom(ICvDeal1* pOtherDeal)
 {
-	CvDeal* pkOtherDeal = GC.UnwrapDealPointer(pOtherDeal);
-	if(pkOtherDeal != NULL)
-		*m_pDeal = *pkOtherDeal;
+	Legacy::gameUnsafe()->copyDeal(Legacy::handle(m_pDeal), Legacy::unwrap(pOtherDeal));
 }
 //------------------------------------------------------------------------------
 void CvDllDeal::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream >> *m_pDeal;
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameUnsafe()->readDeal(Legacy::handle(m_pDeal), kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllDeal::Write(FStream_Type& legacyStream)

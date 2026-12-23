@@ -9,16 +9,18 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllNetLoadGameInfo.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyStream.h"
 
 CvDllNetLoadGameInfo::CvDllNetLoadGameInfo()
-    : m_slotStatus(CvPreGame::GetSlotStatus()), 
-      m_uiRefCount(1)
+	: m_uiRefCount(1)
+	, m_pSnapshot(Legacy::pregame()->newSlotStatusSnapshot())
 {
 }
 //------------------------------------------------------------------------------
 CvDllNetLoadGameInfo::~CvDllNetLoadGameInfo()
 {
+	m_pSnapshot->release();
 }
 //------------------------------------------------------------------------------
 void* CvDllNetLoadGameInfo::QueryInterface(GUID guidInterface)
@@ -75,23 +77,18 @@ void* CvDllNetLoadGameInfo::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 bool CvDllNetLoadGameInfo::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream >> m_slotStatus;
-	return true;
+	Legacy::StreamScope kStream(legacyStream);
+	return m_pSnapshot->read(kStream.base());
 }
 //------------------------------------------------------------------------------
 bool CvDllNetLoadGameInfo::Write(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream << m_slotStatus;
-	return true;
+	Legacy::StreamScope kStream(legacyStream);
+	return m_pSnapshot->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 bool CvDllNetLoadGameInfo::Commit()
 {
-	CvPreGame::setAllSlotStatus(m_slotStatus);
-	return true;
+	return m_pSnapshot->apply();
 }
 //------------------------------------------------------------------------------

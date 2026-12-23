@@ -1,4 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
+#include "Legacy/LegacyCore.h"
 #define I_NEED_LEGACY_ACCESS
 #include <list>
 #include <FireWorks/FIGameIniParser.h>
@@ -43,5 +44,5 @@ namespace
 void CvDllPreGame::loadFromIni(FIGameIniParser& iniParser)
 {
 	LegacyIniReader kReader(iniParser);
-	CvPreGame::loadFromIni(kReader);
+	Legacy::pregame()->loadFromIni(&kReader);
 }

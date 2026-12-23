@@ -11,6 +11,8 @@
 #include "CvDllMissionData.h"
 #include "CvDllPlot.h"
 #include "CvDllUnitInfo.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacySyncArchive.h"
 
 CvDllUnit::CvDllUnit(CvUnit* pUnit)
@@ -262,7 +264,7 @@ bool CvDllUnit::IsBusy() const
 //------------------------------------------------------------------------------
 void CvDllUnit::SetupGraphical()
 {
-	m_pUnit->setupGraphical();
+	Legacy::gameUnsafe()->setupUnitGraphical(Legacy::handle(m_pUnit));
 }
 //------------------------------------------------------------------------------
 CvString CvDllUnit::GetName() const
@@ -272,7 +274,7 @@ CvString CvDllUnit::GetName() const
 //------------------------------------------------------------------------------
 void CvDllUnit::DoCommand(CommandTypes eCommand, int iData1, int iData2)
 {
-	m_pUnit->doCommand(eCommand, iData1, iData2);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanDoInterfaceMode(InterfaceModeTypes eInterfaceMode, bool bTestVisibility)

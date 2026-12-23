@@ -722,7 +722,6 @@ public:
 
 	CombatPredictionTypes GetCombatPrediction(const CvUnit* pAttackingUnit, const CvUnit* pDefendingUnit);
 
-	void NetMessageStaticsReset();
 	void SetLastTurnAICivsProcessed();
 
 	void TriggerArchaeologySiteCreation(bool bCheckInitialized);

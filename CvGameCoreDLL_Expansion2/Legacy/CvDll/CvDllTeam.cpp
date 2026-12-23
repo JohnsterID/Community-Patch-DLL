@@ -9,6 +9,8 @@
 #include "CvDllTeam.h"
 #include "CvDllContext.h"
 #include "CvGameCoreUtils.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
 
 CvDllTeam::CvDllTeam(CvTeam* pTeam)
@@ -110,7 +112,7 @@ int CvDllTeam::GetTotalSecuredVotes() const
 //------------------------------------------------------------------------------
 void CvDllTeam::Init(TeamTypes eID)
 {
-	m_pTeam->init(eID);
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 bool CvDllTeam::IsAlive() const
@@ -145,14 +147,13 @@ bool CvDllTeam::IsHomeOfUnitedNations() const
 //------------------------------------------------------------------------------
 void CvDllTeam::Uninit()
 {
-	m_pTeam->uninit();
+	Legacy::gameSetup()->uninitTeam(Legacy::slot(m_pTeam));
 }
 //------------------------------------------------------------------------------
 void CvDllTeam::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pTeam->Read(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	Legacy::gameSetup()->readTeam(Legacy::slot(m_pTeam), kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllTeam::Write(FStream_Type& legacyStream) const

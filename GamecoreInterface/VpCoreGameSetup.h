@@ -48,8 +48,9 @@ struct IGameSetup {
 	virtual void recalculateLandmasses() = 0;
 	//! Barbarians and goody huts.
 	virtual void readSupportingClassData(VpStreamBase* stream) = 0;
-	//! Removes trade connections that are broken in the save.
-	virtual void validateMap() = 0;
+	//! Repairs what is broken in the save: trade connections without a city, units listed at the wrong plot. Returns
+	//! what it found, for a log. 0: all units were right, 1: some were at the wrong plot, 2: and some are off the map.
+	virtual VpInterface::int32 validateMap() = 0;
 
 	// Done by initPlayersAndMap for a new game; for a loaded one the engine calls them.
 	virtual void initScoreCalculation() = 0;

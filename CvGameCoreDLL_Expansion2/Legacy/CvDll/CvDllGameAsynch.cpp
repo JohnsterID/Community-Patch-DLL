@@ -8,10 +8,10 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvDllGameAsynch.h"
 #include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
 
-CvDllGameAsynch::CvDllGameAsynch(CvGame* pGame)
+CvDllGameAsynch::CvDllGameAsynch()
 : m_uiRefCount(1)
-, m_pGame(pGame)
 {
 
 }
@@ -76,90 +76,94 @@ void* CvDllGameAsynch::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 PlayerTypes CvDllGameAsynch::GetActivePlayer()
 {
-	return m_pGame->getActivePlayer();
+	return (PlayerTypes)Legacy::game()->getActivePlayer();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllGameAsynch::GetActiveTeam()
 {
-	return m_pGame->getActiveTeam();
+	return (TeamTypes)Legacy::game()->getActiveTeam();
 }
 //------------------------------------------------------------------------------
 int CvDllGameAsynch::GetGameTurn() const
 {
-	return m_pGame->getGameTurn();
+	return Legacy::game()->getGameTurn();
 }
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllGameAsynch::GetGameSpeedType() const
 {
-	return m_pGame->getGameSpeedType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_GAMESPEED;
 }
 //------------------------------------------------------------------------------
 GameStateTypes CvDllGameAsynch::GetGameState()
 {
-	return m_pGame->getGameState();
+	return (GameStateTypes)Legacy::game()->getGameState();
 }
 //------------------------------------------------------------------------------
 HandicapTypes CvDllGameAsynch::GetHandicapType() const
 {
-	return m_pGame->getHandicapType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_HANDICAP;
 }
 //------------------------------------------------------------------------------
 int CvDllGameAsynch::IsAction(int iKeyStroke, bool bAlt, bool bShift, bool bCtrl)
 {
-	return m_pGame->IsAction(iKeyStroke, bAlt, bShift, bCtrl);
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsDebugMode() const
 {
-	return m_pGame->isDebugMode();
+	return Legacy::game()->isDebugMode();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsFinalInitialized() const
 {
-	return m_pGame->isFinalInitialized();
+	return Legacy::game()->isFinalInitialized();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsGameMultiPlayer() const
 {
-	return m_pGame->isGameMultiPlayer();
+	return Legacy::game()->isGameMultiPlayer();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsHotSeat() const
 {
-	return m_pGame->isHotSeat();
+	return Legacy::game()->isHotSeat();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsMPOption(MultiplayerOptionTypes eIndex) const
 {
-	return m_pGame->isMPOption(eIndex);
+	return Legacy::game()->isMPOption(eIndex);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsNetworkMultiPlayer() const
 {
-	return m_pGame->isNetworkMultiPlayer();
+	return Legacy::game()->isNetworkMultiPlayer();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsOption(GameOptionTypes eIndex) const
 {
-	return m_pGame->isOption(eIndex);
+	return Legacy::game()->isOption(eIndex);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsPaused()
 {
-	return m_pGame->isPaused();
+	return Legacy::game()->isPaused();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsPbem() const
 {
-	return m_pGame->isPbem();
+	return Legacy::game()->isPbem();
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::IsTeamGame() const
 {
-	return m_pGame->isTeamGame();
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameAsynch::TunerEverConnected() const
 {
-	return m_pGame->TunerEverConnected();
+	return Legacy::game()->wasTunerEverConnected();
 }

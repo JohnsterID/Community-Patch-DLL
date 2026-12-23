@@ -187,9 +187,6 @@ public:
 	CvPlot* UnwrapPlotPointer(ICvPlot1* pPlot);
 	CvInterfacePtr<ICvPlot1> WrapPlotPointer(CvPlot* pPlot);
 
-	CvRandom* UnwrapRandomPointer(ICvRandom1* pRandom);
-	CvInterfacePtr<ICvRandom1> WrapRandomPointer(CvRandom* pRandom);
-
 	CvInterfacePtr<ICvUnit1> WrapUnitPointer(CvUnit* pUnit);
 	CvUnit*   UnwrapUnitPointer(ICvUnit1* pUnit);
 

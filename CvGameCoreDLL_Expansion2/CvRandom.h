@@ -121,6 +121,8 @@ public:
 	bool operator!=(const CvRandom& source) const;
 
 	void CopyFrom(const CvRandom& rhs);
+	//! Takes over the state of another generator (e.g. another client's), without counting it as a reset.
+	void setState(unsigned long long ullSeed, unsigned long ulCallCount, unsigned long ulResetCount);
 
 protected:
 	unsigned long long m_ullRandomSeed;

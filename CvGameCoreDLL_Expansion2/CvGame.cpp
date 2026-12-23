@@ -13841,11 +13841,6 @@ unsigned int CvGame::GetVariableCitySizeFromPopulation(unsigned int nPopulation)
 //------------------------------------------------------------
 
 //	--------------------------------------------------------------------------------
-void CvGame::NetMessageStaticsReset()
-{//The net message system reset its static variables.  
-}
-
-//	--------------------------------------------------------------------------------
 void CvGame::SetLastTurnAICivsProcessed()
 {
 	if(m_lastTurnAICivsProcessed != getGameTurn()){
