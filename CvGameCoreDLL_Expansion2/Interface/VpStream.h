@@ -15,8 +15,10 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include "!VpStreamBase.h"
 
-// The gamecore's serialization stream: the save game and the network messages are written through it.
+// The gamecore's serialization stream: the save game and the network messages are written through it. It only turns
+// values into bytes; the bytes go to and come from a VpStreamBase, which the engine provides.
 //
 // It replaces FirePlace's FDataStream and writes the same bytes, so that saves stay compatible: every value is its
 // in-memory bytes in the order of the calls (little-endian, no padding, no type tags). FirePlace's endianness setting
@@ -34,8 +36,8 @@
 class VpStream
 {
 public:
-	VpStream() {}
-	virtual ~VpStream() {}
+	//! base must outlive this object.
+	explicit VpStream(VpStreamBase* base) : m_pBase(base) {}
 
 	template <typename T>
 	VpStream& operator<<(const T& kData)
@@ -50,18 +52,15 @@ public:
 		return *this;
 	}
 
-	// Implemented by the owner of the stream
+	// The raw bytes (see VpStreamBase)
 	//! Reads byteCount bytes into buffer; returns the number read.
-	virtual unsigned int ReadIt(unsigned int byteCount, void* buffer) = 0;
+	unsigned int ReadIt(unsigned int byteCount, void* buffer) { return m_pBase->readBytes(byteCount, buffer); }
 	//! Writes byteCount bytes from buffer; returns the number written.
-	virtual unsigned int WriteIt(unsigned int byteCount, const void* buffer) = 0;
+	unsigned int WriteIt(unsigned int byteCount, const void* buffer) { return m_pBase->writeBytes(byteCount, buffer); }
 	//! True when nothing is left to read.
-	virtual bool AtEnd() const = 0;
+	bool AtEnd() const { return m_pBase->atEnd(); }
 	//! The number of bytes left to read. The string readers check their length against it.
-	virtual unsigned int GetSizeLeft() const = 0;
-	//! Reports data that cannot be read (a string longer than the data left). May throw; if it returns, the read
-	//! leaves the value empty.
-	virtual void RaiseException(std::exception& kException) const = 0;
+	unsigned int GetSizeLeft() const { return m_pBase->getSizeLeft(); }
 
 protected:
 	// Strings: the length (int32), then the characters without a terminator. Reading checks the length against the
@@ -80,8 +79,7 @@ protected:
 		szValue.clear();
 		if (iLength < 0 || iLength > static_cast<int>(GetSizeLeft()))
 		{
-			std::runtime_error kError("VpStream: string length exceeds the data left");
-			RaiseException(kError);
+			m_pBase->raiseError("VpStream: string length exceeds the data left");
 			return;
 		}
 		if (iLength > 0)
@@ -126,6 +124,8 @@ protected:
 private:
 	VpStream(const VpStream&);
 	VpStream& operator=(const VpStream&);
+
+	VpStreamBase* m_pBase;
 };
 
 //------------------------------------------------------------------------------
