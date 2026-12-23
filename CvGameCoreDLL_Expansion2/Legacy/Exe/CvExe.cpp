@@ -598,7 +598,7 @@ void AnnounceTuner()
 } // namespace
 
 //------------------------------------------------------------------------------
-const char* Exe::GetReasonName(Reason eReason)
+const char* Exe::GetReasonName(Exe::Reason eReason)
 {
 	if (eReason < 0 || eReason >= NUM_REASONS)
 	{
