@@ -11,6 +11,7 @@
 #include "CvDllMap.h"
 #include "CvDllPlot.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
 
 CvDllMap::CvDllMap()
@@ -145,22 +146,12 @@ bool CvDllMap::IsWrapY() const
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllMap::GetPlotByIndex(int iIndex) const
 {
-	if (Legacy::map()->getNumPlots() != 0)
-	{
-		CvPlot* pkPlot = GC.getMap().plotByIndex(iIndex);
-		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
-	}
-	return NULL;
+	return Legacy::map()->getNumPlots() != 0 ? Legacy::newWrapper(Legacy::map()->getPlot(iIndex)) : NULL;
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllMap::GetPlot(int iX, int iY) const
 {
-	if (Legacy::map()->getNumPlots() != 0)
-	{
-		CvPlot* pkPlot = GC.getMap().plot(iX, iY);
-		return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
-	}
-	return NULL;
+	return Legacy::map()->getNumPlots() != 0 ? Legacy::newWrapper(Legacy::map()->getPlotAt(iX, iY)) : NULL;
 }
 //------------------------------------------------------------------------------
 void CvDllMap::RecalculateLandmasses()

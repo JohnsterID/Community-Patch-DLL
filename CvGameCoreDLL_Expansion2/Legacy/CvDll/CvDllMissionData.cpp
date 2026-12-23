@@ -9,9 +9,9 @@
 #include "CvDllMissionData.h"
 #include "CvDllContext.h"
 
-CvDllMissionData::CvDllMissionData(const MissionData* pMissionData)
+CvDllMissionData::CvDllMissionData(const UnitMission& kMission)
 	: m_uiRefCount(1)
-	, m_pMissionData(pMissionData)
+	, m_kMission(kMission)
 {
 }
 //------------------------------------------------------------------------------
@@ -73,26 +73,26 @@ void* CvDllMissionData::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 int CvDllMissionData::GetData1() const
 {
-	return m_pMissionData->iData1;
+	return m_kMission.data1;
 }
 //------------------------------------------------------------------------------
 int CvDllMissionData::GetData2() const
 {
-	return m_pMissionData->iData2;
+	return m_kMission.data2;
 }
 //------------------------------------------------------------------------------
 int CvDllMissionData::GetFlags() const
 {
-	return m_pMissionData->iFlags;
+	return m_kMission.flags;
 }
 //------------------------------------------------------------------------------
 int CvDllMissionData::GetPushTurn() const
 {
-	return m_pMissionData->iPushTurn;
+	return m_kMission.pushTurn;
 }
 //------------------------------------------------------------------------------
 MissionTypes CvDllMissionData::GetMissionType() const
 {
-	return m_pMissionData->eMissionType;
+	return (MissionTypes)m_kMission.mission;
 }
 //------------------------------------------------------------------------------

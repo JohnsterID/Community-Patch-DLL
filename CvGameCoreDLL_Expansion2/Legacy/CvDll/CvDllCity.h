@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCoreCity.h"
 
 class CvDllCity : public ICvCity1
 {
 public:
-	CvDllCity(_In_ CvCity* pCity);
+	explicit CvDllCity(ICity* pCity);
 	virtual ~CvDllCity();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,8 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvCity* GetInstance();
+	//! Also good after the object is gone.
+	CityHandle GetHandle() const { return m_handle; }
 
 	int DLLCALL GetID() const;
 	PlayerTypes DLLCALL GetOwner() const;
@@ -66,5 +68,6 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvCity* m_pCity;
+	ICity* m_pCity;
+	CityHandle m_handle;
 };

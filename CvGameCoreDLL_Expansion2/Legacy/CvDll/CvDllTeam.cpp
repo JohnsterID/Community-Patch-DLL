@@ -13,9 +13,10 @@
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
 
-CvDllTeam::CvDllTeam(CvTeam* pTeam)
+CvDllTeam::CvDllTeam(TeamTypes eTeam)
 	: m_uiRefCount(1)
-	, m_pTeam(pTeam)
+	, m_eTeam(eTeam)
+	, m_pTeam(Legacy::game()->getTeam(eTeam))
 {
 }
 //------------------------------------------------------------------------------
@@ -75,11 +76,6 @@ void* CvDllTeam::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvTeam* CvDllTeam::GetInstance()
-{
-	return m_pTeam;
-}
-//------------------------------------------------------------------------------
 bool CvDllTeam::CanEmbarkAllWaterPassage() const
 {
 	return m_pTeam->canEmbarkAllWaterPassage();
@@ -92,12 +88,12 @@ int CvDllTeam::GetAtWarCount(bool bIgnoreMinors) const
 //------------------------------------------------------------------------------
 EraTypes CvDllTeam::GetCurrentEra() const
 {
-	return m_pTeam->GetCurrentEra();
+	return (EraTypes)m_pTeam->getCurrentEra();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllTeam::GetLeaderID() const
 {
-	return m_pTeam->getLeaderID();
+	return (PlayerTypes)m_pTeam->getLeaderId();
 }
 //------------------------------------------------------------------------------
 int CvDllTeam::GetProjectCount(ProjectTypes eIndex) const
@@ -147,47 +143,29 @@ bool CvDllTeam::IsHomeOfUnitedNations() const
 //------------------------------------------------------------------------------
 void CvDllTeam::Uninit()
 {
-	Legacy::gameSetup()->uninitTeam(Legacy::slot(m_pTeam));
+	Legacy::gameSetup()->uninitTeam(m_eTeam);
 }
 //------------------------------------------------------------------------------
 void CvDllTeam::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
-	Legacy::gameSetup()->readTeam(Legacy::slot(m_pTeam), kStream.base());
+	Legacy::gameSetup()->readTeam(m_eTeam, kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllTeam::Write(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pTeam->Write(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	m_pTeam->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 int CvDllTeam::GetTechCount() const
 {
-	CvTeamTechs* pkTeamTechs = m_pTeam->GetTeamTechs();
-	if (pkTeamTechs)
-	{
-		return pkTeamTechs->GetNumTechsKnown();
-	}
+	LEGACY_UNUSED_FUNCTION();
 	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllTeam::GetTechs(TechTypes* pkTechArray, uint uiArraySize) const
 {
-	int iFoundTechs = 0;
-	CvTeamTechs* pkTeamTechs = m_pTeam->GetTeamTechs();
-	if (pkTeamTechs)
-	{
-		for (int iTechLoop = 0; iTechLoop < GC.getNumTechInfos() && uiArraySize--; iTechLoop++)
-		{
-			if (pkTeamTechs->HasTech((TechTypes) iTechLoop) || pkTeamTechs->GetTechCount((TechTypes)iTechLoop) > 0)
-			{
-				*pkTechArray++ = (TechTypes)iTechLoop;
-				++iFoundTechs;
-			}
-		}
-	}
-	return iFoundTechs;
+	return m_pTeam->getTechs(Array<VpInterface::int32>::make((VpInterface::int32*)pkTechArray, uiArraySize));
 }
 //------------------------------------------------------------------------------

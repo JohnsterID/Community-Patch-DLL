@@ -11,6 +11,7 @@
 #include "CvDllCity.h"
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
+#include "Legacy/LegacyObjects.h"
 
 CvDllCombatInfo::CvDllCombatInfo(CvCombatInfo* pCombatInfo)
 	: m_uiRefCount(1)
@@ -76,27 +77,17 @@ void* CvDllCombatInfo::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllCombatInfo::GetUnit(BattleUnitTypes unitType) const
 {
-	CvUnit* pkUnit = m_pCombatInfo->getUnit(unitType);
-	if(pkUnit)
-	{
-		return new CvDllUnit(pkUnit);
-	}
-	else
-	{
-		return NULL;
-	}
+	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getUnit(unitType)));
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllCombatInfo::GetCity(BattleUnitTypes unitType) const
 {
-	CvCity* pkCity = m_pCombatInfo->getCity(unitType);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getCity(unitType)));
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllCombatInfo::GetPlot() const
 {
-	CvPlot* pkPlot = m_pCombatInfo->getPlot();
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(m_pCombatInfo->getPlot()));
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetAttackerAdvances() const

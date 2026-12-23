@@ -11,7 +11,7 @@
 class CvDllGameDeals : public ICvGameDeals1
 {
 public:
-	CvDllGameDeals(_In_ CvGameDeals* pGameDeals);
+	CvDllGameDeals();
 	virtual ~CvDllGameDeals();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +23,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvGameDeals* GetInstance();
 
 	void DLLCALL AddProposedDeal(ICvDeal1* pDeal);
 	bool DLLCALL FinalizeDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer, bool bAccepted);
@@ -48,5 +47,4 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvGameDeals* m_pGameDeals;
 };

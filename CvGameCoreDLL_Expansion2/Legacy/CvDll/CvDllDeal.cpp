@@ -13,9 +13,10 @@
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
 
-CvDllDeal::CvDllDeal(CvDeal* pDeal)
+CvDllDeal::CvDllDeal(IDeal* pDeal)
 	: m_uiRefCount(1)
 	, m_pDeal(pDeal)
+	, m_handle(pDeal->getHandle())
 {
 }
 //------------------------------------------------------------------------------
@@ -75,56 +76,55 @@ void* CvDllDeal::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvDeal* CvDllDeal::GetInstance()
-{
-	return m_pDeal;
-}
-//------------------------------------------------------------------------------
 PlayerTypes CvDllDeal::GetOtherPlayer(PlayerTypes eFromPlayer)
 {
-	return m_pDeal->GetOtherPlayer(eFromPlayer);
+	return (PlayerTypes)m_pDeal->getOtherPlayer(eFromPlayer);
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllDeal::GetToPlayer()
 {
-	return m_pDeal->GetToPlayer();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_PLAYER;
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllDeal::GetFromPlayer()
 {
-	return m_pDeal->GetFromPlayer();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_PLAYER;
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllDeal::GetStartTurn()
 {
-	return m_pDeal->GetStartTurn();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllDeal::GetDuration()
 {
-	return m_pDeal->GetDuration();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 unsigned int CvDllDeal::GetEndTurn()
 {
-	return m_pDeal->GetEndTurn();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 void CvDllDeal::CopyFrom(ICvDeal1* pOtherDeal)
 {
-	Legacy::gameUnsafe()->copyDeal(Legacy::handle(m_pDeal), Legacy::unwrap(pOtherDeal));
+	Legacy::gameUnsafe()->copyDeal(m_handle, Legacy::unwrap(pOtherDeal));
 }
 //------------------------------------------------------------------------------
 void CvDllDeal::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
-	Legacy::gameUnsafe()->readDeal(Legacy::handle(m_pDeal), kStream.base());
+	Legacy::gameUnsafe()->readDeal(m_handle, kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllDeal::Write(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	kStream << *m_pDeal;
+	Legacy::StreamScope kStream(legacyStream);
+	m_pDeal->write(kStream.base());
 }
 //------------------------------------------------------------------------------

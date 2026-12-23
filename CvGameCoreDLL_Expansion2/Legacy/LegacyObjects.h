@@ -14,25 +14,30 @@ namespace Legacy
 	using ObjectHandles::city;
 	using ObjectHandles::deal;
 	using ObjectHandles::handle;
+	using ObjectHandles::interfaceOf;
 
 	//! The plot of a plot index; NULL for -1 (or any index off the map).
 	inline CvPlot* plot(VpInterface::int32 index) { return GC.getMap().plotByIndex(index); }
 
-	//! What an exe's wrapper stands for, as the interfaces refer to it; none for NULL.
-	inline UnitHandle unwrap(ICvUnit1* p) { return handle(GC.UnwrapUnitPointer(p)); }
-	inline CityHandle unwrap(ICvCity1* p) { return handle(GC.UnwrapCityPointer(p)); }
-	inline DealHandle unwrap(ICvDeal1* p) { return handle(GC.UnwrapDealPointer(p)); }
-	inline VpInterface::int32 unwrapPlot(ICvPlot1* p) { return ObjectHandles::plotIndex(GC.UnwrapPlotPointer(p)); }
+	// New wrappers for the exe, which has to destroy them; NULL for NULL.
+	ICvUnit1* newWrapper(IUnit* p);
+	ICvCity1* newWrapper(ICity* p);
+	ICvDeal1* newWrapper(IDeal* p);
+	ICvPlot1* newWrapper(IPlot* p);
+	//! The wrapper of a plot index; NULL for -1.
+	ICvPlot1* newPlotWrapper(VpInterface::int32 index);
 
-	// The slot of a player or team: also right between uninit and the next init or read, when GetID is not.
-	inline VpInterface::int32 slot(const CvPlayerAI* p) { return (VpInterface::int32)(p - &GET_PLAYER((PlayerTypes)0)); }
-	inline VpInterface::int32 slot(const CvTeam* p) { return (VpInterface::int32)(p - &GET_TEAM((TeamTypes)0)); }
+	// What an exe's wrapper stands for, as the interfaces refer to it; none for NULL.
+	UnitHandle unwrap(ICvUnit1* p);
+	CityHandle unwrap(ICvCity1* p);
+	DealHandle unwrap(ICvDeal1* p);
+	VpInterface::int32 unwrapPlot(ICvPlot1* p);
 
 	// The exe's wrappers. Each holds a reference: keep it for as long as the exe may use the pointer (the call).
-	inline CvInterfacePtr<ICvUnit1> wrap(UnitHandle h) { return GC.WrapUnitPointer(unit(h)); }
-	inline CvInterfacePtr<ICvCity1> wrap(CityHandle h) { return GC.WrapCityPointer(city(h)); }
-	inline CvInterfacePtr<ICvDeal1> wrap(DealHandle h) { return GC.WrapDealPointer(deal(h)); }
-	inline CvInterfacePtr<ICvPlot1> wrapPlot(VpInterface::int32 index) { return GC.WrapPlotPointer(plot(index)); }
+	CvInterfacePtr<ICvUnit1> wrap(UnitHandle h);
+	CvInterfacePtr<ICvCity1> wrap(CityHandle h);
+	CvInterfacePtr<ICvDeal1> wrap(DealHandle h);
+	CvInterfacePtr<ICvPlot1> wrapPlot(VpInterface::int32 index);
 }
 
 #endif

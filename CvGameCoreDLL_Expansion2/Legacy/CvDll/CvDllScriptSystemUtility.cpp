@@ -20,6 +20,7 @@
 #include "CvReplayInfo.h"
 #include "CvReplayMessage.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacyObjects.h"
 //////////////////////////////////////////////////////////////////////////
 CvDllScriptSystemUtility::CvDllScriptSystemUtility()
 {
@@ -64,8 +65,7 @@ void CvDllScriptSystemUtility::PushCvCityInstance(lua_State* L, ICvCity1* pkCity
 {
 	if(NULL != L && NULL != pkCity)
 	{
-		CvDllCity* pkDllCity = static_cast<CvDllCity*>(pkCity);
-		LuaSupport::PushInstance(L, pkDllCity->GetInstance());
+		LuaSupport::PushInstance(L, Legacy::city(Legacy::unwrap(pkCity)));
 	}
 	else
 	{
@@ -76,15 +76,14 @@ void CvDllScriptSystemUtility::PushCvCityInstance(lua_State* L, ICvCity1* pkCity
 ICvCity1* CvDllScriptSystemUtility::GetCvCityInstance(lua_State* L, int index, bool bErrorOnFail)
 {
 	CvCity* pkCity = LuaSupport::ToInstance<CvCity>(L, index, bErrorOnFail);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(pkCity));
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvDealInstance(lua_State* L, ICvDeal1* pkDeal)
 {
 	if(NULL != L && NULL != pkDeal)
 	{
-		CvDllDeal* pkDllDeal = static_cast<CvDllDeal*>(pkDeal);
-		LuaSupport::PushInstance(L, pkDllDeal->GetInstance());
+		LuaSupport::PushInstance(L, Legacy::deal(Legacy::unwrap(pkDeal)));
 	}
 	else
 	{
@@ -95,15 +94,14 @@ void CvDllScriptSystemUtility::PushCvDealInstance(lua_State* L, ICvDeal1* pkDeal
 ICvDeal1* CvDllScriptSystemUtility::GetCvDealInstance(lua_State* L, int index, bool bErrorOnFail)
 {
 	CvDeal* pkDeal = LuaSupport::ToInstance<CvDeal>(L, index, bErrorOnFail);
-	return (NULL != pkDeal)? new CvDllDeal(pkDeal) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(pkDeal));
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvPlotInstance(lua_State* L, ICvPlot1* pkPlot)
 {
 	if(NULL != L && NULL != pkPlot)
 	{
-		CvDllPlot* pkDllPlot = static_cast<CvDllPlot*>(pkPlot);
-		LuaSupport::PushInstance(L, pkDllPlot->GetInstance());
+		LuaSupport::PushInstance(L, Legacy::plot(Legacy::unwrapPlot(pkPlot)));
 	}
 	else
 	{
@@ -114,15 +112,14 @@ void CvDllScriptSystemUtility::PushCvPlotInstance(lua_State* L, ICvPlot1* pkPlot
 ICvPlot1* CvDllScriptSystemUtility::GetCvPlotInstance(lua_State* L, int index, bool bErrorOnFail)
 {
 	CvPlot* pkPlot = LuaSupport::ToInstance<CvPlot>(L, index, bErrorOnFail);
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(pkPlot));
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvUnitInstance(lua_State* L, ICvUnit1* pkUnit)
 {
 	if(NULL != L && NULL != pkUnit)
 	{
-		CvDllUnit* pkDllUnit = static_cast<CvDllUnit*>(pkUnit);
-		LuaSupport::PushInstance(L, pkDllUnit->GetInstance());
+		LuaSupport::PushInstance(L, Legacy::unit(Legacy::unwrap(pkUnit)));
 	}
 	else
 	{
@@ -133,7 +130,7 @@ void CvDllScriptSystemUtility::PushCvUnitInstance(lua_State* L, ICvUnit1* pkUnit
 ICvUnit1* CvDllScriptSystemUtility::GetCvUnitInstance(lua_State* L, int index, bool bErrorOnFail)
 {
 	CvUnit* pkUnit = LuaSupport::ToInstance<CvUnit>(L, index, bErrorOnFail);
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	return Legacy::newWrapper(Legacy::interfaceOf(pkUnit));
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FStream_Type& legacyStream)

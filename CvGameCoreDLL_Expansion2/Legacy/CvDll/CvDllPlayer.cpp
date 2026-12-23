@@ -14,8 +14,6 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 
-#include "CvMinorCivAI.h"
-#include "CvGameCoreUtils.h"
 #include "Legacy/LegacySyncArchive.h"
 #include "Legacy/LegacyStream.h"
 #include "Legacy/LegacyCore.h"
@@ -23,9 +21,10 @@
 #include "Legacy/LegacyObjects.h"
 
 
-CvDllPlayer::CvDllPlayer(CvPlayerAI* pPlayer)
+CvDllPlayer::CvDllPlayer(PlayerTypes ePlayer)
 	: m_uiRefCount(1)
-	, m_pPlayer(pPlayer)
+	, m_ePlayer(ePlayer)
+	, m_pPlayer(Legacy::game()->getPlayer(ePlayer))
 {
 	if(Legacy::exe())
 		Legacy::exe()->GetGameCoreLock();
@@ -91,11 +90,6 @@ void* CvDllPlayer::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvPlayerAI* CvDllPlayer::GetInstance()
-{
-	return m_pPlayer;
-}
-//------------------------------------------------------------------------------
 void CvDllPlayer::Init(PlayerTypes eID)
 {
 	LEGACY_UNUSED_FUNCTION();
@@ -103,17 +97,17 @@ void CvDllPlayer::Init(PlayerTypes eID)
 //------------------------------------------------------------------------------
 void CvDllPlayer::SetupGraphical()
 {
-	Legacy::gameSetup()->setupPlayerGraphical(Legacy::slot(m_pPlayer));
+	Legacy::gameSetup()->setupPlayerGraphical(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::LaterInit()
 {
-	Legacy::gameSetup()->laterInitPlayer(Legacy::slot(m_pPlayer));
+	Legacy::gameSetup()->laterInitPlayer(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::Uninit()
 {
-	Legacy::gameSetup()->uninitPlayer(Legacy::slot(m_pPlayer));
+	Legacy::gameSetup()->uninitPlayer(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::IsHuman() const
@@ -138,14 +132,12 @@ const char* const CvDllPlayer::GetNickName() const
 //------------------------------------------------------------------------------
 ArtStyleTypes CvDllPlayer::GetArtStyleType() const
 {
-	return m_pPlayer->getArtStyleType();
+	return (ArtStyleTypes)m_pPlayer->getArtStyleType();
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlayer::GetFirstReadyUnit()
 {
-	//HACK! This should return an immutable CvUnit interface.
-	const CvUnit* pkUnit = m_pPlayer->GetFirstReadyUnit();
-	return (NULL != pkUnit)? new CvDllUnit(const_cast<CvUnit*>(pkUnit)) : NULL;
+	return Legacy::newWrapper(m_pPlayer->getFirstReadyUnit());
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::HasBusyUnit() const
@@ -160,24 +152,22 @@ bool CvDllPlayer::HasBusyUnitOrCity() const
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetScore(bool bFinal, bool bVictory) const
 {
-	return m_pPlayer->GetScore(bFinal, bVictory);
+	return m_pPlayer->getScore(bFinal, bVictory);
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllPlayer::GetStartingPlot() const
 {
-	CvPlot* pkPlot = m_pPlayer->getStartingPlot();
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newPlotWrapper(m_pPlayer->getStartingPlot());
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlayer::GetCapitalCity()
 {
-	CvCity* pkCity = m_pPlayer->getCapitalCity();
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return Legacy::newWrapper(m_pPlayer->getCapitalCity());
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::IsHasLostCapital() const
 {
-	return m_pPlayer->IsHasLostCapital();
+	return m_pPlayer->hasLostCapital();
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::SetStartTime(uint uiStartTime)
@@ -207,7 +197,7 @@ bool CvDllPlayer::IsTurnActive() const
 //------------------------------------------------------------------------------
 void CvDllPlayer::SetTurnActive(bool bNewValue, bool bDoTurn)
 {
-	Legacy::gameUnsafe()->setTurnActive(Legacy::slot(m_pPlayer), bNewValue, bDoTurn);
+	Legacy::gameUnsafe()->setTurnActive(m_ePlayer, bNewValue, bDoTurn);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::IsSimultaneousTurns() const
@@ -217,22 +207,23 @@ bool CvDllPlayer::IsSimultaneousTurns() const
 //------------------------------------------------------------------------------
 PlayerTypes CvDllPlayer::GetID() const
 {
-	return m_pPlayer->GetID();
+	return (PlayerTypes)m_pPlayer->getId();
 }
 //------------------------------------------------------------------------------
 HandicapTypes CvDllPlayer::GetHandicapType() const
 {
-	return m_pPlayer->getHandicapType();
+	LEGACY_UNUSED_FUNCTION();
+	return NO_HANDICAP;
 }
 //------------------------------------------------------------------------------
 CivilizationTypes CvDllPlayer::GetCivilizationType() const
 {
-	return m_pPlayer->getCivilizationType();
+	return (CivilizationTypes)m_pPlayer->getCivilizationType();
 }
 //------------------------------------------------------------------------------
 LeaderHeadTypes CvDllPlayer::GetLeaderType() const
 {
-	return m_pPlayer->getLeaderType();
+	return (LeaderHeadTypes)m_pPlayer->getLeaderType();
 }
 //------------------------------------------------------------------------------
 const char* CvDllPlayer::GetLeaderTypeKey() const
@@ -242,17 +233,17 @@ const char* CvDllPlayer::GetLeaderTypeKey() const
 //------------------------------------------------------------------------------
 EraTypes CvDllPlayer::GetCurrentEra() const
 {
-	return m_pPlayer->GetCurrentEra();
+	return (EraTypes)m_pPlayer->getCurrentEra();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllPlayer::GetTeam() const
 {
-	return m_pPlayer->getTeam();
+	return (TeamTypes)m_pPlayer->getTeam();
 }
 //------------------------------------------------------------------------------
 PlayerColorTypes CvDllPlayer::GetPlayerColor() const
 {
-	return m_pPlayer->getPlayerColor();
+	return (PlayerColorTypes)m_pPlayer->getPlayerColor();
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::IsOption(PlayerOptionTypes eIndex) const
@@ -262,19 +253,20 @@ bool CvDllPlayer::IsOption(PlayerOptionTypes eIndex) const
 //------------------------------------------------------------------------------
 bool CvDllPlayer::IsOptionKey(PlayerOptionTypes eOptionID) const
 {
-	return m_pPlayer->isOption(eOptionID);		// Firaxis DLLs have been updated to handle an ID, rather than an index
+	return m_pPlayer->isOption(eOptionID);
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlayer::FirstCity(int* pIterIdx, bool bRev)
 {
-	CvCity* pkCity = m_pPlayer->firstCity(pIterIdx, bRev);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	// The iterator is the index in the player's list
+	*pIterIdx = bRev ? m_pPlayer->getNumCities() - 1 : 0;
+	return Legacy::newWrapper(m_pPlayer->getCityByIndex(*pIterIdx));
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlayer::NextCity(int* pIterIdx, bool bRev)
 {
-	CvCity* pkCity = m_pPlayer->nextCity(pIterIdx, bRev);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	*pIterIdx += bRev ? -1 : 1;
+	return Legacy::newWrapper(m_pPlayer->getCityByIndex(*pIterIdx));
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetNumCities() const
@@ -284,58 +276,51 @@ int CvDllPlayer::GetNumCities() const
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlayer::GetCity(int iID)
 {
-	CvCity* pkCity = m_pPlayer->getCity(iID);
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return Legacy::newWrapper(m_pPlayer->getCity(iID));
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlayer::GetUnit(int iID)
 {
-	CvUnit* pkUnit = m_pPlayer->getUnit(iID);
-	if(pkUnit)
-	{
-		return new CvDllUnit(pkUnit);
-	}
-
-	return NULL;
+	return Legacy::newWrapper(m_pPlayer->getUnit(iID));
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlayer::FirstUnit(int* pIterIdx, bool bRev)
 {
-	CvUnit* pkUnit = m_pPlayer->firstUnit(pIterIdx, bRev);
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	// The iterator is the index in the player's list
+	*pIterIdx = bRev ? m_pPlayer->getNumUnits() - 1 : 0;
+	return Legacy::newWrapper(m_pPlayer->getUnitByIndex(*pIterIdx));
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlayer::NextUnit(int* pIterIdx, bool bRev)
 {
-	CvUnit* pkUnit = m_pPlayer->nextUnit(pIterIdx, bRev);
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	*pIterIdx += bRev ? -1 : 1;
+	return Legacy::newWrapper(m_pPlayer->getUnitByIndex(*pIterIdx));
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetPlotDanger(ICvPlot1* pPlot) const
 {
-	CvDllPlot* pDllPlot = static_cast<CvDllPlot*>(pPlot);
-	CvPlot& kPlot = (*pDllPlot->GetInstance());
-	return m_pPlayer->GetPlotDanger(kPlot, false);
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetCityDistanceHighwaterMark() const
 {
-	return m_pPlayer->GetCityDistanceHighwaterMark();
+	return m_pPlayer->getCityDistanceHighwaterMark();
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::Disconnected()
 {
-	Legacy::gameUnsafe()->playerDisconnected(Legacy::slot(m_pPlayer));
+	Legacy::gameUnsafe()->playerDisconnected(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::Reconnected()
 {
-	Legacy::gameUnsafe()->playerReconnected(Legacy::slot(m_pPlayer));
+	Legacy::gameUnsafe()->playerReconnected(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::SetBusyUnitUpdatesRemaining(int iUpdateCount)
 {
-	Legacy::gameUnsafe()->setBusyUnitUpdatesRemaining(Legacy::slot(m_pPlayer), iUpdateCount);
+	Legacy::gameUnsafe()->setBusyUnitUpdatesRemaining(m_ePlayer, iUpdateCount);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::HasUnitsThatNeedAIUpdate() const
@@ -345,20 +330,19 @@ bool CvDllPlayer::HasUnitsThatNeedAIUpdate() const
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetNumPolicyBranchesFinished() const
 {
-	return m_pPlayer->GetPlayerPolicies()->GetNumPolicyBranchesFinished();
+	return m_pPlayer->getNumPolicyBranchesFinished();
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
-	Legacy::gameSetup()->readPlayer(Legacy::slot(m_pPlayer), kStream.base());
+	Legacy::gameSetup()->readPlayer(m_ePlayer, kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::Write(FStream_Type& legacyStream) const
 {
-	Legacy::StreamScope kStreamScope(legacyStream);
-	VpStream& kStream = kStreamScope.stream();
-	m_pPlayer->Write(kStream);
+	Legacy::StreamScope kStream(legacyStream);
+	m_pPlayer->write(kStream.base());
 }
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlayer::GetSyncArchive()
@@ -368,46 +352,37 @@ FAutoArchive& CvDllPlayer::GetSyncArchive()
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetGold() const
 {
-	return m_pPlayer->GetTreasury()->GetGold();
+	return m_pPlayer->getGold();
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::CalculateBaseNetGold()
 {
-	return m_pPlayer->GetTreasury()->CalculateBaseNetGold();
+	return m_pPlayer->calculateBaseNetGold();
 }
 //------------------------------------------------------------------------------
 const char* CvDllPlayer::GetEmbarkedGraphicOverride()
 {
-	return m_pPlayer->GetEmbarkedGraphicOverride();
+	return m_pPlayer->getEmbarkedGraphicOverride();
 }
 //------------------------------------------------------------------------------
 MinorCivTypes CvDllPlayer::GetMinorCivType() const
 {
-	MinorCivTypes eType = NO_MINORCIV;
-	CvMinorCivAI* pAI = m_pPlayer->GetMinorCivAI();
-	if(pAI != NULL)
-	{
-		eType = pAI->GetMinorCivType();
-	}
-
-	return eType;
+	return (MinorCivTypes)m_pPlayer->getMinorCivType();
 }
 //------------------------------------------------------------------------------
 ICvDiplomacyAI1* CvDllPlayer::GetDiplomacyAI()
 {
-	CvDiplomacyAI* pAI = m_pPlayer->GetDiplomacyAI();
-	return (NULL != pAI)? new CvDllDiplomacyAI(pAI) : NULL;
+	return new CvDllDiplomacyAI(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 ICvDealAI1* CvDllPlayer::GetDealAI()
 {
-	CvDealAI* pAI = m_pPlayer->GetDealAI();
-	return (NULL != pAI)? new CvDllDealAI(pAI) : NULL;
+	return new CvDllDealAI(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::MayNotAnnex()
 {
-	return m_pPlayer->GetPlayerTraits()->IsNoAnnexing();
+	return m_pPlayer->mayNotAnnex();
 }
 
 //------------------------------------------------------------------------------
@@ -419,53 +394,45 @@ bool CvDllPlayer::AddDiplomacyRequest(PlayerTypes ePlayerID, DiploUIStateTypes e
 //------------------------------------------------------------------------------
 void CvDllPlayer::ActiveDiplomacyRequestComplete()
 {
-	Legacy::gameUnsafe()->activeDiplomacyRequestComplete(Legacy::slot(m_pPlayer));
+	Legacy::gameUnsafe()->activeDiplomacyRequestComplete(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::AddNotification(NotificationTypes eNotificationType, const char* strMessage, const char* strSummary, int iX, int iY, int iGameDataIndex, int iExtraGameData)
 {
-	return Legacy::gameUnsafe()->addNotification(Legacy::slot(m_pPlayer), eNotificationType, strMessage, strSummary, iX, iY,
+	return Legacy::gameUnsafe()->addNotification(m_ePlayer, eNotificationType, strMessage, strSummary, iX, iY,
 		iGameDataIndex, iExtraGameData);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::ActivateNotification(int iLookupIndex)
 {
-	Legacy::gameUnsafe()->activateNotification(Legacy::slot(m_pPlayer), iLookupIndex);
+	Legacy::gameUnsafe()->activateNotification(m_ePlayer, iLookupIndex);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::DismissNotification(int iLookupIndex, bool bUserInvoked)
 {
-	Legacy::gameUnsafe()->dismissNotification(Legacy::slot(m_pPlayer), iLookupIndex, bUserInvoked);
+	Legacy::gameUnsafe()->dismissNotification(m_ePlayer, iLookupIndex, bUserInvoked);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::MayUserDismissNotification(int iLookupIndex)
 {
-	return m_pPlayer->GetNotifications()->MayUserDismiss(iLookupIndex);
+	return m_pPlayer->mayUserDismissNotification(iLookupIndex);
 }
 //------------------------------------------------------------------------------
 void CvDllPlayer::RebroadcastNotifications(void)
 {
-	Legacy::gameUnsafe()->rebroadcastNotifications(Legacy::slot(m_pPlayer));
+	Legacy::gameUnsafe()->rebroadcastNotifications(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayer::GetCurrentResearchTech(TechTypes* pkTech, int *pkTurnsLeft) const
 {
-	CvPlayerTechs* pkTechs = m_pPlayer->GetPlayerTechs();
-	if (pkTechs)
-	{
-		if (pkTech)
-			*pkTech = pkTechs->GetCurrentResearch();
-		if (pkTurnsLeft)
-			*pkTurnsLeft = pkTechs->GetResearchTurnsLeft(pkTechs->GetCurrentResearch(), false);
-		return true;
-	}
+	LEGACY_UNUSED_FUNCTION();
 	return false;
 }
 
 //------------------------------------------------------------------------------
 bool CvDllPlayer::HasTurnTimerExpired()
 {
-	return Legacy::gameUnsafe()->hasTurnTimerExpired(Legacy::slot(m_pPlayer));
+	return Legacy::gameUnsafe()->hasTurnTimerExpired(m_ePlayer);
 }
 
 //------------------------------------------------------------------------------

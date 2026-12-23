@@ -10,11 +10,14 @@
 #include "CvDllCity.h"
 #include "CvDllContext.h"
 #include "CvDllPlot.h"
+#include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacySyncArchive.h"
 
-CvDllCity::CvDllCity(CvCity* pCity)
+CvDllCity::CvDllCity(ICity* pCity)
 	: m_uiRefCount(1)
 	, m_pCity(pCity)
+	, m_handle(pCity->getHandle())
 {
 }
 //------------------------------------------------------------------------------
@@ -74,24 +77,19 @@ void* CvDllCity::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvCity* CvDllCity::GetInstance()
-{
-	return m_pCity;
-}
-//------------------------------------------------------------------------------
 int CvDllCity::GetID() const
 {
-	return m_pCity->GetID();
+	return m_pCity->getId();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllCity::GetOwner() const
 {
-	return m_pCity->getOwner();
+	return (PlayerTypes)m_pCity->getOwner();
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetMaxHitPoints() const
 {
-	return m_pCity->GetMaxHitPoints();
+	return m_pCity->getMaxHitPoints();
 }
 //------------------------------------------------------------------------------
 void CvDllCity::GetPosition(int& iX, int& iY) const
@@ -102,8 +100,7 @@ void CvDllCity::GetPosition(int& iX, int& iY) const
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllCity::Plot() const
 {
-	CvPlot* pkPlot = m_pCity->plot();
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newPlotWrapper(m_pCity->getPlotIndex());
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetPopulation() const
@@ -118,27 +115,28 @@ const char* CvDllCity::GetName() const
 //------------------------------------------------------------------------------
 bool CvDllCity::CanBuyPlot(int iPlotX, int iPlotY, bool bIgnoreCost)
 {
-	return m_pCity->CanBuyPlot(iPlotX, iPlotY, bIgnoreCost);
+	const IPlot* pPlot = Legacy::map()->getPlotAt(iPlotX, iPlotY);
+	return pPlot != NULL && m_pCity->canBuyPlot(pPlot->getPlotIndex(), bIgnoreCost);
 }
 //------------------------------------------------------------------------------
 CitySizeTypes CvDllCity::GetCitySizeType() const
 {
-	return m_pCity->getCitySizeType();
+	return (CitySizeTypes)m_pCity->getCitySizeType();
 }
 //------------------------------------------------------------------------------
 const char* CvDllCity::GetCityBombardEffectTag() const
 {
-	return m_pCity->GetCityBombardEffectTag();
+	return m_pCity->getCityBombardEffectTag();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllCity::GetTeam() const
 {
-	return m_pCity->getTeam();
+	return (TeamTypes)m_pCity->getTeam();
 }
 //------------------------------------------------------------------------------
 bool CvDllCity::IsPuppet() const
 {
-	return m_pCity->IsPuppet();
+	return m_pCity->isPuppet();
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetX() const
@@ -158,7 +156,7 @@ int CvDllCity::GetStrengthValue(bool bForRangeStrike) const
 //------------------------------------------------------------------------------
 int CvDllCity::FoodDifference(bool) const
 {
-	return m_pCity->getYieldRateTimes100(YIELD_FOOD) / 100;
+	return m_pCity->getYieldRate(YIELD_FOOD);
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetFoodTurnsLeft() const
@@ -168,38 +166,32 @@ int CvDllCity::GetFoodTurnsLeft() const
 //------------------------------------------------------------------------------
 int CvDllCity::GetYieldRate(int eIndex) const
 {
-	if(eIndex >= -1 && eIndex < NUM_YIELD_TYPES)
-		return m_pCity->getYieldRateTimes100(static_cast<YieldTypes>(eIndex)) / 100;
-	else
-		return 0;
+	return m_pCity->getYieldRate(eIndex);
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetJONSCulturePerTurn() const
 {
-	return m_pCity->getYieldRateTimes100(YIELD_CULTURE) / 100;
+	return m_pCity->getYieldRate(YIELD_CULTURE);
 }
 //------------------------------------------------------------------------------
 IDInfo CvDllCity::GetIDInfo() const
 {
-	return m_pCity->GetIDInfo();
+	return IDInfo((PlayerTypes)m_pCity->getOwner(), m_pCity->getId());
 }
 //------------------------------------------------------------------------------
 bool CvDllCity::IsWorkingPlot(ICvPlot1* pPlot) const
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	return (NULL != pkPlot)? m_pCity->GetCityCitizens()->IsWorkingPlot(pkPlot) : false;
+	return pPlot != NULL && m_pCity->isWorkingPlot(Legacy::unwrapPlot(pPlot));
 }
 //------------------------------------------------------------------------------
 bool CvDllCity::CanWork(ICvPlot1* pPlot) const
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	return (NULL != pkPlot)? m_pCity->GetCityCitizens()->IsCanWork(pkPlot) : false;
+	return pPlot != NULL && m_pCity->canWork(Legacy::unwrapPlot(pPlot));
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllCity::GetCityPlotFromIndex(int iIndex) const
 {
-	CvPlot* pkPlot = m_pCity->GetCityCitizens()->GetCityPlotFromIndex(iIndex);
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newPlotWrapper(m_pCity->getCityPlot(iIndex));
 }
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllCity::GetSyncArchive()

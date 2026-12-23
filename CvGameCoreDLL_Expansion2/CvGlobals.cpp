@@ -4131,46 +4131,6 @@ void CvGlobals::uninit()
 }
 
 //------------------------------------------------------------------------------
-CvCity* CvGlobals::UnwrapCityPointer(ICvCity1* pCity)
-{
-	return (NULL != pCity)? static_cast<CvDllCity*>(pCity)->GetInstance() : NULL;
-}
-//------------------------------------------------------------------------------
-CvInterfacePtr<ICvCity1> CvGlobals::WrapCityPointer(CvCity* pCity)
-{
-	return CvInterfacePtr<ICvCity1>((NULL != pCity)? new CvDllCity(pCity) : NULL);
-}
-//------------------------------------------------------------------------------
-CvDeal* CvGlobals::UnwrapDealPointer(ICvDeal1* pDeal)
-{
-	return (NULL != pDeal)? static_cast<CvDllDeal*>(pDeal)->GetInstance() : NULL;
-}
-//------------------------------------------------------------------------------
-CvInterfacePtr<ICvDeal1> CvGlobals::WrapDealPointer(CvDeal* pDeal)
-{
-	return CvInterfacePtr<ICvDeal1>((NULL != pDeal)? new CvDllDeal(pDeal) : NULL);
-}
-//------------------------------------------------------------------------------
-CvPlot* CvGlobals::UnwrapPlotPointer(ICvPlot1* pPlot)
-{
-	return (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-}
-//------------------------------------------------------------------------------
-CvInterfacePtr<ICvPlot1> CvGlobals::WrapPlotPointer(CvPlot* pPlot)
-{
-	return CvInterfacePtr<ICvPlot1>((NULL != pPlot)? new CvDllPlot(pPlot) : NULL);
-}
-//------------------------------------------------------------------------------
-CvInterfacePtr<ICvUnit1> CvGlobals::WrapUnitPointer(CvUnit* pUnit)
-{
-	return CvInterfacePtr<ICvUnit1>((NULL != pUnit)? new CvDllUnit(pUnit) : NULL);
-}
-//------------------------------------------------------------------------------
-CvUnit* CvGlobals::UnwrapUnitPointer(ICvUnit1* pUnit)
-{
-	return (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-}
-//------------------------------------------------------------------------------
 CvGlobals& CvGlobals::getInstance()
 {
 	return gGlobals;

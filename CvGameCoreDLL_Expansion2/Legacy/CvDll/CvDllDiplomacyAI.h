@@ -14,7 +14,7 @@ class CvDiplomacyAI;
 class CvDllDiplomacyAI : public ICvDiplomacyAI1
 {
 public:
-	CvDllDiplomacyAI(_In_ CvDiplomacyAI* pDiplomacyAI);
+	explicit CvDllDiplomacyAI(PlayerTypes ePlayer);
 	virtual ~CvDllDiplomacyAI();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -26,7 +26,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvDiplomacyAI* GetInstance();
 
 	void DLLCALL DoBeginDiploWithHuman();
 	const char* DLLCALL GetDiploStringForMessage(DiploMessageTypes eDiploMessage, PlayerTypes eForPlayer = NO_PLAYER, const char* szOptionalKey1 = "");
@@ -36,5 +35,5 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvDiplomacyAI* m_pDiplomacyAI;
+	PlayerTypes m_ePlayer;
 };

@@ -13,6 +13,7 @@
 #include "CvDiplomacyAIEnums.h"
 #include "Utils/CvWeightedVector.h"
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 enum CLOSED_ENUM TradeableItems
 {
@@ -89,6 +90,8 @@ class CvDeal : public UIDSystem::UIDObject<CvDeal>
 {
 public:
 	static const char* getTypeName() { return "Deal"; }
+	//! The object as the engine sees it.
+	IDeal* getInterface() const { return &m_interface; }
 	enum CLOSED_ENUM DealRenewStatus
 	{
 	    DEAL_RENEWABLE,
@@ -274,6 +277,9 @@ public:
 	void RemoveThirdPartyPeace(PlayerTypes eFrom, TeamTypes eThirdPartyTeam);
 	void RemoveThirdPartyWar(PlayerTypes eFrom, TeamTypes eThirdPartyTeam);
 	void RemoveVoteCommitment(PlayerTypes eFrom, int iResolutionID, int iVoteChoice, int iNumVotes, bool bRepeal);
+
+private:
+	mutable DealImplementation m_interface;
 };
 
 FDataStream& operator>>(FDataStream&, CvDeal&);
