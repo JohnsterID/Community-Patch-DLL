@@ -6,6 +6,9 @@
 #include "!VpScripting.h"
 #include "!VpScriptEvents.h"
 
+// TODO: getters for ILifecycle, IPregame, IWorldBuilderMaps, IGameSetup, IGame, IGameUnsafe and INetworkResponses, once
+// they are implemented.
+
 struct IGamecore {
 	//! Must be called exactly once immediately after the gamecore dll has been loaded.
 	virtual void oneTimeInit(IEngine* engine) = 0;
