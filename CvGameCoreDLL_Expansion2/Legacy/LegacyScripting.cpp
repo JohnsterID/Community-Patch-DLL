@@ -103,6 +103,10 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 		return false;
 	const ScriptEventDesc& desc = s_events[eventId];
 
+	// Static objects are destroyed after the exe's interface is gone (the support positions of the tactical AI hold
+	// plots, and releasing a plot's scripting UID fires an event). Lua no longer needs to be told then.
+	if(Legacy::exe() == NULL)
+		return false;
 	ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem();
 	if(pkScriptSystem == NULL)
 		return false;
