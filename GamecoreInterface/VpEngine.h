@@ -2,14 +2,14 @@
 #ifndef INCLUDED_VP_ENGINE
 #define INCLUDED_VP_ENGINE
 
-#include "VpArray.h"
-#include "VpBasicTypes.h"
+#include "!VpArray.h"
+#include "!VpBasicTypes.h"
 #include "VpEngineLocalization.h"
 #include "VpEngineDatabase.h"
 #include "VpEngineLogging.h"
 #include "VpEngineFiles.h"
 #include "VpEngineScripting.h"
-#include "VpScriptEvents.h"
+#include "!VpScriptEvents.h"
 #include "VpEngineSession.h"
 #include "VpEngineNetwork.h"
 #include "VpEngineUserInterface.h"
@@ -85,7 +85,7 @@ struct IEngine {
 	//! registered; name identifies it in the engine's logs. NULL if the engine has none. Free it with release().
 	virtual IRemoteLuaState* createRemoteLuaState(const char* name) = 0;
 
-	// Script events (VpScriptEvents.h)
+	// Script events (!VpScriptEvents.h)
 	//! Fires the script event eventId (an index into IGamecore::getScriptEvents) with argCount arguments of the types
 	//! the registry declares. Returns whether at least one listener ran; false if there is none (or no script system).
 	//! result: NULL for a Hook; otherwise it receives the combined result (TestAll/TestAny: Boolean, Accumulate:

@@ -2,7 +2,7 @@
 #ifndef INCLUDED_VP_SCRIPTING
 #define INCLUDED_VP_SCRIPTING
 
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 #include <string.h> // strlen
 
 // DRAFT (prototype for performance measurements).

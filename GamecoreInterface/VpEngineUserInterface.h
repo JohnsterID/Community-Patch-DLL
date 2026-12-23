@@ -14,11 +14,11 @@
 // nothing selected, no screen open, the turn cannot be ended by the user).
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
 // thread.
-// Objects: VpGameObjects.h. Texts: UTF-8, valid for the duration of the call; NULL where noted.
+// Objects: !VpGameObjects.h. Texts: UTF-8, valid for the duration of the call; NULL where noted.
 
-#include "VpArray.h"
-#include "VpBasicTypes.h"
-#include "VpGameObjects.h"
+#include "!VpArray.h"
+#include "!VpBasicTypes.h"
+#include "!VpGameObjects.h"
 
 //! A popup (the legacy CvPopupInfo).
 struct PopupInfo {
@@ -185,7 +185,7 @@ struct IEngineUserInterface {
 	// State (local to this client)
 
 	// Unit selection
-	// Handles come back through an out parameter, never as a return value (VpGameObjects.h). None: no unit.
+	// Handles come back through an out parameter, never as a return value (!VpGameObjects.h). None: no unit.
 	virtual void getHeadSelectedUnit(UnitHandle* unit) = 0;
 	virtual void getLastSelectedUnit(UnitHandle* unit) = 0;
 	virtual bool isUnitSelected(UnitHandle unit) = 0;

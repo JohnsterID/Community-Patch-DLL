@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_WORLD_BUILDER
 #define INCLUDED_LEGACY_WORLD_BUILDER
 
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 
 struct WbMap;
 struct WbTypeDesc;

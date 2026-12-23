@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_OBJECTS
 #define INCLUDED_LEGACY_OBJECTS
 
-// The object references of the outbound interfaces (VpGameObjects.h) as the gamecore objects behind them, and as the
+// The object references of the outbound interfaces (!VpGameObjects.h) as the gamecore objects behind them, and as the
 // exe's wrappers of those (ICvUnit1 and the others). For the bridge sources only: they include the whole gamecore
 // through the PCH.
 

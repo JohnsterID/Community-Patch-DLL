@@ -3,7 +3,7 @@
 #define INCLUDED_CVLUAAPIBASE
 
 // A mirror of the part of the Lua 5.1 C API that the gamecore's script functions use, implemented on a ScriptCall
-// (VpScripting.h) instead of a real Lua state. lua_State is ScriptCall, so the existing API functions compile unchanged
+// (!VpScripting.h) instead of a real Lua state. lua_State is ScriptCall, so the existing API functions compile unchanged
 // against the scripting interface and can be moved to the ScriptCall functions one call at a time. Must not be
 // combined with the real Lua headers in one translation unit.
 //
@@ -19,7 +19,7 @@
 #error "!CvLuaApiBase.h replaces the Lua headers; do not include both"
 #endif
 
-#include "VpScripting.h"
+#include "!VpScripting.h"
 #include "!VpScriptingSupport.h" // ScriptingSupport::throwError, throwAbort
 #include <string.h> // strlen
 

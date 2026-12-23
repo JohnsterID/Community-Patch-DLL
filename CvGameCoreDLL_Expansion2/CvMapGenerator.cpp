@@ -9,7 +9,7 @@
 #include "CvMapGenerator.h"
 #include "CvGame.h"
 #include "cvStopWatch.h"
-#include "VpScripting.h"
+#include "!VpScripting.h"
 
 // The map script runs in a state of its own (IRemoteLuaState). Results come back through receiver functions that the
 // gamecore sets as globals for the duration of one command: the script passes plain values to them, so the gamecore

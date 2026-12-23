@@ -21,7 +21,7 @@
 #include "LegacyLuaHost.h"
 #include "Lua/!CvScriptingUID.h"
 #include "Lua/!VpScriptingSupport.h"
-#include "VpGamecore.h"
+#include "VpCore.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 

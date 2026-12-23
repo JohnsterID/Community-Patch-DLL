@@ -15,7 +15,7 @@
 //   only the bridge sees the exe's FIGameIniParser. Move it back when the CvDll* wrappers move into the bridge.
 
 #include <array>
-#include "VpKeyboardCodes.h"
+#include "!VpKeyboardCodes.h"
 
 //------------------------------------------------------------------------------
 // std namespace

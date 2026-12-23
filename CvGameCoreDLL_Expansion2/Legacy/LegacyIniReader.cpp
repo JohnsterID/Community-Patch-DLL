@@ -2,7 +2,7 @@
 #define I_NEED_LEGACY_ACCESS
 #include <list>
 #include <FireWorks/FIGameIniParser.h>
-#include "VpIniReader.h"
+#include "VpEngineIniReader.h"
 #include "Legacy/CvDll/CvDllPreGame.h"
 #include "CvPreGame.h"
 

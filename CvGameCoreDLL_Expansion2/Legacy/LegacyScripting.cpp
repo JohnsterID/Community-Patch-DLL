@@ -6,7 +6,7 @@
 #include "LegacyScripting.h"
 #include "LegacyLogging.h"
 #include "LegacyLuaHost.h"
-#include "VpGamecore.h"
+#include "VpCore.h"
 #include <string.h>
 
 // Every chunk runs protected (CallCFunction), like the exe-driven map scripts always did: a script error is reported

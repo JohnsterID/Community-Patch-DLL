@@ -1,6 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #define I_NEED_LEGACY_ACCESS
-#include "VpGamecore.h"
+#include "VpCore.h"
 #include "LegacyLocalization.h"
 #include "LegacyDatabase.h"
 #include "LegacyWorldBuilder.h"

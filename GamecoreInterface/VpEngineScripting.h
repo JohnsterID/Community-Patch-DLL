@@ -2,11 +2,11 @@
 #ifndef INCLUDED_VP_ENGINE_SCRIPTING
 #define INCLUDED_VP_ENGINE_SCRIPTING
 
-#include "VpBasicTypes.h"
-#include "VpScripting.h"
+#include "!VpBasicTypes.h"
+#include "!VpScripting.h"
 
 // Script states the gamecore drives itself (map scripts, the World Builder map loader), as opposed to the script
-// contexts that call into the gamecore (VpScripting.h). Not meant for frequent calls: every runCommand compiles its
+// contexts that call into the gamecore (!VpScripting.h). Not meant for frequent calls: every runCommand compiles its
 // code.
 
 //! A Lua state of the engine, created by IEngine::createRemoteLuaState, or one the engine passed in for the duration of

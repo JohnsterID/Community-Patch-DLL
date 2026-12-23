@@ -1,5 +1,5 @@
 #include "CvGameCoreDLLPCH.h"
-#include "VpGamecore.h"
+#include "VpCore.h"
 #include "VpInterfaceGlobals.h"
 #include "VpEngineStandIns.h"
 #include "Lua/!VpScriptingSupport.h"

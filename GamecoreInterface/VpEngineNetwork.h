@@ -5,20 +5,20 @@
 // DRAFT for review.
 //
 // IEngineNetwork: connections and the commands a client sends for its local player. A command is not applied when it
-// is sent: every client applies it when it arrives (the inbound net message handler). Turn control (turn complete,
+// is sent: every client applies it when it arrives (INetworkResponses). Turn control (turn complete,
 // AI processed, reminders) is in IEngineSession.
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
 // thread.
 //
-// Ids in commands (unitId, cityId, ...) are plain ids of the sending player's objects (VpGameObjects.h). Coordinates in
-// commands stay coordinates, like the ids: they are packet contents.
+// Ids in commands (unitId, cityId, ...) are plain ids of the sending player's objects (!VpGameObjects.h). Coordinates
+// in commands stay coordinates, like the ids: they are packet contents.
 //
 // Every command the gamecore applies has a send here, also those only the UI sends today (marked [UI]: its Lua calls
 // the engine's Network table directly). With all of them here, the gamecore can offer that scripting table itself.
 
-#include "VpArray.h"
-#include "VpBasicTypes.h"
-#include "VpGameObjects.h"
+#include "!VpArray.h"
+#include "!VpBasicTypes.h"
+#include "!VpGameObjects.h"
 
 struct IEngineNetwork {
 	// Connections and slots
