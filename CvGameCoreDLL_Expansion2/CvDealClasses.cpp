@@ -133,6 +133,7 @@ CvDeal::CvDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer)
       m_eRequestingPlayer(NO_PLAYER),
       m_bIsGift(false)
 {
+	m_interface.attach(this);
 }
 
 /// Copy Constructor with typical parameters
@@ -152,6 +153,7 @@ CvDeal::CvDeal(const CvDeal& source)
       m_bIsGift(source.m_bIsGift),
       m_TradedItems(source.m_TradedItems)
 {
+	m_interface.attach(this);
 }
 
 /// Destructor

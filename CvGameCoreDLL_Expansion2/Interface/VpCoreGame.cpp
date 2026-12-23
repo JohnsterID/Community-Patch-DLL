@@ -8,10 +8,10 @@
 #include "CvGameTextMgr.h"
 
 // The read-only side of the game: IGame and IGameDeals.
-// TODO: the getters of IPlayer, ITeam, IUnit, ICity and IDeal, once those are members of the gamecore's classes.
 
 using VpInterface::int32;
 using VpInterface::uint32;
+using ObjectHandles::interfaceOf;
 
 namespace
 {
@@ -39,11 +39,11 @@ namespace
 		// Objects
 		virtual IMap* getMap() const { return getMapImplementation(); }
 		virtual IGameDeals* getGameDeals() const { return getGameDealsImplementation(); }
-		virtual IPlayer* getPlayer(int32) const { ASSERT(false, "TODO: IPlayer is not implemented yet"); return NULL; }
-		virtual ITeam* getTeam(int32) const { ASSERT(false, "TODO: ITeam is not implemented yet"); return NULL; }
-		virtual IUnit* resolveUnit(UnitHandle) const { ASSERT(false, "TODO: IUnit is not implemented yet"); return NULL; }
-		virtual ICity* resolveCity(CityHandle) const { ASSERT(false, "TODO: ICity is not implemented yet"); return NULL; }
-		virtual IDeal* resolveDeal(DealHandle) const { ASSERT(false, "TODO: IDeal is not implemented yet"); return NULL; }
+		virtual IPlayer* getPlayer(int32 player) const { return GET_PLAYER((PlayerTypes)player).getInterface(); }
+		virtual ITeam* getTeam(int32 team) const { return GET_TEAM((TeamTypes)team).getInterface(); }
+		virtual IUnit* resolveUnit(UnitHandle unit) const { return interfaceOf(ObjectHandles::unit(unit)); }
+		virtual ICity* resolveCity(CityHandle city) const { return interfaceOf(ObjectHandles::city(city)); }
+		virtual IDeal* resolveDeal(DealHandle deal) const { return interfaceOf(ObjectHandles::deal(deal)); }
 
 		// Turns
 		virtual int32 getElapsedGameTurns() const { return GC.getGame().getElapsedGameTurns(); }
@@ -204,22 +204,32 @@ namespace
 				return kDeals.GetProposedMPDeal(eFromPlayer, eToPlayer, false) != NULL;
 			return kDeals.ProposedDealExists(eFromPlayer, eToPlayer);
 		}
-		virtual IDeal* getProposedDeal(int32, int32) const { return dealTodo(); }
+		virtual IDeal* getProposedDeal(int32 fromPlayer, int32 toPlayer) const
+		{
+			const PlayerTypes eFromPlayer = (PlayerTypes)fromPlayer;
+			const PlayerTypes eToPlayer = (PlayerTypes)toPlayer;
+			CvGameDeals& kDeals = GC.getGame().GetGameDeals();
+			return interfaceOf(isNetworkDealWithAI(eFromPlayer, eToPlayer)
+				? kDeals.GetProposedMPDeal(eFromPlayer, eToPlayer, false) : kDeals.GetProposedDeal(eFromPlayer, eToPlayer));
+		}
 		virtual uint32 getNumCurrentDeals(int32 player) const
 		{
 			return GC.getGame().GetGameDeals().GetNumCurrentDeals((PlayerTypes)player);
 		}
-		virtual IDeal* getCurrentDeal(int32, uint32) const { return dealTodo(); }
+		virtual IDeal* getCurrentDeal(int32 player, uint32 index) const
+		{
+			return interfaceOf(GC.getGame().GetGameDeals().GetCurrentDeal((PlayerTypes)player, index));
+		}
 		virtual uint32 getNumHistoricDeals(int32 player) const
 		{
 			return GC.getGame().GetGameDeals().GetNumHistoricDeals((PlayerTypes)player);
 		}
-		virtual IDeal* getHistoricDeal(int32, uint32) const { return dealTodo(); }
-		virtual IDeal* getTempDeal() const { return dealTodo(); }
-		virtual IDeal* getScratchDeal(uint32) const { return dealTodo(); }
-
-	private:
-		static IDeal* dealTodo() { ASSERT(false, "TODO: IDeal is not implemented yet"); return NULL; }
+		virtual IDeal* getHistoricDeal(int32 player, uint32 index) const
+		{
+			return interfaceOf(GC.getGame().GetGameDeals().GetHistoricDeal((PlayerTypes)player, index));
+		}
+		virtual IDeal* getTempDeal() const { return interfaceOf(GC.getGame().GetGameDeals().GetTempDeal()); }
+		virtual IDeal* getScratchDeal(uint32 id) const { return interfaceOf(GC.getGame().GetGameDeals().GetDeal(id)); }
 	};
 }
 

@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCoreDeal.h"
 
 class CvDllDeal : public ICvDeal1
 {
 public:
-	CvDllDeal(_In_ CvDeal* pDeal);
+	explicit CvDllDeal(IDeal* pDeal);
 	virtual ~CvDllDeal();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,8 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvDeal* GetInstance();
+	//! Also good after the object is gone.
+	DealHandle GetHandle() const { return m_handle; }
 
 	PlayerTypes DLLCALL GetOtherPlayer(PlayerTypes eFromPlayer);
 	PlayerTypes DLLCALL GetToPlayer();
@@ -39,5 +41,6 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvDeal* m_pDeal;
+	IDeal* m_pDeal;
+	DealHandle m_handle;
 };

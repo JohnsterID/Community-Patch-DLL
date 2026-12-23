@@ -458,6 +458,7 @@ CvCity::CvCity() :
 	, m_iLocalFranchiseChance()
 	, m_bConnectedToOcean()
 {
+	m_interface.attach(this);
 	reset(0, NO_PLAYER, 0, 0, true);
 
 	// The new city is in its owner's city list (CvPlayer::addCity) before init() runs, and the user interface can read the

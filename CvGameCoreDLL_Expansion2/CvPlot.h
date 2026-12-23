@@ -32,6 +32,7 @@
 #include "CvBitfield.h"
 
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 #pragma warning( disable: 4251 )		// needs to have dll-interface to be used by clients of class
 
@@ -100,6 +101,8 @@ public:
 	CvPlot();
 	~CvPlot();
 	static const char* getTypeName() { return "Plot"; }
+	//! The object as the engine sees it.
+	IPlot* getInterface() const { return &m_interface; }
 
 	void init(int iX, int iY);
 	void uninit();
@@ -995,6 +998,8 @@ protected:
 	mutable bool m_bIsLake:1;							// Cached value, do not serialize
 
 	CvArchaeologyData m_kArchaeologyData;
+
+	mutable PlotImplementation m_interface;
 
 	void verifyUnitValidPlotInternal(PlayerTypes eForSpecificPlayer, vector<TeamTypes>* pvAffectedTeams, bool bWakeUp);
 	void processArea(CvArea* pArea, int iChange);

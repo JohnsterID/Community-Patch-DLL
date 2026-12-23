@@ -237,8 +237,7 @@ ICvTeam1* CvDllGameContext::GetTeam(TeamTypes eTeam)
 {
 	if(eTeam < MAX_TEAMS)
 	{
-		CvTeam& kTeam = CvTeam::getTeam(eTeam);
-		return new CvDllTeam(&kTeam);
+		return new CvDllTeam(eTeam);
 	}
 
 	return NULL;

@@ -706,6 +706,7 @@ CvPlayer::CvPlayer() :
 	, m_iMilitaryAirMight()
 	, m_iMilitaryLandMight()
 {
+	m_interface.attach(this);
 	m_pPlayerPolicies = FNEW(CvPlayerPolicies, c_eCiv5GameplayDLL, 0);
 	m_pEconomicAI = FNEW(CvEconomicAI, c_eCiv5GameplayDLL, 0);
 	m_pMilitaryAI = FNEW(CvMilitaryAI, c_eCiv5GameplayDLL, 0);
@@ -41894,6 +41895,12 @@ CvCity* CvPlayer::getCity(int iID) const
 	return(m_cities.Get(iID));
 }
 
+//	--------------------------------------------------------------------------------
+CvCity* CvPlayer::getCityByIndex(int iIndex) const
+{
+	return m_cities.GetAt(iIndex);
+}
+
 CvCity* CvPlayer::addCity()
 {
 	m_iNumUnitsSuppliedCached = -1;
@@ -42278,6 +42285,12 @@ CvUnit* CvPlayer::getUnit(int iID) const
 	//spread it out a little for an easy breakpoint
 	CvUnit* pUnit = m_units.Get(iID);
 	return pUnit;
+}
+
+//	--------------------------------------------------------------------------------
+CvUnit* CvPlayer::getUnitByIndex(int iIndex) const
+{
+	return m_units.GetAt(iIndex);
 }
 
 CvUnit* CvPlayer::addUnit()

@@ -18,6 +18,7 @@
 #include "CvPreGame.h"
 #include "CvSerialize.h"
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 // 0 = center of city, 1-6 = the edge of city on points, 7-12 = one tile out
 #define NUM_CITY_BUILDING_DISPLAY_SLOTS (13)
@@ -74,6 +75,8 @@ public:
 	CvCity();
 	virtual ~CvCity();
 	static const char* getTypeName() { return "City"; }
+	//! The object as the engine sees it.
+	ICity* getInterface() const { return &m_interface; }
 	
 
 	enum eUpdateMode {
@@ -2276,6 +2279,8 @@ private:
 	// Prevent copying due to dynamic memory allocation
 	CvCity(const CvCity&);
 	CvCity& operator=(const CvCity&);
+
+	mutable CityImplementation m_interface;
 };
 
 SYNC_ARCHIVE_BEGIN(CvCity)

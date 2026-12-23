@@ -10,13 +10,12 @@
 #include "CvDllDealAI.h"
 #include "CvDllContext.h"
 #include "CvDllPlayer.h"
-#include "CvDealAI.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
 
-CvDllDealAI::CvDllDealAI(CvDealAI* pDealAI)
+CvDllDealAI::CvDllDealAI(PlayerTypes ePlayer)
 	: m_uiRefCount(1)
-	, m_pDealAI(pDealAI)
+	, m_ePlayer(ePlayer)
 {
 }
 //------------------------------------------------------------------------------
@@ -76,41 +75,35 @@ void* CvDllDealAI::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvDealAI* CvDllDealAI::GetInstance()
-{
-	return m_pDealAI;
-}
-//------------------------------------------------------------------------------
 ICvPlayer1* CvDllDealAI::GetPlayer()
 {
-	CvPlayerAI* pkPlayer = static_cast<CvPlayerAI*>(m_pDealAI->GetPlayer());
-	return (NULL != pkPlayer)? new CvDllPlayer(pkPlayer) : NULL;
+	return new CvDllPlayer(m_ePlayer);
 }
 //------------------------------------------------------------------------------
 int CvDllDealAI::DoHumanOfferDealToThisAI(ICvDeal1* pDeal)
 {
-	return Legacy::gameUnsafe()->doHumanOfferDealToThisAI(m_pDealAI->GetPlayer()->GetID(), Legacy::unwrap(pDeal));
+	return Legacy::gameUnsafe()->doHumanOfferDealToThisAI(m_ePlayer, Legacy::unwrap(pDeal));
 }
 //------------------------------------------------------------------------------
 void CvDllDealAI::DoAcceptedDeal(PlayerTypes eFromPlayer, ICvDeal1* pDeal, int iDealValueToMe, int iValueImOffering, int iValueTheyreOffering)
 {
-	Legacy::gameUnsafe()->doAcceptedDeal(m_pDealAI->GetPlayer()->GetID(), eFromPlayer, Legacy::unwrap(pDeal), iDealValueToMe,
+	Legacy::gameUnsafe()->doAcceptedDeal(m_ePlayer, eFromPlayer, Legacy::unwrap(pDeal), iDealValueToMe,
 		iValueImOffering, iValueTheyreOffering);
 }
 //------------------------------------------------------------------------------
 int CvDllDealAI::DoHumanDemand(ICvDeal1* pDeal)
 {
-	return Legacy::gameUnsafe()->doHumanDemand(m_pDealAI->GetPlayer()->GetID(), Legacy::unwrap(pDeal));
+	return Legacy::gameUnsafe()->doHumanDemand(m_ePlayer, Legacy::unwrap(pDeal));
 }
 //------------------------------------------------------------------------------
 void CvDllDealAI::DoAcceptedDemand(PlayerTypes eFromPlayer, ICvDeal1* pDeal)
 {
-	Legacy::gameUnsafe()->doAcceptedDemand(m_pDealAI->GetPlayer()->GetID(), eFromPlayer, Legacy::unwrap(pDeal));
+	Legacy::gameUnsafe()->doAcceptedDemand(m_ePlayer, eFromPlayer, Legacy::unwrap(pDeal));
 }
 //------------------------------------------------------------------------------
 bool CvDllDealAI::DoEqualizeDealWithHuman(ICvDeal1* pDeal, PlayerTypes eOtherPlayer, bool bDontChangeMyExistingItems, bool bDontChangeTheirExistingItems, bool& bDealGoodToBeginWith, bool& bCantMatchOffer)
 {
-	return Legacy::gameUnsafe()->doEqualizeDealWithHuman(m_pDealAI->GetPlayer()->GetID(), Legacy::unwrap(pDeal), eOtherPlayer,
+	return Legacy::gameUnsafe()->doEqualizeDealWithHuman(m_ePlayer, Legacy::unwrap(pDeal), eOtherPlayer,
 		&bDealGoodToBeginWith, &bCantMatchOffer);
 }
 //------------------------------------------------------------------------------

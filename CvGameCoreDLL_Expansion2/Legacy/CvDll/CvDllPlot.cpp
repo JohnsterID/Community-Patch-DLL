@@ -15,7 +15,7 @@
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacySyncArchive.h"
 
-CvDllPlot::CvDllPlot(CvPlot* pPlot)
+CvDllPlot::CvDllPlot(IPlot* pPlot)
 	: m_uiRefCount(1)
 	, m_pPlot(pPlot)
 {
@@ -78,30 +78,25 @@ void* CvDllPlot::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvPlot* CvDllPlot::GetInstance()
-{
-	return m_pPlot;
-}
-//------------------------------------------------------------------------------
 TeamTypes CvDllPlot::GetTeam() const
 {
-	return m_pPlot->getTeam();
+	return (TeamTypes)m_pPlot->getTeam();
 }
 //------------------------------------------------------------------------------
 FogOfWarModeTypes CvDllPlot::GetActiveFogOfWarMode() const
 {
-	return m_pPlot->GetActiveFogOfWarMode();
+	return (FogOfWarModeTypes)m_pPlot->getActiveFogOfWarMode();
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::UpdateCenterUnit()
 {
-	Legacy::gameUnsafe()->updateCenterUnit(m_pPlot->GetPlotIndex());
+	Legacy::gameUnsafe()->updateCenterUnit(m_pPlot->getPlotIndex());
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsAdjacent(ICvPlot1* pPlot) const
 {
-	CvPlot* pkPlot = (pPlot != NULL)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	return m_pPlot->isAdjacent(pkPlot);
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsRiver() const
@@ -111,8 +106,8 @@ bool CvDllPlot::IsRiver() const
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllPlot::GetNeighboringPlot(DirectionTypes eDirection) const
 {
-	CvPlot* pkPlot = m_pPlot->getNeighboringPlot(eDirection);
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetBuildTime(BuildTypes eBuild, PlayerTypes ePlayer) const
@@ -132,11 +127,7 @@ bool CvDllPlot::IsCity() const
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsEnemyCity(ICvUnit1* pUnit) const
 {
-	CvUnit* pkUnit = (NULL != pUnit)? static_cast<CvDllUnit*>(pUnit)->GetInstance() : NULL;
-	if(pkUnit != NULL)
-		return m_pPlot->isEnemyCity(*pkUnit);
-	else
-		return false;
+	return m_pPlot->isEnemyCity(Legacy::unwrap(pUnit));
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsFighting() const
@@ -146,15 +137,12 @@ bool CvDllPlot::IsFighting() const
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsTradeRoute(PlayerTypes ePlayer) const
 {
-	return m_pPlot->IsCityConnection(ePlayer);
+	return m_pPlot->isCityConnection(ePlayer);
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsImpassable() const
 {
-	if (m_pPlot->getOwner() != NO_PLAYER)
-		return m_pPlot->isImpassable(GET_PLAYER(m_pPlot->getOwner()).getTeam());
-
-	return m_pPlot->isImpassable(BARBARIAN_TEAM);
+	return m_pPlot->isImpassable();
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::GetPosition(int& iX, int& iY) const
@@ -180,27 +168,27 @@ bool CvDllPlot::IsNWOfRiver() const
 //------------------------------------------------------------------------------
 FlowDirectionTypes CvDllPlot::GetRiverEFlowDirection() const
 {
-	return m_pPlot->getRiverEFlowDirection();
+	return (FlowDirectionTypes)m_pPlot->getRiverEFlowDirection();
 }
 //------------------------------------------------------------------------------
 FlowDirectionTypes CvDllPlot::GetRiverSEFlowDirection() const
 {
-	return m_pPlot->getRiverSEFlowDirection();
+	return (FlowDirectionTypes)m_pPlot->getRiverSEFlowDirection();
 }
 //------------------------------------------------------------------------------
 FlowDirectionTypes CvDllPlot::GetRiverSWFlowDirection() const
 {
-	return m_pPlot->getRiverSWFlowDirection();
+	return (FlowDirectionTypes)m_pPlot->getRiverSWFlowDirection();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllPlot::GetOwner() const
 {
-	return m_pPlot->getOwner();
+	return (PlayerTypes)m_pPlot->getOwner();
 }
 //------------------------------------------------------------------------------
 PlotTypes CvDllPlot::GetPlotType() const
 {
-	return m_pPlot->getPlotType();
+	return (PlotTypes)m_pPlot->getPlotType();
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsWater() const
@@ -215,7 +203,8 @@ bool CvDllPlot::IsHills() const
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsOpenGround() const
 {
-	return m_pPlot->isOpenGround();
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsMountain() const
@@ -225,17 +214,17 @@ bool CvDllPlot::IsMountain() const
 //------------------------------------------------------------------------------
 TerrainTypes CvDllPlot::GetTerrainType() const
 {
-	return m_pPlot->getTerrainType();
+	return (TerrainTypes)m_pPlot->getTerrainType();
 }
 //------------------------------------------------------------------------------
 FeatureTypes CvDllPlot::GetFeatureType() const
 {
-	return m_pPlot->getFeatureType();
+	return (FeatureTypes)m_pPlot->getFeatureType();
 }
 //------------------------------------------------------------------------------
 ResourceTypes CvDllPlot::GetResourceType(TeamTypes eTeam) const
 {
-	return m_pPlot->getResourceType(eTeam);
+	return (ResourceTypes)m_pPlot->getResourceType(eTeam);
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetNumResource() const
@@ -245,44 +234,44 @@ int CvDllPlot::GetNumResource() const
 //------------------------------------------------------------------------------
 ImprovementTypes CvDllPlot::GetImprovementType() const
 {
-	return m_pPlot->getImprovementType();
+	return (ImprovementTypes)m_pPlot->getImprovementType();
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsImprovementPillaged() const
 {
-	return m_pPlot->IsImprovementPillaged();
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 GenericWorldAnchorTypes CvDllPlot::GetWorldAnchor() const
 {
-	return m_pPlot->GetWorldAnchor();
+	return (GenericWorldAnchorTypes)m_pPlot->getWorldAnchor();
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetWorldAnchorData() const
 {
-	return m_pPlot->GetWorldAnchorData();
+	return m_pPlot->getWorldAnchorData();
 }
 //------------------------------------------------------------------------------
 RouteTypes CvDllPlot::GetRouteType() const
 {
-	return m_pPlot->getRouteType();
+	return (RouteTypes)m_pPlot->getRouteType();
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsRoutePillaged() const
 {
-	return m_pPlot->IsRoutePillaged();
+	return m_pPlot->isRoutePillaged();
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlot::GetPlotCity() const
 {
-	CvCity* pkCity = m_pPlot ? m_pPlot->getPlotCity() : NULL;
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	return Legacy::newWrapper(m_pPlot->getCity());
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllPlot::GetWorkingCity() const
 {
-	CvCity* pkCity = m_pPlot ? m_pPlot->getEffectiveOwningCity() : NULL;
-	return (NULL != pkCity)? new CvDllCity(pkCity) : NULL;
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsRevealed(TeamTypes eTeam, bool bDebug) const
@@ -292,7 +281,8 @@ bool CvDllPlot::IsRevealed(TeamTypes eTeam, bool bDebug) const
 //------------------------------------------------------------------------------
 ImprovementTypes CvDllPlot::GetRevealedImprovementType(TeamTypes eTeam, bool bDebug) const
 {
-	return m_pPlot->getRevealedImprovementType(eTeam, bDebug);
+	LEGACY_UNUSED_FUNCTION();
+	return NO_IMPROVEMENT;
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetBuildProgress(BuildTypes eBuild) const
@@ -302,18 +292,18 @@ int CvDllPlot::GetBuildProgress(BuildTypes eBuild) const
 //------------------------------------------------------------------------------
 bool CvDllPlot::GetAnyBuildProgress() const
 {
-	return m_pPlot->getAnyBuildProgress();
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::UpdateLayout(bool bDebug)
 {
-	Legacy::gameUnsafe()->updatePlotLayout(m_pPlot->GetPlotIndex(), bDebug);
+	Legacy::gameUnsafe()->updatePlotLayout(m_pPlot->getPlotIndex(), bDebug);
 }
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlot::GetCenterUnit()
 {
-	CvUnit* pkUnit = m_pPlot->getCenterUnit();
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	return Legacy::newWrapper(m_pPlot->getCenterUnit());
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetNumUnits() const
@@ -323,43 +313,44 @@ int CvDllPlot::GetNumUnits() const
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllPlot::GetUnitByIndex(int iIndex) const
 {
-	CvUnit* pkUnit = m_pPlot->getUnitByIndex(iIndex);
-	return (NULL != pkUnit)? new CvDllUnit(pkUnit) : NULL;
+	return Legacy::newWrapper(m_pPlot->getUnitByIndex(iIndex));
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::AddUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	Legacy::gameUnsafe()->addUnitToPlot(m_pPlot->GetPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
+	Legacy::gameUnsafe()->addUnitToPlot(m_pPlot->getPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::RemoveUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	Legacy::gameUnsafe()->removeUnitFromPlot(m_pPlot->GetPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
+	Legacy::gameUnsafe()->removeUnitFromPlot(m_pPlot->getPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
 }
 //------------------------------------------------------------------------------
 const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const
 {
-	return m_pPlot->nextUnitNode(pNode);
+	LEGACY_UNUSED_FUNCTION();
+	return NULL;
 }
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::NextUnitNode(IDInfo* pNode)
 {
-	return m_pPlot->nextUnitNode(pNode);
+	return GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->nextUnitNode(pNode);
 }
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::HeadUnitNode()
 {
-	return m_pPlot->headUnitNode();
+	// The exe walks the nodes of the gamecore's list itself: no counterpart in IPlot
+	return GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->headUnitNode();
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetPlotIndex() const
 {
-	return m_pPlot->GetPlotIndex();
+	return m_pPlot->getPlotIndex();
 }
 //------------------------------------------------------------------------------
 char CvDllPlot::GetContinentType() const
 {
-	return m_pPlot->GetContinentType();
+	return (char)m_pPlot->getContinentType();
 }
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlot::GetSyncArchive()

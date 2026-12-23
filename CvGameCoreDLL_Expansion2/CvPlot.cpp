@@ -70,6 +70,7 @@ FDataStream& operator<<(FDataStream& saveTo, const CvArchaeologyData& readFrom)
 CvPlot::CvPlot()
 	: m_szScriptData(NULL)
 {
+	m_interface.attach(this);
 }
 
 

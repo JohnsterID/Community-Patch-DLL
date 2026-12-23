@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCorePlayer.h"
 
 class CvDllPlayer : public ICvPlayer3
 {
 public:
-	CvDllPlayer(_In_ CvPlayerAI* pPlayer);
+	explicit CvDllPlayer(PlayerTypes ePlayer);
 	virtual ~CvDllPlayer();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvPlayerAI* GetInstance();
 
 	void DLLCALL Init(PlayerTypes eID);
 	void DLLCALL SetupGraphical();
@@ -107,5 +107,6 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvPlayerAI* m_pPlayer;
+	PlayerTypes m_ePlayer; // not m_pPlayer->getId(): that is none between uninit and the next init or read
+	IPlayer* m_pPlayer;
 };

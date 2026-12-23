@@ -18,6 +18,7 @@
 #include "CvSerialize.h"
 #include "Utils/VpArrayList.h"
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 #define DEFAULT_UNIT_MAP_LAYER 0
 #define TRADE_UNIT_MAP_LAYER 1
@@ -636,6 +637,8 @@ public:
 	CvUnit();
 	~CvUnit();
 	static const char* getTypeName() { return "Unit"; }
+	//! The object as the engine sees it.
+	IUnit* getInterface() const { return &m_interface; }
 
 	enum
 	{
@@ -3019,6 +3022,8 @@ private:
 	int m_iTacticalMoveSetTurn;
 	AIHomelandMove m_eHomelandMove;
 	int m_iHomelandMoveSetTurn;
+
+	mutable UnitImplementation m_interface;
 
 	friend class CvLuaUnit;
 };

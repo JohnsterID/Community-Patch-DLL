@@ -15,11 +15,11 @@
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacySyncArchive.h"
 
-CvDllUnit::CvDllUnit(CvUnit* pUnit)
+CvDllUnit::CvDllUnit(IUnit* pUnit)
 	: m_uiRefCount(1)
 	, m_pUnit(pUnit)
+	, m_handle(pUnit->getHandle())
 {
-	ASSERT(pUnit != NULL, "SHOULD NOT HAPPEN");
 }
 //------------------------------------------------------------------------------
 CvDllUnit::~CvDllUnit()
@@ -79,19 +79,14 @@ void* CvDllUnit::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-CvUnit* CvDllUnit::GetInstance()
-{
-	return m_pUnit;
-}
-//------------------------------------------------------------------------------
 int CvDllUnit::GetID() const
 {
-	return m_pUnit->GetID();
+	return m_pUnit->getId();
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllUnit::GetOwner() const
 {
-	return m_pUnit->getOwner();
+	return (PlayerTypes)m_pUnit->getOwner();
 }
 //------------------------------------------------------------------------------
 int CvDllUnit::GetDamage() const
@@ -106,32 +101,32 @@ int CvDllUnit::GetMoves() const
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsSelected() const
 {
-	return m_pUnit->IsSelected();
+	return m_pUnit->isSelected();
 }
 //------------------------------------------------------------------------------
 int CvDllUnit::GetMaxHitPoints() const
 {
-	return m_pUnit->GetMaxHitPoints();
+	return m_pUnit->getMaxHitPoints();
 }
 //------------------------------------------------------------------------------
 CivilizationTypes CvDllUnit::GetCivilizationType() const
 {
-	return m_pUnit->getCivilizationType();
+	return (CivilizationTypes)m_pUnit->getCivilizationType();
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllUnit::GetTeam() const
 {
-	return m_pUnit->getTeam();
+	return (TeamTypes)m_pUnit->getTeam();
 }
 //------------------------------------------------------------------------------
 DomainTypes CvDllUnit::GetDomainType() const
 {
-	return m_pUnit->getDomainType();
+	return (DomainTypes)m_pUnit->getDomainType();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsCombatUnit() const
 {
-	return m_pUnit->IsCombatUnit();
+	return m_pUnit->isCombatUnit();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsBarbarian() const
@@ -141,7 +136,7 @@ bool CvDllUnit::IsBarbarian() const
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsHoveringUnit() const
 {
-	return m_pUnit->IsHoveringUnit();
+	return m_pUnit->isHoveringUnit();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsInvisible(TeamTypes eTeam, bool bDebug) const
@@ -156,18 +151,17 @@ bool CvDllUnit::CanMoveImpassable() const
 //------------------------------------------------------------------------------
 DirectionTypes CvDllUnit::GetFacingDirection(bool checkLineOfSightProperty) const
 {
-	return m_pUnit->getFacingDirection(checkLineOfSightProperty);
+	return (DirectionTypes)m_pUnit->getFacingDirection(checkLineOfSightProperty);
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllUnit::GetPlot() const
 {
-	CvPlot* pkPlot = m_pUnit->plot();
-	return (NULL != pkPlot)? new CvDllPlot(pkPlot) : NULL;
+	return Legacy::newPlotWrapper(m_pUnit->getPlotIndex());
 }
 //------------------------------------------------------------------------------
 ICvUnitInfo1* DLLCALL CvDllUnit::GetUnitInfo() const
 {
-	return new CvDllUnitInfo(&m_pUnit->getUnitInfo());
+	return new CvDllUnitInfo(GC.getUnitInfo((UnitTypes)m_pUnit->getUnitType()));
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsEmbarked() const
@@ -177,18 +171,18 @@ bool CvDllUnit::IsEmbarked() const
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsGarrisoned() const
 {
-	return m_pUnit->IsGarrisoned();
+	return m_pUnit->isGarrisoned();
 }
 //------------------------------------------------------------------------------
 ICvMissionData1* CvDllUnit::GetHeadMissionData() const
 {
-	const MissionData* pData = m_pUnit->GetHeadMissionData();
-	return (NULL != pData)? new CvDllMissionData(pData) : NULL;
+	UnitMission kMission;
+	return m_pUnit->getHeadMission(&kMission) ? new CvDllMissionData(kMission) : NULL;
 }
 //------------------------------------------------------------------------------
 UnitCombatTypes CvDllUnit::GetUnitCombatType()
 {
-	return m_pUnit->getUnitCombatType();
+	return (UnitCombatTypes)m_pUnit->getUnitCombatType();
 }
 //------------------------------------------------------------------------------
 int CvDllUnit::GetX() const
@@ -209,47 +203,30 @@ void CvDllUnit::GetPosition(int& iX, int& iY) const
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanSwapWithUnitHere(ICvPlot1* pPlot) const
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	ASSERT(pkPlot != NULL);
-	if(pkPlot != NULL)
-		return m_pUnit->CanSwapWithUnitHere(*pkPlot);
-	else
-		return false;
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanEmbarkOnto(ICvPlot1* pOriginPlot, ICvPlot1* pTargetPlot, bool bOverrideEmbarkedCheck) const
 {
-	CvPlot* pkOriginPlot = (NULL != pOriginPlot)? static_cast<CvDllPlot*>(pOriginPlot)->GetInstance() : NULL;
-	CvPlot* pkTargetPlot = (NULL != pTargetPlot)? static_cast<CvDllPlot*>(pTargetPlot)->GetInstance() : NULL;
-	ASSERT(pkOriginPlot != NULL);
-	ASSERT(pkTargetPlot != NULL);
-
-	if(pkOriginPlot != NULL && pkTargetPlot != NULL)
-		return m_pUnit->canEmbarkOnto(*pkOriginPlot, *pkTargetPlot, bOverrideEmbarkedCheck);
-	else
-		return false;
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanDisembarkOnto(ICvPlot1* pOriginPlot, ICvPlot1* pTargetPlot, bool bOverrideEmbarkedCheck) const
 {
-	CvPlot* pkOriginPlot = (NULL != pOriginPlot)? static_cast<CvDllPlot*>(pOriginPlot)->GetInstance() : NULL;
-	CvPlot* pkTargetPlot = (NULL != pTargetPlot)? static_cast<CvDllPlot*>(pTargetPlot)->GetInstance() : NULL;
-	ASSERT(pkOriginPlot != NULL);
-	ASSERT(pkTargetPlot != NULL);
-	if(pkOriginPlot != NULL && pkTargetPlot != NULL)
-		return m_pUnit->canDisembarkOnto(*pkOriginPlot, *pkTargetPlot, bOverrideEmbarkedCheck);
-	else
-		return false;
+	LEGACY_UNUSED_FUNCTION();
+	return false;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsFirstTimeSelected() const
 {
-	return m_pUnit->IsFirstTimeSelected();
+	return m_pUnit->isFirstTimeSelected();
 }
 //------------------------------------------------------------------------------
 UnitTypes CvDllUnit::GetUnitType() const
 {
-	return m_pUnit->getUnitType();
+	return (UnitTypes)m_pUnit->getUnitType();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsDelayedDeathExported() const
@@ -259,17 +236,23 @@ bool CvDllUnit::IsDelayedDeathExported() const
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsBusy() const
 {
-	return m_pUnit->IsBusy();
+	return m_pUnit->isBusy();
 }
 //------------------------------------------------------------------------------
 void CvDllUnit::SetupGraphical()
 {
-	Legacy::gameUnsafe()->setupUnitGraphical(Legacy::handle(m_pUnit));
+	Legacy::gameUnsafe()->setupUnitGraphical(m_handle);
 }
 //------------------------------------------------------------------------------
 CvString CvDllUnit::GetName() const
 {
-	return m_pUnit->getName();
+	char szName[256];
+	const uint uiLength = m_pUnit->getName(Array<char>::make(szName, sizeof(szName)));
+	if (uiLength < sizeof(szName))
+		return szName;
+	std::vector<char> longName(uiLength + 1);
+	m_pUnit->getName(Array<char>::make(&longName[0], uiLength + 1));
+	return &longName[0];
 }
 //------------------------------------------------------------------------------
 void CvDllUnit::DoCommand(CommandTypes eCommand, int iData1, int iData2)
@@ -279,50 +262,43 @@ void CvDllUnit::DoCommand(CommandTypes eCommand, int iData1, int iData2)
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanDoInterfaceMode(InterfaceModeTypes eInterfaceMode, bool bTestVisibility)
 {
-	return m_pUnit->CanDoInterfaceMode(eInterfaceMode, bTestVisibility);
+	return m_pUnit->canDoInterfaceMode(eInterfaceMode, bTestVisibility);
 }
 //------------------------------------------------------------------------------
 IDInfo CvDllUnit::GetIDInfo() const
 {
-	return m_pUnit->GetIDInfo();
+	return IDInfo((PlayerTypes)m_pUnit->getOwner(), m_pUnit->getId());
 }
 //------------------------------------------------------------------------------
 int CvDllUnit::MovesLeft() const
 {
-	return m_pUnit->movesLeft();
+	LEGACY_UNUSED_FUNCTION();
+	return 0;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanMoveInto(ICvPlot1* pPlot, byte bMoveFlags) const
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	if(pkPlot != NULL)
-		return m_pUnit->canMoveInto(*pkPlot, bMoveFlags);
-	else
-		return false;
+	return pPlot != NULL && m_pUnit->canMoveInto(Legacy::unwrapPlot(pPlot), bMoveFlags);
 }
 //------------------------------------------------------------------------------
 TeamTypes CvDllUnit::GetDeclareWarMove(ICvPlot1* pPlot) const
 {
-	CvPlot* pkPlot = (NULL != pPlot)? static_cast<CvDllPlot*>(pPlot)->GetInstance() : NULL;
-	if(pkPlot != NULL)
-		return m_pUnit->GetDeclareWarMove(*pkPlot);
-	else
-		return NO_TEAM;
+	return pPlot != NULL ? (TeamTypes)m_pUnit->getDeclareWarMove(Legacy::unwrapPlot(pPlot)) : NO_TEAM;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::ReadyToSelect() const
 {
-	return m_pUnit->ReadyToSelect();
+	return m_pUnit->readyToSelect();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanFound() const
 {
-	return m_pUnit->isFound();
+	return m_pUnit->canFound();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanWork() const
 {
-	return m_pUnit->IsWork();
+	return m_pUnit->canWork();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsTrade() const

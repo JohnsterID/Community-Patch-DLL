@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCorePlot.h"
 
 class CvDllPlot : public ICvPlot1
 {
 public:
-	CvDllPlot(_In_ CvPlot* pPlot);
+	explicit CvDllPlot(IPlot* pPlot);
 	virtual ~CvDllPlot();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvPlot* GetInstance();
 
 	TeamTypes DLLCALL GetTeam() const;
 	FogOfWarModeTypes DLLCALL GetActiveFogOfWarMode() const;
@@ -85,5 +85,5 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvPlot* m_pPlot;
+	IPlot* m_pPlot;
 };

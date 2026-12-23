@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCoreUnit.h"
 
 class CvDllUnit : public ICvUnit2
 {
 public:
-	CvDllUnit(_In_ CvUnit* pUnit);
+	explicit CvDllUnit(IUnit* pUnit);
 	virtual ~CvDllUnit();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,8 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvUnit* GetInstance();
+	//! Also good after the object is gone.
+	UnitHandle GetHandle() const { return m_handle; }
 
 	int DLLCALL GetID() const;
 
@@ -94,5 +96,6 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvUnit* m_pUnit;
+	IUnit* m_pUnit;
+	UnitHandle m_handle;
 };

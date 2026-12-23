@@ -11,7 +11,7 @@
 class CvDllDealAI : public ICvDealAI1
 {
 public:
-	CvDllDealAI(_In_ CvDealAI* pDealAI);
+	explicit CvDllDealAI(PlayerTypes ePlayer);
 	virtual ~CvDllDealAI();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +23,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvDealAI* GetInstance();
 
 	ICvPlayer1* DLLCALL GetPlayer();
 	int DLLCALL DoHumanOfferDealToThisAI(ICvDeal1* pDeal);
@@ -36,5 +35,5 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvDealAI* m_pDealAI;
+	PlayerTypes m_ePlayer;
 };

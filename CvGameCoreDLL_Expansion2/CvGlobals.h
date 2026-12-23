@@ -178,18 +178,6 @@ public:
 	virtual ~CvGlobals();
 
 	//DLL Utility Methods
-	CvCity* UnwrapCityPointer(ICvCity1* pCity);
-	CvInterfacePtr<ICvCity1> WrapCityPointer(CvCity* pCity);
-
-	CvDeal* UnwrapDealPointer(ICvDeal1* pDeal);
-	CvInterfacePtr<ICvDeal1> WrapDealPointer(CvDeal* pDeal);
-
-	CvPlot* UnwrapPlotPointer(ICvPlot1* pPlot);
-	CvInterfacePtr<ICvPlot1> WrapPlotPointer(CvPlot* pPlot);
-
-	CvInterfacePtr<ICvUnit1> WrapUnitPointer(CvUnit* pUnit);
-	CvUnit*   UnwrapUnitPointer(ICvUnit1* pUnit);
-
 	void init();
 	void uninit();
 

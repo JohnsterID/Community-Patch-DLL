@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpCoreImplementations.h"
 #include "VpCoreMap.h"
+#include "VpObjectHandles.h"
 
 using VpInterface::int32;
 
@@ -14,8 +15,8 @@ namespace
 		virtual bool isWrapX() const { return GC.getMap().isWrapX(); }
 		virtual bool isWrapY() const { return GC.getMap().isWrapY(); }
 		virtual int32 getPlotIndex(int32 x, int32 y) const { return GC.getMap().plotNum(x, y); }
-		virtual IPlot* getPlot(int32) const { ASSERT(false, "TODO: IPlot is not implemented yet"); return NULL; }
-		virtual IPlot* getPlotAt(int32, int32) const { ASSERT(false, "TODO: IPlot is not implemented yet"); return NULL; }
+		virtual IPlot* getPlot(int32 index) const { return ObjectHandles::interfaceOf(GC.getMap().plotByIndex(index)); }
+		virtual IPlot* getPlotAt(int32 x, int32 y) const { return ObjectHandles::interfaceOf(GC.getMap().plot(x, y)); }
 		virtual void write(VpStreamBase* stream) const { VpStream saveTo(stream); GC.getMap().Write(saveTo); }
 	};
 }

@@ -9,11 +9,12 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
+#include "VpCoreUnit.h"
 
 class CvDllMissionData: public ICvMissionData1
 {
 public:
-	CvDllMissionData(_In_ const MissionData* pMissionData);
+	explicit CvDllMissionData(const UnitMission& kMission);
 	virtual ~CvDllMissionData();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -35,5 +36,5 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	const MissionData* m_pMissionData;
+	UnitMission m_kMission;
 };

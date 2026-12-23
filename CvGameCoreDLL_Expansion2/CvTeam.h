@@ -12,6 +12,7 @@
 
 #include "CvEnumMap.h"
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 class CvArea;
 class CvTeamTechs;
@@ -26,6 +27,8 @@ public:
 	CvTeam();
 	virtual ~CvTeam();
 	static const char* getTypeName() { return "Team"; }
+	//! The object as the engine sees it.
+	ITeam* getInterface() const { return &m_interface; }
 
 	static CvTeam& getTeam(TeamTypes eTeam);
 	static void initStatics();
@@ -626,6 +629,9 @@ protected:
 
 	void DoDeclareWar(PlayerTypes eOriginatingPlayer, bool bAggressor, TeamTypes eTeam, bool bDefensivePact, TeamTypes eDefensivePactTeam = NO_TEAM, bool bMinorAllyPact = false);
 	void DoMakePeace(PlayerTypes eOriginatingPlayer, bool bPacifier, TeamTypes eTeam, bool bBumpUnits, bool bSuppressNotification = false, bool bIgnoreVassalsAndAllies = false, vector<pair<PlayerTypes, TeamTypes>>* pvMinorCivsDeferredPeaceUpdate = NULL);
+
+private:
+	mutable TeamImplementation m_interface;
 };
 
 // helper for accessing static functions

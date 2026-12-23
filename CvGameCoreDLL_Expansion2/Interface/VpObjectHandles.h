@@ -12,6 +12,8 @@ class CvUnit;
 class CvCity;
 class CvDeal;
 class CvPlot;
+class CvPlayer;
+class CvTeam;
 class CvCombatInfo;
 
 namespace ObjectHandles
@@ -29,6 +31,14 @@ namespace ObjectHandles
 	DealHandle handle(const CvDeal* p);
 	//! The index of a plot; -1 for NULL.
 	VpInterface::int32 plotIndex(const CvPlot* p);
+
+	//! The interface of an object; NULL for NULL.
+	IPlayer* interfaceOf(const CvPlayer* p);
+	ITeam* interfaceOf(const CvTeam* p);
+	IPlot* interfaceOf(const CvPlot* p);
+	IUnit* interfaceOf(const CvUnit* p);
+	ICity* interfaceOf(const CvCity* p);
+	IDeal* interfaceOf(const CvDeal* p);
 
 	//! What the user interface (gUI) has selected, as gamecore objects; NULL for nothing.
 	CvUnit* headSelectedUnit();

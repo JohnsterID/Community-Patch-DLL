@@ -23,6 +23,7 @@
 #include "CvMinorCivAI.h"
 #include "CvSerialize.h"
 #include "Lua/!CvScriptingUID.h"
+#include "Interface/VpObjectImplementations.h"
 
 class CvPlayerPolicies;
 class CvEconomicAI;
@@ -182,6 +183,8 @@ private:
 	virtual ~CvPlayer();
 
 public:
+	//! The object as the engine sees it.
+	IPlayer* getInterface() const { return &m_interface; }
 	static const char* getTypeName() { return "Player"; }
 	
 	typedef std::map<unsigned int, int> TurnData;
@@ -2457,6 +2460,7 @@ public:
 	CvCity* nextCity(const CvCity* pCurrent, bool bRev=false);
 	int getNumCities() const;
 	CvCity* getCity(int iID) const;
+	CvCity* getCityByIndex(int iIndex) const;
 	CvCity* addCity();
 	void deleteCity(int iID);
 	CvCity* GetFirstCityWithBuildingClass(BuildingClassTypes eBuildingClass);
@@ -2473,6 +2477,7 @@ public:
 	CvUnit* nextUnit(const CvUnit* pCurrent, bool bRev);
 	const CvUnit* nextUnit(const CvUnit* pCurrent, bool bRev) const;
 	CvUnit* getUnit(int iID) const;
+	CvUnit* getUnitByIndex(int iIndex) const;
 	CvUnit* addUnit();
 	void deleteUnit(int iID);
 
@@ -3898,6 +3903,8 @@ protected:
 	int m_iMilitarySeaMight;
 	int m_iMilitaryAirMight;
 	int m_iMilitaryLandMight;
+
+	mutable PlayerImplementation m_interface;
 
 	friend FDataStream& operator>>(FDataStream&, CvPlayer::ConqueredByBoolField&);
 	friend FDataStream& operator<<(FDataStream&, const CvPlayer::ConqueredByBoolField&);

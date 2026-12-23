@@ -7,11 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "VpCoreTeam.h"
 
 class CvDllTeam : public ICvTeam1
 {
 public:
-	CvDllTeam(_In_ CvTeam* pTeam);
+	explicit CvDllTeam(TeamTypes eTeam);
 	virtual ~CvDllTeam();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -23,7 +24,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvTeam* GetInstance();
 
 	bool DLLCALL CanEmbarkAllWaterPassage() const;
 	int DLLCALL GetAtWarCount(bool bIgnoreMinors) const;
@@ -51,5 +51,6 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvTeam* m_pTeam;
+	TeamTypes m_eTeam; // not m_pTeam->getId(): that is none between uninit and the next init or read
+	ITeam* m_pTeam;
 };

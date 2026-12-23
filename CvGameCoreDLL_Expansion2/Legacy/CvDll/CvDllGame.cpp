@@ -87,7 +87,7 @@ void* CvDllGame::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 ICvPlayer1* CvDllGame::GetPlayer(const PlayerTypes ePlayer)
 {
-	return new CvDllPlayer(&CvPlayerAI::getPlayer(ePlayer));
+	return new CvDllPlayer(ePlayer);
 }
 //------------------------------------------------------------------------------
 PlayerTypes CvDllGame::GetActivePlayer()
@@ -180,7 +180,7 @@ bool CvDllGame::GetFOW()
 //------------------------------------------------------------------------------
 ICvGameDeals1* CvDllGame::GetGameDeals()
 {
-	return new CvDllGameDeals(&GC.getGame().GetGameDeals());
+	return new CvDllGameDeals();
 }
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllGame::GetGameSpeedType() const

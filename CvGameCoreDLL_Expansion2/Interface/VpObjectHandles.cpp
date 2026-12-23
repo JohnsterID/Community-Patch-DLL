@@ -17,6 +17,13 @@ namespace ObjectHandles
 	DealHandle handle(const CvDeal* p) { return DealHandle::fromUID(ScriptingUID(const_cast<CvDeal*>(p)).raw()); }
 	int32 plotIndex(const CvPlot* p) { return p ? p->GetPlotIndex() : -1; }
 
+	IPlayer* interfaceOf(const CvPlayer* p) { return p ? p->getInterface() : NULL; }
+	ITeam* interfaceOf(const CvTeam* p) { return p ? p->getInterface() : NULL; }
+	IPlot* interfaceOf(const CvPlot* p) { return p ? p->getInterface() : NULL; }
+	IUnit* interfaceOf(const CvUnit* p) { return p ? p->getInterface() : NULL; }
+	ICity* interfaceOf(const CvCity* p) { return p ? p->getInterface() : NULL; }
+	IDeal* interfaceOf(const CvDeal* p) { return p ? p->getInterface() : NULL; }
+
 	CvUnit* headSelectedUnit() { UnitHandle h; gUI->getHeadSelectedUnit(&h); return unit(h); }
 	CvUnit* lastSelectedUnit() { UnitHandle h; gUI->getLastSelectedUnit(&h); return unit(h); }
 	CvCity* headSelectedCity() { CityHandle h; gUI->getHeadSelectedCity(&h); return city(h); }

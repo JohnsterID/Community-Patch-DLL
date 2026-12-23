@@ -16,9 +16,9 @@ namespace
 	inline IDInfo idInfo(CityHandle h) { CvCity* p = Legacy::city(h); return p ? p->GetIDInfo() : IDInfo(); }
 
 	// The handles of the objects behind the exe's wrappers (owned references, released here)
-	inline void unwrapTo(ICvUnit1* p, UnitHandle* out) { CvInterfacePtr<ICvUnit1> ref(p); *out = Legacy::handle(GC.UnwrapUnitPointer(ref.get())); }
-	inline void unwrapTo(ICvCity1* p, CityHandle* out) { CvInterfacePtr<ICvCity1> ref(p); *out = Legacy::handle(GC.UnwrapCityPointer(ref.get())); }
-	inline void unwrapTo(ICvDeal1* p, DealHandle* out) { CvInterfacePtr<ICvDeal1> ref(p); *out = Legacy::handle(GC.UnwrapDealPointer(ref.get())); }
+	inline void unwrapTo(ICvUnit1* p, UnitHandle* out) { CvInterfacePtr<ICvUnit1> ref(p); *out = Legacy::unwrap(ref.get()); }
+	inline void unwrapTo(ICvCity1* p, CityHandle* out) { CvInterfacePtr<ICvCity1> ref(p); *out = Legacy::unwrap(ref.get()); }
+	inline void unwrapTo(ICvDeal1* p, DealHandle* out) { CvInterfacePtr<ICvDeal1> ref(p); *out = Legacy::unwrap(ref.get()); }
 
 	struct LegacyUserInterface : IEngineUserInterface
 	{
@@ -256,11 +256,10 @@ namespace
 			while (selectedUnits.MoveNext())
 			{
 				CvInterfacePtr<ICvUnit1> pUnit(selectedUnits.GetCurrent());
-				CvUnit* pkUnit = GC.UnwrapUnitPointer(pUnit.get());
-				if (!pkUnit)
+				if (!pUnit)
 					continue;
 				if (count < units.count)
-					units[count] = Legacy::handle(pkUnit);
+					units[count] = Legacy::unwrap(pUnit.get());
 				++count;
 			}
 			return count;
@@ -268,8 +267,7 @@ namespace
 		int32 getSelectionPlot()
 		{
 			CvInterfacePtr<ICvPlot1> pPlot(ui()->getSelectionPlot());
-			CvPlot* pkPlot = GC.UnwrapPlotPointer(pPlot.get());
-			return pkPlot ? pkPlot->GetPlotIndex() : -1;
+			return Legacy::unwrapPlot(pPlot.get());
 		}
 		bool isSelectedUnitRevealingNewPlots() { return ui()->IsSelectedUnitRevealingNewPlots(); }
 

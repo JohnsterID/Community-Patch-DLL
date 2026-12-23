@@ -114,6 +114,7 @@ void CvTeam::freeStatics()
 //	--------------------------------------------------------------------------------
 CvTeam::CvTeam()
 {
+	m_interface.attach(this);
 	m_abCanLaunch = NULL;
 	m_abVictoryAchieved = NULL;
 	m_abSmallAwardAchieved = NULL;

@@ -449,6 +449,7 @@ CvUnit::CvUnit() :
 	, m_eHomelandMove()
 	, m_iHomelandMoveSetTurn()
 {
+	m_interface.attach(this);
 	reset(0, NO_UNIT, NO_PLAYER, true);
 }
 
