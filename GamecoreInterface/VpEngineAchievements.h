@@ -11,7 +11,7 @@
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
 // thread.
 
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 
 struct IEngineAchievements {
 	//! true for the engine's implementation, false for the gamecore's stand-in. Lets call sites skip preparing

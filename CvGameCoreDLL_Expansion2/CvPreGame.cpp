@@ -10,7 +10,7 @@
 #include "CvPreGame.h"
 #include "ICvDLLDatabaseUtility.h"
 #include "CvInfosSerializationHelper.h"
-#include "VpIniReader.h"
+#include "VpEngineIniReader.h"
 
 #include <unordered_map>
 

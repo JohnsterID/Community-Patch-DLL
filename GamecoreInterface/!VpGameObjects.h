@@ -9,12 +9,12 @@
 //  - Plots: the plot index (y * map width + x); -1 for none. A parameter that is a position rather than a plot (a
 //    message's flash position, a minimap click) stays a pair of coordinates.
 //  - Units, cities and deals, which can die: an ObjectHandle with the object's UID (layout: ScriptUID in
-//    VpScripting.h). A handle may outlive its object; resolving a stale handle gives nothing.
+//    !VpScripting.h). A handle may outlive its object; resolving a stale handle gives nothing.
 //  - Ids inside network commands stay plain ids (unit id, city id): they are packet contents, resolved by the
 //    receiving client.
 //  - Enums of the game (CvEnums.h) cross as int32; the parameter name says which enum.
 
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 
 // The future inbound object interfaces. Only used as tags here.
 struct IUnit;

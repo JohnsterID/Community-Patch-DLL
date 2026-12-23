@@ -1,6 +1,6 @@
 #pragma once
-#ifndef INCLUDED_VP_INI_READER
-#define INCLUDED_VP_INI_READER
+#ifndef INCLUDED_VP_ENGINE_INI_READER
+#define INCLUDED_VP_ENGINE_INI_READER
 
 // DRAFT for review: names (file, interface, methods) are placeholders.
 //

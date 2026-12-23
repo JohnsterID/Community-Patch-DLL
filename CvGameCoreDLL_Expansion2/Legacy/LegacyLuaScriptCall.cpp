@@ -1,7 +1,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //!	 \file		LegacyLuaScriptCall.cpp
 //!  \brief     Calls into the gamecore's script functions from real Lua: the Lua
-//!				implementation of ScriptCall (VpScripting.h).
+//!				implementation of ScriptCall (!VpScripting.h).
 //!
 //!		Copy-in/copy-out: opaque values are host nodes owned by the call; their
 //!		payload is the node's address. Lua is read when the call starts and

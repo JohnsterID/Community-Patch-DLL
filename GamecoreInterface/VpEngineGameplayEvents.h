@@ -11,11 +11,11 @@
 // id of 0).
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
 // thread.
-// Objects: VpGameObjects.h. Every object passed exists for the duration of the call.
+// Objects: !VpGameObjects.h. Every object passed exists for the duration of the call.
 
-#include "VpArray.h"
-#include "VpBasicTypes.h"
-#include "VpGameObjects.h"
+#include "!VpArray.h"
+#include "!VpBasicTypes.h"
+#include "!VpGameObjects.h"
 
 //! A unit or city hit in a combat (one of unit and city is set).
 struct CombatMember {

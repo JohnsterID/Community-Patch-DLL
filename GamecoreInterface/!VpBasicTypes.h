@@ -1,6 +1,6 @@
 #pragma once
-#ifndef VP_INTERFACE_BASIC_TYPES_H
-#define VP_INTERFACE_BASIC_TYPES_H
+#ifndef INCLUDED_VP_BASIC_TYPES
+#define INCLUDED_VP_BASIC_TYPES
 
 // DRAFT for review: names (file, namespace, macros) are placeholders.
 //
@@ -87,4 +87,4 @@ VP_STATIC_ASSERT(sizeof(void*) == 4, pointer_is_not_4_bytes);
 VP_STATIC_ASSERT(sizeof(size_t) == sizeof(void*) && sizeof(ptrdiff_t) == sizeof(void*), size_t_is_not_pointer_sized);
 VP_STATIC_ASSERT(sizeof(void (*)()) == sizeof(void*), function_pointer_size_differs);
 
-#endif // VP_INTERFACE_BASIC_TYPES_H
+#endif // INCLUDED_VP_BASIC_TYPES

@@ -2,11 +2,11 @@
 #ifndef INCLUDED_LEGACY_LUA_HOST
 #define INCLUDED_LEGACY_LUA_HOST
 
-// The Lua host of the scripting interface (legacy): runs the gamecore's script functions (VpScripting.h) from the
+// The Lua host of the scripting interface (legacy): runs the gamecore's script functions (!VpScripting.h) from the
 // engine's real Lua states. Only for files that use the real Lua headers.
 
 #include "lua.hpp"
-#include "VpScripting.h"
+#include "!VpScripting.h"
 #include "Lua/!CvScriptingUID.h"
 
 namespace LuaSupport {

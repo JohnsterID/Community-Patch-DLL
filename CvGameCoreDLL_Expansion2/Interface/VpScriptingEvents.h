@@ -2,7 +2,7 @@
 #ifndef INCLUDED_VP_SCRIPTING_EVENTS
 #define INCLUDED_VP_SCRIPTING_EVENTS
 
-// The gamecore side of script events (GamecoreInterface/VpScriptEvents.h): typed events, declared once in
+// The gamecore side of script events (GamecoreInterface/!VpScriptEvents.h): typed events, declared once in
 // VpScriptingEventList.h and fired as
 //
 //     ScriptingEvents.CityTrained.Hook(getOwner(), this, pUnit, false, false);
@@ -28,7 +28,7 @@
 // If no listener runs (none registered, no script system, Lua hooks disabled), TestAll, TestAny and Accumulate return
 // the event's "no listener" value, given in its declaration.
 
-#include "VpScriptEvents.h"
+#include "!VpScriptEvents.h"
 
 class CvCity;
 class CvUnit;

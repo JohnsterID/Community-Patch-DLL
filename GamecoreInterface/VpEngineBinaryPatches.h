@@ -12,8 +12,8 @@
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded. Any thread:
 // features that must not run on the gamecore thread refuse there with REASON_NOT_UI_THREAD.
 
-#include "VpBasicTypes.h"
-#include "VpGameObjects.h"
+#include "!VpBasicTypes.h"
+#include "!VpGameObjects.h"
 
 namespace BinaryPatch {
 	//! Why a can*/try* refused.

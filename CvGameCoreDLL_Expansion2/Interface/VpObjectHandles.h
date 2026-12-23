@@ -2,10 +2,10 @@
 #ifndef INCLUDED_VP_OBJECT_HANDLES
 #define INCLUDED_VP_OBJECT_HANDLES
 
-// The gamecore objects behind the outbound interfaces' object references (VpGameObjects.h), and back.
+// The gamecore objects behind the outbound interfaces' object references (!VpGameObjects.h), and back.
 
 #include <vector>
-#include "VpGameObjects.h"
+#include "!VpGameObjects.h"
 #include "VpEngineGameplayEvents.h"
 
 class CvUnit;

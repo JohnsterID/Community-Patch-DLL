@@ -3,7 +3,7 @@
 #define VP_SCRIPTING_SUPPORT
 
 #include "!CvScriptingUID.h"
-#include "VpScripting.h"
+#include "!VpScripting.h"
 
 namespace ScriptingSupport {
 	//! Fails the running script function with a formatted message (printf format). The executor catches it.

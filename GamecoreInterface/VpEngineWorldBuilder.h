@@ -29,7 +29,7 @@
 //   gamecore implements those it uses.
 
 #include <string.h> // memcpy, memcmp, memset, strcmp, strlen
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 
 //------------------------------------------------------------------------------
 // Basic pieces

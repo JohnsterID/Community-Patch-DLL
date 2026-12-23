@@ -41,10 +41,10 @@
 //------------------------------------------------------------------------------
 // Basic types
 //------------------------------------------------------------------------------
-// The interface's fixed-width types (GamecoreInterface/VpBasicTypes.h, which also checks the sizes) under the global
+// The interface's fixed-width types (GamecoreInterface/!VpBasicTypes.h, which also checks the sizes) under the global
 // names the gamecore uses, and a few short names. None is spelled with long, so each has the same size on ILP32, LLP64
 // and LP64.
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 typedef VpInterface::int8 int8;
 typedef VpInterface::uint8 uint8;
 typedef VpInterface::int16 int16;

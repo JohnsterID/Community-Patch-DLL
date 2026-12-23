@@ -2,8 +2,8 @@
 #ifndef INCLUDED_VP_SCRIPT_EVENTS
 #define INCLUDED_VP_SCRIPT_EVENTS
 
-#include "VpBasicTypes.h"
-#include "VpScripting.h"
+#include "!VpBasicTypes.h"
+#include "!VpScripting.h"
 
 // DRAFT for review.
 //

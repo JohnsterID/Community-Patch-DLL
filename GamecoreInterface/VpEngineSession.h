@@ -9,7 +9,7 @@
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
 // thread.
 
-#include "VpBasicTypes.h"
+#include "!VpBasicTypes.h"
 
 struct IEngineSession {
 	// Turn processing
