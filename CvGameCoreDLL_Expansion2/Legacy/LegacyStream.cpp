@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "LegacyStream.h"
+#include "LegacySaveReader.h"
 
 namespace
 {
@@ -11,11 +12,13 @@ namespace
 	class LegacyStreamAdapter : public VpStreamBase
 	{
 	public:
-		explicit LegacyStreamAdapter(FStream_Type& kTarget) : m_kTarget(kTarget), m_pBuffer(NULL), m_uiUsed(0) {}
+		LegacyStreamAdapter(FStream_Type& kTarget, Legacy::SaveReader* pReader) : m_kTarget(kTarget), m_pReader(pReader), m_pBuffer(NULL), m_uiUsed(0) {}
 		~LegacyStreamAdapter() { delete[] m_pBuffer; }
 
 		virtual unsigned int readBytes(unsigned int byteCount, void* buffer)
 		{
+			if (m_pReader)
+				return m_pReader->read(byteCount, buffer);
 			Flush();
 			return m_kTarget.ReadIt(byteCount, buffer);
 		}
@@ -35,7 +38,8 @@ namespace
 			return byteCount;
 		}
 
-		virtual bool atEnd() const { return m_kTarget.AtEnd(); }
+		virtual bool atEnd() const { return m_pReader ? m_pReader->atEnd() : m_kTarget.AtEnd(); }
+		// Also right with a reader that has read ahead: the save stream's value does not depend on what was read.
 		virtual unsigned int getSizeLeft() const { return m_kTarget.GetSizeLeft(); }
 		virtual void raiseError(const char* message) const
 		{
@@ -54,14 +58,15 @@ namespace
 
 	private:
 		FStream_Type& m_kTarget;
+		Legacy::SaveReader* const m_pReader; // while a save is loaded, else NULL
 		char* m_pBuffer; // allocated on the first write: most streams are only read
 		unsigned int m_uiUsed;
 	};
 }
 
-VpStreamBase* Legacy::AllocStream(FStream_Type& legacyStream)
+VpStreamBase* Legacy::AllocStream(FStream_Type& legacyStream, SaveReader* pReader)
 {
-	return new LegacyStreamAdapter(legacyStream);
+	return new LegacyStreamAdapter(legacyStream, pReader);
 }
 
 void Legacy::ReleaseStream(VpStreamBase* stream)
