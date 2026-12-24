@@ -28,7 +28,7 @@ typedef int (*CvLuaApiFunction)(ScriptCall*);
 #define lua_State ScriptCall
 #define lua_CFunction CvLuaApiFunction
 
-typedef ptrdiff_t lua_Integer;
+typedef VpInterface::int32 lua_Integer; // not ptrdiff_t as in lua.h: same width in 32 and 64 bit builds
 typedef double lua_Number;
 
 #define LUA_TNONE          (-1)
