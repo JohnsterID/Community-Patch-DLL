@@ -11011,26 +11011,26 @@ void CvGame::readSaveGameDB(FDataStream& kStream)
 		std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
 
 		HANDLE hFile = CreateFileW(wstrDatabasePath.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-		if (hFile != INVALID_HANDLE_VALUE)
+		ASSERT(hFile != INVALID_HANDLE_VALUE, "Cannot open Civ5SavedGameDatabase.db for write! Does something have this opened?");
+
+		// Without the file the bytes still have to be read: the rest of the save comes after them
+		const unsigned int CHUNK = 1024u * 1024u;
+		byte* szBuffer = new byte[CHUNK];
+		unsigned int uRemaining = lSize;
+		while (uRemaining > 0)
 		{
-			const unsigned int CHUNK = 1024u * 1024u;
-			byte* szBuffer = new byte[CHUNK];
-			unsigned int uRemaining = lSize;
-			while (uRemaining > 0)
+			unsigned int uToRead = (uRemaining < CHUNK) ? uRemaining : CHUNK;
+			kStream.ReadIt(uToRead, szBuffer);
+			if (hFile != INVALID_HANDLE_VALUE)
 			{
-				unsigned int uToRead = (uRemaining < CHUNK) ? uRemaining : CHUNK;
-				kStream.ReadIt(uToRead, szBuffer);
 				DWORD dwWritten = 0;
 				WriteFile(hFile, szBuffer, uToRead, &dwWritten, NULL);
-				uRemaining -= uToRead;
 			}
+			uRemaining -= uToRead;
+		}
+		if (hFile != INVALID_HANDLE_VALUE)
 			CloseHandle(hFile);
-			delete[] szBuffer;
-		}
-		else
-		{
-			ASSERT(false, "Cannot open Civ5SavedGameDatabase.db for write! Does something have this opened?");
-		}
+		delete[] szBuffer;
 	}
 }
 
