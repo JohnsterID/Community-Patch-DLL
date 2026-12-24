@@ -36079,7 +36079,7 @@ void CvCity::AddFreeCapitalBuildings(const bool bRemoveFromCurrent)
 		// Remove the Palace from the current capital, if any
 		if (bRemoveFromCurrent && pCurrentCapital)
 		{
-			pCurrentCapital->GetCityBuildings()->RemoveAllRealBuildingsOfClass(ePalaceClass);
+			pCurrentCapital->GetCityBuildings()->SetNumRealBuilding(pCurrentCapital->GetBuildingTypeFromClass(ePalaceClass, true), 0);
 		}
 
 		// Add the Palace to the new capital (this city)
