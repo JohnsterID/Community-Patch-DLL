@@ -5,7 +5,7 @@
 
 #include "Utils/CvAssert.h"
 
-#include "CvEnums.h"
+#include "!VpEnums.h"
 
 #include "CvGameCoreEnums.h"
 #include "CvGameCoreEnumSerialization.h"

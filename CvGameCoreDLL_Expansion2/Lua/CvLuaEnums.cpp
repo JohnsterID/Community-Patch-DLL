@@ -17,7 +17,7 @@
 #include "../CustomMods.h"
 #include "!CvLuaApi.h"
 #include "!VpScriptingSupport.h"
-#include <CvEnums.h>
+#include "!VpEnums.h"
 #include "../CvDiplomacyAI.h"
 #include "../CvMinorCivAI.h"
 

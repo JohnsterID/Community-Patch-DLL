@@ -44,7 +44,7 @@
 #include "CvDiplomacyRequests.h"
 #include "cvStopWatch.h"
 #include "CvTypes.h"
-#include "CvEnums.h"
+#include "!VpEnums.h"
 
 #include <sstream>
 #include <iomanip>
@@ -26012,7 +26012,7 @@ void CvPlayer::DoUnitKilledCombat(CvUnit* pKillingUnit, PlayerTypes eKilledPlaye
 	ScriptingEvents.UnitKilledInCombat.Hook(GetID(), eKilledPlayer, eUnitType, pKillingUnit);
 }
 
-// True for INSTANT_YIELD_TYPE_INSTANT and for each of its logging-only refinements (see CvEnums.h).
+// True for INSTANT_YIELD_TYPE_INSTANT and for each of its logging-only refinements (see !VpEnums.h).
 static bool IsInstantCatchAllType(InstantYieldType eInstantYield)
 {
 	switch (eInstantYield)
@@ -26131,7 +26131,7 @@ void CvPlayer::doInstantYield(InstantYieldType iType, bool bCityFaith, GreatPers
 		return;
 
 	// The caller's type is what the statistics logs record. The logging-only refinements of
-	// INSTANT_YIELD_TYPE_INSTANT (see CvEnums.h) are folded back into it here, so every gameplay
+	// INSTANT_YIELD_TYPE_INSTANT (see !VpEnums.h) are folded back into it here, so every gameplay
 	// decision below is made on exactly the same type as before they existed.
 	const InstantYieldType eLoggedType = iType;
 	iType = GetGameplayInstantYieldType(iType);
@@ -43597,7 +43597,7 @@ void CvPlayer::LogBuildingInstantYields(InstantYieldType iType, CvCity* pLoopCit
 	case INSTANT_YIELD_TYPE_BIRTH:             szEvent = "Birth"; break;
 	case INSTANT_YIELD_TYPE_POLICY_UNLOCK:     szEvent = "PolicyUnlock"; break;
 	case INSTANT_YIELD_TYPE_INSTANT:           szEvent = "Instant"; break;
-	// Logging-only refinements of INSTANT (CvEnums.h). Only the two building-sourced ones ever arrive
+	// Logging-only refinements of INSTANT (!VpEnums.h). Only the two building-sourced ones ever arrive
 	// with a building; the rest fall out below at the single-building guard, exactly as INSTANT did.
 	case INSTANT_YIELD_TYPE_BUILDING_COMPLETED:     szEvent = "BuildingCompleted"; break;
 	case INSTANT_YIELD_TYPE_SCIENCE_BUILDING_BOOST: szEvent = "ScienceBuildingBoost"; break;

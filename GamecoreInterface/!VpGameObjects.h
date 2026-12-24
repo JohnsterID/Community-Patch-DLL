@@ -22,7 +22,7 @@
 //    TODO: the arguments of IEngineUserInterface, IEngineGameplayEvents and IEngineNetwork are still handles.
 //  - Ids inside network commands stay plain ids (unit id, city id): they are packet contents, resolved by the
 //    receiving client.
-//  - Enums of the game (CvEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.
+//  - Enums of the game (!VpEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.
 //
 // Using objects
 //  - Reading needs the read lock whenever another thread could change the game (IGamecore::acquireReadLock). The object

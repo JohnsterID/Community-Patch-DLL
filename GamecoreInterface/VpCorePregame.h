@@ -18,7 +18,7 @@
 //    whole text without the terminator.
 //  - All of this only as long as the engine itself does not set anything on another thread.
 //
-// player: 0 <= player < MAX_PLAYERS. Enums (CvEnums.h) cross as int32, -1: none; the name says which one.
+// player: 0 <= player < MAX_PLAYERS. Enums (!VpEnums.h) cross as int32, -1: none; the name says which one.
 
 #include "!VpArray.h"
 #include "!VpBasicTypes.h"

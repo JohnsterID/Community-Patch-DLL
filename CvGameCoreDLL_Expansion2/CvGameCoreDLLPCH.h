@@ -35,29 +35,17 @@
 #endif // NDEBUG
 
 #if defined(__clang__)
-#define CLOSED_ENUM __attribute__((enum_extensibility(closed)))
-#define OPEN_ENUM __attribute__((enum_extensibility(open)))
-#define FLAG_ENUM __attribute__((flag_enum))
 #define BUILTIN_UNREACHABLE() __builtin_unreachable()
 #define BUILTIN_TRAP() __builtin_trap()
 #define BUILTIN_ASSUME(expr) __builtin_assume(expr)
 #elif defined(_MSC_VER)
 #include <intrin.h>
-#define CLOSED_ENUM
-#define OPEN_ENUM
-#define FLAG_ENUM
 #define BUILTIN_UNREACHABLE() __assume(0)
 #define BUILTIN_TRAP() do { __ud2(); __assume(0); } while(0)
 #define BUILTIN_ASSUME(expr) __assume(expr)
 #else
 #error Unrecognized compiler
 #endif // defined(__clang__)
-
-#if __cplusplus >= 201103L
-#define ENUM_META_VALUE [[maybe_unused]]
-#else
-#define ENUM_META_VALUE
-#endif // __cplusplus >= 201103L
 
 #if __cplusplus >= 201703L
 #define NODISCARD [[nodiscard]]
@@ -180,7 +168,7 @@ typedef wchar_t          wchar;
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>
 #include "!VpConstants.h"
-#include "CvEnums.h"
+#include "!VpEnums.h"
 #include "Utils/CvAssert.h"
 #include "Utils/CvString.h"
 #include "Interface/!LegacyStructShims.h"
