@@ -37,7 +37,13 @@ int GetJonRand(int iRange);
 //Get() keeps a small direct-mapped lookup cache for that thread only, because
 //the UI thread can call into the game concurrently.
 extern unsigned long g_ulTContainerCacheThread;
-inline bool TContainerUseCache() { return g_ulTContainerCacheThread != 0 && __readfsdword(0x24) == g_ulTContainerCacheThread; }
+//GetCurrentThreadId() without the call: the thread id in the thread environment block
+#ifdef _WIN64
+inline unsigned long TContainerThreadID() { return __readgsdword(0x48); }
+#else
+inline unsigned long TContainerThreadID() { return __readfsdword(0x24); }
+#endif
+inline bool TContainerUseCache() { return g_ulTContainerCacheThread != 0 && TContainerThreadID() == g_ulTContainerCacheThread; }
 
 //the ordered container
 template <class T>
