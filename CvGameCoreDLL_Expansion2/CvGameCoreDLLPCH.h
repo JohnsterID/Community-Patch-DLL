@@ -115,7 +115,7 @@
 // Similar to UNUSED_VARIABLE, but implies that the variable IS used in debug builds.
 #define DEBUG_VARIABLE(x) UNUSED_VARIABLE(x)
 
-#include "CvGameCoreDLLUtil_Win32Headers.h"
+#include "Interface/VpWindows.h"
 #include <MMSystem.h>
 
 #include <algorithm>
@@ -179,7 +179,7 @@ typedef wchar_t          wchar;
 #include "Interface/VpDatabase.h"
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>
-#include "CvDLLUtilDefines.h"
+#include "!VpConstants.h"
 #include "CvEnums.h"
 #include "Utils/CvAssert.h"
 #include "Utils/CvString.h"

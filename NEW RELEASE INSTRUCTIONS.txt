@@ -119,7 +119,7 @@ F. Delete the clang-output and clang-build folders in the repository.
 
 
 [STEP 7]
-A. Build the 43 Civ version of the game core using the Release config: Uncomment "#define MAX_MAJOR_CIVS (43)" in CvGameCoreDLLUtil/include/CustomModsGlobal.h, amend the release commit to include the changed file, then build normally.
+A. Build the 43 Civ version of the game core using the Release config: Uncomment "#define MAX_MAJOR_CIVS (43)" in GamecoreInterface/!VpConstants.h, amend the release commit to include the changed file, then build normally.
 
 
 B. Place the compiled 43 Civ DLL (not the PDB) in the "(3b) 43 Civs Community Patch" folder, replacing the existing file there.
@@ -146,7 +146,7 @@ G. Delete the clang-output and clang-build folders in the repository.
 Delete the "Release-{Version Number}" tag you've added to the new release commit, and undo the commit.
 Command: git tag -d Release-{Version Number}
 Command: git reset --soft HEAD~1
-Revert the change to CustomModsGlobal.h from the previous step.
+Revert the change to !VpConstants.h from the previous step.
 
 
 

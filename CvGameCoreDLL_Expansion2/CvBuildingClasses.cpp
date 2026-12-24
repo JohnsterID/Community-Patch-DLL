@@ -8,7 +8,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvGameCoreUtils.h"
 #include "CvInternalGameCoreUtils.h"
-#include "CvDLLUtilDefines.h"
 #include "CvInfosSerializationHelper.h"
 
 #include "CvTypes.h"

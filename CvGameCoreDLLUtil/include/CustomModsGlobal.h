@@ -1,5 +1,8 @@
 // CustomModsGlobals.h
 #pragma once
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
+#error "CustomModsGlobal.h is legacy. The gamecore and the bridge use GamecoreInterface/!VpConstants.h."
+#endif
 
 #ifndef CUSTOM_MODS_GLOBALS_H
 #define CUSTOM_MODS_GLOBALS_H
