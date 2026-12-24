@@ -3178,6 +3178,9 @@ static const char* GetOnlyFilename( const char* in )
 //    call-site test too); they are filtered offline against the official PDB.
 //    Repeats of a recent value are counted, not listed, so a stale flood
 //    (deep recursion leftovers) cannot crowd the real outer frames out.
+//
+// 32-bit only: 64-bit code has no frame-pointer chain and other call encodings; it would need an unwinder.
+#ifndef _WIN64
 
 // return the operand length, or zero if the SIB byte would be outside the candidate.
 static int ModRmOperandLength(const unsigned char* pModRm, int iBytesAvailable)
@@ -3403,13 +3406,15 @@ static int AppendStackScan(char* szOut, size_t cchOut, const CONTEXT* pCtx, int 
 	return nFound;
 }
 
+#endif // !_WIN64
+
 LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 {
 	CreateDirectoryA(g_szCrashLogDir, NULL);
 
 	DWORD exceptionCode = ExceptionInfo ? ExceptionInfo->ExceptionRecord->ExceptionCode : 0;
 	void* exceptionAddress = ExceptionInfo ? ExceptionInfo->ExceptionRecord->ExceptionAddress : NULL;
-	DWORD exceptionAddressAdjusted = (DWORD)exceptionAddress ;
+	DWORD exceptionAddressAdjusted = (DWORD)(UINT_PTR)exceptionAddress ;
 
 	char szCrashModule[MAX_PATH] = "???" ;
 	if( exceptionAddress != NULL )
@@ -3420,7 +3425,7 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 			if (!GetModuleFileNameA(hModule, szCrashModule, MAX_PATH))
 				_snprintf_s(szCrashModule, MAX_PATH, _TRUNCATE, "???") ;
 
-			exceptionAddressAdjusted = (DWORD)exceptionAddress - (DWORD)hModule ;
+			exceptionAddressAdjusted = (DWORD)((UINT_PTR)exceptionAddress - (UINT_PTR)hModule) ;
 		}
 	}
 
@@ -3594,14 +3599,19 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	// stack memory - works under address-space exhaustion and for the eip=0
 	// signature where a real unwinder has no starting frame.
 	char szStackTrace[2048];
+	int iStackFrames = 0;
+#ifndef _WIN64
 	_snprintf_s(szStackTrace, _countof(szStackTrace), _TRUNCATE,
 		"Stack (module+RVA, innermost first; ebp = frame-pointer chain, scan = candidate, may be stale):\n");
-	int iStackFrames = 0;
 	if (ExceptionInfo && ExceptionInfo->ContextRecord)
 		iStackFrames = AppendStackScan(szStackTrace, _countof(szStackTrace), ExceptionInfo->ContextRecord, 24);
 	if (iStackFrames == 0)
 		_snprintf_s(szStackTrace, _countof(szStackTrace), _TRUNCATE,
 			"Stack (return-address candidates): none found\n");
+#else
+	_snprintf_s(szStackTrace, _countof(szStackTrace), _TRUNCATE,
+		"Stack: not available in 64-bit builds, see the minidump\n");
+#endif
 
 	// Only when CrashLogPath / VP_CRASHLOG_PATH is set: where the output went,
 	// or why the setting was ignored. The default output is unchanged.
