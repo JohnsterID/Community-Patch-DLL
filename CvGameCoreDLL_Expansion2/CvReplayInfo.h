@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include "CvEnums.h"
+#include "!VpEnums.h"
 
 class CvReplayMessage;
 

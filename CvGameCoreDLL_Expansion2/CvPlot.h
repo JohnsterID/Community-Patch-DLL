@@ -26,7 +26,7 @@
 #include "CvCity.h"
 #include "CvGlobals.h"
 #include "CvGame.h"
-#include "CvEnums.h"
+#include "!VpEnums.h"
 #include "CvSerialize.h"
 #include "CvHomelandAI.h"
 #include "CvBitfield.h"

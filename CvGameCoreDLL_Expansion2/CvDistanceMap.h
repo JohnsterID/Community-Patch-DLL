@@ -3,7 +3,7 @@
 #ifndef CIV5_DISTANCE_MAP_H
 #define CIV5_DISTANCE_MAP_H
 
-#include "CvEnums.h"
+#include "!VpEnums.h"
 
 struct STiebreakGenerator
 {

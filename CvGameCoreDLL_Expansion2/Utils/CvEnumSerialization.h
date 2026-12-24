@@ -40,6 +40,7 @@
 		return loadFrom; \
 	}
 
+CV_ENUM_SERIALIZATION_INT(UnitCombatTypes) // was in the legacy CvEnums.h
 CV_ENUM_SERIALIZATION_INT(PlayerColorTypes)
 CV_ENUM_SERIALIZATION_INT(PlayerOptionTypes)
 CV_ENUM_SERIALIZATION_INT(ClimateTypes)
