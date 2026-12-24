@@ -14,6 +14,8 @@ local g_iRootMode = 0;
 local g_iTradeMode = 1;
 local g_iDiscussionMode = 2;
 
+local MOD_BALANCE_VP = GameInfo.CustomModOptions("Name = 'BALANCE_VP'")().Value == 1;
+
 local g_strLeaveScreenText = Locale.ConvertTextKey("TXT_KEY_DIPLOMACY_ANYTHING_ELSE");
 
 local offsetOfString = 32;
@@ -42,7 +44,7 @@ function LeaderMessageHandler( iPlayer, iDiploUIState, szLeaderMessage, iAnimati
 	local strTitleText = GameplayUtilities.GetLocalizedLeaderTitle(player);
 	Controls.TitleText:SetText(strTitleText);
 	
-	playerLeaderInfo = GameInfo.Leaders[player:GetLeaderType()];
+	local playerLeaderInfo = GameInfo.Leaders[player:GetLeaderType()];
 
 	-- Leader head fix for more than 22 civs DLL...
 	
@@ -216,6 +218,25 @@ function LeaderMessageHandler( iPlayer, iDiploUIState, szLeaderMessage, iAnimati
 			end
 		end
 
+		if MOD_BALANCE_VP then
+			local iTheirWarWeariness = Players[g_iAIPlayer]:GetHighestWarWearinessPercent();
+			if(iTheirWarWeariness <= 0)then
+				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_NONE" );
+			elseif( iTheirWarWeariness <= 25 ) then
+				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MINOR" );
+			elseif( iTheirWarWeariness <= 50 ) then
+				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_MAJOR" );
+			elseif( iTheirWarWeariness <= 75 ) then
+				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_SERIOUS" );
+			elseif( iTheirWarWeariness > 75 ) then
+				strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey( "TXT_KEY_WAR_WEARINESS_THEM_CRIPPLED" );
+			end
+
+			local iOurWarWeariness = pActivePlayer:GetWarWearinessPercent(g_iAIPlayer);
+			local iWarDuration = pActivePlayer:GetWarDuration(g_iAIPlayer);
+			strWarInfo = strWarInfo .. '[NEWLINE]' .. Locale.ConvertTextKey("TXT_KEY_WAR_WEARINESS_US_PERCENT", iOurWarWeariness, iWarDuration);
+		end
+
 		Controls.WarScore:SetToolTipString(strWarInfo);
 	else
 		Controls.WarScore:SetHide(true);
@@ -319,7 +340,7 @@ function OnShowHide( bHide )
 				Controls.DemandButton:SetText( Locale.ConvertTextKey( "TXT_KEY_DIPLO_DEMAND_BUTTON" ));
 				Controls.DemandButton:SetToolTipString(nil);
 
-				if (pActiveTeam:CanChangeWarPeace(g_iAITeam)) then
+				if (pActiveTeam:CanChangeWarPeace(g_iAITeam) and not Teams[g_iAITeam]:IsVassalLockedIntoWar(Game.GetActiveTeam())) then
 					Controls.WarButton:SetDisabled(false);
 				else
 					Controls.WarButton:SetDisabled(true);
