@@ -887,7 +887,7 @@ protected:
 	bool m_bTutorialEverAttacked;
 	bool m_bEverRightClickMoved;
 	bool m_bCombatWarned;
-	std::tr1::unordered_set<size_t> m_AdvisorMessagesViewed;
+	std::tr1::unordered_set<uint32> m_AdvisorMessagesViewed; // saved, so the hash size is fixed
 	// slewis - tutorial values
 
 	HandicapTypes m_eHandicap;
@@ -950,8 +950,8 @@ protected:
 
 	Database::Results* m_pDiploResponseQuery;
 
-	std::vector<size_t> m_aszDestroyedCities;
-	std::vector<size_t> m_aszGreatPeopleBorn;
+	std::vector<uint32> m_aszDestroyedCities; // saved name hashes
+	std::vector<uint32> m_aszGreatPeopleBorn; // saved name hashes
 
 	CvRandom m_mapRand;
 	CvRandom m_jonRand;
