@@ -13,6 +13,7 @@
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacySaveReader.h"
 
 CvDllTeam::CvDllTeam(TeamTypes eTeam)
 	: m_uiRefCount(1)
@@ -149,7 +150,7 @@ void CvDllTeam::Uninit()
 //------------------------------------------------------------------------------
 void CvDllTeam::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStream(legacyStream);
+	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readTeam(m_eTeam, kStream.base());
 }
 //------------------------------------------------------------------------------

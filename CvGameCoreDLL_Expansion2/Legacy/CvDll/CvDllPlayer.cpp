@@ -17,6 +17,7 @@
 
 #include "Legacy/LegacySyncArchive.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacySaveReader.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyObjects.h"
@@ -336,7 +337,7 @@ int CvDllPlayer::GetNumPolicyBranchesFinished() const
 //------------------------------------------------------------------------------
 void CvDllPlayer::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStream(legacyStream);
+	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readPlayer(m_ePlayer, kStream.base());
 }
 //------------------------------------------------------------------------------

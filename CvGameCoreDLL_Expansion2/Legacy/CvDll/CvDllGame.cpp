@@ -19,6 +19,7 @@
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacySaveReader.h"
 
 CvDllGame::CvDllGame()
 	: m_uiRefCount(1)
@@ -491,7 +492,8 @@ void CvDllGame::UpdateTestEndTurn()
 //------------------------------------------------------------------------------
 void CvDllGame::Read(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStream(legacyStream);
+	Legacy::SaveReader::begin(legacyStream);
+	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	// Before the load allocates the game's data and the engine builds its map
 	Exe::TryReleaseTerrainReserve();
 	Legacy::gameSetup()->readGame(kStream.base());
@@ -506,8 +508,9 @@ void CvDllGame::Write(FStream_Type& legacyStream) const
 //------------------------------------------------------------------------------
 void CvDllGame::ReadSupportingClassData(FStream_Type& legacyStream)
 {
-	Legacy::StreamScope kStream(legacyStream);
+	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readSupportingClassData(kStream.base());
+	Legacy::SaveReader::end();
 }
 //------------------------------------------------------------------------------
 void CvDllGame::WriteSupportingClassData(FStream_Type& legacyStream) const
