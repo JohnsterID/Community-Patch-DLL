@@ -4053,9 +4053,7 @@ map<int, SPath> CvStepFinder::GetTradePaths(const CvPlot* origin, const vector<C
 		!origin->isRevealed(GET_PLAYER(data.ePlayer).getTeam()))
 		return GetMultiplePaths(origin, destinations, data);
 
-	const bool hadLock = gDLL->HasGameCoreLock();
-	if (!hadLock)
-		gDLL->GetGameCoreLock();
+	Threading::ExclusiveReadScope kLock;
 
 	CvMap& world = GC.getMap();
 	CvPlayer& player = GET_PLAYER(data.ePlayer);
@@ -4096,8 +4094,6 @@ map<int, SPath> CvStepFinder::GetTradePaths(const CvPlot* origin, const vector<C
 					"Trade search changed its route or cost");
 			}
 #endif
-			if (!hadLock)
-				gDLL->ReleaseGameCoreLock();
 			return result;
 		}
 		m_tradeSearchBytes -= search.bytes();
@@ -4127,11 +4123,7 @@ map<int, SPath> CvStepFinder::GetTradePaths(const CvPlot* origin, const vector<C
 				}
 			}
 			if (minimum > budget - m_tradeSearchBytes)
-			{
-				if (!hadLock)
-					gDLL->ReleaseGameCoreLock();
 				return result;
-			}
 		}
 
 		vector<int> plots;
@@ -4171,8 +4163,6 @@ map<int, SPath> CvStepFinder::GetTradePaths(const CvPlot* origin, const vector<C
 		else
 			m_tradeSearches.erase(key);
 	}
-	if (!hadLock)
-		gDLL->ReleaseGameCoreLock();
 	return result;
 }
 
