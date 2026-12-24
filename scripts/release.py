@@ -61,7 +61,7 @@ MODS = {
 
 # Files to update
 CUSTOM_MODS_H = PROJECT_DIR / "CvGameCoreDLL_Expansion2" / "CustomMods.h"
-CUSTOM_MODS_GLOBAL_H = PROJECT_DIR / "CvGameCoreDLLUtil" / "include" / "CustomModsGlobal.h"
+VP_CONSTANTS_H = PROJECT_DIR / "GamecoreInterface" / "!VpConstants.h"
 VP_SETUP_ISS = PROJECT_DIR / "VPSetupData.iss"
 BUG_REPORT_YML = PROJECT_DIR / ".github" / "ISSUE_TEMPLATE" / "bug_report_v5.yml"
 BUILD_DIR = PROJECT_DIR / "Build"
@@ -400,8 +400,8 @@ def create_release_commit_and_tag(version: str):
 # =============================================================================
 
 def enable_43_civ_build():
-    """Uncomment the 43 Civ define in CustomModsGlobal.h."""
-    with open(CUSTOM_MODS_GLOBAL_H, 'r', encoding='utf-8') as f:
+    """Uncomment the 43 Civ define in !VpConstants.h."""
+    with open(VP_CONSTANTS_H, 'r', encoding='utf-8') as f:
         content = f.read()
 
     # Uncomment the 43 civ line
@@ -410,15 +410,15 @@ def enable_43_civ_build():
         '#define MOD_GLOBAL_MAX_MAJOR_CIVS (43)'
     )
 
-    with open(CUSTOM_MODS_GLOBAL_H, 'w', encoding='utf-8') as f:
+    with open(VP_CONSTANTS_H, 'w', encoding='utf-8') as f:
         f.write(content)
 
-    print("  Enabled 43 Civ build in CustomModsGlobal.h")
+    print("  Enabled 43 Civ build in !VpConstants.h")
 
 
 def disable_43_civ_build():
-    """Re-comment the 43 Civ define in CustomModsGlobal.h."""
-    with open(CUSTOM_MODS_GLOBAL_H, 'r', encoding='utf-8') as f:
+    """Re-comment the 43 Civ define in !VpConstants.h."""
+    with open(VP_CONSTANTS_H, 'r', encoding='utf-8') as f:
         content = f.read()
 
     # Re-comment the 43 civ line (only if it's not already commented)
@@ -429,10 +429,10 @@ def disable_43_civ_build():
         flags=re.MULTILINE
     )
 
-    with open(CUSTOM_MODS_GLOBAL_H, 'w', encoding='utf-8') as f:
+    with open(VP_CONSTANTS_H, 'w', encoding='utf-8') as f:
         f.write(content)
 
-    print("  Disabled 43 Civ build in CustomModsGlobal.h")
+    print("  Disabled 43 Civ build in !VpConstants.h")
 
 
 def build_dll(config: str) -> bool:

@@ -6,6 +6,9 @@
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #pragma once
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
+#error "CvDLLUtilDefines.h is legacy. The gamecore and the bridge use GamecoreInterface/!VpConstants.h."
+#endif
 
 #include "CustomModsGlobal.h"
 

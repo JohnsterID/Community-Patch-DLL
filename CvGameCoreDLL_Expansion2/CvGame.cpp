@@ -39,7 +39,6 @@
 #include "cvStopWatch.h"
 #include "CvUnitMission.h"
 
-#include "CvDLLUtilDefines.h"
 #include "CvAchievementUnlocker.h"
 
 // For CoCreateGuid (game UUID generation). Declared directly rather than via <objbase.h>,

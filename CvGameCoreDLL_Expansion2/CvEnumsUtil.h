@@ -6,7 +6,7 @@
 #include "CvEnums.h"
 #include "CvGameCoreEnums.h"
 #include "CvGlobals.h"
-#include "CvDLLUtilDefines.h"
+#include "!VpConstants.h"
 
 #include <cstddef>
 

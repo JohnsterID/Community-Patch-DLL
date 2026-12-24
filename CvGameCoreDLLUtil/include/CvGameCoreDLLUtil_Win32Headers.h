@@ -5,6 +5,9 @@
 //!		Basic Win32 headers w/ necessary preprocessor defines.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #pragma once 
+#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
+#error "CvGameCoreDLLUtil_Win32Headers.h is legacy. The gamecore and the bridge use Interface/VpWindows.h."
+#endif
 #ifndef CVGAMECOREDLLUTIL_WIN32HEADERS_H
 #define CVGAMECOREDLLUTIL_Win32HEADERS_H
 
