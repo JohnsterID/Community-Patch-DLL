@@ -93,6 +93,12 @@ IRemoteLuaState* legacyCreateRemoteLuaState(const char* name)
 
 bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result)
 {
+	// The gamecore's static objects are destroyed while Windows unloads its dll (the support positions of the tactical AI
+	// hold plots, and releasing a plot's scripting UID fires an event). The exe is still there then, but Lua no longer
+	// needs to be told, and nothing may call into the exe from there.
+	if(getGamecore() == NULL)
+		return false;
+
 	// The registry never changes while the dll is loaded
 	static const ScriptEventDesc* s_events = NULL;
 	static VpInterface::uint32 s_eventCount = 0;
@@ -102,10 +108,6 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 		return false;
 	const ScriptEventDesc& desc = s_events[eventId];
 
-	// Static objects are destroyed after the exe's interface is gone (the support positions of the tactical AI hold
-	// plots, and releasing a plot's scripting UID fires an event). Lua no longer needs to be told then.
-	if(Legacy::exe() == NULL)
-		return false;
 	ICvEngineScriptSystem1* pkScriptSystem = Legacy::exe()->GetScriptSystem();
 	if(pkScriptSystem == NULL)
 		return false;
