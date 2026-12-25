@@ -74,6 +74,7 @@ jobs:
           filters: |
             dll-source:
               - 'CvGameCoreDLL_Expansion2/**'
+              - 'GamecoreInterface/**'
               - 'CvGameCoreDLLUtil/**'
               - 'CvGameDatabase/**'
               - 'CvLocalization/**'
@@ -215,18 +216,22 @@ jobs:
         run: cat clang-output/${{ matrix.config }}/build.log
 
       # Civ 5 only ships the VC9 runtime. A DLL linked against a newer MSVC runtime builds
-      # fine and then fails to load in the game. The list is what the gamecore imports today.
+      # fine and then fails to load in the game. The lists are what the DLLs import today. The
+      # gamecore must not need a library of the game.
       - name: Check DLL imports
         run: |
-          $allowed = 'ADVAPI32.dll', 'CvGameDatabaseWin32Final Release.dll', 'CvLocalizationWin32Final Release.dll',
-                     'dbghelp.dll', 'KERNEL32.dll', 'lua51_Win32.dll', 'MSVCP90.dll', 'MSVCR90.dll',
-                     'ole32.dll', 'PSAPI.DLL', 'USER32.dll', 'WINMM.dll'
+          $windows = 'ADVAPI32.dll', 'dbghelp.dll', 'KERNEL32.dll', 'MSVCP90.dll', 'MSVCR90.dll', 'ole32.dll',
+                     'PSAPI.DLL', 'USER32.dll', 'WINMM.dll'
+          $game = 'CvGameDatabaseWin32Final Release.dll', 'CvLocalizationWin32Final Release.dll', 'lua51_Win32.dll'
           $failed = $false
-          foreach ($dll in 'clang-output\${{ matrix.config }}\CvGameCore_Expansion2.dll') {
+          foreach ($name in 'CvGameCore_Expansion2', 'VpGamecore32') {
+            $dll = "clang-output\${{ matrix.config }}\$name.dll"
+            $allowed = if ($name -eq 'VpGamecore32') { $windows } else { $windows + $game }
             $imports = llvm-readobj --coff-imports $dll | Select-String '^\s*Name: (.+)$' | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() }
             echo "${dll}: $($imports -join ', ')"
-            foreach ($name in $imports) {
-              if ($allowed -notcontains $name) { echo "::error::$dll imports $name"; $failed = $true }
+            if (-not $imports) { echo "::error::$dll has no imports"; $failed = $true }
+            foreach ($import in $imports) {
+              if ($allowed -notcontains $import) { echo "::error::$dll imports $import"; $failed = $true }
             }
           }
           if ($failed) { exit 1 }
