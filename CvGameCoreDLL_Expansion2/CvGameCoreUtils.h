@@ -33,7 +33,7 @@ void SetPreconditionFired();
 const int SAVE_MAJOR_CIVS_TAG = 0x4D434300;
 // Writes the reason to CustomMods.log and shows it to the player, unless error popups are turned off. bSave: a save
 // being loaded, else the host's settings when joining a network game. iOtherMaxMajorCivs: the save's or host's
-// MAX_MAJOR_CIVS, -1 for a save from before saves stored it.
+// MAX_MAJOR_CIVS, -1 for a save from before saves stored it. A save ends the game.
 void ReportMajorCivCountMismatch(bool bSave, int iOtherMaxMajorCivs);
 
 #ifdef WIN32
