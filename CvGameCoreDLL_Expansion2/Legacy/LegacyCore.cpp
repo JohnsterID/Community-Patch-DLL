@@ -1,6 +1,7 @@
 #include "LegacyPCH.h"
 #include "LegacyCore.h"
 #include "LegacyLogging.h"
+#include "!VpVersion.h"
 
 // Loading and unloading of the gamecore dll
 
@@ -53,11 +54,19 @@ void Legacy::loadGamecore()
 		failToLoad(path, "The gamecore could not be loaded", GetLastError());
 		return;
 	}
+	typedef bool (*IsCompatible)(VpInterface::uint32, VpInterface::uint32);
 	typedef IGamecore* (*GetGamecore)();
+	const IsCompatible isCompatible = reinterpret_cast<IsCompatible>(GetProcAddress(s_module, "isGamecoreInterfaceCompatible"));
 	const GetGamecore function = reinterpret_cast<GetGamecore>(GetProcAddress(s_module, "getGamecore"));
 	if (function == NULL)
 	{
 		failToLoad(path, "This file is not a gamecore", GetLastError());
+		return;
+	}
+	// The two dlls are separate files: one of them can be left over from another version.
+	if (isCompatible == NULL || !isCompatible(VP_INTERFACE_VERSION, getInterfaceBuildNumber()))
+	{
+		failToLoad(path, "This gamecore does not belong to this version of CvGameCore_Expansion2.dll", 0);
 		return;
 	}
 	s_gamecore = function();
