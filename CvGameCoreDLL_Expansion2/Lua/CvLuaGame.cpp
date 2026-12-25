@@ -30,6 +30,8 @@
 #include "../CvLoggerCSV.h"
 
 #define Method(func) kType.addFunction(#func, &l##func);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(func) kType.addFunction(#func, &l##func, ScriptFunctionInfo::ReadOnly);
 
 //------------------------------------------------------------------------------
 CvGame* CvLuaGame::GetStaticInstance(){ return &GC.getGame(); }
@@ -52,73 +54,73 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(CityPurchaseBuilding);
 	Method(CityPurchaseProject);
 
-	Method(GetAdjustedPopulationPercent);
-	Method(GetAdjustedLandPercent);
+	ReadOnlyMethod(GetAdjustedPopulationPercent);
+	ReadOnlyMethod(GetAdjustedLandPercent);
 
-	Method(GetUnitedNationsCountdown);
+	ReadOnlyMethod(GetUnitedNationsCountdown);
 	Method(SetUnitedNationsCountdown);
 
-	Method(CountCivPlayersAlive);
-	Method(CountCivPlayersEverAlive);
-	Method(CountCivTeamsAlive);
-	Method(CountCivTeamsEverAlive);
+	ReadOnlyMethod(CountCivPlayersAlive);
+	ReadOnlyMethod(CountCivPlayersEverAlive);
+	ReadOnlyMethod(CountCivTeamsAlive);
+	ReadOnlyMethod(CountCivTeamsEverAlive);
 	Method(CountHumanPlayersAlive);
 	Method(CountHumanPlayersEverAlive);
 
 	Method(CountTotalCivPower);
-	Method(CountTotalNukeUnits);
-	Method(CountKnownTechNumTeams);
+	ReadOnlyMethod(CountTotalNukeUnits);
+	ReadOnlyMethod(CountKnownTechNumTeams);
 
 	Method(GoldenAgeLength);
 	Method(VictoryDelay);
 	Method(GetImprovementUpgradeTime);
 	Method(CanTrainNukes);
 
-	Method(GetCurrentEra);
+	ReadOnlyMethod(GetCurrentEra);
 
 	Method(GetDiploResponse);
 
-	Method(GetActiveTeam);
-	Method(GetActiveCivilizationType);
-	Method(IsNetworkMultiPlayer);
-	Method(IsGameMultiPlayer);
-	Method(IsTeamGame);
+	ReadOnlyMethod(GetActiveTeam);
+	ReadOnlyMethod(GetActiveCivilizationType);
+	ReadOnlyMethod(IsNetworkMultiPlayer);
+	ReadOnlyMethod(IsGameMultiPlayer);
+	ReadOnlyMethod(IsTeamGame);
 
 	Method(ReviveActivePlayer);
 
 	Method(GetNumHumanPlayers);
 	Method(GetNumSequentialHumans);
-	Method(GetGameTurn);
+	ReadOnlyMethod(GetGameTurn);
 	Method(SetGameTurn);
 	Method(GetTurnYear);
 	Method(GetGameTurnYear);
 	Method(GetTurnString);
 	Method(GetDateString);
 
-	Method(GetElapsedGameTurns);
-	Method(GetMaxTurns);
+	ReadOnlyMethod(GetElapsedGameTurns);
+	ReadOnlyMethod(GetMaxTurns);
 	Method(SetMaxTurns);
 	Method(ChangeMaxTurns);
-	Method(GetMaxCityElimination);
+	ReadOnlyMethod(GetMaxCityElimination);
 	Method(SetMaxCityElimination);
-	Method(GetStartTurn);
-	Method(GetWinningTurn);
-	Method(GetStartYear);
+	ReadOnlyMethod(GetStartTurn);
+	ReadOnlyMethod(GetWinningTurn);
+	ReadOnlyMethod(GetStartYear);
 	Method(SetStartYear);
-	Method(GetEstimateEndTurn);
+	ReadOnlyMethod(GetEstimateEndTurn);
 	Method(SetEstimateEndTurn);
-	Method(GetTurnSlice);
+	ReadOnlyMethod(GetTurnSlice);
 	Method(GetMinutesPlayed);
-	Method(GetTargetScore);
+	ReadOnlyMethod(GetTargetScore);
 	Method(SetTargetScore);
 
-	Method(IsStaticTutorialActive);
+	ReadOnlyMethod(IsStaticTutorialActive);
 	Method(SetStaticTutorialActive);
-	Method(IsEverRightClickMoved);
+	ReadOnlyMethod(IsEverRightClickMoved);
 	Method(SetEverRightClickMoved);
 
-	Method(IsTutorialLogging);
-	Method(IsTutorialDebugging);
+	ReadOnlyMethod(IsTutorialLogging);
+	ReadOnlyMethod(IsTutorialDebugging);
 	Method(GetTutorialLevel);
 
 	Method(HasAdvisorMessageBeenSeen);
@@ -127,122 +129,122 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(SetAdvisorBadAttackInterrupt);
 	Method(SetAdvisorCityAttackInterrupt);
 
-	Method(GetAllowRClickMovementWhileScrolling);
+	ReadOnlyMethod(GetAllowRClickMovementWhileScrolling);
 
-	Method(GetNumGameTurnActive);
+	ReadOnlyMethod(GetNumGameTurnActive);
 	Method(CountNumHumanGameTurnActive);
-	Method(GetNumCities);
-	Method(GetNumCivCities);
-	Method(GetTotalPopulation);
+	ReadOnlyMethod(GetNumCities);
+	ReadOnlyMethod(GetNumCivCities);
+	ReadOnlyMethod(GetTotalPopulation);
 
-	Method(GetNoNukesCount);
-	Method(IsNoNukes);
+	ReadOnlyMethod(GetNoNukesCount);
+	ReadOnlyMethod(IsNoNukes);
 	Method(ChangeNoNukesCount);
-	Method(GetNukesExploded);
+	ReadOnlyMethod(GetNukesExploded);
 	Method(ChangeNukesExploded);
 
-	Method(GetMaxPopulation);
-	Method(GetInitPopulation);
-	Method(GetInitLand);
-	Method(GetInitTech);
-	Method(GetInitWonders);
+	ReadOnlyMethod(GetMaxPopulation);
+	ReadOnlyMethod(GetInitPopulation);
+	ReadOnlyMethod(GetInitLand);
+	ReadOnlyMethod(GetInitTech);
+	ReadOnlyMethod(GetInitWonders);
 	Method(GetNumWorldWonders);
-	Method(IsWorldWonderClass);
+	ReadOnlyMethod(IsWorldWonderClass);
 
-	Method(GetAIAutoPlay);
+	ReadOnlyMethod(GetAIAutoPlay);
 	Method(SetAIAutoPlay);
 	Method(ChangeActivePlayer);
 
-	Method(IsScoreDirty);
+	ReadOnlyMethod(IsScoreDirty);
 	Method(SetScoreDirty);
-	Method(IsCircumnavigated);
+	ReadOnlyMethod(IsCircumnavigated);
 	Method(MakeCircumnavigated);
 
 	Method(DoFromUIDiploEvent);
 
-	Method(IsDebugMode);
+	ReadOnlyMethod(IsDebugMode);
 	Method(SetDebugMode);
 	Method(SetHumanAIPath);
 	Method(ToggleDebugMode);
 	Method(UpdateFOW);
 
-	Method(GetPitbossTurnTime);
+	ReadOnlyMethod(GetPitbossTurnTime);
 	Method(SetPitbossTurnTime);
-	Method(IsHotSeat);
-	Method(IsPbem);
+	ReadOnlyMethod(IsHotSeat);
+	ReadOnlyMethod(IsPbem);
 	Method(IsPitboss);
 	Method(IsSimultaneousTeamTurns);
 
-	Method(IsFinalInitialized);
+	ReadOnlyMethod(IsFinalInitialized);
 
-	Method(GetActivePlayer);
+	ReadOnlyMethod(GetActivePlayer);
 	Method(ContinueDeferredLayout);
-	Method(GetDeferredLayoutProgress);
+	ReadOnlyMethod(GetDeferredLayoutProgress);
 	Method(SetActivePlayer);
-	Method(GetObserverUIOverridePlayer);
+	ReadOnlyMethod(GetObserverUIOverridePlayer);
 	Method(SetObserverUIOverridePlayer);
-	Method(GetPausePlayer);
+	ReadOnlyMethod(GetPausePlayer);
 	Method(SetPausePlayer);
-	Method(IsPaused);
-	Method(GetBestLandUnit);
-	Method(GetBestLandUnitCombat);
+	ReadOnlyMethod(IsPaused);
+	ReadOnlyMethod(GetBestLandUnit);
+	ReadOnlyMethod(GetBestLandUnitCombat);
 
 	Method(GetFaithCost);
 
-	Method(GetWinner);
-	Method(GetVictory);
+	ReadOnlyMethod(GetWinner);
+	ReadOnlyMethod(GetVictory);
 	Method(SetWinner);
-	Method(GetGameState);
+	ReadOnlyMethod(GetGameState);
 	Method(SetGameState);
 
-	Method(GetVotesNeededForDiploVictory);
+	ReadOnlyMethod(GetVotesNeededForDiploVictory);
 	Method(IsUnitedNationsActive);
 
-	Method(GetNumVictoryVotesTallied);
-	Method(GetVoteCast);
-	Method(GetPreviousVoteCast);
-	Method(GetNumVotesForTeam);
+	ReadOnlyMethod(GetNumVictoryVotesTallied);
+	ReadOnlyMethod(GetVoteCast);
+	ReadOnlyMethod(GetPreviousVoteCast);
+	ReadOnlyMethod(GetNumVotesForTeam);
 	Method(SetNumVotesForTeam);
 	Method(ChangeNumVotesForTeam);
 
-	Method(GetHandicapType);
-	Method(GetCalendar);
-	Method(GetStartEra);
-	Method(GetGameSpeedType);
-	Method(GetRankPlayer);
-	Method(GetPlayerRank);
-	Method(GetPlayerScore);
-	Method(GetRankTeam);
-	Method(GetTeamRank);
-	Method(GetTeamScore);
+	ReadOnlyMethod(GetHandicapType);
+	ReadOnlyMethod(GetCalendar);
+	ReadOnlyMethod(GetStartEra);
+	ReadOnlyMethod(GetGameSpeedType);
+	ReadOnlyMethod(GetRankPlayer);
+	ReadOnlyMethod(GetPlayerRank);
+	ReadOnlyMethod(GetPlayerScore);
+	ReadOnlyMethod(GetRankTeam);
+	ReadOnlyMethod(GetTeamRank);
+	ReadOnlyMethod(GetTeamScore);
 	Method(IsOption);
 	Method(SetOption);
-	Method(IsMPOption);
-	Method(GetUnitCreatedCount);
-	Method(GetUnitClassCreatedCount);
+	ReadOnlyMethod(IsMPOption);
+	ReadOnlyMethod(GetUnitCreatedCount);
+	ReadOnlyMethod(GetUnitClassCreatedCount);
 	Method(IsUnitClassMaxedOut);
-	Method(GetBuildingClassCreatedCount);
+	ReadOnlyMethod(GetBuildingClassCreatedCount);
 	Method(IsBuildingClassMaxedOut);
 
-	Method(GetProjectCreatedCount);
+	ReadOnlyMethod(GetProjectCreatedCount);
 	Method(IsProjectMaxedOut);
 
-	Method(IsVictoryValid);
+	ReadOnlyMethod(IsVictoryValid);
 	Method(SetVictoryValid);
-	Method(IsSpecialUnitValid);
+	ReadOnlyMethod(IsSpecialUnitValid);
 	Method(MakeSpecialUnitValid);
-	Method(IsNukesValid);
+	ReadOnlyMethod(IsNukesValid);
 	Method(MakeNukesValid);
 
 	Method(SetName);
 	Method(GetName);
 	Method(Rand);
 	Method(CalculateSyncChecksum);
-	Method(CalculateOptionsChecksum);
+	ReadOnlyMethod(CalculateOptionsChecksum);
 
 	Method(GetReplayMessageRows); // GamecorePostProcess.lua adapts it to GetReplayMessage
 	Method(GetReplayMessagesRows); // GamecorePostProcess.lua adapts it to GetReplayMessages
-	Method(GetNumReplayMessages);
+	ReadOnlyMethod(GetNumReplayMessages);
 	Method(GetReplayInfo);
 
 	Method(SaveReplay);
@@ -253,10 +255,10 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(SetPlotExtraYield);
 	Method(ChangePlotExtraCost);
 
-	Method(IsCivEverActive);
-	Method(IsLeaderEverActive);
-	Method(IsUnitEverActive);
-	Method(IsBuildingEverActive);
+	ReadOnlyMethod(IsCivEverActive);
+	ReadOnlyMethod(IsLeaderEverActive);
+	ReadOnlyMethod(IsUnitEverActive);
+	ReadOnlyMethod(IsBuildingEverActive);
 
 	Method(CanDoControl);
 	Method(DoControl);
@@ -271,38 +273,38 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(DoMinorBuyout);
 	Method(DoMinorMarriage);
 
-	Method(GetBestWondersPlayer);
-	Method(GetBestPoliciesPlayer);
-	Method(GetBestGreatPeoplePlayer);
+	ReadOnlyMethod(GetBestWondersPlayer);
+	ReadOnlyMethod(GetBestPoliciesPlayer);
+	ReadOnlyMethod(GetBestGreatPeoplePlayer);
 
-	Method(IsEverAttackedTutorial);
+	ReadOnlyMethod(IsEverAttackedTutorial);
 
 	Method(GameplayDiplomacyAILeaderMessage);
 
-	Method(GetResourceUsageType);
+	ReadOnlyMethod(GetResourceUsageType);
 
-	Method(GetNumResourceTotalRequiredForUnit);
+	ReadOnlyMethod(GetNumResourceTotalRequiredForUnit);
 
-	Method(GetNumResourceRequiredForUnit);
-	Method(GetNumResourceRequiredForBuilding);
+	ReadOnlyMethod(GetNumResourceRequiredForUnit);
+	ReadOnlyMethod(GetNumResourceRequiredForBuilding);
 
-	Method(GetNumResourceRequiredForImprovement);
-	Method(GetNumResourceRequiredForRoute);
+	ReadOnlyMethod(GetNumResourceRequiredForImprovement);
+	ReadOnlyMethod(GetNumResourceRequiredForRoute);
 
-	Method(IsCombatWarned);
+	ReadOnlyMethod(IsCombatWarned);
 	Method(SetCombatWarned);
 
 	Method(GetAdvisorCounselRows); // GamecorePostProcess.lua adapts it to GetAdvisorCounsel
 	Method(SetAdvisorRecommenderCity);
 
-	Method(IsUnitRecommended);
-	Method(IsBuildingRecommended);
-	Method(IsProjectRecommended);
+	ReadOnlyMethod(IsUnitRecommended);
+	ReadOnlyMethod(IsBuildingRecommended);
+	ReadOnlyMethod(IsProjectRecommended);
 
 	Method(SetAdvisorRecommenderTech);
-	Method(IsTechRecommended);
+	ReadOnlyMethod(IsTechRecommended);
 
-	Method(GetVariableCitySizeFromPopulation);
+	ReadOnlyMethod(GetVariableCitySizeFromPopulation);
 
 	Method(GetResearchAgreementCost);
 
@@ -314,28 +316,28 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(GetNumCitiesTechCostMod);
 	Method(GetNumCitiesTourismCostMod);
 
-	Method(GetBuildingYieldChange);
-	Method(GetBuildingYieldModifier);
-	Method(GetBuildingCorporateGPChange);
-	Method(GetBasicNeedsMedianModifierBuilding);
-	Method(GetGoldMedianModifierBuilding);
-	Method(GetScienceMedianModifierBuilding);
-	Method(GetCultureMedianModifierBuilding);
-	Method(GetReligiousUnrestModifierBuilding);
-	Method(GetBasicNeedsMedianModifierBuildingGlobal);
-	Method(GetGoldMedianModifierBuildingGlobal);
-	Method(GetScienceMedianModifierBuildingGlobal);
-	Method(GetCultureMedianModifierBuildingGlobal);
-	Method(GetReligiousUnrestModifierBuildingGlobal);
-	Method(GetMilitaryPromiseDuration);
+	ReadOnlyMethod(GetBuildingYieldChange);
+	ReadOnlyMethod(GetBuildingYieldModifier);
+	ReadOnlyMethod(GetBuildingCorporateGPChange);
+	ReadOnlyMethod(GetBasicNeedsMedianModifierBuilding);
+	ReadOnlyMethod(GetGoldMedianModifierBuilding);
+	ReadOnlyMethod(GetScienceMedianModifierBuilding);
+	ReadOnlyMethod(GetCultureMedianModifierBuilding);
+	ReadOnlyMethod(GetReligiousUnrestModifierBuilding);
+	ReadOnlyMethod(GetBasicNeedsMedianModifierBuildingGlobal);
+	ReadOnlyMethod(GetGoldMedianModifierBuildingGlobal);
+	ReadOnlyMethod(GetScienceMedianModifierBuildingGlobal);
+	ReadOnlyMethod(GetCultureMedianModifierBuildingGlobal);
+	ReadOnlyMethod(GetReligiousUnrestModifierBuildingGlobal);
+	ReadOnlyMethod(GetMilitaryPromiseDuration);
 	Method(GetExpansionPromiseDuration);
 	Method(GetBorderPromiseDuration);
-	Method(GetCorporationFounder);
+	ReadOnlyMethod(GetCorporationFounder);
 	Method(GetCorporationHeadquarters);
-	Method(GetNumCorporationsFounded);
-	Method(GetNumAvailableCorporations);
-	Method(GetSpyThreshold);
-	Method(GetGreatestPlayerResourceMonopoly);
+	ReadOnlyMethod(GetNumCorporationsFounded);
+	ReadOnlyMethod(GetNumAvailableCorporations);
+	ReadOnlyMethod(GetSpyThreshold);
+	ReadOnlyMethod(GetGreatestPlayerResourceMonopoly);
 
 	Method(GetWorldNumCitiesUnhappinessPercent);
 
@@ -347,16 +349,16 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(GetRenewDealGoldPerTurn);
 	Method(GetRenewDealResourceCount);
 
-	Method(GetUnitUpgradesTo);
+	ReadOnlyMethod(GetUnitUpgradesTo);
 
 	Method(GetCombatPrediction);
 
 	Method(GetTimeString);
 
-	Method(GetMinimumFaithNextPantheon);
+	ReadOnlyMethod(GetMinimumFaithNextPantheon);
 	Method(SetMinimumFaithNextPantheon);
 
-	Method(IsInSomeReligion);
+	ReadOnlyMethod(IsInSomeReligion);
 	Method(GetAvailablePantheonBeliefs);
 	Method(GetAvailableFounderBeliefs);
 	Method(GetAvailableFollowerBeliefs);
@@ -364,16 +366,16 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(GetAvailableBonusBeliefs);
 	Method(GetAvailableReformationBeliefs);
 
-	Method(GetNumFollowers);
-	Method(GetNumCitiesFollowing);
+	ReadOnlyMethod(GetNumFollowers);
+	ReadOnlyMethod(GetNumCitiesFollowing);
 
 	Method(GetBeliefsInReligion);
 	Method(GetNumReligionsStillToFound);
 	Method(BeliefIsInReligion);
-	Method(GetNumReligionsFounded);
+	ReadOnlyMethod(GetNumReligionsFounded);
 	Method(GetHolyCityForReligion);
 	Method(GetReligionName);
-	Method(GetFounderBenefitsReligion);
+	ReadOnlyMethod(GetFounderBenefitsReligion);
 
 	Method(FoundPantheon);
 	Method(EnhancePantheon);
@@ -384,13 +386,13 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(GetFounder);
 	Method(SetFounder);
 	Method(SetFoundYear);
-	Method(GetFoundYear);
+	ReadOnlyMethod(GetFoundYear);
 
 	Method(GetTurnsBetweenMinorCivElections);
 	Method(GetTurnsUntilMinorCivElection);
 
-	Method(GetNumActiveLeagues);
-	Method(GetNumLeaguesEverFounded);
+	ReadOnlyMethod(GetNumActiveLeagues);
+	ReadOnlyMethod(GetNumLeaguesEverFounded);
 	Method(GetLeague);
 	Method(GetActiveLeague);
 	Method(DoEnactResolution);
@@ -408,18 +410,18 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(CreateGreatWork);
 	Method(GetGreatWorkTooltip);
 	Method(GetGreatWorkName);
-	Method(GetGreatWorkType);
-	Method(GetGreatWorkClass);
-	Method(GetGreatWorkArtist);
+	ReadOnlyMethod(GetGreatWorkType);
+	ReadOnlyMethod(GetGreatWorkClass);
+	ReadOnlyMethod(GetGreatWorkArtist);
 	Method(GetGreatWorkEra);
 	Method(GetGreatWorkEraAbbreviation);
 	Method(GetGreatWorkEraShort);
-	Method(GetGreatWorkCreator);
+	ReadOnlyMethod(GetGreatWorkCreator);
 	Method(GetGreatWorkController);
 	Method(GetGreatWorkCurrentThemingBonus);
 	Method(GetArtifactName);
 
-	Method(GetNumFreePolicies);
+	ReadOnlyMethod(GetNumFreePolicies);
 
 	Method(GetLongestCityConnectionPlots);
 
@@ -428,12 +430,12 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(SelectedUnit_SpeculativePopupTradeRoute_Hide);
 	Method(MouseoverUnit);
 
-	Method(GetNumArchaeologySites);
-	Method(GetNumHiddenArchaeologySites);
+	ReadOnlyMethod(GetNumArchaeologySites);
+	ReadOnlyMethod(GetNumHiddenArchaeologySites);
 
 	Method(ExitLeaderScreen);
 
-	Method(GetDllGuid);
+	ReadOnlyMethod(GetDllGuid);
 	Method(ReloadGameDataDefines);
 	Method(ReloadCustomModOptions);
 	Method(IsCustomModOption);
@@ -443,53 +445,53 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(GetMinimumVassalTurns);
 	Method(GetNumTurnsBetweenVassals);
 	Method(GetMinimumVoluntaryVassalTurns);
-	Method(GetMinimumVassalTax);
-	Method(GetMaximumVassalTax);
+	ReadOnlyMethod(GetMinimumVassalTax);
+	ReadOnlyMethod(GetMaximumVassalTax);
 	Method(GetMinimumVassalLiberateTurns);
 	Method(GetMinimumVassalTaxTurns);
-	Method(GetVassalageEnabledEra);
+	ReadOnlyMethod(GetVassalageEnabledEra);
 
 	Method(AnyoneHasBelief);
-	Method(AnyoneHasBuilding);
+	ReadOnlyMethod(AnyoneHasBuilding);
 	Method(AnyoneHasBuildingClass);
-	Method(AnyoneHasAnyWonder);
-	Method(AnyoneHasWonder);
-	Method(GetCivilizationPlayer);
-	Method(AnyoneIsInEra);
-	Method(AnyoneHasReachedEra);
-	Method(AnyoneHasAnyNaturalWonder);
+	ReadOnlyMethod(AnyoneHasAnyWonder);
+	ReadOnlyMethod(AnyoneHasWonder);
+	ReadOnlyMethod(GetCivilizationPlayer);
+	ReadOnlyMethod(AnyoneIsInEra);
+	ReadOnlyMethod(AnyoneHasReachedEra);
+	ReadOnlyMethod(AnyoneHasAnyNaturalWonder);
 	Method(AnyoneHasNaturalWonder);
-	Method(AnyoneHasPolicy);
-	Method(AnyoneHasTenet);
-	Method(AnyoneHasPolicyBranch);
-	Method(AnyoneHasIdeology);
-	Method(AnyoneHasProject);
-	Method(AnyoneHasPantheon);
-	Method(AnyoneHasAnyReligion);
-	Method(AnyoneHasReligion);
+	ReadOnlyMethod(AnyoneHasPolicy);
+	ReadOnlyMethod(AnyoneHasTenet);
+	ReadOnlyMethod(AnyoneHasPolicyBranch);
+	ReadOnlyMethod(AnyoneHasIdeology);
+	ReadOnlyMethod(AnyoneHasProject);
+	ReadOnlyMethod(AnyoneHasPantheon);
+	ReadOnlyMethod(AnyoneHasAnyReligion);
+	ReadOnlyMethod(AnyoneHasReligion);
 	Method(IsResolutionPassed);
-	Method(AnyoneHasTech);
-	Method(AnyoneHasUnit);
-	Method(AnyoneHasUnitClass);
+	ReadOnlyMethod(AnyoneHasTech);
+	ReadOnlyMethod(AnyoneHasUnit);
+	ReadOnlyMethod(AnyoneHasUnitClass);
 
 	Method(FoundCorporation);
-	Method(CanFoundCorporation);
-	Method(IsCorporationFounded);
+	ReadOnlyMethod(CanFoundCorporation);
+	ReadOnlyMethod(IsCorporationFounded);
 
 	//Contracts
 	Method(DoUpdateContracts);
-	Method(GetNumActiveContracts);
-	Method(GetNumInactiveContracts);
-	Method(GetNumAvailableContracts);
-	Method(GetNumUnavailableContracts);
+	ReadOnlyMethod(GetNumActiveContracts);
+	ReadOnlyMethod(GetNumInactiveContracts);
+	ReadOnlyMethod(GetNumAvailableContracts);
+	ReadOnlyMethod(GetNumUnavailableContracts);
 	Method(GetActiveContract);
 	Method(GetInactiveContract);
-	Method(IsContractActive);
-	Method(IsContractAvailable);
+	ReadOnlyMethod(IsContractActive);
+	ReadOnlyMethod(IsContractAvailable);
 	Method(SetContractUnits);
 	Method(GetContractUnits);
-	Method(GetInactiveContractUnitList);
-	Method(GetActiveContractUnitList);
+	ReadOnlyMethod(GetInactiveContractUnitList);
+	ReadOnlyMethod(GetActiveContractUnitList);
 
 	Method(DoSpawnFreeCity);
 
@@ -500,7 +502,7 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(IsHost);
 	Method(GetTimeStringForYear);
 
-	Method(GetNumYieldTypes);
+	ReadOnlyMethod(GetNumYieldTypes);
 	Method(GetBaseUnitUpgradeCost);
 
 	Method(DeleteMPMP);

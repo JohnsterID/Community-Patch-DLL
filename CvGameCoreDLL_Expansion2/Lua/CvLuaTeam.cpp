@@ -20,6 +20,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 
 //------------------------------------------------------------------------------
 void CvLuaTeam::Register(IScriptApiTable& kType)
@@ -27,7 +29,7 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	// static
 	Method(GetByID);
 
-	Method(IsNone);
+	ReadOnlyMethod(IsNone);
 
 	Method(AddTeam);
 
@@ -41,7 +43,7 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(GetScore);
 	Method(GetPower);
 	Method(GetDefensivePower);
-	Method(GetNumNukeUnits);
+	ReadOnlyMethod(GetNumNukeUnits);
 
 	 // DEPRECATED
 	Method(GetTeamVotingForInDiplo);
@@ -57,8 +59,8 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(ChangePermanentAllianceTradingCount);
 	// End DEPRECATED
 
-	Method(GetAtWarCount);
-	Method(GetHasMetCivCount);
+	ReadOnlyMethod(GetAtWarCount);
+	ReadOnlyMethod(GetHasMetCivCount);
 	Method(HasMetHuman);
 	Method(GetDefensivePactCount);
 
@@ -67,86 +69,86 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(GetBuildingClassMaking);
 	Method(GetBuildingClassCountPlusMaking);
 
-	Method(CountNumUnitsByArea);
-	Method(CountNumCitiesByArea);
-	Method(CountTotalPopulationByArea);
-	Method(CountEnemyDangerByArea);
+	ReadOnlyMethod(CountNumUnitsByArea);
+	ReadOnlyMethod(CountNumCitiesByArea);
+	ReadOnlyMethod(CountTotalPopulationByArea);
+	ReadOnlyMethod(CountEnemyDangerByArea);
 
 	Method(IsHuman);
-	Method(IsBarbarian);
+	ReadOnlyMethod(IsBarbarian);
 
-	Method(IsMajorCiv);
-	Method(IsMinorCiv);
-	Method(IsMinorCivWarmonger);
+	ReadOnlyMethod(IsMajorCiv);
+	ReadOnlyMethod(IsMinorCiv);
+	ReadOnlyMethod(IsMinorCivWarmonger);
 
-	Method(GetLeaderID);
+	ReadOnlyMethod(GetLeaderID);
 	Method(GetSecretaryID);
 	Method(GetHandicapType);
 	Method(GetName);
 	Method(GetNameKey);
 
-	Method(GetNumMembers);
-	Method(IsAlive);
-	Method(IsEverAlive);
-	Method(GetNumCities);
-	Method(GetTotalPopulation);
-	Method(GetTotalLand);
-	Method(GetNukeInterception);
+	ReadOnlyMethod(GetNumMembers);
+	ReadOnlyMethod(IsAlive);
+	ReadOnlyMethod(IsEverAlive);
+	ReadOnlyMethod(GetNumCities);
+	ReadOnlyMethod(GetTotalPopulation);
+	ReadOnlyMethod(GetTotalLand);
+	ReadOnlyMethod(GetNukeInterception);
 	Method(ChangeNukeInterception);
 
 	Method(GetForceTeamVoteEligibilityCount);
 	Method(IsForceTeamVoteEligible);
 	Method(ChangeForceTeamVoteEligibilityCount);
-	Method(GetExtraWaterSeeFromCount);
-	Method(IsExtraWaterSeeFrom);
+	ReadOnlyMethod(GetExtraWaterSeeFromCount);
+	ReadOnlyMethod(IsExtraWaterSeeFrom);
 	Method(ChangeExtraWaterSeeFromCount);
-	Method(GetMapTradingCount);
-	Method(IsMapTrading);
+	ReadOnlyMethod(GetMapTradingCount);
+	ReadOnlyMethod(IsMapTrading);
 	Method(ChangeMapTradingCount);
-	Method(GetTechTradingCount);
-	Method(IsTechTrading);
+	ReadOnlyMethod(GetTechTradingCount);
+	ReadOnlyMethod(IsTechTrading);
 	Method(ChangeTechTradingCount);
-	Method(GetGoldTradingCount);
-	Method(IsGoldTrading);
+	ReadOnlyMethod(GetGoldTradingCount);
+	ReadOnlyMethod(IsGoldTrading);
 	Method(ChangeGoldTradingCount);
-	Method(GetAllowEmbassyTradingAllowedCount);
-	Method(IsAllowEmbassyTradingAllowed);
+	ReadOnlyMethod(GetAllowEmbassyTradingAllowedCount);
+	ReadOnlyMethod(IsAllowEmbassyTradingAllowed);
 	Method(ChangeAllowEmbassyTradingAllowedCount);
-	Method(GetOpenBordersTradingAllowedCount);
-	Method(IsOpenBordersTradingAllowed);
+	ReadOnlyMethod(GetOpenBordersTradingAllowedCount);
+	ReadOnlyMethod(IsOpenBordersTradingAllowed);
 	Method(IsOpenBordersTradingAllowedWithTeam);
 	Method(ChangeOpenBordersTradingAllowedCount);
-	Method(GetDefensivePactTradingAllowedCount);
-	Method(IsDefensivePactTradingAllowed);
+	ReadOnlyMethod(GetDefensivePactTradingAllowedCount);
+	ReadOnlyMethod(IsDefensivePactTradingAllowed);
 	Method(IsDefensivePactTradingAllowedWithTeam);
 	Method(ChangeDefensivePactTradingAllowedCount);
-	Method(IsResearchAgreementTradingAllowed);
+	ReadOnlyMethod(IsResearchAgreementTradingAllowed);
 	Method(IsResearchAgreementTradingAllowedWithTeam);
 	Method(SetOpenBorders);
 	Method(SetForcePeace);
-	Method(GetNumTurnsAtWar);
-	Method(GetNumNaturalWondersDiscovered);
-	Method(GetCityWorkingChange);
-	Method(IsCityWorkingChange);
+	ReadOnlyMethod(GetNumTurnsAtWar);
+	ReadOnlyMethod(GetNumNaturalWondersDiscovered);
+	ReadOnlyMethod(GetCityWorkingChange);
+	ReadOnlyMethod(IsCityWorkingChange);
 	Method(ChangeCityWorkingChange);
-	Method(GetCityAutomatonWorkersChange);
-	Method(IsCityAutomatonWorkersChange);
+	ReadOnlyMethod(GetCityAutomatonWorkersChange);
+	ReadOnlyMethod(IsCityAutomatonWorkersChange);
 	Method(ChangeCityAutomatonWorkersChange);
-	Method(GetBridgeBuildingCount);
-	Method(IsBridgeBuilding);
+	ReadOnlyMethod(GetBridgeBuildingCount);
+	ReadOnlyMethod(IsBridgeBuilding);
 	Method(ChangeBridgeBuildingCount);
-	Method(GetWaterWorkCount);
-	Method(IsWaterWork);
+	ReadOnlyMethod(GetWaterWorkCount);
+	ReadOnlyMethod(IsWaterWork);
 	Method(ChangeWaterWorkCount);
 
-	Method(GetBorderObstacleCount);
-	Method(IsBorderObstacle);
+	ReadOnlyMethod(GetBorderObstacleCount);
+	ReadOnlyMethod(IsBorderObstacle);
 	Method(ChangeBorderObstacleCount);
 
-	Method(IsMapCentering);
+	ReadOnlyMethod(IsMapCentering);
 	Method(SetMapCentering);
 
-	Method(GetID);
+	ReadOnlyMethod(GetID);
 
 	Method(GetTechShareCount);
 	Method(IsTechShare);
@@ -155,8 +157,8 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(GetExtraMoves);
 	Method(ChangeExtraMoves);
 
-	Method(CanEmbark);
-	Method(CanDefensiveEmbark);
+	ReadOnlyMethod(CanEmbark);
+	ReadOnlyMethod(CanDefensiveEmbark);
 
 	Method(IsHasMet);
 	Method(GetTurnsSinceMeetingTeam);
@@ -164,15 +166,15 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(IsPermanentWarPeace);
 	Method(SetPermanentWarPeace);
 
-	Method(GetLiberatedByTeam);
-	Method(GetKilledByTeam);
+	ReadOnlyMethod(GetLiberatedByTeam);
+	ReadOnlyMethod(GetKilledByTeam);
 
 	Method(HasEmbassyAtTeam);
 	Method(HasSpyAtTeam);
 	Method(IsAllowsOpenBordersToTeam);
 	Method(GetRemainingDisengagementTurns);
 	Method(IsForcePeace);
-	Method(IsWarBlockedByPeaceTreaty);
+	ReadOnlyMethod(IsWarBlockedByPeaceTreaty);
 	Method(IsDefensivePact);
 	Method(GetRouteChange);
 	Method(ChangeRouteChange);
@@ -194,7 +196,7 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 
 	Method(IsHasResearchAgreement);
 
-	Method(IsHasTech);
+	ReadOnlyMethod(IsHasTech);
 	Method(SetHasTech);
 
 	Method(GetTeamTechs);
@@ -208,10 +210,10 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(GetVictoryDelay);
 	Method(CanLaunch);
 
-	Method(GetVictoryPoints);
+	ReadOnlyMethod(GetVictoryPoints);
 	Method(ChangeVictoryPoints);
 
-	Method(GetCurrentEra);
+	ReadOnlyMethod(GetCurrentEra);
 	Method(SetCurrentEra);
 
 	Method(UpdateEmbarkGraphics);
@@ -221,27 +223,27 @@ void CvLuaTeam::Register(IScriptApiTable& kType)
 	Method(CanMakeVassal);
 	Method(CanEndVassal);
 	Method(CanEndAllVassal);
-	Method(IsVassalageTradingAllowed);
-	Method(GetNumTurnsIsVassal);
+	ReadOnlyMethod(IsVassalageTradingAllowed);
+	ReadOnlyMethod(GetNumTurnsIsVassal);
 	Method(GetNumTurnsSinceVassalEnded);
 	Method(IsTooSoonForVassal);
-	Method(IsVassalOfSomeone);
+	ReadOnlyMethod(IsVassalOfSomeone);
 	Method(IsVassalLockedIntoWar);
-	Method(GetMaster);
+	ReadOnlyMethod(GetMaster);
 	Method(IsVoluntaryVassal);
 	Method(DoBecomeVassal);
 	Method(DoEndVassal);
-	Method(GetNumCitiesWhenVassalMade);
-	Method(GetTotalPopulationWhenVassalMade);
+	ReadOnlyMethod(GetNumCitiesWhenVassalMade);
+	ReadOnlyMethod(GetTotalPopulationWhenVassalMade);
 	Method(CanLiberateVassal);
 	Method(DoLiberateVassal);
 	Method(CanSetVassalTax);
 	Method(GetVassalTax);
 	Method(GetNumTurnsSinceVassalTaxSet);
 	Method(DoApplyVassalTax);
-	Method(GetNumVassals);
+	ReadOnlyMethod(GetNumVassals);
 
-	Method(IsCorporationsEnabled);
+	ReadOnlyMethod(IsCorporationsEnabled);
 }
 //------------------------------------------------------------------------------
 // static: Team.GetByID(iTeam) - returns the team, or nil if iTeam is out of range

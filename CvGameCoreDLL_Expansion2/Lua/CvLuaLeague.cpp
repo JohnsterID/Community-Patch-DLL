@@ -14,6 +14,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 
 // ================================================================================
 //			CvLuaLeague
@@ -24,13 +26,13 @@ void CvLuaLeague::Register(IScriptApiTable& kType)
 	
 	Method(IsNone);
 	
-	Method(GetID);
+	ReadOnlyMethod(GetID);
 	Method(GetName);
 	Method(CanChangeCustomName);
 
 	Method(IsInSession);
-	Method(IsInSpecialSession);
-	Method(GetTurnsUntilSession);
+	ReadOnlyMethod(IsInSpecialSession);
+	ReadOnlyMethod(GetTurnsUntilSession);
 	Method(GetTurnsUntilVictorySession);
 
 	Method(CanProposeEnactAnyChoice);
@@ -39,7 +41,7 @@ void CvLuaLeague::Register(IScriptApiTable& kType)
 	Method(IsProposed);
 	Method(GetChoicesForDecision);
 	Method(GetTextForChoice);
-	Method(GetInactiveResolutions);
+	ReadOnlyMethod(GetInactiveResolutions);
 	Method(GetEnactProposals);
 	Method(GetEnactProposalsOnHold);
 	Method(GetRepealProposals);
@@ -47,17 +49,17 @@ void CvLuaLeague::Register(IScriptApiTable& kType)
 	Method(GetActiveResolutions);
 
 	Method(IsMember);
-	Method(CanVote);
-	Method(GetRemainingVotesForMember);
+	ReadOnlyMethod(CanVote);
+	ReadOnlyMethod(GetRemainingVotesForMember);
 	Method(GetSpentVotesForMember);
 	Method(GetCoreVotesForMember);
 	Method(CalculateStartingVotesForMember);
-	Method(CanPropose);
+	ReadOnlyMethod(CanPropose);
 	Method(GetRemainingProposalsForMember);
 
 	Method(IsHostMember);
-	Method(GetHostMember);
-	Method(IsUnitedNations);
+	ReadOnlyMethod(GetHostMember);
+	ReadOnlyMethod(IsUnitedNations);
 
 	Method(DoProposeEnact);
 	Method(DoProposeRepeal);
@@ -66,7 +68,7 @@ void CvLuaLeague::Register(IScriptApiTable& kType)
 	Method(DoVoteAbstain);
 
 	Method(IsProjectActive);
-	Method(IsProjectComplete);
+	ReadOnlyMethod(IsProjectComplete);
 	Method(GetProjectCostPerPlayer);
 	Method(GetProjectBuildingCostPerPlayer);
 	Method(GetProjectCost);
@@ -75,8 +77,8 @@ void CvLuaLeague::Register(IScriptApiTable& kType)
 	Method(GetContributionTierThreshold);
 
 	Method(GetArtsyGreatPersonRateModifier);
-	Method(GetScienceyGreatPersonRateModifier);
-	Method(GetSpaceShipProductionMod);
+	ReadOnlyMethod(GetScienceyGreatPersonRateModifier);
+	ReadOnlyMethod(GetSpaceShipProductionMod);
 	Method(GetSpaceShipPurchaseMod);
 	Method(GetPotentialVotesForMember);
 	Method(IsPlayerEmbargoed);

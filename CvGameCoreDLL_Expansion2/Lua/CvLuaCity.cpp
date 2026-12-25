@@ -15,6 +15,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 #define MethodWithAux(Name) kType.addFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
 
 
@@ -24,7 +26,7 @@
 void CvLuaCity::Register(IScriptApiTable& kType)
 {
 	
-	Method(IsNone);
+	ReadOnlyMethod(IsNone);
 	Method(Kill);
 
 	Method(CreateGreatGeneral);
@@ -66,9 +68,9 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GetPurchaseBuildingTooltip);
 	Method(GetFaithPurchaseBuildingTooltip);
 
-	Method(CanJoin);
+	ReadOnlyMethod(CanJoin);
 	Method(IsBuildingLocalResourceValid);
-	Method(GetImprovementCount);
+	ReadOnlyMethod(GetImprovementCount);
 
 	Method(GetBuildingYieldRateTimes100)
 	Method(GetBuildingYieldModifier)
@@ -78,41 +80,41 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(SetBuildingHidden);
 	Method(ClearHiddenBuildings);
 	Method(IsBuildingHidden);
-	Method(GetNumHiddenBuildings);
+	ReadOnlyMethod(GetNumHiddenBuildings);
 
-	Method(GetResourceDemanded);
+	ReadOnlyMethod(GetResourceDemanded);
 	Method(SetResourceDemanded);
 	Method(DoPickResourceDemanded);
 
 	Method(GetFoodTurnsLeft);
-	Method(IsProduction);
+	ReadOnlyMethod(IsProduction);
 	Method(IsProductionLimited);
-	Method(IsProductionUnit);
-	Method(IsProductionBuilding);
-	Method(IsProductionProject);
-	Method(IsProductionProcess);
+	ReadOnlyMethod(IsProductionUnit);
+	ReadOnlyMethod(IsProductionBuilding);
+	ReadOnlyMethod(IsProductionProject);
+	ReadOnlyMethod(IsProductionProcess);
 
 	Method(CanContinueProduction);
 	Method(GetProductionExperience);
 	Method(AddProductionExperience);
 
-	Method(GetProductionUnit);
-	Method(GetProductionUnitAI);
-	Method(GetProductionBuilding);
-	Method(GetProductionProject);
-	Method(GetProductionProcess);
+	ReadOnlyMethod(GetProductionUnit);
+	ReadOnlyMethod(GetProductionUnitAI);
+	ReadOnlyMethod(GetProductionBuilding);
+	ReadOnlyMethod(GetProductionProject);
+	ReadOnlyMethod(GetProductionProcess);
 	//Method(GetProductionName);
-	Method(GetProductionNameKey);
+	ReadOnlyMethod(GetProductionNameKey);
 	Method(GetGeneralProductionTurnsLeft);
-	Method(IsFoodProduction);
+	ReadOnlyMethod(IsFoodProduction);
 	Method(GetFirstUnitOrder);
 	Method(GetFirstProjectOrder);
 
-	Method(GetOrderFromQueue);
+	ReadOnlyMethod(GetOrderFromQueue);
 
 	Method(GetNumTrainUnitAI);
 	Method(GetFirstBuildingOrder);
-	Method(IsUnitFoodProduction);
+	ReadOnlyMethod(IsUnitFoodProduction);
 	Method(GetProduction);
 	Method(GetProductionTimes100);
 	Method(GetProductionNeeded);
@@ -143,10 +145,10 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(SetProduction);
 	Method(ChangeProduction);
 
-	Method(GetYieldModifierTooltip);
+	ReadOnlyMethod(GetYieldModifierTooltip);
 	Method(GetProductionModifier);
 	Method(GetYieldRateTooltip);
-	Method(GetTotalOverflowProductionTimes100);
+	ReadOnlyMethod(GetTotalOverflowProductionTimes100);
 	Method(GetCurrentProductionDifference);
 	Method(GetRawProductionDifference);
 	Method(GetCurrentProductionDifferenceTimes100);
@@ -156,22 +158,22 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GetProjectProductionModifier);
 	Method(GetResourceYieldRateModifier);
 	Method(GetHandicapType);
-	Method(GetCivilizationType);
-	Method(GetPersonalityType);
+	ReadOnlyMethod(GetCivilizationType);
+	ReadOnlyMethod(GetPersonalityType);
 	Method(GetArtStyleType);
-	Method(GetCitySizeType);
+	ReadOnlyMethod(GetCitySizeType);
 
-	Method(IsBarbarian);
+	ReadOnlyMethod(IsBarbarian);
 	Method(IsHuman);
 	Method(IsVisible);
 
-	Method(IsCapital);
-	Method(IsOriginalCapital);
-	Method(IsOriginalMajorCapital);
-	Method(GetOwnerForDominationVictory);
+	ReadOnlyMethod(IsCapital);
+	ReadOnlyMethod(IsOriginalCapital);
+	ReadOnlyMethod(IsOriginalMajorCapital);
+	ReadOnlyMethod(GetOwnerForDominationVictory);
 	Method(IsCoastal);
-	Method(IsAddsFreshWater);
-	Method(FoodConsumptionSpecialistTimes100);
+	ReadOnlyMethod(IsAddsFreshWater);
+	ReadOnlyMethod(FoodConsumptionSpecialistTimes100);
 
 	Method(GetFoodConsumptionTimes100);
 	Method(FoodConsumption);
@@ -180,21 +182,21 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GrowthThreshold);
 	Method(ProductionLeft);
 
-	Method(GetNumBuilding);
-	Method(IsHasBuilding);
+	ReadOnlyMethod(GetNumBuilding);
+	ReadOnlyMethod(IsHasBuilding);
 	Method(CanAirlift);
 	Method(CanSealift);
-	Method(GetNumBuildingClass);
+	ReadOnlyMethod(GetNumBuildingClass);
 	Method(IsHasBuildingClass);
-	Method(GetLocalBuildingClassYield);
-	Method(GetEventBuildingClassYield);
-	Method(GetEventBuildingClassModifier);
+	ReadOnlyMethod(GetLocalBuildingClassYield);
+	ReadOnlyMethod(GetEventBuildingClassYield);
+	ReadOnlyMethod(GetEventBuildingClassModifier);
 	Method(GetEventCityYield);
-	Method(GetNumActiveBuilding);
-	Method(GetID);
-	Method(GetX);
-	Method(GetY);
-	Method(At);
+	ReadOnlyMethod(GetNumActiveBuilding);
+	ReadOnlyMethod(GetID);
+	ReadOnlyMethod(GetX);
+	ReadOnlyMethod(GetY);
+	ReadOnlyMethod(At);
 	Method(AtPlot);
 	Method(Plot);
 	Method(Area);
@@ -210,37 +212,37 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 
 	Method(GetGarrisonedUnit);
 
-	Method(GetGameTurnFounded);
-	Method(GetGameTurnAcquired);
-	Method(GetGameTurnLastExpanded);
-	Method(GetPopulation);
+	ReadOnlyMethod(GetGameTurnFounded);
+	ReadOnlyMethod(GetGameTurnAcquired);
+	ReadOnlyMethod(GetGameTurnLastExpanded);
+	ReadOnlyMethod(GetPopulation);
 	Method(SetPopulation);
 	Method(ChangePopulation);
-	Method(GetRealPopulation);
-	Method(GetAutomatons);
+	ReadOnlyMethod(GetRealPopulation);
+	ReadOnlyMethod(GetAutomatons);
 	Method(SetAutomatons);
-	Method(GetHighestPopulation);
+	ReadOnlyMethod(GetHighestPopulation);
 	Method(SetHighestPopulation);
 	//Method(GetWorkingPopulation);
 	//Method(GetSpecialistPopulation);
-	Method(GetBaseGreatPeopleRate);
+	ReadOnlyMethod(GetBaseGreatPeopleRate);
 	Method(GetGreatPeopleRate);
-	Method(GetEventGPPFromSpecialists);
+	ReadOnlyMethod(GetEventGPPFromSpecialists);
 	Method(GetSpecialistRate);
 	Method(GetTotalGreatPeopleRateModifier);
 	Method(ChangeBaseGreatPeopleRate);
-	Method(GetGreatPeopleRateModifier);
-	Method(GetImprovementGreatPersonRateModifier);
+	ReadOnlyMethod(GetGreatPeopleRateModifier);
+	ReadOnlyMethod(GetImprovementGreatPersonRateModifier);
 	Method(GetReligionGreatPersonRateModifier);
 
 	Method(GetBorderGrowthRateIncreaseTotal);
-	Method(GetJONSCultureStored);
-	Method(GetJONSCultureStoredTimes100);
+	ReadOnlyMethod(GetJONSCultureStored);
+	ReadOnlyMethod(GetJONSCultureStoredTimes100);
 	Method(SetJONSCultureStored);
 	Method(SetJONSCultureStoredTimes100);
 	Method(ChangeJONSCultureStored);
 	Method(ChangeJONSCultureStoredTimes100);
-	Method(GetJONSCultureLevel);
+	ReadOnlyMethod(GetJONSCultureLevel);
 	Method(SetJONSCultureLevel);
 	Method(ChangeJONSCultureLevel);
 	Method(DoJONSCultureLevelIncrease);
@@ -249,33 +251,33 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GetJONSCulturePerTurn);
 
 	Method(GetBaseJONSCulturePerTurn);
-	Method(GetJONSCulturePerTurnFromBuildings);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromBuildings);
 	Method(ChangeJONSCulturePerTurnFromBuildings);
-	Method(GetJONSCulturePerTurnFromPolicies);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromPolicies);
 	Method(ChangeJONSCulturePerTurnFromPolicies);
-	Method(GetJONSCulturePerTurnFromSpecialists);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromSpecialists);
 	Method(ChangeJONSCulturePerTurnFromSpecialists);
 	Method(GetJONSCulturePerTurnFromGreatWorks);
-	Method(GetJONSCulturePerTurnFromTraits);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromTraits);
 	Method(ChangeYieldFromTraits);
 	Method(GetYieldPerTurnFromTraits);
 	Method(GetYieldFromUnitsInCity);
 	Method(ChangeJONSCulturePerTurnFromReligion);
-	Method(GetJONSCulturePerTurnFromReligion);
-	Method(GetJONSCulturePerTurnFromLeagues);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromReligion);
+	ReadOnlyMethod(GetJONSCulturePerTurnFromLeagues);
 
-	Method(GetCultureRateModifier);
+	ReadOnlyMethod(GetCultureRateModifier);
 	Method(ChangeCultureRateModifier);
-	Method(GetCityYieldModFromMonopoly);
-	Method(GetTourismRateModifier);
+	ReadOnlyMethod(GetCityYieldModFromMonopoly);
+	ReadOnlyMethod(GetTourismRateModifier);
 	Method(ChangeTourismRateModifier);
 
 	Method(GetNumGreatWorks);
 	Method(GetNumGreatWorkSlots);
 	Method(GetBaseTourism);
 	Method(RefreshTourism);
-	Method(GetNumGreatWorksFilled);
-	Method(GetNumAvailableGreatWorkSlots);
+	ReadOnlyMethod(GetNumGreatWorksFilled);
+	ReadOnlyMethod(GetNumAvailableGreatWorkSlots);
 	Method(GetTourismMultiplier);
 	Method(GetTourismTooltip);
 	Method(GetFilledSlotsTooltip);
@@ -287,49 +289,49 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(IsThemingBonusPossible);
 	Method(GetThemingBonus);
 	Method(GetThemingTooltip);
-	Method(GetThemingBonusMultiplier);
+	ReadOnlyMethod(GetThemingBonusMultiplier);
 
 	Method(GetFaithPerTurn);
-	Method(GetFaithPerTurnFromBuildings);
-	Method(GetFaithPerTurnFromPolicies);
-	Method(GetFaithPerTurnFromTraits);
-	Method(GetFaithPerTurnFromReligion);
+	ReadOnlyMethod(GetFaithPerTurnFromBuildings);
+	ReadOnlyMethod(GetFaithPerTurnFromPolicies);
+	ReadOnlyMethod(GetFaithPerTurnFromTraits);
+	ReadOnlyMethod(GetFaithPerTurnFromReligion);
 	Method(ChangeFaithPerTurnFromReligion);
 
-	Method(HasConvertedToReligionEver);
-	Method(IsReligionInCity);
-	Method(IsHolyCityForReligion);
-	Method(IsHolyCityAnyReligion);
+	ReadOnlyMethod(HasConvertedToReligionEver);
+	ReadOnlyMethod(IsReligionInCity);
+	ReadOnlyMethod(IsHolyCityForReligion);
+	ReadOnlyMethod(IsHolyCityAnyReligion);
 
-	Method(GetNumFollowers);
-	Method(GetReligiousMajority);
-	Method(GetSecondaryReligion);
+	ReadOnlyMethod(GetNumFollowers);
+	ReadOnlyMethod(GetReligiousMajority);
+	ReadOnlyMethod(GetSecondaryReligion);
 	Method(GetSecondaryReligionPantheonBelief);
 	Method(GetPressurePerTurn);
 	Method(ConvertPercentFollowers);
 	Method(AdoptReligionFully);
 	Method(GetReligionBuildingClassHappiness);
 	Method(GetReligionBuildingClassYieldChange);
-	Method(GetLeagueBuildingClassYieldChange);
-	Method(GetNumTradeRoutesAddingPressure);
+	ReadOnlyMethod(GetLeagueBuildingClassYieldChange);
+	ReadOnlyMethod(GetNumTradeRoutesAddingPressure);
 
-	Method(GetNumWorldWonders);
-	Method(GetNumTeamWonders);
-	Method(GetNumNationalWonders);
-	Method(GetNumBuildings);
+	ReadOnlyMethod(GetNumWorldWonders);
+	ReadOnlyMethod(GetNumTeamWonders);
+	ReadOnlyMethod(GetNumNationalWonders);
+	ReadOnlyMethod(GetNumBuildings);
 	Method(GetNumTotalBuildings);
 
-	Method(GetWonderProductionModifier);
+	ReadOnlyMethod(GetWonderProductionModifier);
 	Method(ChangeWonderProductionModifier);
 
 	Method(GetLocalResourceWonderProductionMod);
 
-	Method(GetBuyPlotDistance);
+	ReadOnlyMethod(GetBuyPlotDistance);
 	Method(GetWorkPlotDistance);
 
-	Method(GetCityWorkingChange);
+	ReadOnlyMethod(GetCityWorkingChange);
 	Method(ChangeCityWorkingChange);
-	Method(GetCityAutomatonWorkersChange);
+	ReadOnlyMethod(GetCityAutomatonWorkersChange);
 	Method(ChangeCityAutomatonWorkersChange);
 
 	Method(GetRemainingFreeSpecialists);
@@ -343,18 +345,18 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GetTheoreticalNewScienceMedian);
 	Method(GetTheoreticalNewCultureMedian);
 	Method(GetTheoreticalNewReligiousUnrestPerMinorityFollower);
-	Method(GetCachedTechNeedModifier);
-	Method(GetCitySizeModifier);
+	ReadOnlyMethod(GetCachedTechNeedModifier);
+	ReadOnlyMethod(GetCitySizeModifier);
 	Method(GetEmpireSizeModifier);
-	Method(getHappinessDelta);
+	ReadOnlyMethod(getHappinessDelta);
 	Method(GetUnhappinessAggregated);
 	Method(GetAllNeedsModifier);
 	Method(GetUnhappinessFromYield);
-	Method(GetUnhappinessFromIsolation);
-	Method(GetUnhappinessFromPillagedTiles);
+	ReadOnlyMethod(GetUnhappinessFromIsolation);
+	ReadOnlyMethod(GetUnhappinessFromPillagedTiles);
 	Method(GetUnhappinessFromFamine);
 	Method(GetUnhappinessFromReligiousUnrest);
-	Method(GetUnhappinessFromBuildings);
+	ReadOnlyMethod(GetUnhappinessFromBuildings);
 	Method(getPotentialUnhappinessWithGrowth);
 	Method(GetCityUnhappinessBreakdown);
 	Method(GetCityHappinessBreakdown);
@@ -362,71 +364,71 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 
 	Method(ChangeHealRate);
 
-	Method(IsNoOccupiedUnhappiness);
+	ReadOnlyMethod(IsNoOccupiedUnhappiness);
 
-	Method(GetFood);
-	Method(GetFoodTimes100);
+	ReadOnlyMethod(GetFood);
+	ReadOnlyMethod(GetFoodTimes100);
 	Method(SetFood);
 	Method(ChangeFood);
 	Method(GetFoodKept);
-	Method(GetMaxFoodKeptPercent);
-	Method(GetOverflowProduction);
+	ReadOnlyMethod(GetMaxFoodKeptPercent);
+	ReadOnlyMethod(GetOverflowProduction);
 	Method(SetOverflowProduction);
 	Method(ChangeOverflowProduction);
-	Method(GetFeatureProduction);
+	ReadOnlyMethod(GetFeatureProduction);
 	Method(SetFeatureProduction);
-	Method(GetMilitaryProductionModifier);
-	Method(GetSpaceProductionModifier);
-	Method(GetBuildingDefense);
-	Method(GetFreeExperience);
-	Method(GetNukeModifier);
+	ReadOnlyMethod(GetMilitaryProductionModifier);
+	ReadOnlyMethod(GetSpaceProductionModifier);
+	ReadOnlyMethod(GetBuildingDefense);
+	ReadOnlyMethod(GetFreeExperience);
+	ReadOnlyMethod(GetNukeModifier);
 	//Method(GetFreeSpecialist);
 
-	Method(IsResistance);
-	Method(GetResistanceTurns);
+	ReadOnlyMethod(IsResistance);
+	ReadOnlyMethod(GetResistanceTurns);
 	Method(ChangeResistanceTurns);
 
-	Method(IsRazing);
-	Method(GetRazingTurns);
+	ReadOnlyMethod(IsRazing);
+	ReadOnlyMethod(GetRazingTurns);
 	Method(ChangeRazingTurns);
 
-	Method(IsOccupied);
+	ReadOnlyMethod(IsOccupied);
 	Method(SetOccupied);
-	Method(IsIgnoreCityForHappiness);
+	ReadOnlyMethod(IsIgnoreCityForHappiness);
 
-	Method(IsPuppet);
+	ReadOnlyMethod(IsPuppet);
 	Method(SetPuppet);
 
-	Method(GetHappinessFromBuildings);
-	Method(GetHappiness);
+	ReadOnlyMethod(GetHappinessFromBuildings);
+	ReadOnlyMethod(GetHappiness);
 	Method(GetLocalHappiness);
 
-	Method(IsNeverLost);
+	ReadOnlyMethod(IsNeverLost);
 	Method(SetNeverLost);
-	Method(IsDrafted);
+	ReadOnlyMethod(IsDrafted);
 	Method(SetDrafted);
 
 	Method(IsBlockaded);
-	Method(IsMined);
-	Method(IsBorderObstacleLand);
-	Method(IsBorderObstacleWater);
+	ReadOnlyMethod(IsMined);
+	ReadOnlyMethod(IsBorderObstacleLand);
+	ReadOnlyMethod(IsBorderObstacleWater);
 
-	Method(GetWeLoveTheKingDayCounter);
+	ReadOnlyMethod(GetWeLoveTheKingDayCounter);
 	Method(SetWeLoveTheKingDayCounter);
 	Method(ChangeWeLoveTheKingDayCounter);
 
-	Method(GetNumThingsProduced);
+	ReadOnlyMethod(GetNumThingsProduced);
 
-	Method(IsProductionAutomated);
+	ReadOnlyMethod(IsProductionAutomated);
 	Method(SetProductionAutomated);
 	Method(SetCitySizeBoost);
-	Method(GetOwner);
-	Method(GetTeam);
-	Method(GetPreviousOwner);
-	Method(GetOriginalOwner);
-	Method(GetSeaPlotYield);
-	Method(GetRiverPlotYield);
-	Method(GetLakePlotYield);
+	ReadOnlyMethod(GetOwner);
+	ReadOnlyMethod(GetTeam);
+	ReadOnlyMethod(GetPreviousOwner);
+	ReadOnlyMethod(GetOriginalOwner);
+	ReadOnlyMethod(GetSeaPlotYield);
+	ReadOnlyMethod(GetRiverPlotYield);
+	ReadOnlyMethod(GetLakePlotYield);
 
 	Method(GetBaseYieldRate);
 	Method(GetBaseYieldRateTimes100);
@@ -445,28 +447,28 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(GetBaseYieldRateFromMisc);
 	Method(ChangeBaseYieldRateFromMisc);
 
-	Method(GetBaseYieldRateFromProcess);
-	Method(GetBaseYieldRateFromTradeRoutes);
+	ReadOnlyMethod(GetBaseYieldRateFromProcess);
+	ReadOnlyMethod(GetBaseYieldRateFromTradeRoutes);
 
 	// Base yield rate from League
 	Method(GetBaseYieldRateFromLeague);
 
-	Method(GetYieldFromCityYieldTimes100);
+	ReadOnlyMethod(GetYieldFromCityYieldTimes100);
 
-	Method(GetBaseYieldRateFromReligion);
+	ReadOnlyMethod(GetBaseYieldRateFromReligion);
 	Method(ChangeBaseYieldRateFromReligion);
 
 	Method(GetYieldPerPopTimes100);
 	Method(GetYieldPerPopInEmpireTimes100);
 
-	Method(GetYieldFromYieldPerBuildingTimes100);
+	ReadOnlyMethod(GetYieldFromYieldPerBuildingTimes100);
 
 	Method(GetBaseYieldRateModifier);
 	Method(GetYieldRate);
 	Method(GetYieldRateTimes100);
-	Method(GetYieldRateModifier);
+	ReadOnlyMethod(GetYieldRateModifier);
 
-	Method(GetExtraSpecialistYield);
+	ReadOnlyMethod(GetExtraSpecialistYield);
 	Method(GetExtraSpecialistYieldOfType);
 
 	Method(GetDomainFreeExperience);
@@ -477,127 +479,127 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 
 	Method(IsRevealed);
 	Method(SetRevealed);
-	Method(GetNameKey);
+	ReadOnlyMethod(GetNameKey);
 	Method(GetName);
 	Method(SetName);
-	Method(IsHasResourceLocal);
-	Method(GetBuildingProduction);
+	ReadOnlyMethod(IsHasResourceLocal);
+	ReadOnlyMethod(GetBuildingProduction);
 	Method(SetBuildingProduction);
 	Method(ChangeBuildingProduction);
-	Method(GetBuildingProductionTime);
+	ReadOnlyMethod(GetBuildingProductionTime);
 	Method(SetBuildingProductionTime);
 	Method(ChangeBuildingProductionTime);
-	Method(GetBuildingOriginalOwner);
-	Method(GetBuildingOriginalTime);
-	Method(GetUnitProduction);
+	ReadOnlyMethod(GetBuildingOriginalOwner);
+	ReadOnlyMethod(GetBuildingOriginalTime);
+	ReadOnlyMethod(GetUnitProduction);
 	Method(SetUnitProduction);
 	Method(ChangeUnitProduction);
 
-	Method(IsCanAddSpecialistToBuilding);
+	ReadOnlyMethod(IsCanAddSpecialistToBuilding);
 	Method(GetSpecialistUpgradeThreshold);
-	Method(GetNumSpecialistsAllowedByBuilding);
-	Method(GetSpecialistCount);
+	ReadOnlyMethod(GetNumSpecialistsAllowedByBuilding);
+	ReadOnlyMethod(GetSpecialistCount);
 	Method(GetTotalSpecialistCount);
 	Method(GetSpecialistCityModifier);
-	Method(GetSpecialistGreatPersonProgress);
-	Method(GetSpecialistGreatPersonProgressTimes100);
+	ReadOnlyMethod(GetSpecialistGreatPersonProgress);
+	ReadOnlyMethod(GetSpecialistGreatPersonProgressTimes100);
 	Method(ChangeSpecialistGreatPersonProgressTimes100);
 	Method(GetExtraSpecialistPoints);
-	Method(GetNumSpecialistsInBuilding);
-	Method(GetNumForcedSpecialistsInBuilding);
+	ReadOnlyMethod(GetNumSpecialistsInBuilding);
+	ReadOnlyMethod(GetNumForcedSpecialistsInBuilding);
 	Method(DoReallocateCitizens);
 	Method(DoVerifyWorkingPlots);
-	Method(IsNoAutoAssignSpecialists);
+	ReadOnlyMethod(IsNoAutoAssignSpecialists);
 
-	Method(GetFocusType);
+	ReadOnlyMethod(GetFocusType);
 	Method(SetFocusType);
 
-	Method(IsForcedAvoidGrowth);
+	ReadOnlyMethod(IsForcedAvoidGrowth);
 
 	Method(GetUnitCombatFreeExperience);
 	Method(GetFreePromotionCount);
 	Method(IsFreePromotion);
-	Method(GetSpecialistFreeExperience);
+	ReadOnlyMethod(GetSpecialistFreeExperience);
 
 	Method(UpdateStrengthValue);
 	Method(GetStrengthValue);
 
-	Method(GetDamage);
+	ReadOnlyMethod(GetDamage);
 	Method(SetDamage);
 	Method(ChangeDamage);
-	Method(GetMaxHitPoints);
+	ReadOnlyMethod(GetMaxHitPoints);
 	Method(GetBombardRange);
-	Method(GetCityBuildingRangeStrikeModifier);
-	Method(CanRangeStrike);
+	ReadOnlyMethod(GetCityBuildingRangeStrikeModifier);
+	ReadOnlyMethod(CanRangeStrike);
 	Method(CanRangeStrikeNow);
 	Method(CanRangeStrikeAt);
-	Method(HasPerformedRangedStrikeThisTurn);
+	ReadOnlyMethod(HasPerformedRangedStrikeThisTurn);
 	Method(RangeCombatUnitDefense);
 	Method(RangeCombatDamage);
-	Method(GetAirStrikeDefenseDamage);
+	ReadOnlyMethod(GetAirStrikeDefenseDamage);
 	Method(GetMultiAttackBonusCity);
-	Method(GetRangeStrikeModifierFromEspionage);
+	ReadOnlyMethod(GetRangeStrikeModifierFromEspionage);
 
 	Method(IsWorkingPlot);
 	Method(AlterWorkingPlot);
 	Method(IsForcedWorkingPlot);
-	Method(GetNumRealBuilding);
+	ReadOnlyMethod(GetNumRealBuilding);
 	Method(SetNumRealBuilding);
-	Method(GetNumFreeBuilding);
+	ReadOnlyMethod(GetNumFreeBuilding);
 	Method(SetNumFreeBuilding);
 	Method(IsBuildingSellable);
 	Method(GetSellBuildingRefund);
-	Method(GetTotalBaseBuildingMaintenance);
-	Method(GetBuildingGreatWork);
+	ReadOnlyMethod(GetTotalBaseBuildingMaintenance);
+	ReadOnlyMethod(GetBuildingGreatWork);
 	Method(SetBuildingGreatWork);
-	Method(IsHoldingGreatWork);
-	Method(GetNumGreatWorksInBuilding);
+	ReadOnlyMethod(IsHoldingGreatWork);
+	ReadOnlyMethod(GetNumGreatWorksInBuilding);
 
 	Method(ClearOrderQueue);
 	Method(PushOrder);
 	Method(PopOrder);
-	Method(GetOrderQueueLength);
+	ReadOnlyMethod(GetOrderQueueLength);
 
-	Method(GetBuildingYieldChange);
+	ReadOnlyMethod(GetBuildingYieldChange);
 	Method(SetBuildingYieldChange);
 
-	Method(GetReligionYieldRateModifier);
-	Method(GetReligionBuildingYieldRateModifier);
-	Method(GetYieldPerTurnFromMinors);
+	ReadOnlyMethod(GetReligionYieldRateModifier);
+	ReadOnlyMethod(GetReligionBuildingYieldRateModifier);
+	ReadOnlyMethod(GetYieldPerTurnFromMinors);
 	Method(SetYieldPerTurnFromMinors);
 	Method(GetBaseYieldRateFromNonSpecialists);
 	Method(GetBuildingYieldChangeFromCorporationFranchises);
-	Method(GetYieldChangeFromCorporationFranchises);
+	ReadOnlyMethod(GetYieldChangeFromCorporationFranchises);
 	Method(GetTradeRouteCityMod);
 	Method(GetGreatWorkYieldMod);
-	Method(GetActiveSpyYieldMod);
-	Method(GetResourceQuantityPerXFranchises);
+	ReadOnlyMethod(GetActiveSpyYieldMod);
+	ReadOnlyMethod(GetResourceQuantityPerXFranchises);
 	Method(GetGPRateModifierPerXFranchises);
 	Method(IsFranchised);
 	Method(DoFranchiseAtCity);
 	Method(HasOffice);
-	Method(GetYieldChangeTradeRoute);
+	ReadOnlyMethod(GetYieldChangeTradeRoute);
 	Method(GetSpecialistYieldChange);
 	Method(GetModFromWLTKD);
-	Method(GetCultureModFromCarnaval);
+	ReadOnlyMethod(GetCultureModFromCarnaval);
 	Method(GetModFromGoldenAge);
-	Method(GetBuildingEspionageModifier);
-	Method(GetBuildingGlobalEspionageModifier);
+	ReadOnlyMethod(GetBuildingEspionageModifier);
+	ReadOnlyMethod(GetBuildingGlobalEspionageModifier);
 
-	Method(HasDiplomat);
-	Method(HasSpy);
-	Method(HasCounterSpy);
-	Method(GetCounterSpy);
+	ReadOnlyMethod(HasDiplomat);
+	ReadOnlyMethod(HasSpy);
+	ReadOnlyMethod(HasCounterSpy);
+	ReadOnlyMethod(GetCounterSpy);
 
-	Method(GetBuildingConversionModifier);
-	Method(GetBuildingGlobalConversionModifier);
+	ReadOnlyMethod(GetBuildingConversionModifier);
+	ReadOnlyMethod(GetBuildingGlobalConversionModifier);
 
-	Method(GetNumCityPlots);
-	Method(CanPlaceUnitHere);
+	ReadOnlyMethod(GetNumCityPlots);
+	ReadOnlyMethod(CanPlaceUnitHere);
 
-	Method(GetSpecialistYield);
+	ReadOnlyMethod(GetSpecialistYield);
 
-	Method(GetNumForcedWorkingPlots);
+	ReadOnlyMethod(GetNumForcedWorkingPlots);
 
 	Method(GetReligionCityRangeStrikeModifier);
 
@@ -606,34 +608,34 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(HasBelief);
 	Method(HasBuilding);
 	Method(HasBuildingClass);
-	Method(HasAnyWonder);
+	ReadOnlyMethod(HasAnyWonder);
 	Method(HasWonder);
 	Method(IsCivilization);
 	Method(HasFeature);
 	Method(HasWorkedFeature);
-	Method(HasAnyNaturalWonder);
+	ReadOnlyMethod(HasAnyNaturalWonder);
 	Method(HasNaturalWonder);
 	Method(HasImprovement);
 	Method(HasWorkedImprovement);
 	Method(HasPlotType);
 	Method(HasWorkedPlotType);
-	Method(HasAnyReligion);
+	ReadOnlyMethod(HasAnyReligion);
 	Method(HasReligion);
 	Method(HasResource);
 	Method(HasWorkedResource);
-	Method(IsConnectedToCapital);
-	Method(IsIndustrialConnectedToCapital);
+	ReadOnlyMethod(IsConnectedToCapital);
+	ReadOnlyMethod(IsIndustrialConnectedToCapital);
 	Method(IsConnectedTo);
-	Method(GetConnectionGoldTimes100);
+	ReadOnlyMethod(GetConnectionGoldTimes100);
 	Method(HasSpecialistSlot);
 	Method(HasSpecialist);
 	Method(HasTerrain);
 	Method(HasWorkedTerrain);
-	Method(HasAnyDomesticTradeRoute);
-	Method(HasAnyInternationalTradeRoute);
-	Method(HasTradeRouteToAnyCity);
+	ReadOnlyMethod(HasAnyDomesticTradeRoute);
+	ReadOnlyMethod(HasAnyInternationalTradeRoute);
+	ReadOnlyMethod(HasTradeRouteToAnyCity);
 	Method(HasTradeRouteTo);
-	Method(HasTradeRouteFromAnyCity);
+	ReadOnlyMethod(HasTradeRouteFromAnyCity);
 	Method(HasTradeRouteFrom);
 	Method(IsOnFeature);
 	Method(IsAdjacentToFeature);
@@ -655,10 +657,10 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(IsAdjacentToTerrain);
 	Method(IsWithinDistanceOfTerrain);
 	Method(CountNumWorkedFeature);
-	Method(CountNumWorkedImprovement);
-	Method(CountNumWorkedResource);
+	ReadOnlyMethod(CountNumWorkedImprovement);
+	ReadOnlyMethod(CountNumWorkedResource);
 	Method(CountNumImprovement);
-	Method(CountNumWorkedRiverTiles);
+	ReadOnlyMethod(CountNumWorkedRiverTiles);
 	Method(CountFeature);
 	Method(CountWorkedFeature);
 	Method(CountImprovement);
@@ -669,13 +671,13 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 	Method(CountWorkedResource);
 	Method(CountTerrain);
 	Method(CountWorkedTerrain);
-	Method(GetAdditionalFood);
+	ReadOnlyMethod(GetAdditionalFood);
 	Method(SetAdditionalFood);
 
-	Method(IsProductionRoutes);
-	Method(IsFoodRoutes);
+	ReadOnlyMethod(IsProductionRoutes);
+	ReadOnlyMethod(IsFoodRoutes);
 
-	Method(GetSappedTurns);
+	ReadOnlyMethod(GetSappedTurns);
 	Method(SetSappedTurns);
 	Method(ChangeSappedTurns);
 
@@ -685,78 +687,78 @@ void CvLuaCity::Register(IScriptApiTable& kType)
 
 	Method(GetDisabledTooltip);
 	Method(GetScaledEventChoiceValue);
-	Method(IsCityEventChoiceActive);
+	ReadOnlyMethod(IsCityEventChoiceActive);
 	Method(DoCityEventChoice);
 	Method(DoCityStartEvent);
 	Method(DoCancelCityEventChoice);
-	Method(GetCityEventCooldown);
+	ReadOnlyMethod(GetCityEventCooldown);
 	Method(SetCityEventCooldown);
-	Method(GetCityEventChoiceCooldown);
+	ReadOnlyMethod(GetCityEventChoiceCooldown);
 	Method(SetCityEventChoiceCooldown);
 	Method(IsCityEventChoiceValid);
 	Method(IsCityEventChoiceValidEspionage);
 
-	Method(IsColony);
+	ReadOnlyMethod(IsColony);
 	Method(SetColony);
 
-	Method(GetProvinceLevel);
+	ReadOnlyMethod(GetProvinceLevel);
 	Method(SetProvinceLevel);
-	Method(HasProvinceLevel);
+	ReadOnlyMethod(HasProvinceLevel);
 
-	Method(GetOrganizedCrime);
+	ReadOnlyMethod(GetOrganizedCrime);
 	Method(SetOrganizedCrime);
-	Method(HasOrganizedCrime);
+	ReadOnlyMethod(HasOrganizedCrime);
 
 	Method(ChangeResistanceCounter);
 	Method(SetResistanceCounter);
-	Method(GetResistanceCounter);
+	ReadOnlyMethod(GetResistanceCounter);
 
 	Method(ChangePlagueCounter);
 	Method(SetPlagueCounter);
-	Method(GetPlagueCounter);
+	ReadOnlyMethod(GetPlagueCounter);
 
-	Method(GetPlagueTurns);
+	ReadOnlyMethod(GetPlagueTurns);
 	Method(ChangePlagueTurns);
 	Method(SetPlagueTurns);
 
-	Method(GetPlagueType);
+	ReadOnlyMethod(GetPlagueType);
 	Method(SetPlagueType);
-	Method(HasPlague);
+	ReadOnlyMethod(HasPlague);
 
 	Method(ChangeLoyaltyCounter);
 	Method(SetLoyaltyCounter);
-	Method(GetLoyaltyCounter);
+	ReadOnlyMethod(GetLoyaltyCounter);
 
 	Method(ChangeDisloyaltyCounter);
 	Method(SetDisloyaltyCounter);
-	Method(GetDisloyaltyCounter);
+	ReadOnlyMethod(GetDisloyaltyCounter);
 
-	Method(GetLoyaltyState);
+	ReadOnlyMethod(GetLoyaltyState);
 	Method(SetLoyaltyState);
-	Method(HasLoyaltyState);
+	ReadOnlyMethod(HasLoyaltyState);
 
-	Method(GetYieldModifierFromHappiness);
+	ReadOnlyMethod(GetYieldModifierFromHappiness);
 	Method(SetYieldModifierFromHappiness);
 
-	Method(GetYieldModifierFromHealth);
+	ReadOnlyMethod(GetYieldModifierFromHealth);
 	Method(SetYieldModifierFromHealth);
 
-	Method(GetYieldModifierFromCrime);
+	ReadOnlyMethod(GetYieldModifierFromCrime);
 	Method(SetYieldModifierFromCrime);
 
-	Method(GetYieldModifierFromDevelopment);
+	ReadOnlyMethod(GetYieldModifierFromDevelopment);
 	Method(SetYieldModifierFromDevelopment);
 
-	Method(GetYieldFromHappiness);
+	ReadOnlyMethod(GetYieldFromHappiness);
 	Method(SetYieldFromHappiness);
 
-	Method(GetYieldFromHealth);
+	ReadOnlyMethod(GetYieldFromHealth);
 	Method(SetYieldFromHealth);
 
-	Method(GetYieldFromCrime);
+	ReadOnlyMethod(GetYieldFromCrime);
 	Method(SetYieldFromCrime);
 
-	Method(GetYieldFromDevelopment);
+	ReadOnlyMethod(GetYieldFromDevelopment);
 	Method(SetYieldFromDevelopment);
 
 	Method(GetCompetitiveSpawnUnitTypeForCombats);

@@ -31,6 +31,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 //Registers an iterator; its Aux function is stored once as upvalue 1 of the main function
 #define MethodWithAux(Name) kType.addFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
 
@@ -53,25 +55,25 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(InitUnitWithNameOffset);
 	Method(InitNamedUnit);
 	Method(GetHistoricEventTourism);
-	Method(GetNumHistoricEvents);
-	Method(GetResourceMonopolyPlayer);
+	ReadOnlyMethod(GetNumHistoricEvents);
+	ReadOnlyMethod(GetResourceMonopolyPlayer);
 	Method(GetMonopolyPercent);
-	Method(HasGlobalMonopoly);
-	Method(HasStrategicMonopoly);
+	ReadOnlyMethod(HasGlobalMonopoly);
+	ReadOnlyMethod(HasStrategicMonopoly);
 	Method(GetResourcesMisc);
-	Method(GetResourcesFromGP);
-	Method(GetFreeResourceFromPolicies);
-	Method(GetResourcesFromCorporation);
-	Method(GetResourceFromCSAlliances);
-	Method(GetResourcesFromFranchises);
-	Method(GetResourceQuantityModifierFromTraits);
-	Method(GetStrategicResourceMod);
+	ReadOnlyMethod(GetResourcesFromGP);
+	ReadOnlyMethod(GetFreeResourceFromPolicies);
+	ReadOnlyMethod(GetResourcesFromCorporation);
+	ReadOnlyMethod(GetResourceFromCSAlliances);
+	ReadOnlyMethod(GetResourcesFromFranchises);
+	ReadOnlyMethod(GetResourceQuantityModifierFromTraits);
+	ReadOnlyMethod(GetStrategicResourceMod);
 	Method(GetResourceModFromReligion);
-	Method(IsShowImports);
-	Method(IsImportsCountTowardsMonopolies);
-	Method(IsResourceCityTradeable);
-	Method(IsResourceImproveable);
-	Method(IsResourceRevealed);
+	ReadOnlyMethod(IsShowImports);
+	ReadOnlyMethod(IsImportsCountTowardsMonopolies);
+	ReadOnlyMethod(IsResourceCityTradeable);
+	ReadOnlyMethod(IsResourceImproveable);
+	ReadOnlyMethod(IsResourceRevealed);
 	Method(GetPlotValueCity);
 	Method(GetCombinedChangeValue);
 	Method(GetSpecialistValueCity);
@@ -86,7 +88,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(KillUnits);
 	Method(IsHuman);
 	Method(IsAITeammateOfHuman);
-	Method(IsBarbarian);
+	ReadOnlyMethod(IsBarbarian);
 	Method(GetName);
 	Method(GetBuildingTechEnhancedYields);
 	Method(GetNameKey);
@@ -97,10 +99,10 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetCivilizationShortDescriptionKey);
 	Method(GetCivilizationAdjective);
 	Method(GetCivilizationAdjectiveKey);
-	Method(IsWhiteFlag);
+	ReadOnlyMethod(IsWhiteFlag);
 	Method(GetStateReligionName);
-	Method(GetStateReligionKey);
-	Method(GetWorstEnemyName);
+	ReadOnlyMethod(GetStateReligionKey);
+	ReadOnlyMethod(GetWorstEnemyName);
 	Method(GetArtStyleType);
 
 	Method(CountCityFeatures);
@@ -115,7 +117,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(IsCapitalIndustrialConnectedToCity);
 	Method(IsPlotConnectedToPlot);
 
-	Method(IsTurnActive);
+	ReadOnlyMethod(IsTurnActive);
 	Method(IsSimultaneousTurns);
 
 	Method(FindNewCapital);
@@ -139,11 +141,11 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(CanMaintain);
 
 	Method(IsCanPurchaseAnyCity);
-	Method(GetFaithPurchaseType);
+	ReadOnlyMethod(GetFaithPurchaseType);
 	Method(SetFaithPurchaseType);
-	Method(GetFaithPurchaseIndex);
+	ReadOnlyMethod(GetFaithPurchaseIndex);
 	Method(SetFaithPurchaseIndex);
-	Method(IsDisableAutomaticFaithPurchase);
+	ReadOnlyMethod(IsDisableAutomaticFaithPurchase);
 	Method(SetDisableAutomaticFaithPurchase);
 	Method(DoSetDisableAutomaticFaithPurchase);
 
@@ -158,22 +160,22 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 
 	Method(GetMaxStockpile);
 
-	Method(HasReadyUnit);
+	ReadOnlyMethod(HasReadyUnit);
 	Method(GetFirstReadyUnit);
 	Method(GetClosestUnitNeedingOrders);
 	Method(GetFirstReadyUnitPlot);
 
-	Method(HasBusyUnit);
-	Method(HasBusyMovingUnit);
+	ReadOnlyMethod(HasBusyUnit);
+	ReadOnlyMethod(HasBusyMovingUnit);
 
 	Method(GetBuildingClassPrereqBuilding);
 
 	Method(RemoveBuildingClass);
 
 	Method(CanBuild);
-	Method(IsBuildBlockedByFeature);
+	ReadOnlyMethod(IsBuildBlockedByFeature);
 	Method(GetBestRoute);
-	Method(GetImprovementUpgradeRate);
+	ReadOnlyMethod(GetImprovementUpgradeRate);
 
 	Method(CalculateTotalYield);
 
@@ -182,7 +184,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 
 	Method(GetNumMaintenanceFreeUnits);
 
-	Method(GetBaseBuildingMaintenance);
+	ReadOnlyMethod(GetBaseBuildingMaintenance);
 	Method(GetBaseUnitMaintenance);
 	Method(GetBuildingGoldMaintenance);
 	Method(SetBaseBuildingGoldMaintenance);
@@ -194,61 +196,61 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(CalculateGrossGoldTimes100);
 	Method(CalculateInflatedCosts);
 	Method(CalculateResearchModifier);
-	Method(IsResearch);
+	ReadOnlyMethod(IsResearch);
 	Method(CanEverResearch);
 	Method(CanResearch);
 	Method(CanResearchForFree);
-	Method(GetCurrentResearch);
-	Method(IsCurrentResearchRepeat);
+	ReadOnlyMethod(GetCurrentResearch);
+	ReadOnlyMethod(IsCurrentResearchRepeat);
 	Method(IsNoResearchAvailable);
 	Method(GetResearchTurnsLeft);
 	Method(GetResearchCost);
 	Method(GetResearchCityCostBreakdown);
 	Method(GetResearchTechDiscountBreakdown);
-	Method(GetResearchProgress);
-	Method(GetResearchProgressTimes100);
+	ReadOnlyMethod(GetResearchProgress);
+	ReadOnlyMethod(GetResearchProgressTimes100);
 
-	Method(UnitsRequiredForGoldenAge);
-	Method(UnitsGoldenAgeCapable);
-	Method(UnitsGoldenAgeReady);
+	ReadOnlyMethod(UnitsRequiredForGoldenAge);
+	ReadOnlyMethod(UnitsGoldenAgeCapable);
+	ReadOnlyMethod(UnitsGoldenAgeReady);
 	Method(GreatGeneralThreshold);
 	Method(GreatAdmiralThreshold);
 	Method(SpecialistYield);
 	Method(SetGreatGeneralCombatBonus);
-	Method(GetGreatGeneralCombatBonus);
+	ReadOnlyMethod(GetGreatGeneralCombatBonus);
 
 	Method(GetStartingPlot);
 	Method(SetStartingPlot);
-	Method(GetTotalPopulation);
-	Method(GetAveragePopulation100);
-	Method(GetRealPopulation);
+	ReadOnlyMethod(GetTotalPopulation);
+	ReadOnlyMethod(GetAveragePopulation100);
+	ReadOnlyMethod(GetRealPopulation);
 
-	Method(GetNewCityExtraPopulation);
+	ReadOnlyMethod(GetNewCityExtraPopulation);
 	Method(ChangeNewCityExtraPopulation);
 
-	Method(GetTotalLand);
-	Method(GetTotalLandScored);
+	ReadOnlyMethod(GetTotalLand);
+	ReadOnlyMethod(GetTotalLandScored);
 
-	Method(GetGold);
-	Method(GetGoldTimes100);
+	ReadOnlyMethod(GetGold);
+	ReadOnlyMethod(GetGoldTimes100);
 	Method(SetGold);
 	Method(ChangeGold);
 	Method(CalculateGrossGold);
-	Method(GetLifetimeGrossGold);
+	ReadOnlyMethod(GetLifetimeGrossGold);
 	Method(GetGoldFromCitiesTimes100);
 	Method(GetGoldFromCitiesMinusTradeRoutesTimes100);
-	Method(GetGoldPerTurnFromDiplomacy);
+	ReadOnlyMethod(GetGoldPerTurnFromDiplomacy);
 	Method(GetCityConnectionRouteGoldTimes100);
-	Method(GetCityConnectionGold);
-	Method(GetCityConnectionGoldTimes100);
-	Method(GetGoldPerTurnFromReligion);
-	Method(GetGoldPerTurnFromTradeRoutes);
-	Method(GetGoldPerTurnFromTradeRoutesTimes100);
+	ReadOnlyMethod(GetCityConnectionGold);
+	ReadOnlyMethod(GetCityConnectionGoldTimes100);
+	ReadOnlyMethod(GetGoldPerTurnFromReligion);
+	ReadOnlyMethod(GetGoldPerTurnFromTradeRoutes);
+	ReadOnlyMethod(GetGoldPerTurnFromTradeRoutesTimes100);
 	Method(GetGoldPerTurnFromTraits);
 
-	Method(GetInternalTradeRouteGoldBonus);
+	ReadOnlyMethod(GetInternalTradeRouteGoldBonus);
 	//GAP
-	Method(GetGAPFromReligion);
+	ReadOnlyMethod(GetGAPFromReligion);
 	Method(GetGAPFromCities);
 	Method(GetGAPFromCitiesTimes100);
 	Method(GetGAPFromTraits);
@@ -264,16 +266,16 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetJONSCulturePerTurnFromExcessHappiness);
 	Method(GetJONSCulturePerTurnFromTraits);
 
-	Method(GetCultureWonderMultiplier);
+	ReadOnlyMethod(GetCultureWonderMultiplier);
 
-	Method(GetJONSCulturePerTurnForFree);
+	ReadOnlyMethod(GetJONSCulturePerTurnForFree);
 	Method(ChangeJONSCulturePerTurnForFree);
 
 	Method(GetCulturePerTurnFromMinorCivs);
 
-	Method(GetCulturePerTurnFromReligion);
-	Method(GetCulturePerTurnFromBonusTurns);
-	Method(GetCultureCityModifier);
+	ReadOnlyMethod(GetCulturePerTurnFromReligion);
+	ReadOnlyMethod(GetCulturePerTurnFromBonusTurns);
+	ReadOnlyMethod(GetCultureCityModifier);
 
 	Method(GetJONSCulture);
 	Method(GetJONSCultureTimes100);
@@ -282,46 +284,46 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(ChangeJONSCulture);
 	Method(ChangeJONSCultureTimes100);
 
-	Method(GetJONSCultureEverGenerated);
-	Method(GetJONSCultureEverGeneratedTimes100);
+	ReadOnlyMethod(GetJONSCultureEverGenerated);
+	ReadOnlyMethod(GetJONSCultureEverGeneratedTimes100);
 
-	Method(GetLastTurnLifetimeCulture);
-	Method(GetLastTurnLifetimeCultureTimes100);
+	ReadOnlyMethod(GetLastTurnLifetimeCulture);
+	ReadOnlyMethod(GetLastTurnLifetimeCultureTimes100);
 	Method(GetInfluenceOn);
 	Method(GetInfluenceOnTimes100);
 	Method(GetLastTurnInfluenceOn);
 	Method(GetLastTurnInfluenceOnTimes100);
 	Method(GetInfluencePerTurn);
 	Method(GetTourismPerTurnIncludingInstantTimes100);
-	Method(GetInfluenceLevel);
+	ReadOnlyMethod(GetInfluenceLevel);
 	Method(GetInfluenceTrend);
 	Method(GetTurnsToInfluential);
-	Method(GetNumCivsInfluentialOn);
-	Method(GetNumCivsToBeInfluentialOn);
-	Method(GetInfluenceTradeRouteScienceBonus);
-	Method(GetInfluenceTradeRouteGoldBonus);
-	Method(GetWoundedUnitDamageMod);
+	ReadOnlyMethod(GetNumCivsInfluentialOn);
+	ReadOnlyMethod(GetNumCivsToBeInfluentialOn);
+	ReadOnlyMethod(GetInfluenceTradeRouteScienceBonus);
+	ReadOnlyMethod(GetInfluenceTradeRouteGoldBonus);
+	ReadOnlyMethod(GetWoundedUnitDamageMod);
 	Method(SetCapitalCity);
 	Method(SetOriginalCapitalXY);
 	Method(ResetOriginalCapitalXY);
-	Method(GetNumWonders);
+	ReadOnlyMethod(GetNumWonders);
 	Method(GetOriginalCapitalPlot);
-	Method(GetNoUnhappinessExpansion);
-	Method(GetFractionOriginalCapitalsUnderControl);
-	Method(GetTechNeedModifier);
+	ReadOnlyMethod(GetNoUnhappinessExpansion);
+	ReadOnlyMethod(GetFractionOriginalCapitalsUnderControl);
+	ReadOnlyMethod(GetTechNeedModifier);
 	Method(GetTourismPenalty);
-	Method(GetTechsToFreePolicy);
-	Method(GetInfluenceCityStateSpyRankBonus);
-	Method(GetInfluenceMajorCivSpyRankBonus);
+	ReadOnlyMethod(GetTechsToFreePolicy);
+	ReadOnlyMethod(GetInfluenceCityStateSpyRankBonus);
+	ReadOnlyMethod(GetInfluenceMajorCivSpyRankBonus);
 	Method(GetInfluenceSpyRankTooltip);
 	Method(GetTourism);
 	Method(GetTourismModifierWith);
 	Method(GetTourismModifierWithTooltip);
-	Method(GetPublicOpinionType);
-	Method(GetPublicOpinionPreferredIdeology);
-	Method(GetPublicOpinionTooltip);
-	Method(GetPublicOpinionUnhappiness);
-	Method(GetPublicOpinionUnhappinessTooltip);
+	ReadOnlyMethod(GetPublicOpinionType);
+	ReadOnlyMethod(GetPublicOpinionPreferredIdeology);
+	ReadOnlyMethod(GetPublicOpinionTooltip);
+	ReadOnlyMethod(GetPublicOpinionUnhappiness);
+	ReadOnlyMethod(GetPublicOpinionUnhappinessTooltip);
 	Method(ChangeInfluenceOnAllPlayers);
 	Method(ChangeInfluenceOnPlayer);
 
@@ -337,8 +339,8 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 
 	// Faith
 
-	Method(GetFaith);
-	Method(GetFaithTimes100);
+	ReadOnlyMethod(GetFaith);
+	ReadOnlyMethod(GetFaithTimes100);
 	Method(SetFaith);
 	Method(ChangeFaith);
 	Method(GetTotalFaithPerTurn);
@@ -347,29 +349,29 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetFaithPerTurnFromMinorCivs);
 	Method(GetGoldPerTurnFromMinorCivs);
 	Method(GetSciencePerTurnFromMinorCivs);
-	Method(GetFaithPerTurnFromReligion);
-	Method(HasCreatedPantheon);
-	Method(GetBeliefInPantheon);
+	ReadOnlyMethod(GetFaithPerTurnFromReligion);
+	ReadOnlyMethod(HasCreatedPantheon);
+	ReadOnlyMethod(GetBeliefInPantheon);
 	Method(GetBeliefsInPantheon);
-	Method(HasCreatedReligion);
+	ReadOnlyMethod(HasCreatedReligion);
 	Method(CanCreatePantheon);
-	Method(OwnsReligion);
-	Method(GetOwnedReligion);
-	Method(GetReligionCreatedByPlayer);
-	Method(GetOriginalReligionCreatedByPlayer);
+	ReadOnlyMethod(OwnsReligion);
+	ReadOnlyMethod(GetOwnedReligion);
+	ReadOnlyMethod(GetReligionCreatedByPlayer);
+	ReadOnlyMethod(GetOriginalReligionCreatedByPlayer);
 	Method(GetFoundedReligionEnemyCityCombatMod);
 	Method(GetFoundedReligionFriendlyCityCombatMod);
-	Method(GetYieldPerTurnFromReligion);
+	ReadOnlyMethod(GetYieldPerTurnFromReligion);
 	Method(GetMinimumFaithNextGreatProphet);
-	Method(HasReligionInMostCities);
+	ReadOnlyMethod(HasReligionInMostCities);
 	Method(DoesUnitPassFaithPurchaseCheck);
-	Method(GetNumFollowerPrimaryReligion);
-	Method(GetNumGlobalFollowerPrimaryReligion);
-	Method(GetReformationFollowerReduction);
+	ReadOnlyMethod(GetNumFollowerPrimaryReligion);
+	ReadOnlyMethod(GetNumGlobalFollowerPrimaryReligion);
+	ReadOnlyMethod(GetReformationFollowerReduction);
 
 	// Happiness
 
-	Method(GetHappiness);
+	ReadOnlyMethod(GetHappiness);
 	Method(SetHappiness);
 	Method(GetEmpireHappinessFromCities);
 	Method(GetBonusHappinessFromLuxuriesFlat);
@@ -382,29 +384,29 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(IsEmpireVeryUnhappy);
 	Method(IsEmpireSuperUnhappy);
 
-	Method(GetHappinessFromPolicies);
+	ReadOnlyMethod(GetHappinessFromPolicies);
 	Method(GetHappinessFromCities);
-	Method(GetHappinessFromBuildings);
+	ReadOnlyMethod(GetHappinessFromBuildings);
 
-	Method(GetExtraHappinessPerCity);
+	ReadOnlyMethod(GetExtraHappinessPerCity);
 	Method(ChangeExtraHappinessPerCity);
 
 	Method(GetHappinessFromResources);
 	Method(GetUnhappinessGrowthPenalty);
 	Method(GetUnhappinessSettlerCostPenalty);
 	Method(GetUnhappinessCombatStrengthPenalty);
-	Method(GetHappinessFromResourceMonopolies);
+	ReadOnlyMethod(GetHappinessFromResourceMonopolies);
 	Method(GetUnhappinessFromCitizenNeeds);
 	Method(GetHappinessFromCitizenNeeds);
 	Method(GetHappinessFromResourceVariety);
-	Method(GetExtraHappinessPerLuxury);
+	ReadOnlyMethod(GetExtraHappinessPerLuxury);
 	Method(GetHappinessFromReligion);
-	Method(GetHappinessFromNaturalWonders);
-	Method(GetHappinessFromImprovements);
-	Method(GetHappinessFromLeagues);
-	Method(GetHappinessFromMilitaryUnits);
+	ReadOnlyMethod(GetHappinessFromNaturalWonders);
+	ReadOnlyMethod(GetHappinessFromImprovements);
+	ReadOnlyMethod(GetHappinessFromLeagues);
+	ReadOnlyMethod(GetHappinessFromMilitaryUnits);
 
-	Method(GetUnhappiness);
+	ReadOnlyMethod(GetUnhappiness);
 	Method(GetUnhappinessForecast);
 
 	Method(GetUnhappinessFromCityForUI);
@@ -413,52 +415,52 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetUnhappinessFromCityCount);
 	Method(GetUnhappinessFromCapturedCityCount);
 	Method(GetUnhappinessFromCityPopulation);
-	Method(GetUnhappinessFromCityBuildings);
+	ReadOnlyMethod(GetUnhappinessFromCityBuildings);
 	Method(GetUnhappinessFromCitySpecialists);
 	Method(GetUnhappinessFromOccupiedCities);
 	Method(GetUnhappinessFromPuppetCityPopulation);
 	Method(GetUnhappinessFromPuppetCitySpecialists);
-	Method(GetUnhappinessFromPublicOpinion);
+	ReadOnlyMethod(GetUnhappinessFromPublicOpinion);
 
-	Method(GetWarWeariness);
+	ReadOnlyMethod(GetWarWeariness);
 	Method(SetWarWeariness);
 	Method(ChangeWarWeariness);
-	Method(GetWarWearinessPercent);
+	ReadOnlyMethod(GetWarWearinessPercent);
 	Method(GetHighestWarWearinessPercent);
 	Method(GetHighestWarWearinessPlayer);
 	Method(GetUnitCostIncreaseFromWarWeariness);
 	Method(GetUnhappinessFromWarWeariness);
 	Method(GetUnitSupplyBreakdown);
-	Method(GetUnitSupplyFromExpendedGreatPeople);
+	ReadOnlyMethod(GetUnitSupplyFromExpendedGreatPeople);
 	Method(ChangeUnitSupplyFromExpendedGreatPeople);
 
-	Method(GetWarDuration);
-	Method(GetLongestWarDuration);
+	ReadOnlyMethod(GetWarDuration);
+	ReadOnlyMethod(GetLongestWarDuration);
 
-	Method(GetUnhappinessFromUnits);
+	ReadOnlyMethod(GetUnhappinessFromUnits);
 	Method(ChangeUnhappinessFromUnits);
 
-	Method(GetUnhappinessMod);
-	Method(GetCityCountUnhappinessMod);
-	Method(GetOccupiedPopulationUnhappinessMod);
-	Method(GetCapitalUnhappinessMod);
-	Method(GetTraitCityUnhappinessMod);
-	Method(GetTraitPopUnhappinessMod);
-	Method(GetPuppetYieldPenalty);
-	Method(IsHalfSpecialistUnhappiness);
+	ReadOnlyMethod(GetUnhappinessMod);
+	ReadOnlyMethod(GetCityCountUnhappinessMod);
+	ReadOnlyMethod(GetOccupiedPopulationUnhappinessMod);
+	ReadOnlyMethod(GetCapitalUnhappinessMod);
+	ReadOnlyMethod(GetTraitCityUnhappinessMod);
+	ReadOnlyMethod(GetTraitPopUnhappinessMod);
+	ReadOnlyMethod(GetPuppetYieldPenalty);
+	ReadOnlyMethod(IsHalfSpecialistUnhappiness);
 
-	Method(GetHappinessPerGarrisonedUnit);
+	ReadOnlyMethod(GetHappinessPerGarrisonedUnit);
 	Method(SetHappinessPerGarrisonedUnit);
 	Method(ChangeHappinessPerGarrisonedUnit);
 
-	Method(GetHappinessFromTradeRoutes);
-	Method(GetHappinessPerTradeRoute);
+	ReadOnlyMethod(GetHappinessFromTradeRoutes);
+	ReadOnlyMethod(GetHappinessPerTradeRoute);
 	Method(SetHappinessPerTradeRoute);
 	Method(ChangeHappinessPerTradeRoute);
 
-	Method(GetCityConnectionTradeRouteGoldModifier);
+	ReadOnlyMethod(GetCityConnectionTradeRouteGoldModifier);
 
-	Method(GetHappinessFromMinorCivs);
+	ReadOnlyMethod(GetHappinessFromMinorCivs);
 	Method(GetHappinessFromMinor);
 
 	// END Happiness
@@ -466,85 +468,85 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetBarbarianCombatBonus);
 	Method(SetBarbarianCombatBonus);
 	Method(ChangeBarbarianCombatBonus);
-	Method(GetCombatBonusVsHigherPop);
-	Method(GetWarScore);
-	Method(GetMilitaryStrengthComparedToUs);
-	Method(GetEconomicStrengthComparedToUs);
-	Method(GetWarDamageValue);
+	ReadOnlyMethod(GetCombatBonusVsHigherPop);
+	ReadOnlyMethod(GetWarScore);
+	ReadOnlyMethod(GetMilitaryStrengthComparedToUs);
+	ReadOnlyMethod(GetEconomicStrengthComparedToUs);
+	ReadOnlyMethod(GetWarDamageValue);
 	Method(IsWantsPeaceWithPlayer);
 	Method(GetTreatyWillingToOffer);
 	Method(GetDominationResistance);
-	Method(GetCombatBonusVsHigherTech);
-	Method(GetCombatBonusVsLargerCiv);
+	ReadOnlyMethod(GetCombatBonusVsHigherTech);
+	ReadOnlyMethod(GetCombatBonusVsLargerCiv);
 
-	Method(GetGarrisonedCityRangeStrikeModifier);
+	ReadOnlyMethod(GetGarrisonedCityRangeStrikeModifier);
 	Method(ChangeGarrisonedCityRangeStrikeModifier);
 
-	Method(IsAlwaysSeeBarbCamps);
+	ReadOnlyMethod(IsAlwaysSeeBarbCamps);
 	Method(SetAlwaysSeeBarbCampsCount);
 	Method(ChangeAlwaysSeeBarbCampsCount);
 
-	Method(IsPolicyBlocked);
-	Method(IsPolicyBranchBlocked);
-	Method(IsPolicyBranchUnlocked);
+	ReadOnlyMethod(IsPolicyBlocked);
+	ReadOnlyMethod(IsPolicyBranchBlocked);
+	ReadOnlyMethod(IsPolicyBranchUnlocked);
 	Method(SetPolicyBranchUnlocked);
-	Method(GetNumPolicyBranchesUnlocked);
-	Method(GetNumPolicies);
-	Method(GetNumPoliciesInBranch);
-	Method(GetNumPoliciesPurchasedInBranch);
-	Method(HasPolicy);
+	ReadOnlyMethod(GetNumPolicyBranchesUnlocked);
+	ReadOnlyMethod(GetNumPolicies);
+	ReadOnlyMethod(GetNumPoliciesInBranch);
+	ReadOnlyMethod(GetNumPoliciesPurchasedInBranch);
+	ReadOnlyMethod(HasPolicy);
 	Method(SetHasPolicy);
-	Method(GetNextPolicyCost);
+	ReadOnlyMethod(GetNextPolicyCost);
 	Method(GetNextPolicyCostBreakdown);
-	Method(GetPolicyCostModifierBreakdown);
+	ReadOnlyMethod(GetPolicyCostModifierBreakdown);
 	Method(CanAdoptPolicy);
 	Method(DoAdoptPolicy);
 	Method(CanUnlockPolicyBranch);
-	Method(GetDominantPolicyBranchForTitle);
-	Method(GetLateGamePolicyTree);
-	Method(GetBranchPicked1);
-	Method(GetBranchPicked2);
-	Method(GetBranchPicked3);
+	ReadOnlyMethod(GetDominantPolicyBranchForTitle);
+	ReadOnlyMethod(GetLateGamePolicyTree);
+	ReadOnlyMethod(GetBranchPicked1);
+	ReadOnlyMethod(GetBranchPicked2);
+	ReadOnlyMethod(GetBranchPicked3);
 	Method(GrantPolicy);
 	Method(RevokePolicy);
 	Method(SwapPolicy);
 	Method(CanAdoptIdeology);
 	Method(CanAdoptTenet);
 
-	Method(GetPolicyCatchSpiesModifier);
+	ReadOnlyMethod(GetPolicyCatchSpiesModifier);
 
-	Method(GetNumPolicyBranchesFinished);
-	Method(IsPolicyBranchFinished);
+	ReadOnlyMethod(GetNumPolicyBranchesFinished);
+	ReadOnlyMethod(IsPolicyBranchFinished);
 
 	Method(GetAvailableTenets);
-	Method(GetTenet);
+	ReadOnlyMethod(GetTenet);
 
-	Method(IsAnarchy);
-	Method(GetAnarchyNumTurns);
+	ReadOnlyMethod(IsAnarchy);
+	ReadOnlyMethod(GetAnarchyNumTurns);
 	Method(SetAnarchyNumTurns);
 	Method(ChangeAnarchyNumTurns);
 
-	Method(GetAttackBonusTurns);
-	Method(GetCultureBonusTurns);
-	Method(GetTourismBonusTurns);
+	ReadOnlyMethod(GetAttackBonusTurns);
+	ReadOnlyMethod(GetCultureBonusTurns);
+	ReadOnlyMethod(GetTourismBonusTurns);
 
 	Method(GetGoldenAgeProgressThreshold);
-	Method(GetGoldenAgeProgressMeter);
-	Method(GetGoldenAgeProgressMeterTimes100);
+	ReadOnlyMethod(GetGoldenAgeProgressMeter);
+	ReadOnlyMethod(GetGoldenAgeProgressMeterTimes100);
 	Method(SetGoldenAgeProgressMeter);
 	Method(ChangeGoldenAgeProgressMeter);
-	Method(GetNumGoldenAges);
+	ReadOnlyMethod(GetNumGoldenAges);
 	Method(SetNumGoldenAges);
 	Method(ChangeNumGoldenAges);
-	Method(GetGoldenAgeTurns);
+	ReadOnlyMethod(GetGoldenAgeTurns);
 	Method(GetGoldenAgeLength);
-	Method(IsGoldenAge);
+	ReadOnlyMethod(IsGoldenAge);
 	Method(ChangeGoldenAgeTurns);
-	Method(GetNumUnitGoldenAges);
+	ReadOnlyMethod(GetNumUnitGoldenAges);
 	Method(ChangeNumUnitGoldenAges);
-	Method(GetStrikeTurns);
-	Method(GetGoldenAgeModifier);
-	Method(GetGoldenAgeTourismModifier);
+	ReadOnlyMethod(GetStrikeTurns);
+	ReadOnlyMethod(GetGoldenAgeModifier);
+	ReadOnlyMethod(GetGoldenAgeTourismModifier);
 	Method(GetGoldenAgeGreatWriterRateModifier);
 	Method(GetGoldenAgeGreatArtistRateModifier);
 	Method(GetGoldenAgeGreatMusicianRateModifier);
@@ -552,19 +554,19 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetGoldenAgeGreatEngineerRateModifier);
 	Method(GetGoldenAgeGreatMerchantRateModifier);
 	Method(GetGoldenAgeGreatDiplomatRateModifier);
-	Method(GetGoldenAgeGreatPersonRateModifierFromTrait);
+	ReadOnlyMethod(GetGoldenAgeGreatPersonRateModifierFromTrait);
 
 	Method(GetHurryModifier);
 
 	Method(CreateGreatGeneral);
-	Method(GetGreatPeopleCreated);
-	Method(GetGreatGeneralsCreated);
-	Method(GetGreatPeopleThresholdModifier);
-	Method(GetGreatGeneralsThresholdModifier);
-	Method(GetGreatAdmiralsThresholdModifier);
-	Method(GetGreatPeopleRateModifier);
+	ReadOnlyMethod(GetGreatPeopleCreated);
+	ReadOnlyMethod(GetGreatGeneralsCreated);
+	ReadOnlyMethod(GetGreatPeopleThresholdModifier);
+	ReadOnlyMethod(GetGreatGeneralsThresholdModifier);
+	ReadOnlyMethod(GetGreatAdmiralsThresholdModifier);
+	ReadOnlyMethod(GetGreatPeopleRateModifier);
 	Method(GetGreatGeneralRateModifier);
-	Method(GetDomesticGreatGeneralRateModifier);
+	ReadOnlyMethod(GetDomesticGreatGeneralRateModifier);
 	Method(GetGreatWriterRateModifier);
 	Method(GetGreatArtistRateModifier);
 	Method(GetGreatMusicianRateModifier);
@@ -572,42 +574,42 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetGreatMerchantRateModifier);
 	Method(GetGreatEngineerRateModifier);
 	Method(GetGreatDiplomatRateModifier);
-	Method(GetScienceRateFromMinorAllies);
-	Method(GetArtsyGreatPersonRateModifier);
-	Method(GetScienceyGreatPersonRateModifier);
+	ReadOnlyMethod(GetScienceRateFromMinorAllies);
+	ReadOnlyMethod(GetArtsyGreatPersonRateModifier);
+	ReadOnlyMethod(GetScienceyGreatPersonRateModifier);
 	Method(GetGreatPersonRateModifier);
 
-	Method(GetPolicyGreatPeopleRateModifier);
-	Method(GetPolicyGreatWriterRateModifier);
-	Method(GetPolicyGreatArtistRateModifier);
-	Method(GetPolicyGreatMusicianRateModifier);
-	Method(GetPolicyGreatScientistRateModifier);
-	Method(GetPolicyGreatMerchantRateModifier);
-	Method(GetPolicyGreatEngineerRateModifier);
-	Method(GetPolicyGreatDiplomatRateModifier);
+	ReadOnlyMethod(GetPolicyGreatPeopleRateModifier);
+	ReadOnlyMethod(GetPolicyGreatWriterRateModifier);
+	ReadOnlyMethod(GetPolicyGreatArtistRateModifier);
+	ReadOnlyMethod(GetPolicyGreatMusicianRateModifier);
+	ReadOnlyMethod(GetPolicyGreatScientistRateModifier);
+	ReadOnlyMethod(GetPolicyGreatMerchantRateModifier);
+	ReadOnlyMethod(GetPolicyGreatEngineerRateModifier);
+	ReadOnlyMethod(GetPolicyGreatDiplomatRateModifier);
 
 	Method(GetNextGreatPersonCost);
 
-	Method(GetMonopolyGreatPersonRateModifier);
-	Method(GetMonopolyGreatPersonRateChange);
+	ReadOnlyMethod(GetMonopolyGreatPersonRateModifier);
+	ReadOnlyMethod(GetMonopolyGreatPersonRateChange);
 
 	Method(GetProductionModifier);
 	Method(GetUnitProductionModifier);
 	Method(GetBuildingProductionModifier);
 	Method(GetProjectProductionModifier);
-	Method(GetMaxGlobalBuildingProductionModifier);
-	Method(GetMaxTeamBuildingProductionModifier);
-	Method(GetMaxPlayerBuildingProductionModifier);
-	Method(GetFreeExperience);
-	Method(GetFeatureProductionModifier);
-	Method(GetWorkerSpeedModifier);
-	Method(GetImprovementBuilderCost);
-	Method(GetImprovementUpgradeRateModifier);
-	Method(GetMilitaryProductionModifier);
-	Method(GetSpaceProductionModifier);
-	Method(GetSettlerProductionModifier);
-	Method(GetCapitalSettlerProductionModifier);
-	Method(GetWonderProductionModifier);
+	ReadOnlyMethod(GetMaxGlobalBuildingProductionModifier);
+	ReadOnlyMethod(GetMaxTeamBuildingProductionModifier);
+	ReadOnlyMethod(GetMaxPlayerBuildingProductionModifier);
+	ReadOnlyMethod(GetFreeExperience);
+	ReadOnlyMethod(GetFeatureProductionModifier);
+	ReadOnlyMethod(GetWorkerSpeedModifier);
+	ReadOnlyMethod(GetImprovementBuilderCost);
+	ReadOnlyMethod(GetImprovementUpgradeRateModifier);
+	ReadOnlyMethod(GetMilitaryProductionModifier);
+	ReadOnlyMethod(GetSpaceProductionModifier);
+	ReadOnlyMethod(GetSettlerProductionModifier);
+	ReadOnlyMethod(GetCapitalSettlerProductionModifier);
+	ReadOnlyMethod(GetWonderProductionModifier);
 
 	Method(GetUnitProductionMaintenanceMod);
 	Method(GetNumUnitsSupplied);
@@ -616,86 +618,86 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetNumUnitsSuppliedByPopulation);
 	Method(GetNumUnitsOutOfSupply);
 
-	Method(GetCityDefenseModifier);
-	Method(GetNumNukeUnits);
-	Method(GetNumOutsideUnits);
+	ReadOnlyMethod(GetCityDefenseModifier);
+	ReadOnlyMethod(GetNumNukeUnits);
+	ReadOnlyMethod(GetNumOutsideUnits);
 
-	Method(GetGoldPerUnit);
+	ReadOnlyMethod(GetGoldPerUnit);
 	Method(ChangeGoldPerUnitTimes100);
-	Method(GetGoldPerMilitaryUnit);
-	Method(GetExtraUnitCost);
-	Method(GetNumMilitaryUnits);
-	Method(GetHappyPerMilitaryUnit);
-	Method(IsMilitaryFoodProduction);
-	Method(GetHighestUnitLevel);
+	ReadOnlyMethod(GetGoldPerMilitaryUnit);
+	ReadOnlyMethod(GetExtraUnitCost);
+	ReadOnlyMethod(GetNumMilitaryUnits);
+	ReadOnlyMethod(GetHappyPerMilitaryUnit);
+	ReadOnlyMethod(IsMilitaryFoodProduction);
+	ReadOnlyMethod(GetHighestUnitLevel);
 
-	Method(GetOverflowResearchTimes100);
-	Method(GetOverflowResearch);
+	ReadOnlyMethod(GetOverflowResearchTimes100);
+	ReadOnlyMethod(GetOverflowResearch);
 	Method(SetOverflowResearch);
 	Method(ChangeOverflowResearch);
-	Method(GetExpInBorderModifier);
+	ReadOnlyMethod(GetExpInBorderModifier);
 
-	Method(GetLevelExperienceModifier);
+	ReadOnlyMethod(GetLevelExperienceModifier);
 
-	Method(GetCultureBombBoost);
-	Method(GetCultureBombTimer);
-	Method(GetConversionTimer);
+	ReadOnlyMethod(GetCultureBombBoost);
+	ReadOnlyMethod(GetCultureBombTimer);
+	ReadOnlyMethod(GetConversionTimer);
 
 	Method(GetCapitalCity);
-	Method(IsHasLostCapital);
-	Method(GetCitiesLost);
+	ReadOnlyMethod(IsHasLostCapital);
+	ReadOnlyMethod(GetCitiesLost);
 
 	Method(GetPower);
 	Method(GetMilitaryMight);
 	Method(GetMilitaryMightForCS);
-	Method(GetTotalTimePlayed);
+	ReadOnlyMethod(GetTotalTimePlayed);
 
 	Method(GetScore);
-	Method(GetScoreFromCities);
-	Method(GetScoreFromPopulation);
-	Method(GetScoreFromLand);
-	Method(GetScoreFromWonders);
+	ReadOnlyMethod(GetScoreFromCities);
+	ReadOnlyMethod(GetScoreFromPopulation);
+	ReadOnlyMethod(GetScoreFromLand);
+	ReadOnlyMethod(GetScoreFromWonders);
 	Method(GetScoreFromTechs);
 	Method(GetScoreFromFutureTech);
 	Method(ChangeScoreFromFutureTech);
 	Method(GetScoreFromPolicies);
 	Method(GetScoreFromGreatWorks);
 	Method(GetScoreFromReligion);
-	Method(GetScoreFromScenario1);
+	ReadOnlyMethod(GetScoreFromScenario1);
 	Method(ChangeScoreFromScenario1);
-	Method(GetScoreFromScenario2);
+	ReadOnlyMethod(GetScoreFromScenario2);
 	Method(ChangeScoreFromScenario2);
-	Method(GetScoreFromScenario3);
+	ReadOnlyMethod(GetScoreFromScenario3);
 	Method(ChangeScoreFromScenario3);
-	Method(GetScoreFromScenario4);
+	ReadOnlyMethod(GetScoreFromScenario4);
 	Method(ChangeScoreFromScenario4);
 
-	Method(IsGoldenAgeCultureBonusDisabled);
+	ReadOnlyMethod(IsGoldenAgeCultureBonusDisabled);
 
-	Method(IsMajorCiv);
-	Method(IsMinorCiv);
-	Method(GetMinorCivType);
+	ReadOnlyMethod(IsMajorCiv);
+	ReadOnlyMethod(IsMinorCiv);
+	ReadOnlyMethod(GetMinorCivType);
 	Method(GetMinorCivTrait);
-	Method(GetPersonality);
+	ReadOnlyMethod(GetPersonality);
 	Method(SetPersonality);
-	Method(IsMinorCivHasUniqueUnit);
-	Method(GetMinorCivUniqueUnit);
+	ReadOnlyMethod(IsMinorCivHasUniqueUnit);
+	ReadOnlyMethod(GetMinorCivUniqueUnit);
 	Method(SetMinorCivUniqueUnit);
-	Method(GetAlly);
-	Method(GetAlliedTurns);
-	Method(IsFriends);
-	Method(IsAllies);
-	Method(IsPlayerHasOpenBorders);
-	Method(IsPlayerHasOpenBordersAutomatically);
+	ReadOnlyMethod(GetAlly);
+	ReadOnlyMethod(GetAlliedTurns);
+	ReadOnlyMethod(IsFriends);
+	ReadOnlyMethod(IsAllies);
+	ReadOnlyMethod(IsPlayerHasOpenBorders);
+	ReadOnlyMethod(IsPlayerHasOpenBordersAutomatically);
 	Method(GetFriendshipChangePerTurnTimes100);
 	Method(GetMinorCivFriendshipWithMajor);
 	Method(ChangeMinorCivFriendshipWithMajor);
 	Method(GetMinorCivFriendshipAnchorWithMajor);
-	Method(GetMinorCivFriendshipLevelWithMajor);
+	ReadOnlyMethod(GetMinorCivFriendshipLevelWithMajor);
 	Method(GetRestingPointChange);
 	Method(ChangeRestingPointChange);
 	Method(SetRestingPointChange);
-	Method(GetActiveQuestForPlayer);
+	ReadOnlyMethod(GetActiveQuestForPlayer);
 	Method(IsMinorCivActiveQuestForPlayer);
 	Method(SetMinorCivActiveQuestForPlayer);
 	Method(GetMinorCivNumActiveQuestsForPlayer);
@@ -707,7 +709,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetQuestTurnsRemaining);
 	Method(GetQuestSpyMissionString);
 	Method(QuestSpyActionsRemaining);
-	Method(GetXQuestBuildingRemaining);
+	ReadOnlyMethod(GetXQuestBuildingRemaining);
 	Method(GetExplorePercent);
 	Method(GetRewardString);
 	Method(GetExplorePercent);
@@ -717,18 +719,18 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetMinorCivContestValueForPlayer);
 	Method(IsMinorCivUnitSpawningDisabled);
 	Method(GetQuestRewardModifier);
-	Method(IsQuestInfluenceDisabled);
+	ReadOnlyMethod(IsQuestInfluenceDisabled);
 	Method(SetQuestInfluenceDisabled);
 	Method(IsMinorCivRouteEstablishedWithMajor);
-	Method(IsMinorWarQuestWithMajorActive);
-	Method(GetMinorWarQuestWithMajorRemainingCount);
+	ReadOnlyMethod(IsMinorWarQuestWithMajorActive);
+	ReadOnlyMethod(GetMinorWarQuestWithMajorRemainingCount);
 	Method(IsProxyWarActiveForMajor);
-	Method(IsThreateningBarbariansEventActiveForPlayer);
-	Method(GetTurnsSinceThreatenedByBarbarians);
-	Method(GetTurnsSinceThreatenedAnnouncement);
+	ReadOnlyMethod(IsThreateningBarbariansEventActiveForPlayer);
+	ReadOnlyMethod(GetTurnsSinceThreatenedByBarbarians);
+	ReadOnlyMethod(GetTurnsSinceThreatenedAnnouncement);
 	Method(GetFriendshipFromGoldGift);
 	Method(GetFriendshipNeededForNextLevel);
-	Method(GetMinorCivFavoriteMajor);
+	ReadOnlyMethod(GetMinorCivFavoriteMajor);
 	Method(GetMinorCivScienceFriendshipBonus);
 	Method(GetMinorCivCurrentCultureBonus);
 	Method(GetMinorCivHappinessFriendshipBonus); // DEPRECATED
@@ -736,8 +738,8 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetMinorCivCurrentHappinessPerLuxuryBonus);
 	Method(GetMinorCivCurrentHappinessBonus);
 	Method(GetMinorCivCurrentFaithBonus);
-	Method(IsNoAlly);
-	Method(GetPermanentAlly);
+	ReadOnlyMethod(IsNoAlly);
+	ReadOnlyMethod(GetPermanentAlly);
 	Method(GetMinorCivCurrentGoldBonus);
 	Method(GetMinorCivCurrentScienceBonus);
 	Method(GetCurrentCapitalFoodBonus);
@@ -746,12 +748,12 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetCurrentScienceFriendshipBonusTimes100);
 	Method(IsPeaceBlocked);
 	Method(GetPeaceBlockedTurns);
-	Method(IsAllyAtWar);
-	Method(IsMinorPermanentWar);
-	Method(GetNumMinorCivsMet);
-	Method(GetNumCSAllies);
+	ReadOnlyMethod(IsAllyAtWar);
+	ReadOnlyMethod(IsMinorPermanentWar);
+	ReadOnlyMethod(GetNumMinorCivsMet);
+	ReadOnlyMethod(GetNumCSAllies);
 	Method(DoMinorLiberationByMajor);
-	Method(IsProtectedByMajor);
+	ReadOnlyMethod(IsProtectedByMajor);
 	Method(CanMajorProtect);
 	Method(CanMajorStartProtection);
 	Method(CanMajorWithdrawProtection);
@@ -761,7 +763,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(SetBullyUnit);
 	Method(GetBullyUnit);
 	Method(GetPledgeProtectionInvalidReason);
-	Method(IsCanBullyFriendlyCS);
+	ReadOnlyMethod(IsCanBullyFriendlyCS);
 	Method(CanMajorBullyGold);
 	Method(GetMajorBullyGoldDetails);
 	Method(CanMajorBullyUnit);
@@ -773,58 +775,58 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(CanMajorBuyout);
 	Method(CanMajorMarry);
 	Method(DoMarriage);
-	Method(IsMarried);
+	ReadOnlyMethod(IsMarried);
 	Method(GetMarriageCost);
 	Method(GetBuyoutCost);
 	Method(CanMajorGiftTileImprovement);
 	Method(CanMajorGiftTileImprovementAtPlot);
-	Method(GetGiftTileImprovementCost);
+	ReadOnlyMethod(GetGiftTileImprovementCost);
 	Method(AddMinorCivQuestIfAble);
 	Method(GetFriendshipFromUnitGift);
 	Method(GetJerkTurnsRemaining);
-	Method(GetNumDenouncements);
-	Method(GetNumDenouncementsOfPlayer);
+	ReadOnlyMethod(GetNumDenouncements);
+	ReadOnlyMethod(GetNumDenouncementsOfPlayer);
 
 	Method(GetUnhappinessFromBoredom);
 	Method(GetUnhappinessFromIlliteracy);
 	Method(GetUnhappinessFromDistress);
 	Method(GetUnhappinessFromPoverty);
-	Method(GetUnhappinessFromIsolation);
-	Method(GetUnhappinessFromPillagedTiles);
+	ReadOnlyMethod(GetUnhappinessFromIsolation);
+	ReadOnlyMethod(GetUnhappinessFromPillagedTiles);
 	Method(GetUnhappinessFromFamine);
 	Method(GetUnhappinessFromReligiousUnrest);
-	Method(GetUnhappinessFromBuildings);
+	ReadOnlyMethod(GetUnhappinessFromBuildings);
 
 	Method(GetUnhappinessFromJFDSpecial);
 	Method(GetScalingNationalPopulationRequired);
 
-	Method(GetCapitalNeedModifier);
+	ReadOnlyMethod(GetCapitalNeedModifier);
 
-	Method(IsAlive);
-	Method(IsEverAlive);
-	Method(IsPotentiallyAlive);
-	Method(IsExtendedGame);
-	Method(IsFoundedFirstCity);
+	ReadOnlyMethod(IsAlive);
+	ReadOnlyMethod(IsEverAlive);
+	ReadOnlyMethod(IsPotentiallyAlive);
+	ReadOnlyMethod(IsExtendedGame);
+	ReadOnlyMethod(IsFoundedFirstCity);
 
-	Method(GetEndTurnBlockingType);
-	Method(GetEndTurnBlockingNotificationIndex);
+	ReadOnlyMethod(GetEndTurnBlockingType);
+	ReadOnlyMethod(GetEndTurnBlockingNotificationIndex);
 	Method(EndTurnsForReadyUnits);
 	Method(HasReceivedNetTurnComplete);
-	Method(IsStrike);
+	ReadOnlyMethod(IsStrike);
 
-	Method(GetID);
+	ReadOnlyMethod(GetID);
 	Method(GetHandicapType);
-	Method(GetCivilizationType);
-	Method(GetLeaderType);
+	ReadOnlyMethod(GetCivilizationType);
+	ReadOnlyMethod(GetLeaderType);
 	Method(SetLeaderType);
-	Method(GetPersonalityType);
+	ReadOnlyMethod(GetPersonalityType);
 	Method(SetPersonalityType);
-	Method(GetCurrentEra);
+	ReadOnlyMethod(GetCurrentEra);
 
-	Method(GetTeam);
+	ReadOnlyMethod(GetTeam);
 
-	Method(GetPlayerColor);
-	Method(GetPlayerColors);
+	ReadOnlyMethod(GetPlayerColor);
+	ReadOnlyMethod(GetPlayerColors);
 
 	Method(GetSeaPlotYield);
 	Method(GetYieldRateModifier);
@@ -847,12 +849,12 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetProximityToPlayer);
 	Method(DoUpdateProximityToPlayer);
 
-	Method(GetIncomingUnitType);
-	Method(GetIncomingUnitCountdown);
+	ReadOnlyMethod(GetIncomingUnitType);
+	ReadOnlyMethod(GetIncomingUnitCountdown);
 
 	Method(IsOption);
 	Method(SetOption);
-	Method(IsPlayable);
+	ReadOnlyMethod(IsPlayable);
 	Method(SetPlayable);
 
 	Method(GetNumResourceUnimproved);
@@ -863,7 +865,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetNumResourceAvailable);
 
 	Method(GetResourceExport);
-	Method(GetResourceImport);
+	ReadOnlyMethod(GetResourceImport);
 	Method(GetResourceFromMinors);
 
 	Method(GetImprovementCount);
@@ -880,20 +882,20 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetBuildingClassCountPlusMaking);
 
 	//Method(IsSpecialistValid);
-	Method(IsResearchingTech);
+	ReadOnlyMethod(IsResearchingTech);
 	Method(SetResearchingTech);
 
-	Method(GetCombatExperience);
-	Method(GetCombatExperienceTimes100);
+	ReadOnlyMethod(GetCombatExperience);
+	ReadOnlyMethod(GetCombatExperienceTimes100);
 	Method(ChangeCombatExperience);
 	Method(SetCombatExperience);
-	Method(GetLifetimeCombatExperience);
-	Method(GetNavalCombatExperience);
-	Method(GetNavalCombatExperienceTimes100);
+	ReadOnlyMethod(GetLifetimeCombatExperience);
+	ReadOnlyMethod(GetNavalCombatExperience);
+	ReadOnlyMethod(GetNavalCombatExperienceTimes100);
 	Method(ChangeNavalCombatExperience);
 	Method(SetNavalCombatExperience);
 
-	Method(GetSpecialistExtraYield);
+	ReadOnlyMethod(GetSpecialistExtraYield);
 
 	Method(FindPathLength);
 	Method(FindTechPathLength);
@@ -902,21 +904,21 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(ClearResearchQueue);
 	Method(PushResearch);
 	Method(PopResearch);
-	Method(GetLengthResearchQueue);
+	ReadOnlyMethod(GetLengthResearchQueue);
 	Method(AddCityName);
-	Method(GetNumCityNames);
-	Method(GetCityName);
+	ReadOnlyMethod(GetNumCityNames);
+	ReadOnlyMethod(GetCityName);
 
 	MethodWithAux(Cities);
-	Method(GetNumCities);
+	ReadOnlyMethod(GetNumCities);
 	Method(GetCityByID);
-	Method(GetNumPuppetCities);
+	ReadOnlyMethod(GetNumPuppetCities);
 
 	MethodWithAux(Units);
 	MethodWithAux(UnitsInSquad);
-	Method(GetNumUnits);
-	Method(GetNumUnitsToSupply);
-	Method(GetNumUnitsOfType);
+	ReadOnlyMethod(GetNumUnits);
+	ReadOnlyMethod(GetNumUnitsToSupply);
+	ReadOnlyMethod(GetNumUnitsOfType);
 	Method(GetNumUnitPromotions);
 	Method(GetUnitByID);
 
@@ -927,43 +929,43 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetEconomyHistory);
 	Method(GetIndustryHistory);
 	Method(GetAgricultureHistory);
-	Method(GetPowerHistory);
+	ReadOnlyMethod(GetPowerHistory);
 
 	Method(GetReasonActionDisabled);
 	Method(GetReplayDataRows); // GamecorePostProcess.lua adapts it to GetReplayData
 	Method(SetReplayDataValue);
 
-	Method(GetScriptData);
+	ReadOnlyMethod(GetScriptData);
 	Method(SetScriptData);
 
-	Method(GetNumPlots);
+	ReadOnlyMethod(GetNumPlots);
 
-	Method(GetNumPlotsBought);
+	ReadOnlyMethod(GetNumPlotsBought);
 	Method(SetNumPlotsBought);
 	Method(ChangeNumPlotsBought);
 
-	Method(GetBuyPlotCost);
+	ReadOnlyMethod(GetBuyPlotCost);
 	Method(GetPlotDanger);
 
-	Method(GetBuyPlotDistance);
-	Method(GetWorkPlotDistance);
+	ReadOnlyMethod(GetBuyPlotDistance);
+	ReadOnlyMethod(GetWorkPlotDistance);
 
-	Method(GetCityWorkingChange);
+	ReadOnlyMethod(GetCityWorkingChange);
 	Method(ChangeCityWorkingChange);
-	Method(GetCityAutomatonWorkersChange);
+	ReadOnlyMethod(GetCityAutomatonWorkersChange);
 	Method(ChangeCityAutomatonWorkersChange);
 
 	Method(DoBeginDiploWithHuman);
 	Method(DoTradeScreenOpened);
 	Method(DoTradeScreenClosed);
 	Method(CalculateDefensivePactLimit);
-	Method(GetMajorCivApproach);
-	Method(GetApproachTowardsUsGuess);
+	ReadOnlyMethod(GetMajorCivApproach);
+	ReadOnlyMethod(GetApproachTowardsUsGuess);
 	Method(IsActHostileTowardsHuman);
 	Method(IsWillAcceptPeaceWithPlayer);
-	Method(IsProtectingMinor);
-	Method(IsDontSettleMessageTooSoon);
-	Method(IsStopSpyingMessageTooSoon);
+	ReadOnlyMethod(IsProtectingMinor);
+	ReadOnlyMethod(IsDontSettleMessageTooSoon);
+	ReadOnlyMethod(IsStopSpyingMessageTooSoon);
 	Method(IsAskedToStopConverting);
 	Method(IsAskedToStopDigging);
 	Method(IsDoFMessageTooSoon);
@@ -974,16 +976,16 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(IsPlayerDenouncedFriend);
 	Method(IsPlayerDenouncedEnemy);
 	Method(IsUntrustworthyFriend);
-	Method(GetNumFriendsDenouncedBy);
+	ReadOnlyMethod(GetNumFriendsDenouncedBy);
 	Method(IsFriendDenouncedUs);
-	Method(GetWeDenouncedFriendCount);
+	ReadOnlyMethod(GetWeDenouncedFriendCount);
 	Method(IsFriendDeclaredWarOnUs);
-	Method(GetWeDeclaredWarOnFriendCount);
+	ReadOnlyMethod(GetWeDeclaredWarOnFriendCount);
 	Method(CanRequestCoopWar);
-	Method(GetCoopWarAcceptedState);
-	Method(GetNumWarsFought);
+	ReadOnlyMethod(GetCoopWarAcceptedState);
+	ReadOnlyMethod(GetNumWarsFought);
 
-	Method(GetLandDisputeLevel);
+	ReadOnlyMethod(GetLandDisputeLevel);
 	Method(GetVictoryDisputeLevel);
 	Method(GetWonderDisputeLevel);
 	Method(GetMinorCivDisputeLevel);
@@ -994,7 +996,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetNumTimesCultureBombed);
 	Method(GetNegativeReligiousConversionPoints);
 	Method(GetNegativeArchaeologyPoints);
-	Method(HasOthersReligionInMostCities);
+	ReadOnlyMethod(HasOthersReligionInMostCities);
 	Method(IsPlayerBrokenMilitaryPromise);
 	Method(IsPlayerIgnoredMilitaryPromise);
 	Method(IsPlayerBrokenExpansionPromise);
@@ -1015,8 +1017,8 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(IsPlayerBrokenCoopWarPromise);
 	Method(GetOtherPlayerNumProtectedMinorsKilled);
 	Method(GetOtherPlayerNumProtectedMinorsAttacked);
-	Method(GetTurnsSincePlayerBulliedProtectedMinor);
-	Method(IsHasPlayerBulliedProtectedMinor);
+	ReadOnlyMethod(GetTurnsSincePlayerBulliedProtectedMinor);
+	ReadOnlyMethod(IsHasPlayerBulliedProtectedMinor);
 	Method(IsDenouncedPlayer);
 	Method(GetDenouncedPlayerCounter);
 	Method(IsDenouncingPlayer);
@@ -1025,11 +1027,11 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetRecentTradeValue);
 	Method(GetCommonFoeValue);
 	Method(GetRecentAssistValue);
-	Method(IsHasPaidTributeTo);
+	ReadOnlyMethod(IsHasPaidTributeTo);
 	Method(IsNukedBy);
-	Method(IsCapitalCapturedBy);
-	Method(IsAngryAboutProtectedMinorKilled);
-	Method(IsAngryAboutProtectedMinorAttacked);
+	ReadOnlyMethod(IsCapitalCapturedBy);
+	ReadOnlyMethod(IsAngryAboutProtectedMinorKilled);
+	ReadOnlyMethod(IsAngryAboutProtectedMinorAttacked);
 	Method(IsAngryAboutProtectedMinorBullied);
 	Method(IsAngryAboutSidedWithTheirProtectedMinor);
 	Method(GetNumTimesRobbedBy);
@@ -1038,117 +1040,117 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(DoForceDoF);
 	Method(DoForceDenounce);
 
-	Method(IsHasDefensivePact);
-	Method(IsHasDefensivePactWithPlayer);
+	ReadOnlyMethod(IsHasDefensivePact);
+	ReadOnlyMethod(IsHasDefensivePactWithPlayer);
 
 	Method(GetNumTurnsMilitaryPromise);
 	Method(GetNumTurnsExpansionPromise);
 	Method(GetNumTurnsBorderPromise);
 
-	Method(GetNumNotifications);
-	Method(GetNotificationStr);
-	Method(GetNotificationSummaryStr);
-	Method(GetNotificationIndex);
-	Method(GetNotificationTurn);
-	Method(GetNotificationDismissed);
+	ReadOnlyMethod(GetNumNotifications);
+	ReadOnlyMethod(GetNotificationStr);
+	ReadOnlyMethod(GetNotificationSummaryStr);
+	ReadOnlyMethod(GetNotificationIndex);
+	ReadOnlyMethod(GetNotificationTurn);
+	ReadOnlyMethod(GetNotificationDismissed);
 	Method(AddNotification);
 	Method(AddNotificationName);
 	Method(DismissNotification);
 	Method(GetMilitaryLog);
 
 	Method(GetRecommendedWorkerPlots);
-	Method(GetWorkerPlan);
+	ReadOnlyMethod(GetWorkerPlan);
 	Method(SendWorkerPlan);
 	Method(SendClearWorkerPlans);
 	Method(SendRefreshWorkerPlans);
 	Method(SendAllPlannedRouteStates);
 	Method(SendWorkerPlanSetting);
-	Method(IsWorkerPlanSetting);
-	Method(GetWorkerPlanRevision);
+	ReadOnlyMethod(IsWorkerPlanSetting);
+	ReadOnlyMethod(GetWorkerPlanRevision);
 	Method(GetWorkerPlanOverview);
 	Method(GetImprovementOptionsRows); // GamecorePostProcess.lua adapts it to GetImprovementOptions
 	Method(GetRecommendedFoundCityPlots);
 	Method(GetUnimprovedAvailableLuxuryResource);
-	Method(IsAnyPlotImproved);
+	ReadOnlyMethod(IsAnyPlotImproved);
 	Method(GetPlayerVisiblePlot);
 
-	Method(GetEverPoppedGoody);
+	ReadOnlyMethod(GetEverPoppedGoody);
 	Method(GetClosestGoodyPlot);
 	Method(IsAnyGoodyPlotAccessible);
 	Method(GetPlotHasOrder);
-	Method(GetAnyUnitHasOrderToGoody);
-	Method(GetEverTrainedBuilder);
+	ReadOnlyMethod(GetAnyUnitHasOrderToGoody);
+	ReadOnlyMethod(GetEverTrainedBuilder);
 
-	Method(GetNumFreeTechs);
+	ReadOnlyMethod(GetNumFreeTechs);
 	Method(SetNumFreeTechs);
-	Method(GetNumFreePolicies);
+	ReadOnlyMethod(GetNumFreePolicies);
 	Method(SetNumFreePolicies);
 	Method(ChangeNumFreePolicies);
-	Method(GetNumFreeTenets);
+	ReadOnlyMethod(GetNumFreeTenets);
 	Method(SetNumFreeTenets);
 	Method(ChangeNumFreeTenets);
-	Method(GetNumFreeGreatPeople);
+	ReadOnlyMethod(GetNumFreeGreatPeople);
 	Method(SetNumFreeGreatPeople);
 	Method(ChangeNumFreeGreatPeople);
-	Method(GetNumMayaBoosts);
+	ReadOnlyMethod(GetNumMayaBoosts);
 	Method(SetNumMayaBoosts);
 	Method(ChangeNumMayaBoosts);
-	Method(GetNumFaithGreatPeople);
+	ReadOnlyMethod(GetNumFaithGreatPeople);
 	Method(SetNumFaithGreatPeople);
 	Method(ChangeNumFaithGreatPeople);
 	Method(GetUnitBaktun);
 	Method(IsFreeMayaGreatPersonChoice);
 	Method(IsProphetValid);
-	Method(GetTraitGoldenAgeCombatModifier);
-	Method(GetTraitCityStateCombatModifier);
-	Method(GetTraitGreatGeneralExtraBonus);
-	Method(GetTraitGreatScientistRateModifier);
-	Method(IsTraitAnyBelief);
-	Method(IsBullyAnnex);
-	Method(IsTraitBonusReligiousBelief);
+	ReadOnlyMethod(GetTraitGoldenAgeCombatModifier);
+	ReadOnlyMethod(GetTraitCityStateCombatModifier);
+	ReadOnlyMethod(GetTraitGreatGeneralExtraBonus);
+	ReadOnlyMethod(GetTraitGreatScientistRateModifier);
+	ReadOnlyMethod(IsTraitAnyBelief);
+	ReadOnlyMethod(IsBullyAnnex);
+	ReadOnlyMethod(IsTraitBonusReligiousBelief);
 	Method(GetHappinessFromLuxury);
-	Method(GetHappinessFromWarsWithMajors);
-	Method(IsAbleToAnnexCityStates);
-	Method(IsDiplomaticMarriage);
-	Method(IsGPWLTKD);
-	Method(IsCarnaval);
-	Method(IsAnnexedCityStatesGiveYields);
-	Method(GetGoldPerTurnFromAnnexedMinors);
-	Method(GetCulturePerTurnFromAnnexedMinors);
-	Method(GetFaithPerTurnFromAnnexedMinors);
-	Method(GetSciencePerTurnFromAnnexedMinors);
-	Method(GetHappinessFromAnnexedMinors);
+	ReadOnlyMethod(GetHappinessFromWarsWithMajors);
+	ReadOnlyMethod(IsAbleToAnnexCityStates);
+	ReadOnlyMethod(IsDiplomaticMarriage);
+	ReadOnlyMethod(IsGPWLTKD);
+	ReadOnlyMethod(IsCarnaval);
+	ReadOnlyMethod(IsAnnexedCityStatesGiveYields);
+	ReadOnlyMethod(GetGoldPerTurnFromAnnexedMinors);
+	ReadOnlyMethod(GetCulturePerTurnFromAnnexedMinors);
+	ReadOnlyMethod(GetFaithPerTurnFromAnnexedMinors);
+	ReadOnlyMethod(GetSciencePerTurnFromAnnexedMinors);
+	ReadOnlyMethod(GetHappinessFromAnnexedMinors);
 	Method(GetSciencePerTurnFromPassiveSpyBonusesTimes100);
 	Method(GetTraitConquestOfTheWorldCityAttackMod);
 	Method(IsUsingMayaCalendar);
 	Method(GetMayaCalendarString);
 	Method(GetMayaCalendarLongString);
 
-	Method(GetExtraBuildingHappinessFromPolicies);
+	ReadOnlyMethod(GetExtraBuildingHappinessFromPolicies);
 
 	Method(GetExtraYieldWorldWonder);
 
 	Method(GetNextCity);
 	Method(GetPrevCity);
 
-	Method(GetFreePromotionCount);
-	Method(IsFreePromotion);
+	ReadOnlyMethod(GetFreePromotionCount);
+	ReadOnlyMethod(IsFreePromotion);
 	Method(ChangeFreePromotionCount);
 
-	Method(GetEmbarkedGraphicOverride);
+	ReadOnlyMethod(GetEmbarkedGraphicOverride);
 	Method(SetEmbarkedGraphicOverride);
 
 	Method(AddTemporaryDominanceZone);
 
-	Method(GetNaturalWonderYieldModifier);
+	ReadOnlyMethod(GetNaturalWonderYieldModifier);
 
-	Method(GetPolicyBuildingClassYieldModifier);
-	Method(GetPolicyBuildingClassYieldChange);
-	Method(GetPolicyEspionageModifier);
-	Method(GetPolicyEspionageCatchSpiesModifier);
-	Method(GetPolicyConversionModifier);
+	ReadOnlyMethod(GetPolicyBuildingClassYieldModifier);
+	ReadOnlyMethod(GetPolicyBuildingClassYieldChange);
+	ReadOnlyMethod(GetPolicyEspionageModifier);
+	ReadOnlyMethod(GetPolicyEspionageCatchSpiesModifier);
+	ReadOnlyMethod(GetPolicyConversionModifier);
 
-	Method(GetPlayerBuildingClassYieldChange);
+	ReadOnlyMethod(GetPlayerBuildingClassYieldChange);
 	Method(GetPlayerBuildingClassHappiness);
 
 	Method(WasResurrectedBy);
@@ -1158,8 +1160,8 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetDealValue);
 	Method(GetDealMyValue);
 	Method(GetDealTheyreValue);
-	Method(IsCurrentDealOfferChanged);
-	Method(MayNotAnnex);
+	ReadOnlyMethod(IsCurrentDealOfferChanged);
+	ReadOnlyMethod(MayNotAnnex);
 
 	Method(GetEspionageCityStatus);
 	Method(IsTradeSanctioned);
@@ -1167,15 +1169,15 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetTotalValueToMeNormal);
 	Method(GetTotalValueToMe);
 	Method(GetRandomIntrigue);
-	Method(GetCachedValueOfPeaceWithHuman);
-	Method(GetSpyPoints);
+	ReadOnlyMethod(GetCachedValueOfPeaceWithHuman);
+	ReadOnlyMethod(GetSpyPoints);
 	Method(GetSpyIdentificationChance);
 	Method(GetSpyKillChance);
 	Method(GetSpyMissionTooltip);
 	Method(GetCitySecurityTooltip);
 	Method(GetCityWithSpy);
-	Method(GetNumSpies);
-	Method(GetNumUnassignedSpies);
+	ReadOnlyMethod(GetNumSpies);
+	ReadOnlyMethod(GetNumUnassignedSpies);
 	Method(GetEspionageSpies);
 	Method(EspionageCreateSpy);
 	Method(EspionagePromoteSpy);
@@ -1186,26 +1188,26 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(CanSpyStageCoup);
 	Method(GetAvailableSpyRelocationCities);
 	Method(CanMoveSpyTo);
-	Method(GetNumTechsToSteal);
+	ReadOnlyMethod(GetNumTechsToSteal);
 	Method(GetIntrigueMessages);
-	Method(HasRecentIntrigueAbout);
-	Method(GetRecentIntrigueInfo);
+	ReadOnlyMethod(HasRecentIntrigueAbout);
+	ReadOnlyMethod(GetRecentIntrigueInfo);
 	Method(GetCoupChanceOfSuccess);
-	Method(IsMyDiplomatVisitingThem);
+	ReadOnlyMethod(IsMyDiplomatVisitingThem);
 	Method(IsOtherDiplomatVisitingMe);
 
 	Method(GetTradeRouteRange);
 	Method(GetInternationalTradeRoutePlotToolTip);
 	Method(GetInternationalTradeRoutePlotMouseoverToolTip);
-	Method(GetNumInternationalTradeRoutesUsed);
-	Method(GetNumInternationalTradeRoutesAvailable);
+	ReadOnlyMethod(GetNumInternationalTradeRoutesUsed);
+	ReadOnlyMethod(GetNumInternationalTradeRoutesAvailable);
 	Method(GetPotentialInternationalTradeRouteDestinationsFromRows); // GamecorePostProcess.lua adapts it to GetPotentialInternationalTradeRouteDestinationsFrom
 	Method(GetPotentialInternationalTradeRouteDestinationsRows); // GamecorePostProcess.lua adapts it to GetPotentialInternationalTradeRouteDestinations
 	Method(GetInternationalTradeRouteBaseBonus);
 	Method(GetInternationalTradeRouteGPTBonus);
 	Method(GetInternationalTradeRouteResourceBonus);
 	Method(GetCityResourceBonus);
-	Method(GetInternationalTradeRouteResourceTraitModifier);
+	ReadOnlyMethod(GetInternationalTradeRouteResourceTraitModifier);
 	Method(GetInternationalTradeRouteExclusiveBonus);
 	Method(GetInternationalTradeRouteYourBuildingBonus);
 	Method(GetInternationalTradeRouteTheirBuildingBonus);
@@ -1219,29 +1221,29 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetTradeConnectionOpenBordersModifierTimes100);
 	Method(GetInternationalTradeRouteCorporationModifier);
 	Method(GetInternationalTradeRouteCorporationModifierScience);
-	Method(GetNumberofGlobalFranchises);
-	Method(GetNumberofOffices);
+	ReadOnlyMethod(GetNumberofGlobalFranchises);
+	ReadOnlyMethod(GetNumberofOffices);
 	Method(GetMaxFranchises);
-	Method(GetCorporation);
-	Method(GetCorporationFoundedTurn);
+	ReadOnlyMethod(GetCorporation);
+	ReadOnlyMethod(GetCorporationFoundedTurn);
 	Method(GetCurrentOfficeBenefit);
 	Method(GetTradeRouteBenefitHelper);
 	Method(GetNumFranchisesTooltip);
 	Method(CanCreateFranchiseInCity);
-	Method(GetInternationalTradeRouteDomainModifier);
+	ReadOnlyMethod(GetInternationalTradeRouteDomainModifier);
 	Method(GetTradeRouteYieldModifier);
-	Method(GetTradeBuildingModifier);
+	ReadOnlyMethod(GetTradeBuildingModifier);
 	Method(GetInternationalTradeRouteTotal);
 	Method(GetInternationalTradeRouteScience);
 	Method(GetInternationalTradeRouteCulture);
 	Method(GetInternationalTradeRouteProduction);
 	Method(GetInternationalTradeRouteFood);
 	Method(GetMinorCivGoldBonus);
-	Method(IsConnectedToPlayer);
-	Method(IsConnectionBonus);
+	ReadOnlyMethod(IsConnectedToPlayer);
+	ReadOnlyMethod(IsConnectionBonus);
 	Method(GetPotentialTradeUnitNewHomeCity);
 	Method(GetPotentialAdmiralNewPort);
-	Method(GetNumAvailableTradeUnits);
+	ReadOnlyMethod(GetNumAvailableTradeUnits);
 	Method(GetTradeUnitType);
 	Method(GetTradeYourRoutesTTString);
 	Method(GetTradeToYouRoutesTTString);
@@ -1263,11 +1265,11 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetCommitVoteDetails);
 
 	Method(IsConnected);
-	Method(IsObserver);
+	ReadOnlyMethod(IsObserver);
 
 	Method(HasTurnTimerExpired);
 
-	Method(HasUnitOfClassType);
+	ReadOnlyMethod(HasUnitOfClassType);
 
 	Method(GetWarmongerPreviewString);
 	Method(GetLiberationPreviewString);
@@ -1278,72 +1280,72 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetVassalGoldMaintenance);
 	Method(GetYieldPerTurnFromVassalsTimes100);
 	Method(GetHappinessFromVassals);
-	Method(GetScoreFromVassals);
-	Method(GetMilitaryAggressivePosture);
+	ReadOnlyMethod(GetScoreFromVassals);
+	ReadOnlyMethod(GetMilitaryAggressivePosture);
 	Method(CountAggressiveMilitaryScore);
 	Method(MoveRequestTooSoon);
 	Method(GetMyShareOfVassalTaxes);
-	Method(GetExpensePerTurnFromVassalTaxes);
+	ReadOnlyMethod(GetExpensePerTurnFromVassalTaxes);
 	Method(GetVassalTaxContribution);
-	Method(GetVassalScore);
+	ReadOnlyMethod(GetVassalScore);
 	Method(GetVassalTreatedScore);
 	Method(GetVassalDemandScore);
-	Method(GetVassalTaxScore);
+	ReadOnlyMethod(GetVassalTaxScore);
 	Method(GetVassalProtectScore);
 	Method(GetVassalTreatmentLevel);
 	Method(GetVassalTreatmentToolTip);
 	Method(GetVassalIndependenceTooltipAsMaster);
 	Method(GetVassalIndependenceTooltipAsVassal);
-	Method(GetYieldPerTurnFromMinors);
+	ReadOnlyMethod(GetYieldPerTurnFromMinors);
 	Method(SetYieldPerTurnFromMinors);
-	Method(GetScoreFromMinorAllies);
+	ReadOnlyMethod(GetScoreFromMinorAllies);
 	Method(GetScoreFromMilitarySize);
 	Method(HasBelief);
 	Method(HasBuilding);
 	Method(HasBuildingClass);
-	Method(HasAnyWonder);
+	ReadOnlyMethod(HasAnyWonder);
 	Method(HasWonder);
 	Method(IsCivilization);
 	Method(IsInEra);
 	Method(HasReachedEra);
-	Method(HasAnyNaturalWonder);
+	ReadOnlyMethod(HasAnyNaturalWonder);
 	Method(HasNaturalWonder);
 	// Method(HasPolicy);
 	Method(HasTenet);
 	Method(HasPolicyBranch);
 	Method(HasIdeology);
 	Method(HasProject);
-	Method(IsAtPeace);
-	Method(IsAtPeaceAllMajors);
-	Method(IsAtPeaceAllMinors);
+	ReadOnlyMethod(IsAtPeace);
+	ReadOnlyMethod(IsAtPeaceAllMajors);
+	ReadOnlyMethod(IsAtPeaceAllMinors);
 	Method(IsAtPeaceWith);
-	Method(IsAtWar);
-	Method(IsAtWarAnyMajor);
-	Method(IsAtWarAnyMinor);
+	ReadOnlyMethod(IsAtWar);
+	ReadOnlyMethod(IsAtWarAnyMajor);
+	ReadOnlyMethod(IsAtWarAnyMinor);
 	Method(IsAtWarWith);
-	Method(HasPantheon);
-	Method(HasAnyReligion);
+	ReadOnlyMethod(HasPantheon);
+	ReadOnlyMethod(HasAnyReligion);
 	Method(HasReligion);
 	Method(HasEnhancedReligion);
 	Method(IsConnectedTo);
 	Method(HasSpecialistSlot);
 	Method(HasSpecialist);
 	Method(HasTech);
-	Method(HasAnyDomesticTradeRoute);
-	Method(HasAnyInternationalTradeRoute);
-	Method(HasAnyTradeRoute);
+	ReadOnlyMethod(HasAnyDomesticTradeRoute);
+	ReadOnlyMethod(HasAnyInternationalTradeRoute);
+	ReadOnlyMethod(HasAnyTradeRoute);
 	Method(HasAnyTradeRouteWith);
 	Method(HasUnit);
 	Method(HasUnitClass);
 
 	Method(HasTrait);
-	Method(HasAnyHolyCity);
+	ReadOnlyMethod(HasAnyHolyCity);
 	Method(HasHolyCity);
 	Method(HasCapturedHolyCity);
 	Method(HasEmbassyWith);
 	Method(DoForceDefPact);
-	Method(GetCivOpinion);
-	Method(GetMajorityReligion);
+	ReadOnlyMethod(GetCivOpinion);
+	ReadOnlyMethod(GetMajorityReligion);
 
 	Method(GetCivilizationBuilding);
 
@@ -1357,84 +1359,84 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 
 	//JFD
 	Method(GetWLTKDResourceTT);
-	Method(GetNumNationalWonders);
-	Method(GetNumInternationalTradeRoutes);
-	Method(GetNumInternalTradeRoutes);
-	Method(GetStateReligion);
-	Method(GetNumCitiesWithStateReligion);
-	Method(GetNumCitiesWithoutStateReligion);
+	ReadOnlyMethod(GetNumNationalWonders);
+	ReadOnlyMethod(GetNumInternationalTradeRoutes);
+	ReadOnlyMethod(GetNumInternalTradeRoutes);
+	ReadOnlyMethod(GetStateReligion);
+	ReadOnlyMethod(GetNumCitiesWithStateReligion);
+	ReadOnlyMethod(GetNumCitiesWithoutStateReligion);
 	Method(SetStateReligion);
 
 	Method(SetPiety);
 	Method(ChangePiety);
-	Method(GetPiety);
-	Method(GetPietyRate);
+	ReadOnlyMethod(GetPiety);
+	ReadOnlyMethod(GetPietyRate);
 	Method(SetPietyRate);
 	Method(ChangePietyRate);
-	Method(GetTurnsSinceConversion);
+	ReadOnlyMethod(GetTurnsSinceConversion);
 	Method(SetTurnsSinceConversion);
-	Method(HasStateReligion);
-	Method(HasSecularized);
+	ReadOnlyMethod(HasStateReligion);
+	ReadOnlyMethod(HasSecularized);
 	Method(SetHasSecularized);
-	Method(IsPagan);
+	ReadOnlyMethod(IsPagan);
 
-	Method(GetSovereignty);
+	ReadOnlyMethod(GetSovereignty);
 	Method(SetSovereignty);
 	Method(ChangeSovereignty);
 
-	Method(GetGovernment);
+	ReadOnlyMethod(GetGovernment);
 	Method(SetGovernment);
-	Method(HasGovernment);
+	ReadOnlyMethod(HasGovernment);
 
-	Method(GetReformCooldown);
+	ReadOnlyMethod(GetReformCooldown);
 	Method(SetReformCooldown);
 	Method(ChangeReformCooldown);
 
-	Method(GetGovernmentCooldown);
+	ReadOnlyMethod(GetGovernmentCooldown);
 	Method(SetGovernmentCooldown);
 	Method(ChangeGovernmentCooldown);
 
-	Method(GetReformCooldownRate);
+	ReadOnlyMethod(GetReformCooldownRate);
 	Method(SetReformCooldownRate);
 	Method(ChangeReformCooldownRate);
 
-	Method(GetGovernmentCooldownRate);
+	ReadOnlyMethod(GetGovernmentCooldownRate);
 	Method(SetGovernmentCooldownRate);
 	Method(ChangeGovernmentCooldownRate);
 
-	Method(GetPoliticLeader);
+	ReadOnlyMethod(GetPoliticLeader);
 	Method(SetPoliticLeader);
 
 	Method(SetPoliticLeaderKey);
-	Method(GetPoliticLeaderKey);
+	ReadOnlyMethod(GetPoliticLeaderKey);
 
-	Method(GetLegislatureName);
+	ReadOnlyMethod(GetLegislatureName);
 	Method(SetLegislatureName);
 
-	Method(GetPoliticPercent);
+	ReadOnlyMethod(GetPoliticPercent);
 	Method(SetPoliticPercent);
 
-	Method(GetCurrency);
+	ReadOnlyMethod(GetCurrency);
 	Method(SetCurrency);
 	
-	Method(HasCurrency);
+	ReadOnlyMethod(HasCurrency);
 
 	Method(SetCurrencyName);
-	Method(GetCurrencyName);
+	ReadOnlyMethod(GetCurrencyName);
 
 	Method(SetProsperityScore);
-	Method(GetProsperityScore);
+	ReadOnlyMethod(GetProsperityScore);
 
 	//JFD Contracts
 	Method(PlayerHasContract);
-	Method(PlayerHasAnyContract);
+	ReadOnlyMethod(PlayerHasAnyContract);
 	Method(GetContractTurnsRemaining);
-	Method(GetContractGoldMaintenance);
+	ReadOnlyMethod(GetContractGoldMaintenance);
 	Method(ChangeContractTurns);
 	Method(StartContract);
 	Method(EndContract);
-	Method(UnitIsActiveContractUnit);
-	Method(GetNumActivePlayerContracts);
+	ReadOnlyMethod(UnitIsActiveContractUnit);
+	ReadOnlyMethod(GetNumActivePlayerContracts);
 	Method(DisbandContractUnits);
 	Method(InitContractUnits);
 
@@ -1452,75 +1454,75 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(CountAllWorkedTerrain);
 
 	// Vox Deorum: Methods to get/set AI personality values
-	Method(GetPersona);
+	ReadOnlyMethod(GetPersona);
 	Method(SetPersonaTrait);
 	Method(GetDiplomacyEvaluation);
 
-	Method(GetResponsibleForRouteCount);
-	Method(GetResponsibleForImprovementCount);
+	ReadOnlyMethod(GetResponsibleForRouteCount);
+	ReadOnlyMethod(GetResponsibleForImprovementCount);
 	Method(DoInstantYield);
 	Method(GetInstantYieldHistoryTooltip);
 	Method(GetDisabledTooltip);
 	Method(GetEspionageValues);
-	Method(GetYieldPerTurnFromEspionageEvents);
+	ReadOnlyMethod(GetYieldPerTurnFromEspionageEvents);
 	Method(GetScaledEventChoiceValue);
-	Method(IsEventChoiceActive);
+	ReadOnlyMethod(IsEventChoiceActive);
 	Method(DoEventChoice);
 	Method(DoStartEvent);
 	Method(DoCancelEventChoice);
-	Method(GetEventCooldown);
+	ReadOnlyMethod(GetEventCooldown);
 	Method(SetEventCooldown);
-	Method(GetEventChoiceCooldown);
+	ReadOnlyMethod(GetEventChoiceCooldown);
 	Method(SetEventChoiceCooldown);
 	Method(IsEventChoiceValid);
-	Method(GetEventHappiness);
-	Method(GetActivePlayerEventChoices);
-	Method(GetActiveCityEventChoices);
-	Method(GetRecentPlayerEventChoices);
-	Method(GetRecentCityEventChoices);
+	ReadOnlyMethod(GetEventHappiness);
+	ReadOnlyMethod(GetActivePlayerEventChoices);
+	ReadOnlyMethod(GetActiveCityEventChoices);
+	ReadOnlyMethod(GetRecentPlayerEventChoices);
+	ReadOnlyMethod(GetRecentCityEventChoices);
 
-	Method(GetNumMilitarySeaUnits);
-	Method(GetNumMilitaryAirUnits);
-	Method(GetNumMilitaryLandUnits);
+	ReadOnlyMethod(GetNumMilitarySeaUnits);
+	ReadOnlyMethod(GetNumMilitaryAirUnits);
+	ReadOnlyMethod(GetNumMilitaryLandUnits);
 	Method(GetMilitarySeaMight);
 	Method(GetMilitaryAirMight);
 	Method(GetMilitaryLandMight);
 
-	Method(IsResourceNotForSale);
+	ReadOnlyMethod(IsResourceNotForSale);
 	Method(SetResourceAvailable);
 	Method(SetResourceNotForSale);
 
-	Method(IsRefuseOpenBordersTrade);
+	ReadOnlyMethod(IsRefuseOpenBordersTrade);
 	Method(SetRefuseOpenBordersTrade);
 
-	Method(IsRefuseEmbassyTrade);
+	ReadOnlyMethod(IsRefuseEmbassyTrade);
 	Method(SetRefuseEmbassyTrade);
 
-	Method(IsRefuseDefensivePactTrade);
+	ReadOnlyMethod(IsRefuseDefensivePactTrade);
 	Method(SetRefuseDefensivePactTrade);
 
-	Method(IsRefuseBrokeredWarTrade);
+	ReadOnlyMethod(IsRefuseBrokeredWarTrade);
 	Method(SetRefuseBrokeredWarTrade);
 
-	Method(IsRefuseBrokeredPeaceTrade);
+	ReadOnlyMethod(IsRefuseBrokeredPeaceTrade);
 	Method(SetRefuseBrokeredPeaceTrade);
 
-	Method(IsRefuseResearchAgreementTrade);
+	ReadOnlyMethod(IsRefuseResearchAgreementTrade);
 	Method(SetRefuseResearchAgreementTrade);
 
-	Method(IsGlobalQuest);
-	Method(IsPersonalQuest);
+	ReadOnlyMethod(IsGlobalQuest);
+	ReadOnlyMethod(IsPersonalQuest);
 
-	Method(IsAccomplishmentCompleted);
-	Method(GetNumTimesAccomplishmentCompleted);
+	ReadOnlyMethod(IsAccomplishmentCompleted);
+	ReadOnlyMethod(GetNumTimesAccomplishmentCompleted);
 	Method(CompleteAccomplishment);
 
-	Method(IsInstantYieldNotificationDisabled);
+	ReadOnlyMethod(IsInstantYieldNotificationDisabled);
 	Method(SetInstantYieldNotificationDisabled);
 
 	Method(GetCompetitiveSpawnUnitTypeForCombats);
 	
-	Method(GetGrandStrategy);
+	ReadOnlyMethod(GetGrandStrategy);
 	Method(SetGrandStrategy);
 	Method(GetEconomicStrategiesRows); // GamecorePostProcess.lua adapts it to GetEconomicStrategies
 	Method(SetEconomicStrategyIDs);
