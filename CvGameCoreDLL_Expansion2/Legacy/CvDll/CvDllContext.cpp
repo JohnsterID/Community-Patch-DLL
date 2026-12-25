@@ -5,15 +5,14 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllContext.h"
 
 #include "CvDllGame.h"
 #include "CvDllGameAsynch.h"
 #include "CvDllMap.h"
 #include "CvDllTeam.h"
-#include "Legacy/Exe/CvExe.h"
+#include "CvExe.h"
 #include "CvDllNetInitInfo.h"
 #include "CvDllNetLoadGameInfo.h"
 #include "CvDllNetMessageHandler.h"
@@ -24,19 +23,25 @@
 #include "CvDllRandom.h"
 #include "CvDllScriptSystemUtility.h"
 #include "CvDllWorldBuilderMapLoader.h"
-#include "Legacy/LegacyDatabase.h"
-#include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyServices.h"
+#include "LegacyDatabase.h"
+#include "LegacyExe.h"
+#include "LegacyServices.h"
 #include "CvDllDatabaseUtility.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyInfoData.h"
-#include "Legacy/LegacyLogging.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyRandom.h"
+#include "LegacyCore.h"
+#include "LegacyInfoData.h"
+#include "LegacyLogging.h"
+#include "LegacyObjects.h"
+#include "LegacyRandom.h"
 #include "VpCoreCity.h"
 
 CvDllGameContext* CvDllGameContext::s_pSingleton = NULL;
 HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
+
+// The gamecore has its game and map objects from Init to Uninit. Outside of that the exe gets NULL for them.
+static bool s_bGameExists = false;
+
+// TEMPORARY, until the two dlls are separate: IGamecore has no counterpart yet (VpInterfaceGlobals.cpp).
+void uninitGamecore();
 
 //------------------------------------------------------------------------------
 // Constructor
@@ -133,7 +138,7 @@ void CvDllGameContext::InitializeSingleton()
 		                   sizeof(HeapInformation));
 
 	}
-	s_pSingleton = FNEW(CvDllGameContext(), c_eCiv5GameplayDLL, 0);
+	s_pSingleton = new CvDllGameContext();
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::DestroySingleton()
@@ -141,7 +146,8 @@ void CvDllGameContext::DestroySingleton()
 	// Call this first, in case the logging sub-system needs the memory we are about to free
 	CUSTOMLOG("Shutdown");
 
-	SAFE_DELETE(s_pSingleton);
+	delete s_pSingleton;
+	s_pSingleton = NULL;
 	HeapDestroy(s_hHeap);
 	s_hHeap = INVALID_HANDLE_VALUE;
 }
@@ -193,21 +199,21 @@ ICvPreGame1* CvDllGameContext::GetPreGame()
 //------------------------------------------------------------------------------
 ICvGame1* CvDllGameContext::GetGame()
 {
-	if(GC.getGamePointer())
+	if(s_bGameExists)
 		return new CvDllGame();
 	return NULL;
 }
 //------------------------------------------------------------------------------
 ICvGameAsynch1* CvDllGameContext::GetGameAsynch()
 {
-	if(GC.getGamePointer())
+	if(s_bGameExists)
 		return new CvDllGameAsynch();
 	return NULL;
 }
 //------------------------------------------------------------------------------
 ICvMap1* CvDllGameContext::GetMap()
 {
-	if(GC.getMapPointer())
+	if(s_bGameExists)
 		return new CvDllMap();
 	return NULL;
 }
@@ -684,11 +690,13 @@ void CvDllGameContext::Init()
 	// is ready. Once per load of the dll: the exe unloads it after Uninit.
 	Legacy::exe()->InitGlobals();	// some globals need to be allocated outside the dll
 	getGamecore()->oneTimeInit(legacyEngine());
+	s_bGameExists = true;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::Uninit()
 {
-	GC.uninit(); // TODO: no counterpart in IGamecore yet
+	uninitGamecore();
+	s_bGameExists = false;
 	if (Legacy::exe() != NULL)
 		Legacy::exe()->UninitGlobals();	// free globals allocated outside the dll
 }
@@ -1046,10 +1054,10 @@ static void showReachablePlots(ICvUnit1* pUnit, bool bAttack)
 	if (uiCount > aiPlots.size())
 	{
 		aiPlots.resize(uiCount);
-		uiCount = min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], uiCount)));
+		uiCount = std::min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], uiCount)));
 	}
 	for (uint i = 0; i < uiCount; ++i)
-		gUI->addHexToUIRange(aiPlots[i]);
+		legacyUserInterface()->addHexToUIRange(aiPlots[i]);
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::TEMPOnHexUnitChanged(ICvUnit1* pUnit)
@@ -1076,7 +1084,7 @@ ICvEnumerator* CvDllGameContext::TEMPCalculatePathFinderUpdates(ICvUnit1* pHeadS
 	if (uiCount > aSteps.size())
 	{
 		aSteps.resize(uiCount);
-		uiCount = min(uiCount, (uint)Legacy::game()->getPathPreview(unit, iPlot, Array<PathPreviewStep>::make(&aSteps[0], uiCount)));
+		uiCount = std::min(uiCount, (uint)Legacy::game()->getPathPreview(unit, iPlot, Array<PathPreviewStep>::make(&aSteps[0], uiCount)));
 	}
 
 	const int iGridWidth = Legacy::map()->getGridWidth();

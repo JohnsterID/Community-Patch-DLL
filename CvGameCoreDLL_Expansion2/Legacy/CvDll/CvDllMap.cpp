@@ -6,15 +6,14 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllContext.h"
 #include "CvDllMap.h"
 #include "CvDllPlot.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyStream.h"
-#include "Legacy/LegacySaveReader.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
+#include "LegacyStream.h"
+#include "LegacySaveReader.h"
 
 CvDllMap::CvDllMap()
 	: m_uiRefCount(1)
@@ -165,13 +164,13 @@ void CvDllMap::RecalculateLandmasses()
 	Legacy::gameSetup()->recalculateLandmasses();
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Read(FStream_Type& legacyStream)
+void CvDllMap::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readMap(kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllMap::Write(FStream_Type& legacyStream) const
+void CvDllMap::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::map()->write(kStream.base());

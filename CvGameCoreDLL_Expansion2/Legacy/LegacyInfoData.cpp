@@ -1,11 +1,9 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include <CvGameDatabase.h>
-#include "Legacy/LegacyDatabase.h"
-#include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyInfoData.h"
-#include "Legacy/LegacyLocalization.h"
+#include "LegacyDatabase.h"
+#include "LegacyExe.h"
+#include "LegacyInfoData.h"
+#include "LegacyLocalization.h"
 
 // ::Database: see LegacyDatabase.cpp
 
@@ -424,6 +422,19 @@ namespace
 	}
 
 	//! Every table with an ID and a Type. Type is unique across all of them by convention.
+	//! The exe's hash of a type name: CRC-32 without the final inversion, as FirePlace's FStringHash.
+	uint hashType(const char* type)
+	{
+		uint uiCrc = 0xFFFFFFFFu;
+		for (; *type != '\0'; ++type)
+		{
+			uiCrc ^= (unsigned char)*type;
+			for (int i = 0; i < 8; ++i)
+				uiCrc = (uiCrc >> 1) ^ ((uiCrc & 1) ? 0xEDB88320u : 0);
+		}
+		return uiCrc;
+	}
+
 	void cacheTypes()
 	{
 		s_types.clear();
@@ -452,7 +463,7 @@ namespace
 					continue;
 				const int id = rows.GetInt(idColumn);
 				s_types[type] = id;
-				s_hashes[FStringHash(type)] = id;
+				s_hashes[hashType(type)] = id;
 			}
 		}
 	}

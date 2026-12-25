@@ -3,6 +3,7 @@
 #define INCLUDED_LEGACY_RANDOM
 
 #include <string>
+#include "!VpStreamBase.h"
 #include "VpCoreNetwork.h"
 
 namespace Legacy

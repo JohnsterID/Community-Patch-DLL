@@ -5,8 +5,7 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllMissionInfo.h"
 
 void* CvDllMissionInfo::QueryInterface(GUID guidInterface)

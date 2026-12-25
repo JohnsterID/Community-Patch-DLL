@@ -1,11 +1,9 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#include "Legacy/LegacyCore.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
+#include "LegacyCore.h"
 #include <list>
 #include <FireWorks/FIGameIniParser.h>
 #include "VpEngineIniReader.h"
-#include "Legacy/CvDll/CvDllPreGame.h"
+#include "CvDllPreGame.h"
 
 namespace
 {

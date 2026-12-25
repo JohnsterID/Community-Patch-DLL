@@ -47,8 +47,8 @@ public:
 	ICvPlot1* DLLCALL GetPlotByIndex(int iIndex) const;
 	ICvPlot1* DLLCALL GetPlot(int iX, int iY) const;
 	void DLLCALL RecalculateLandmasses();
-	void DLLCALL Read(FStream_Type& kStream);
-	void DLLCALL Write(FStream_Type& kStream) const;
+	void DLLCALL Read(FDataStream& kStream);
+	void DLLCALL Write(FDataStream& kStream) const;
 	int DLLCALL Validate();
 
 private:

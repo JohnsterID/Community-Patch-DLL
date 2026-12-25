@@ -6,13 +6,12 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllRandom.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyRandom.h"
-#include "Legacy/LegacyStream.h"
+#include "LegacyCore.h"
+#include "LegacyRandom.h"
+#include "LegacyStream.h"
 
 namespace
 {
@@ -156,7 +155,7 @@ unsigned long long CvDllRandom::GetSeed() const
 	return GetState().seed;
 }
 //------------------------------------------------------------------------------
-void CvDllRandom::Read(FStream_Type& legacyStream)
+void CvDllRandom::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Generator kRandom(m_pRandom);
@@ -164,7 +163,7 @@ void CvDllRandom::Read(FStream_Type& legacyStream)
 	kRandom.commit();
 }
 //------------------------------------------------------------------------------
-void CvDllRandom::Write(FStream_Type& legacyStream) const
+void CvDllRandom::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Generator(m_pRandom)->write(kStream.base());

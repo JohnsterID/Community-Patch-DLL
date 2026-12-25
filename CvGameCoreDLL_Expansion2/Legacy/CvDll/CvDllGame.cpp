@@ -6,21 +6,20 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllGame.h"
 #include "CvDllContext.h"
 #include "CvDllGameDeals.h"
 #include "CvDllPlayer.h"
 #include "CvDllRandom.h"
 
-#include "Legacy/Exe/CvExe.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyLogging.h"
-#include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyStream.h"
-#include "Legacy/LegacySaveReader.h"
+#include "CvExe.h"
+#include "LegacyCore.h"
+#include "LegacyLogging.h"
+#include "LegacyExe.h"
+#include "LegacyObjects.h"
+#include "LegacyStream.h"
+#include "LegacySaveReader.h"
 
 CvDllGame::CvDllGame()
 	: m_uiRefCount(1)
@@ -494,7 +493,7 @@ void CvDllGame::UpdateTestEndTurn()
 	Legacy::gameUnsafe()->updateTestEndTurn();
 }
 //------------------------------------------------------------------------------
-void CvDllGame::Read(FStream_Type& legacyStream)
+void CvDllGame::Read(FDataStream& legacyStream)
 {
 	Legacy::SaveReader::begin(legacyStream);
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
@@ -504,26 +503,26 @@ void CvDllGame::Read(FStream_Type& legacyStream)
 	Exe::OnGameLoaded();
 }
 //------------------------------------------------------------------------------
-void CvDllGame::Write(FStream_Type& legacyStream) const
+void CvDllGame::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::gameUnsafe()->writeGame(kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllGame::ReadSupportingClassData(FStream_Type& legacyStream)
+void CvDllGame::ReadSupportingClassData(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readSupportingClassData(kStream.base());
 	Legacy::SaveReader::end();
 }
 //------------------------------------------------------------------------------
-void CvDllGame::WriteSupportingClassData(FStream_Type& legacyStream) const
+void CvDllGame::WriteSupportingClassData(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::game()->writeSupportingClassData(kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllGame::WriteReplay(FStream_Type& legacyStream) const
+void CvDllGame::WriteReplay(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::gameUnsafe()->writeReplay(kStream.base());

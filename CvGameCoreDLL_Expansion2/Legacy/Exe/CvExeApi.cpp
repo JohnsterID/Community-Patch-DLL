@@ -1,5 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvExeApi.h"
 #include "CvExeSymbols.h"
 

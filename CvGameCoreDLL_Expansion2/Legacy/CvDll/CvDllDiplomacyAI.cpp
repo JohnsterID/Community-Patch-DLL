@@ -6,11 +6,10 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllDiplomacyAI.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
+#include "LegacyCore.h"
 
 CvDllDiplomacyAI::CvDllDiplomacyAI(PlayerTypes ePlayer)
 	: m_uiRefCount(1)

@@ -1,10 +1,8 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include "LegacyExe.h"
 #include "LegacyServices.h"
 #include "LegacyCore.h"
-#include "Exe/CvExe.h"
+#include "CvExe.h"
 
 using VpInterface::int32;
 using VpInterface::uint32;

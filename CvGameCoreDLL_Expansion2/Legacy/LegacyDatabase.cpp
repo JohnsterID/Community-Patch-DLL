@@ -1,11 +1,6 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include <CvGameDatabase.h>
 #include "LegacyDatabase.h"
-
-// The PCH makes INTERFACE_MIGRATION_HELPER::Database visible too, so the legacy namespace is always written as
-// ::Database here.
 
 namespace {
 	class LegacyDbResults : public IDbResults {

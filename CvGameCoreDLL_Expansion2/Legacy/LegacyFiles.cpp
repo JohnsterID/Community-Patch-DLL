@@ -1,6 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include "LegacyExe.h"
 #include <FireWorks/FIFile.h>
 #include "LegacyFiles.h"

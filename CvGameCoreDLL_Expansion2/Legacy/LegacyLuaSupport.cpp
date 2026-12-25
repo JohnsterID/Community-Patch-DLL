@@ -12,9 +12,7 @@
 //!		This file includes methods for registering game data w/ Lua.
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include "ICvDLLScriptSystem.h"
 #include "LegacyExe.h"
 #include "LegacyLuaSupport.h"

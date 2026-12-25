@@ -6,14 +6,13 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllPlot.h"
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllUnit.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
 
 CvDllPlot::CvDllPlot(IPlot* pPlot)
 	: m_uiRefCount(1)

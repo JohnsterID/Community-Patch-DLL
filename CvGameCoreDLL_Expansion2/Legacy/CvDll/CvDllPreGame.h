@@ -111,8 +111,8 @@ public:
 	bool DLLCALL quickstart();
 	bool DLLCALL randomWorldSize();
 	bool DLLCALL randomMapScript();
-	void DLLCALL read(FStream_Type& loadFrom, bool bReadVersion);
-	bool DLLCALL readPlayerSlotInfo(FStream_Type& loadFrom, bool bReadVersion);
+	void DLLCALL read(FDataStream& loadFrom, bool bReadVersion);
+	bool DLLCALL readPlayerSlotInfo(FDataStream& loadFrom, bool bReadVersion);
 	void DLLCALL resetGame();
 	void DLLCALL ResetGameOptions();
 	void DLLCALL ResetMapOptions();
@@ -222,9 +222,9 @@ public:
 	const std::string DLLCALL versionString();
 	WorldSizeTypes DLLCALL worldSize();
 	ICvWorldInfo1* DLLCALL GetWorldInfo();
-	void DLLCALL write(FStream_Type& saveTo);
+	void DLLCALL write(FDataStream& saveTo);
 	int DLLCALL getActiveSlotCount();
-	int DLLCALL readActiveSlotCountFromSaveGame(FStream_Type& loadFrom, bool bReadVersion);
+	int DLLCALL readActiveSlotCountFromSaveGame(FDataStream& loadFrom, bool bReadVersion);
 
 	StorageLocation DLLCALL LoadFileStorage();
 	void DLLCALL SetLoadFileName(const char* szFileName, StorageLocation eStorage);

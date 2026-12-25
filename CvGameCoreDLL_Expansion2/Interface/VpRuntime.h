@@ -97,18 +97,6 @@ template<class T> inline void SAFE_FREE(T** ppMemory)
 }
 
 //------------------------------------------------------------------------------
-// Legacy headers
-//------------------------------------------------------------------------------
-// TEMPORARY (interface migration), remove once the gamecore includes no legacy header: FirePlace's FFireTypes.h is
-// blocked by defining its include guard, so the definitions above replace it for the legacy headers that still include
-// it. What only those headers need follows here, with FFireTypes' exact types: the prebuilt libraries were compiled
-// against them, and a different type would change the symbol names they are linked by.
-#define FFIRETYPES_H
-typedef unsigned short word;
-typedef unsigned long dword;
-const uint KILOBYTE = 1024;
-
-//------------------------------------------------------------------------------
 // Clock
 //------------------------------------------------------------------------------
 // Monotonic high-resolution clock for measuring durations. Ticks have no fixed epoch; only differences are meaningful.

@@ -25,8 +25,8 @@
 // is dropped; it never swapped on x86.
 //
 // The gamecore still spells it FDataStream: the PCH defines FDataStream as VpStream (end of this file), so that the
-// rename across the gamecore can be done later in one go. The legacy interfaces see FirePlace's own FDataStream (see
-// Legacy/LegacyInterfaces.h).
+// rename across the gamecore can be done later in one go. The bridge does not see this header: there FDataStream is
+// FirePlace's own.
 //
 // Overload resolution must stay exactly that of FDataStream, or values would change their size in the stream. So the
 // member operators are the same catch-all templates that call the same set of protected Write/Read overloads, and the
@@ -380,7 +380,6 @@ VpStream& operator>>(VpStream& loadFrom, std::tr1::unordered_map<KeyType, Elemen
 //------------------------------------------------------------------------------
 // The legacy spelling (TEMPORARY, interface migration)
 //------------------------------------------------------------------------------
-// Switched off around the legacy interfaces by Legacy/LegacyInterfaces.h, which defines them again after.
 #define FDataStream VpStream
 #define ArrayWrapper VpArrayWrapper
 

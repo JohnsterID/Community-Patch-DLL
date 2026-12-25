@@ -5,15 +5,14 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllCombatInfo.h"
 #include "CvDllContext.h"
 #include "CvDllCity.h"
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyCore.h"
+#include "LegacyObjects.h"
+#include "LegacyCore.h"
 #include "VpCoreCity.h"
 #include "VpCoreUnit.h"
 

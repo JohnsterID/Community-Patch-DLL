@@ -16,9 +16,9 @@ namespace Legacy
 	{
 	public:
 		//! At the start of a load (CvDllGame::Read)
-		static void begin(FStream_Type& kSource);
+		static void begin(FDataStream& kSource);
 		//! The reader of the running load, or NULL if there is none for this stream
-		static SaveReader* get(const FStream_Type& kSource);
+		static SaveReader* get(const FDataStream& kSource);
 		//! After the game's supporting data, the last part of a load
 		static void end();
 
@@ -27,7 +27,7 @@ namespace Legacy
 		bool atEnd() const;
 
 	private:
-		explicit SaveReader(FStream_Type& kSource);
+		explicit SaveReader(FDataStream& kSource);
 		~SaveReader();
 		SaveReader(const SaveReader&);
 		SaveReader& operator=(const SaveReader&);
@@ -35,9 +35,9 @@ namespace Legacy
 		bool attach();
 		unsigned int inflate(char* pOut, unsigned int uiSize);
 
-		FStream_Type& m_kSource;
+		FDataStream& m_kSource;
 		void* m_pZStream;
-		FStream_Type* m_pRaw;
+		FDataStream* m_pRaw;
 		unsigned char* m_pInBuffer;
 		unsigned char* m_pInflating;
 		unsigned char* m_pHashContext;

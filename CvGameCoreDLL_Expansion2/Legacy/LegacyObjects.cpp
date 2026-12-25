@@ -1,12 +1,11 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/CvDll/CvDllCity.h"
-#include "Legacy/CvDll/CvDllContext.h"
-#include "Legacy/CvDll/CvDllDeal.h"
-#include "Legacy/CvDll/CvDllPlot.h"
-#include "Legacy/CvDll/CvDllUnit.h"
+#include "LegacyPCH.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
+#include "CvDllCity.h"
+#include "CvDllContext.h"
+#include "CvDllDeal.h"
+#include "CvDllPlot.h"
+#include "CvDllUnit.h"
 
 namespace Legacy
 {

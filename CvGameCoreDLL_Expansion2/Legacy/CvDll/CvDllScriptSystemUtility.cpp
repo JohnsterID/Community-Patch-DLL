@@ -5,8 +5,7 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllScriptSystemUtility.h"
 #include "CvDllContext.h"
 
@@ -15,12 +14,12 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 
-#include "Legacy/LegacyLuaSupport.h"
-#include "Legacy/LegacyLuaHost.h"
+#include "LegacyLuaSupport.h"
+#include "LegacyLuaHost.h"
 
-#include "Legacy/LegacyStream.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyStream.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
 #include "VpCoreCity.h"
 #include "VpCorePlot.h"
 #include "VpCoreUnit.h"
@@ -153,7 +152,7 @@ ICvUnit1* CvDllScriptSystemUtility::GetCvUnitInstance(lua_State* L, int index, b
 	return Legacy::newWrapper(pkUnit);
 }
 //------------------------------------------------------------------------------
-void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FStream_Type& legacyStream)
+void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FDataStream& legacyStream)
 {
 	// The exe drops the result again if it is nil
 	Legacy::StreamScope kStreamScope(legacyStream);

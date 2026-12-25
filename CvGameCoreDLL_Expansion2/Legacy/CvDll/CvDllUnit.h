@@ -8,7 +8,7 @@
 #pragma once
 #include "CvDllInterfaces.h"
 #include "VpCoreUnit.h"
-#include "Legacy/LegacySyncArchive.h"
+#include "LegacySyncArchive.h"
 
 class CvDllUnit : public ICvUnit2
 {

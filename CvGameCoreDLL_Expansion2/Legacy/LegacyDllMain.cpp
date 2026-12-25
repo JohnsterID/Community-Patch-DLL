@@ -5,11 +5,10 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#include "Legacy/CvDll/CvDllContext.h"
-#include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyLuaSupport.h"
+#include "LegacyPCH.h"
+#include "CvDllContext.h"
+#include "LegacyExe.h"
+#include "LegacyLuaSupport.h"
 
 // What the exe finds in the DLL: DllMain and the one export (CvGameCoreDLL.def)
 
@@ -31,7 +30,7 @@ BOOL APIENTRY DllMain(HANDLE hModule,
 		OutputDebugString("DLL_PROCESS_ATTACH\n");
 		// set timer precision
 		MMRESULT iTimeSet = timeBeginPeriod(1);		// set timeGetTime and sleep resolution to 1 ms, otherwise it's 10-16ms
-		DEBUG_VARIABLE(iTimeSet);
+		(void)iTimeSet; // unused without asserts
 		ASSERT(iTimeSet==TIMERR_NOERROR, "failed setting timer resolution to 1 ms");
 		CvDllGameContext::InitializeSingleton();
 	}

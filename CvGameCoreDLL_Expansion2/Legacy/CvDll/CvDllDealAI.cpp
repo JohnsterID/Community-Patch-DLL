@@ -6,13 +6,12 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllDealAI.h"
 #include "CvDllContext.h"
 #include "CvDllPlayer.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
 
 CvDllDealAI::CvDllDealAI(PlayerTypes ePlayer)
 	: m_uiRefCount(1)

@@ -5,14 +5,13 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllTeam.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyStream.h"
-#include "Legacy/LegacySaveReader.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
+#include "LegacyStream.h"
+#include "LegacySaveReader.h"
 
 CvDllTeam::CvDllTeam(TeamTypes eTeam)
 	: m_uiRefCount(1)
@@ -147,13 +146,13 @@ void CvDllTeam::Uninit()
 	Legacy::gameSetup()->uninitTeam(m_eTeam);
 }
 //------------------------------------------------------------------------------
-void CvDllTeam::Read(FStream_Type& legacyStream)
+void CvDllTeam::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readTeam(m_eTeam, kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllTeam::Write(FStream_Type& legacyStream) const
+void CvDllTeam::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	m_pTeam->write(kStream.base());

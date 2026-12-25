@@ -5,8 +5,7 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllPlayer.h"
 #include "CvDllContext.h"
 #include "CvDllDealAI.h"
@@ -15,11 +14,11 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 
-#include "Legacy/LegacyStream.h"
-#include "Legacy/LegacySaveReader.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyStream.h"
+#include "LegacySaveReader.h"
+#include "LegacyCore.h"
+#include "LegacyExe.h"
+#include "LegacyObjects.h"
 
 
 CvDllPlayer::CvDllPlayer(PlayerTypes ePlayer)
@@ -334,13 +333,13 @@ int CvDllPlayer::GetNumPolicyBranchesFinished() const
 	return m_pPlayer->getNumPolicyBranchesFinished();
 }
 //------------------------------------------------------------------------------
-void CvDllPlayer::Read(FStream_Type& legacyStream)
+void CvDllPlayer::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	Legacy::gameSetup()->readPlayer(m_ePlayer, kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllPlayer::Write(FStream_Type& legacyStream) const
+void CvDllPlayer::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	m_pPlayer->write(kStream.base());

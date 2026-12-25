@@ -1,13 +1,11 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #include "LegacyExe.h"
 #include <FireWorks/FFastVector.h>
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
 #include "LegacyCore.h"
 #include "VpCorePlot.h"
-#include "Legacy/CvDll/CvDllCombatInfo.h"
+#include "CvDllCombatInfo.h"
 
 using VpInterface::int32;
 using VpInterface::uint32;

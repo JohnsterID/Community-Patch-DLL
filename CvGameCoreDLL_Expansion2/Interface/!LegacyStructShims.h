@@ -4,10 +4,9 @@
 
 // TEMPORARY (interface migration): the gamecore's own versions of structs from the legacy CvStructs.h, which it no longer
 // includes. The defines keep the legacy names working, so the gamecore's code stays unchanged. The bridge uses the
-// originals: Legacy/LegacyStructs.h switches the defines off, includes CvStructs.h and checks that the layouts match
-// where it casts between the two.
+// originals and does not see this header.
 
-//! A unit or city, by its owner and id. Same layout as the legacy IDInfo: the exe walks the unit lists of the plots.
+//! A unit or city, by its owner and id.
 struct OwnedID
 {
 	OwnedID(PlayerTypes eOwner=NO_PLAYER, int iID=-1) : eOwner(eOwner), iID(iID) {}
