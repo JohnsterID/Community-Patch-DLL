@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "Legacy/LegacyInfoTypes.h"
+#include "LegacyInfoTypes.h"
 
 class CvDllCivilizationInfo : public ICvCivilizationInfo1, public Legacy::CivilizationInfo
 {

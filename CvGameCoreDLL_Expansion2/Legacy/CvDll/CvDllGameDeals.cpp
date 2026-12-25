@@ -6,13 +6,12 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllGameDeals.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
 
 CvDllGameDeals::CvDllGameDeals()
 	: m_uiRefCount(1)

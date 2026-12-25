@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "Legacy/LegacyInfoTypes.h"
+#include "LegacyInfoTypes.h"
 
 class CvDllMissionInfo : public ICvMissionInfo1, public Legacy::BaseInfo
 {

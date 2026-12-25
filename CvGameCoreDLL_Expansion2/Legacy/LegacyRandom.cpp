@@ -1,5 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "LegacyRandom.h"
 #include "LegacyCore.h"
 #include "LegacyLogging.h"

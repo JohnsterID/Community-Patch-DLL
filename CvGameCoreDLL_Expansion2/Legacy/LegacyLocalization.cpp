@@ -1,11 +1,8 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
+#include <CvGameDatabase.h> // needed by CvLocalization.h
+#pragma warning(disable : 4251) // members of its exported classes are of types without an export
 #include <CvLocalization.h>
 #include "LegacyLocalization.h"
-
-// The PCH makes INTERFACE_MIGRATION_HELPER::Localization visible too, so the legacy namespace is always written as
-// ::Localization here.
 
 namespace {
 	class LegacyLocString : public ILocString {

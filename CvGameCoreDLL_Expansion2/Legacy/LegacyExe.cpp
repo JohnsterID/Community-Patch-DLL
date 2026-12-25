@@ -1,6 +1,5 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#include "Legacy/LegacyExe.h"
+#include "LegacyPCH.h"
+#include "LegacyExe.h"
 
 namespace
 {

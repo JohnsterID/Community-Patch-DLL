@@ -39,8 +39,8 @@ public:
 	bool DLLCALL IsHasMet(TeamTypes eIndex) const;
 	bool DLLCALL IsHomeOfUnitedNations() const; // DEPRECATED
 	void DLLCALL Uninit();
-	void DLLCALL Read(FStream_Type& kStream);
-	void DLLCALL Write(FStream_Type& kStream) const;
+	void DLLCALL Read(FDataStream& kStream);
+	void DLLCALL Write(FDataStream& kStream) const;
 
 	//! Get the number of Techs the player has fully researched
 	virtual int DLLCALL GetTechCount() const;

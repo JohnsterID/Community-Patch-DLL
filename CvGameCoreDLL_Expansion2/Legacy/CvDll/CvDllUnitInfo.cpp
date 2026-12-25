@@ -5,8 +5,7 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllUnitInfo.h"
 
 void* CvDllUnitInfo::QueryInterface(GUID guidInterface)
@@ -47,7 +46,7 @@ const char* CvDllUnitInfo::GetText() const
 //------------------------------------------------------------------------------
 UnitMoveRate CvDllUnitInfo::GetMoveRate(int numHexes) const
 {
-	return moveRates[max(0, min(numHexes, Legacy::UnitInfo::NUM_MOVE_RATES - 1))];
+	return moveRates[std::max(0, std::min(numHexes, Legacy::UnitInfo::NUM_MOVE_RATES - 1))];
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitInfo::GetUnitArtInfoTag() const

@@ -6,13 +6,12 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllCity.h"
 #include "CvDllContext.h"
 #include "CvDllPlot.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
 
 namespace
 {

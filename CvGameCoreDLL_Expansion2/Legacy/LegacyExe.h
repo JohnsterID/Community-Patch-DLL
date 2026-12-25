@@ -2,7 +2,6 @@
 #ifndef INCLUDED_LEGACY_EXE
 #define INCLUDED_LEGACY_EXE
 
-#include "Legacy/LegacyInterfaces.h"
 
 // The exe's own interfaces, for the bridge only. The gamecore reaches the exe through the engine services, which the
 // bridge implements on these.

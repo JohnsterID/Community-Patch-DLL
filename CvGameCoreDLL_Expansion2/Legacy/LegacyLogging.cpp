@@ -1,10 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
-// The PCH maps these names onto the gamecore's log shim (Interface/VpLogging.h); free them for FirePlace's classes
-#undef FILogFile
-#undef FILogFileMgr
-#undef LOGFILEMGR
+#include "LegacyPCH.h"
 #include <FireWorks/FILogFile.h>
 #include "LegacyLogging.h"
 #include <set>
@@ -61,13 +55,6 @@ namespace
 		const std::string text = formatV(format, args);
 		va_end(args);
 		return text;
-	}
-
-	//! A source path without what comes before Legacy, the folder of the bridge
-	const char* shortPath(const char* file)
-	{
-		const char* found = strstr(file, "Legacy");
-		return found ? found : file;
 	}
 
 	// Channels of the exe: never closed from here (DeleteLog would destroy an object the exe still uses). Every
@@ -159,6 +146,12 @@ void legacyLog(const char* channel, const char* text, int modifier)
 
 	if((modifier & Logging::LOG_CLOSE) && !isEngineChannel(channel))
 		closeChannel(channel, modifier);
+}
+
+const char* Legacy::shortPath(const char* file)
+{
+	const char* found = strstr(file, "Legacy");
+	return found ? found : file;
 }
 
 void Legacy::logLine(const char* file, int line, const char* function, const char* format, ...)

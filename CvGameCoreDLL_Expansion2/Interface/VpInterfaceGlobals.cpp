@@ -45,6 +45,10 @@ IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPt
 IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
 IEngineBinaryPatches* getEngineBinaryPatches() { return globalBinaryPatchesPtr; }
 
+// TEMPORARY, called by the bridge only (CvDllContext.cpp): how the gamecore is unloaded is decided with the split into
+// two dlls.
+void uninitGamecore() { GC.uninit(); }
+
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {
 		void oneTimeInit(IEngine* engine) { 

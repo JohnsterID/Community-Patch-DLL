@@ -6,12 +6,11 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllNetLoadGameInfo.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyStream.h"
+#include "LegacyCore.h"
+#include "LegacyStream.h"
 
 CvDllNetLoadGameInfo::CvDllNetLoadGameInfo()
 	: m_uiRefCount(1)
@@ -76,13 +75,13 @@ void* CvDllNetLoadGameInfo::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Read(FStream_Type& legacyStream)
+bool CvDllNetLoadGameInfo::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	return m_pSnapshot->read(kStream.base());
 }
 //------------------------------------------------------------------------------
-bool CvDllNetLoadGameInfo::Write(FStream_Type& legacyStream)
+bool CvDllNetLoadGameInfo::Write(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	return m_pSnapshot->write(kStream.base());

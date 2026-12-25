@@ -1,9 +1,8 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#include "Legacy/Exe/CvExeApi.h"
-#include "Legacy/Exe/CvExeSymbols.h"
+#include "LegacyPCH.h"
+#include "CvExeApi.h"
+#include "CvExeSymbols.h"
 #include "LegacySaveReader.h"
-#include "Legacy/LegacyLogging.h"
+#include "LegacyLogging.h"
 
 namespace
 {
@@ -45,7 +44,7 @@ InflateInitFn s_pfnInflateInit = NULL;
 InflateEndFn s_pfnInflateEnd = NULL;
 }
 
-void Legacy::SaveReader::begin(FStream_Type& kSource)
+void Legacy::SaveReader::begin(FDataStream& kSource)
 {
 	// A load that failed part way leaves its reader behind.
 	end();
@@ -54,7 +53,7 @@ void Legacy::SaveReader::begin(FStream_Type& kSource)
 		end();
 }
 
-Legacy::SaveReader* Legacy::SaveReader::get(const FStream_Type& kSource)
+Legacy::SaveReader* Legacy::SaveReader::get(const FDataStream& kSource)
 {
 	return (s_pActive && &s_pActive->m_kSource == &kSource) ? s_pActive : NULL;
 }
@@ -65,7 +64,7 @@ void Legacy::SaveReader::end()
 	s_pActive = NULL;
 }
 
-Legacy::SaveReader::SaveReader(FStream_Type& kSource) :
+Legacy::SaveReader::SaveReader(FDataStream& kSource) :
 	m_kSource(kSource),
 	m_pZStream(NULL),
 	m_pRaw(NULL),
@@ -107,7 +106,7 @@ bool Legacy::SaveReader::attach()
 		return false;
 	}
 
-	FStream_Type* pRaw = *reinterpret_cast<FStream_Type**>(pObject + dwSource);
+	FDataStream* pRaw = *reinterpret_cast<FDataStream**>(pObject + dwSource);
 	if (pRaw == NULL || *reinterpret_cast<DWORD*>(pRaw) != dwMemoryVftable || pObject[dwReadable] == 0)
 	{
 		CUSTOMLOG("Legacy::SaveReader: save stream not in the expected state (raw %08X vftable %08X, expected %08X, readable %d, hashing %d); reading unbuffered",

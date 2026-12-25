@@ -5,17 +5,15 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllPreGame.h"
 #include "CvDllContext.h"
 #include "CvDllDlcPackageInfo.h"
 #include "CvDllWorldInfo.h"
-#include "CvPreGame.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyInfoData.h"
-#include "Legacy/LegacyServices.h"
-#include "Legacy/LegacyStream.h"
+#include "LegacyCore.h"
+#include "LegacyInfoData.h"
+#include "LegacyServices.h"
+#include "LegacyStream.h"
 
 namespace
 {
@@ -521,13 +519,13 @@ bool CvDllPreGame::randomMapScript()
 	return Legacy::pregame()->isRandomMapScript();
 }
 //------------------------------------------------------------------------------
-void CvDllPreGame::read(FStream_Type& legacyStream, bool bReadVersion)
+void CvDllPreGame::read(FDataStream& legacyStream, bool bReadVersion)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::pregame()->read(kStream.base(), bReadVersion);
 }
 //------------------------------------------------------------------------------
-bool CvDllPreGame::readPlayerSlotInfo(FStream_Type& legacyStream, bool bReadVersion)
+bool CvDllPreGame::readPlayerSlotInfo(FDataStream& legacyStream, bool bReadVersion)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	return Legacy::pregame()->readPlayerSlotInfo(kStream.base(), bReadVersion);
@@ -1081,7 +1079,7 @@ ICvWorldInfo1* CvDllPreGame::GetWorldInfo()
 	return &s_kWorldInfo;
 }
 //------------------------------------------------------------------------------
-void CvDllPreGame::write(FStream_Type& legacyStream)
+void CvDllPreGame::write(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::pregame()->write(kStream.base());
@@ -1092,7 +1090,7 @@ int CvDllPreGame::getActiveSlotCount()
 	return Legacy::pregame()->getActiveSlotCount();
 }
 //------------------------------------------------------------------------------
-int CvDllPreGame::readActiveSlotCountFromSaveGame(FStream_Type& legacyStream, bool bReadVersion)
+int CvDllPreGame::readActiveSlotCountFromSaveGame(FDataStream& legacyStream, bool bReadVersion)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	return Legacy::pregame()->readActiveSlotCountFromSaveGame(kStream.base(), bReadVersion);

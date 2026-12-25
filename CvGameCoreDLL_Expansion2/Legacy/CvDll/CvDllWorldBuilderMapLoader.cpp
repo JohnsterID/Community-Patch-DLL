@@ -5,14 +5,12 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllWorldBuilderMapLoader.h"
 #include "CvDllContext.h"
 
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyScripting.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyCore.h"
+#include "LegacyScripting.h"
 #include "lua.hpp"
 
 
@@ -196,7 +194,7 @@ int CvDllWorldBuilderMapLoader::GetMapPlayers(lua_State* L)
 		return 1;
 	}
 
-	iPlayers = min(iPlayers, (int)MAX_PLAYERS);
+	iPlayers = std::min(iPlayers, (int)MAX_PLAYERS);
 	lua_createtable(L, iPlayers, 0);
 	for(int i = 0; i < iPlayers; ++i)
 	{

@@ -9,7 +9,7 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
-#include "Legacy/LegacyInfoTypes.h"
+#include "LegacyInfoTypes.h"
 
 class CvDllTechInfo : public ICvTechInfo1, public Legacy::TechInfo
 {

@@ -4,15 +4,11 @@
 
 // TEMPORARY workarounds of the interface migration, collected in one place: shims that keep old spellings working so
 // that mechanical renames across the gamecore can be done later in one go. Everything here is meant to disappear.
-// Included by the PCH after the legacy utility headers and before the gamecore's own headers.
+// Included by the PCH before the gamecore's own headers.
 //
 // Workarounds that cannot live here (listed so that they are not forgotten):
 // - Interface/VpDatabase.h, Interface/VpLocalization.h: INTERFACE_MIGRATION_HELPER::Database / ::Localization mirror
 //   the legacy namespaces so that call sites stay unchanged (pulled in with a using-directive).
-// - ICvDLLUtility.h: ICvEngineUtility1::TEMP_GameplayUnitMoved (non-virtual, implemented in
-//   Legacy/LegacyEngineUtility.cpp) and the opaque CvPlotIndexVector declaration.
-// - CvDllPreGame::loadFromIni is defined in Legacy/LegacyIniReader.cpp, not in CvDllPreGame.cpp, so that
-//   only the bridge sees the exe's FIGameIniParser. Move it back when the CvDll* wrappers move into the bridge.
 
 #include <array>
 #include "!VpKeyboardCodes.h"
@@ -60,8 +56,7 @@ FDataStream& operator>>(FDataStream& loadFrom, Firaxis::Array<T, N>& writeTo)
 // Memory
 //------------------------------------------------------------------------------
 // FirePlace FDefNew.h. The memory pool and tag arguments are ignored, as they are by FirePlace without its memory
-// tracker. Replace FNEW(T, pool, tag) with `new T` across the gamecore. Spelled exactly like FirePlace's definition:
-// the bridge sees both (Legacy/LegacyInterfaces.h), and an identical redefinition is allowed and silent.
+// tracker. Replace FNEW(T, pool, tag) with `new T` across the gamecore.
 #define	FNEW( type, mpool, tag ) new type
 
 //------------------------------------------------------------------------------

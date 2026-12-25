@@ -23,8 +23,7 @@
 //!		   are written by the gamecore in place, so all values are checked when
 //!		   they are converted.
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "LegacyLuaHost.h"
 #include "LegacyLogging.h"
 #include "VpCore.h"

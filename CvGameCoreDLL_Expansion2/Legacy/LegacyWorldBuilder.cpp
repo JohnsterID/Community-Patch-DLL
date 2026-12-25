@@ -1,6 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
+#include "LegacyPCH.h"
 #define CV_WORLD_BUILDER_MAP_IN_GAME
 #include <CvWorldBuilderMap.h>
 #include <CvWorldBuilderMapTypeDesc.h>

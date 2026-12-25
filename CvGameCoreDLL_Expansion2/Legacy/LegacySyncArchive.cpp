@@ -1,7 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
-#define I_NEED_LEGACY_ACCESS
-#undef FDataStream // these headers name FirePlace's stream (see Interface/VpStream.h)
+#include "LegacyPCH.h"
 #include <FireWorks/FAutoArchive.h>
 #include <FireWorks/FAutoVariableBase.h>
 #include "LegacySyncArchive.h"

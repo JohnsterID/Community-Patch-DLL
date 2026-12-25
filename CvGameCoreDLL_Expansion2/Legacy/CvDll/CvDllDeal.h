@@ -34,8 +34,8 @@ public:
 	unsigned int DLLCALL GetDuration();
 	unsigned int DLLCALL GetEndTurn();
 	void DLLCALL CopyFrom(ICvDeal1* pOtherDeal);
-	void DLLCALL Read(FStream_Type& kStream);
-	void DLLCALL Write(FStream_Type& kStream);
+	void DLLCALL Read(FDataStream& kStream);
+	void DLLCALL Write(FDataStream& kStream);
 
 private:
 	void DLLCALL Destroy();

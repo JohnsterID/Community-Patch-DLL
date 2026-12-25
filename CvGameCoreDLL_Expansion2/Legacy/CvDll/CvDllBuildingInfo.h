@@ -8,7 +8,7 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
-#include "Legacy/LegacyInfoTypes.h"
+#include "LegacyInfoTypes.h"
 
 class CvDllBuildingInfo : public ICvBuildingInfo1, public Legacy::BuildingInfo
 {

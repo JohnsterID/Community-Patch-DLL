@@ -5,16 +5,15 @@
 	All other marks and trademarks are the property of their respective owners.  
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllUnit.h"
 #include "CvDllContext.h"
 #include "CvDllMissionData.h"
 #include "CvDllPlot.h"
 #include "CvDllUnitInfo.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyInfoData.h"
-#include "Legacy/LegacyObjects.h"
+#include "LegacyCore.h"
+#include "LegacyInfoData.h"
+#include "LegacyObjects.h"
 
 CvDllUnit::CvDllUnit(IUnit* pUnit)
 	: m_uiRefCount(1)
@@ -274,7 +273,7 @@ IDInfo CvDllUnit::GetIDInfo() const
 //------------------------------------------------------------------------------
 int CvDllUnit::MovesLeft() const
 {
-	return max(0, (int)m_pUnit->getMoves());
+	return std::max(0, (int)m_pUnit->getMoves());
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanMoveInto(ICvPlot1* pPlot, byte bMoveFlags) const

@@ -1,5 +1,4 @@
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "LegacyStream.h"
 #include "LegacySaveReader.h"
 
@@ -12,7 +11,7 @@ namespace
 	class LegacyStreamAdapter : public VpStreamBase
 	{
 	public:
-		LegacyStreamAdapter(FStream_Type& kTarget, Legacy::SaveReader* pReader) : m_kTarget(kTarget), m_pReader(pReader), m_pBuffer(NULL), m_uiUsed(0) {}
+		LegacyStreamAdapter(FDataStream& kTarget, Legacy::SaveReader* pReader) : m_kTarget(kTarget), m_pReader(pReader), m_pBuffer(NULL), m_uiUsed(0) {}
 		~LegacyStreamAdapter() { delete[] m_pBuffer; }
 
 		virtual unsigned int readBytes(unsigned int byteCount, void* buffer)
@@ -57,14 +56,14 @@ namespace
 		}
 
 	private:
-		FStream_Type& m_kTarget;
+		FDataStream& m_kTarget;
 		Legacy::SaveReader* const m_pReader; // while a save is loaded, else NULL
 		char* m_pBuffer; // allocated on the first write: most streams are only read
 		unsigned int m_uiUsed;
 	};
 }
 
-VpStreamBase* Legacy::AllocStream(FStream_Type& legacyStream, SaveReader* pReader)
+VpStreamBase* Legacy::AllocStream(FDataStream& legacyStream, SaveReader* pReader)
 {
 	return new LegacyStreamAdapter(legacyStream, pReader);
 }

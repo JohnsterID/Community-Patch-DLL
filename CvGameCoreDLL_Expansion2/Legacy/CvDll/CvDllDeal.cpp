@@ -6,13 +6,12 @@
 	All rights reserved. 
 	------------------------------------------------------------------------------------------------------- */
 
-#include "CvGameCoreDLLPCH.h"
-#include "Legacy/LegacyInterfaces.h"
+#include "LegacyPCH.h"
 #include "CvDllDeal.h"
 #include "CvDllContext.h"
-#include "Legacy/LegacyCore.h"
-#include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacyStream.h"
+#include "LegacyCore.h"
+#include "LegacyObjects.h"
+#include "LegacyStream.h"
 
 CvDllDeal::CvDllDeal(IDeal* pDeal)
 	: m_uiRefCount(1)
@@ -117,13 +116,13 @@ void CvDllDeal::CopyFrom(ICvDeal1* pOtherDeal)
 	Legacy::gameUnsafe()->copyDeal(m_handle, Legacy::unwrap(pOtherDeal));
 }
 //------------------------------------------------------------------------------
-void CvDllDeal::Read(FStream_Type& legacyStream)
+void CvDllDeal::Read(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::gameUnsafe()->readDeal(m_handle, kStream.base());
 }
 //------------------------------------------------------------------------------
-void CvDllDeal::Write(FStream_Type& legacyStream)
+void CvDllDeal::Write(FDataStream& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
 	m_pDeal->write(kStream.base());
