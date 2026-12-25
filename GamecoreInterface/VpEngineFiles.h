@@ -13,6 +13,8 @@ enum EnginePath {
 	ENGINE_PATH_CACHE_FOLDER = 0,
 	//! The user's config.ini.
 	ENGINE_PATH_USER_CONFIG_INI = 1,
+	//! The folder the game is installed in, with its Assets folder.
+	ENGINE_PATH_GAME_FOLDER = 2,
 
 	NUM_ENGINE_PATHS
 };

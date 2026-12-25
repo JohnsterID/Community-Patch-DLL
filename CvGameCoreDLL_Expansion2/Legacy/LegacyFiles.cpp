@@ -61,6 +61,15 @@ namespace
 		return bFound;
 	}
 
+	// The folder of the exe, with the separator at its end.
+	std::string getGameFolder()
+	{
+		wchar_t wszPath[MAX_PATH];
+		const DWORD dwLength = GetModuleFileNameW(NULL, wszPath, _countof(wszPath));
+		const std::wstring strPath(wszPath, dwLength < _countof(wszPath) ? dwLength : 0);
+		return legacyToUtf8(strPath.substr(0, strPath.find_last_of(L"\\/") + 1).c_str());
+	}
+
 	std::string findPath(EnginePath path)
 	{
 		switch (path)
@@ -75,6 +84,8 @@ namespace
 			wchar_t wszPath[MAX_PATH];
 			return getUserConfigIniPath(wszPath, _countof(wszPath)) ? legacyToUtf8(wszPath) : std::string();
 		}
+		case ENGINE_PATH_GAME_FOLDER:
+			return getGameFolder();
 		default:
 			return std::string();
 		}
