@@ -46,35 +46,6 @@ const char* ShortenFilePath(const char* szFile)
 #ifdef CVASSERT_ENABLE
 #ifdef WIN32
 
-// MessageBox constants
-#define MB_OK               0x00000000L
-#define MB_OKCANCEL         0x00000001L
-#define MB_ABORTRETRYIGNORE 0x00000002L	
-#define MB_YESNOCANCEL      0x00000003L
-#define MB_ICONERROR        0x00000010L
-#define MB_SYSTEMMODAL      0x00001000L
-#define MB_TASKMODAL        0x00002000L
-#define MB_SETFOREGROUND    0x00010000L
-
-// MessageBox default buttons
-#define MB_DEFBUTTON1		0x00000000L
-#define MB_DEFBUTTON2		0x00000100L
-#define MB_DEFBUTTON3		0x00000200L
-
-// MessageBox return values
-#define IDOK     1
-#define IDCANCEL 2
-#define IDABORT  3
-#define IDRETRY  4
-#define IDIGNORE 5
-#define IDYES    6
-#define IDNO     7
-
-// Windows functions
-extern "C" {
-	__declspec(dllimport) int __stdcall MessageBoxA(void* hWnd, const char* lpText, const char* lpCaption, unsigned int uType);
-}
-
 // The game core and UI threads can both assert, so the tracker's map and the
 // log file are guarded. A spin lock needs no construction or teardown; it is
 // never held while a dialog is shown, so contention is a few microseconds.
@@ -182,6 +153,13 @@ static struct AssertTracker {
 
 } g_AssertTracker;
 
+// The crash log folder and the minidump path are in the ANSI code page, a message to the engine is in UTF-8.
+static std::string AnsiToUtf8(const char* szAnsi)
+{
+	wchar_t wszPath[MAX_PATH];
+	return MultiByteToWideChar(CP_ACP, 0, szAnsi, -1, wszPath, _countof(wszPath)) > 0 ? Utf16ToUtf8(wszPath) : std::string(szAnsi);
+}
+
 // Formats the shared "Detailed information" block used by every error dialog:
 // Expression/File/Line, the optional message, and the minidump path when one
 // exists (GetLastMiniDumpPath() is a NULL-returning stub in builds without
@@ -189,7 +167,9 @@ static struct AssertTracker {
 static void FormatErrorDetail(char* szOut, size_t cchOut, const char* expr, const char* szFile, unsigned int uiLine, const char* msg)
 {
 	bool bMsg = msg && msg[0] != '\0';
-	const char* dumpPath = GetLastMiniDumpPath();
+	const char* szDumpPath = GetLastMiniDumpPath();
+	const std::string strDumpPath = szDumpPath ? AnsiToUtf8(szDumpPath) : std::string();
+	const bool bDump = !strDumpPath.empty();
 	_snprintf_s(szOut, cchOut, _TRUNCATE,
 		"Expression: %s\n"
 		"File: %s\n"
@@ -198,7 +178,7 @@ static void FormatErrorDetail(char* szOut, size_t cchOut, const char* expr, cons
 		"%s%s%s",
 		expr, ShortenFilePath(szFile), uiLine,
 		bMsg ? "Message: " : "", bMsg ? msg : "", bMsg ? "\n" : "",
-		dumpPath ? "Minidump: " : "", dumpPath ? dumpPath : "", dumpPath ? "\n" : ""
+		bDump ? "Minidump: " : "", strDumpPath.c_str(), bDump ? "\n" : ""
 	);
 }
 
@@ -224,6 +204,14 @@ static bool TrySendErrorChat(const char* szKind, const char* expr, const char* s
 	);
 	gNetwork->sendChat(szBuffer, CHATTARGET_ALL, NO_PLAYER);
 	return true;
+}
+
+// The engine shows the box: this dll may run in a process without a window. eNoEngine is the answer before the engine is
+// set (while this dll loads), when only CvAssert.log tells of the failure.
+static ErrorBoxAnswer ShowErrorBox(const char* szTitle, const char* szText, ErrorBoxButtons eButtons, ErrorBoxAnswer eNoEngine)
+{
+	IEngine* pEngine = gEngine;
+	return pEngine ? pEngine->showErrorBox(szTitle, szText, eButtons) : eNoEngine;
 }
 
 // Called by CvAssertFailedFormat only. Formerly CvAssertDlg, a public name that clashed with an unused function of the
@@ -285,13 +273,12 @@ static bool ShowAssertFailure(const char* expr, const char* szFile, unsigned int
 		);
 
 		// Show dialog
-		int nResult = MessageBoxA(NULL, szBuffer, "Assertion Failed",
-			MB_OKCANCEL | MB_ICONERROR | MB_SYSTEMMODAL | MB_SETFOREGROUND | MB_DEFBUTTON2);
+		const ErrorBoxAnswer eAnswer = ShowErrorBox("Assertion Failed", szBuffer, ERROR_BOX_OK_CANCEL, ERROR_BOX_ANSWER_OK);
 
 		// Handle result
-		switch (nResult)
+		switch (eAnswer)
 		{
-		case IDOK:      // Continue execution and ignore this error
+		case ERROR_BOX_ANSWER_OK: // Continue execution and ignore this error
 			g_AssertTracker.IgnoreForSession(assertKey);
 			bIgnoreAlways = true;
 			return false;
@@ -335,19 +322,18 @@ static bool ShowAssertFailure(const char* expr, const char* szFile, unsigned int
 		sessionTime / 1000.0f);
 
 	// Show dialog
-	int nResult = MessageBoxA(NULL, szBuffer, "Assertion Failed",
-		MB_YESNOCANCEL | MB_ICONERROR | MB_TASKMODAL);
+	const ErrorBoxAnswer eAnswer = ShowErrorBox("Assertion Failed", szBuffer, ERROR_BOX_YES_NO_CANCEL, ERROR_BOX_ANSWER_NO);
 
 	// Handle result
-	switch (nResult)
+	switch (eAnswer)
 	{
-	case IDYES:      // Break into debugger
+	case ERROR_BOX_ANSWER_YES: // Break into debugger
 		return true;
 
-	case IDNO:       // Continue execution
+	case ERROR_BOX_ANSWER_NO: // Continue execution
 		return false;
 
-	default:         // Ignore always
+	default: // Ignore always
 		g_AssertTracker.IgnoreForSession(assertKey);
 		bIgnoreAlways = true;
 		return false;
@@ -404,8 +390,7 @@ void CvPreconditionDlg(const char* expr, const char* szFile, unsigned int uiLine
 	);
 
 	// Show dialog
-	MessageBoxA(NULL, szBuffer, "Error",
-		MB_OK | MB_ICONERROR | MB_SYSTEMMODAL | MB_SETFOREGROUND);
+	ShowErrorBox("Error", szBuffer, ERROR_BOX_OK, ERROR_BOX_ANSWER_OK);
 
 #else // VPRELEASE_ERRORMSG
 	// Do NOT reuse ShowAssertFailure here: its "No - Continue" / "Cancel - Ignore"
@@ -419,11 +404,10 @@ void CvPreconditionDlg(const char* expr, const char* szFile, unsigned int uiLine
 		"CvAssert.log, crashes.log and a minidump will be in the folder '%s'.\n"
 		"\nAttach a debugger now if you want to inspect the live process.",
 		szDetail,
-		GetCrashLogDir()
+		AnsiToUtf8(GetCrashLogDir()).c_str()
 	);
 
-	MessageBoxA(NULL, szBuffer, "Precondition Failed",
-		MB_OK | MB_ICONERROR | MB_TASKMODAL | MB_SETFOREGROUND);
+	ShowErrorBox("Precondition Failed", szBuffer, ERROR_BOX_OK, ERROR_BOX_ANSWER_OK);
 #endif // VPRELEASE_ERRORMSG
 #endif // WIN32
 #endif // CVASSERT_ENABLE

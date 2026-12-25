@@ -13,7 +13,7 @@
 extern "C" __declspec(dllimport) int __stdcall MessageBoxA(void* hWnd, const char* lpText, const char* lpCaption, unsigned int uType);
 extern "C" __declspec(dllimport) int __stdcall MessageBoxW(void* hWnd, const wchar_t* lpText, const wchar_t* lpCaption, unsigned int uType);
 enum { BOX_OK = 0x0, BOX_OKCANCEL = 0x1, BOX_YESNOCANCEL = 0x3, BOX_ICONERROR = 0x10, BOX_SYSTEMMODAL = 0x1000,
-	BOX_TASKMODAL = 0x2000 };
+	BOX_TASKMODAL = 0x2000, BOX_SETFOREGROUND = 0x10000, BOX_DEFBUTTON2 = 0x100 };
 enum { ANSWER_OK = 1, ANSWER_YES = 6, ANSWER_NO = 7 };
 
 namespace
@@ -118,6 +118,38 @@ void Legacy::exitGame(const char* message)
 {
 	showError(message);
 	TerminateProcess(GetCurrentProcess(), 1);
+}
+
+ErrorBoxAnswer Legacy::showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons)
+{
+#if defined(VPRELEASE_ERRORMSG)
+	unsigned int uiType = BOX_ICONERROR | BOX_SYSTEMMODAL | BOX_SETFOREGROUND; // above the game's window
+#else
+	unsigned int uiType = BOX_ICONERROR | BOX_TASKMODAL;
+#endif
+	switch (buttons)
+	{
+	case ERROR_BOX_OK_CANCEL:
+		uiType |= BOX_OKCANCEL | BOX_DEFBUTTON2;
+		break;
+	case ERROR_BOX_YES_NO_CANCEL:
+		uiType |= BOX_YESNOCANCEL;
+		break;
+	default:
+		uiType |= BOX_OK | BOX_SETFOREGROUND;
+		break;
+	}
+	switch (MessageBoxW(NULL, legacyToWide(message).c_str(), legacyToWide(title).c_str(), uiType))
+	{
+	case ANSWER_OK:
+		return ERROR_BOX_ANSWER_OK;
+	case ANSWER_YES:
+		return ERROR_BOX_ANSWER_YES;
+	case ANSWER_NO:
+		return ERROR_BOX_ANSWER_NO;
+	default:
+		return ERROR_BOX_ANSWER_CANCEL;
+	}
 }
 
 #ifdef CVASSERT_ENABLE

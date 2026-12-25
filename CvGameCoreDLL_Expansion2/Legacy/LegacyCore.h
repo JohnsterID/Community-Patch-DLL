@@ -14,6 +14,7 @@
 #include "VpCoreNetwork.h"
 #include "VpCorePregame.h"
 #include "VpCoreWorldBuilder.h"
+#include "VpEngine.h"
 
 //! The gamecore, from its own dll. NULL before loadGamecore and after unloadGamecore.
 IGamecore* getGamecore();
@@ -29,6 +30,8 @@ namespace Legacy
 	void showError(const char* message);
 	//! The same, then ends the game.
 	void exitGame(const char* message);
+	//! IEngine::showErrorBox (LegacyAssert.cpp).
+	ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons);
 
 	inline IPregame* pregame() { return getGamecore()->getPregame(); }
 	inline IWorldBuilderMaps* worldBuilderMaps() { return getGamecore()->getWorldBuilderMaps(); }

@@ -56,6 +56,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 	void showError(const char* message) { Legacy::showError(message); }
 	void exitGame(const char* message) { Legacy::exitGame(message); }
+	ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) { return Legacy::showErrorBox(title, message, buttons); }
 } LegacyEngine;
 
 IEngine* legacyEngine() { return &LegacyEngine; }

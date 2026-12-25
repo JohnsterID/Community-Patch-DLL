@@ -19,6 +19,23 @@
 struct WbMap;
 struct WbTypeDesc;
 
+//! The buttons of IEngine::showErrorBox.
+enum ErrorBoxButtons {
+	ERROR_BOX_OK = 0,
+	//! Cancel is the default.
+	ERROR_BOX_OK_CANCEL = 1,
+	ERROR_BOX_YES_NO_CANCEL = 2
+};
+
+//! The button the user chose in IEngine::showErrorBox.
+enum ErrorBoxAnswer {
+	//! Also when the box could not be shown.
+	ERROR_BOX_ANSWER_CANCEL = 0,
+	ERROR_BOX_ANSWER_OK = 1,
+	ERROR_BOX_ANSWER_YES = 2,
+	ERROR_BOX_ANSWER_NO = 3
+};
+
 //! The engine, as the gamecore sees it: small services directly, the large ones through the get functions.
 struct IEngine {
 	// Localization
@@ -110,6 +127,9 @@ struct IEngine {
 	virtual void showError(const char* message) = 0;
 	//! Shows the message like showError and ends the application. Never returns.
 	virtual void exitGame(const char* message) = 0;
+	//! Shows an error message with a title (both UTF-8) above the game and waits for the answer. It does not look at the
+	//! user's setting for error popups: the caller has to. Any thread may call it.
+	virtual ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) = 0;
 };
 
 #endif
