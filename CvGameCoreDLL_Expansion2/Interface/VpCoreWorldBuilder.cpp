@@ -71,6 +71,17 @@ namespace
 		{
 			CvWorldBuilderMapLoader::MapPlayerToSlot(mapPlayer, (PlayerTypes)player);
 		}
+		virtual void resetPlayerSlots() { CvWorldBuilderMapLoader::ResetPlayerSlots(); }
+
+		virtual void clearResources() { CvWorldBuilderMapLoader::ClearResources(); }
+		virtual void clearGoodies() { CvWorldBuilderMapLoader::ClearGoodies(); }
+		virtual bool initMap() { return CvWorldBuilderMapLoader::InitMap(); }
+		virtual void scatterResources(IRemoteLuaState* scripts) { CvWorldBuilderMapLoader::ScatterResources(*scripts); }
+		virtual void scatterGoodies(IRemoteLuaState* scripts) { CvWorldBuilderMapLoader::ScatterGoodies(*scripts); }
+		virtual bool save(const wchar_t* filename, const char* mapName)
+		{
+			return CvWorldBuilderMapLoader::Save(filename, mapName);
+		}
 
 	private:
 		CvWorldBuilderMapPreview m_preview; //!< keeps the array of the last preview

@@ -36,6 +36,10 @@ struct IGameSetup {
 	//! false: there is no map, the game cannot be played.
 	virtual bool initPlayersAndMap() = 0;
 	virtual void laterInitPlayer(VpInterface::int32 player) = 0;
+	//! Only an empty map, without a game. For the World Builder (IWorldBuilderMaps::initMap); initPlayersAndMap makes
+	//! the map of a new game itself. The latitudes: of the top and the bottom row, -90 to 90.
+	virtual void initMap(VpInterface::int32 width, VpInterface::int32 height, VpInterface::int32 topLatitude,
+		VpInterface::int32 bottomLatitude, bool wrapX, bool wrapY) = 0;
 
 	// Loaded game
 	//! Ends the process, after a message, if the save was made with another number of major civilizations.

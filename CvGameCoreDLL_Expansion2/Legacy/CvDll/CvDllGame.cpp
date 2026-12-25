@@ -16,6 +16,7 @@
 
 #include "Legacy/Exe/CvExe.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyLogging.h"
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"
@@ -109,7 +110,10 @@ int CvDllGame::GetGameTurn() const
 //------------------------------------------------------------------------------
 void CvDllGame::ChangeNumGameTurnActive(int iChange, const char* why)
 {
-	LEGACY_UNUSED_FUNCTION();
+	// The number is counted from the players; the gamecore has only ever logged this call
+	const CvString strLine = CvString::format("changeNumGameTurnActive(%d) m_iNumActive=%d : %s", iChange,
+		GetNumGameTurnActive(), why ? why : "");
+	legacyLog("net_message_debug.log", strLine.c_str(), 0);
 }
 //------------------------------------------------------------------------------
 int CvDllGame::CountHumanPlayersAlive() const

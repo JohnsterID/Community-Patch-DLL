@@ -203,20 +203,21 @@ void CvDllUnit::GetPosition(int& iX, int& iY) const
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanSwapWithUnitHere(ICvPlot1* pPlot) const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return pPlot != NULL && m_pUnit->canSwapWithUnitHere(Legacy::unwrapPlot(pPlot));
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanEmbarkOnto(ICvPlot1* pOriginPlot, ICvPlot1* pTargetPlot, bool bOverrideEmbarkedCheck) const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return pOriginPlot != NULL && pTargetPlot != NULL
+		&& m_pUnit->canEmbarkOnto(Legacy::unwrapPlot(pOriginPlot), Legacy::unwrapPlot(pTargetPlot),
+			bOverrideEmbarkedCheck);
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanDisembarkOnto(ICvPlot1* pOriginPlot, ICvPlot1* pTargetPlot, bool bOverrideEmbarkedCheck) const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return pOriginPlot != NULL && pTargetPlot != NULL
+		&& m_pUnit->canDisembarkOnto(Legacy::unwrapPlot(pOriginPlot), Legacy::unwrapPlot(pTargetPlot),
+			bOverrideEmbarkedCheck);
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsFirstTimeSelected() const
@@ -272,8 +273,7 @@ IDInfo CvDllUnit::GetIDInfo() const
 //------------------------------------------------------------------------------
 int CvDllUnit::MovesLeft() const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return 0;
+	return max(0, (int)m_pUnit->getMoves());
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::CanMoveInto(ICvPlot1* pPlot, byte bMoveFlags) const

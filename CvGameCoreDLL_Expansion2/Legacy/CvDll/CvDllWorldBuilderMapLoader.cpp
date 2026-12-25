@@ -11,6 +11,7 @@
 #include "CvDllContext.h"
 
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyScripting.h"
 #define I_NEED_LEGACY_ACCESS
 #include "lua.hpp"
 
@@ -90,14 +91,12 @@ void CvDllWorldBuilderMapLoader::SetInitialItems(bool bFirstCall)
 //------------------------------------------------------------------------------
 bool CvDllWorldBuilderMapLoader::InitMap()
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return Legacy::worldBuilderMaps()->initMap();
 }
 //------------------------------------------------------------------------------
 bool CvDllWorldBuilderMapLoader::Save(const wchar_t* wszFilename, const char* szMapName)
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return Legacy::worldBuilderMaps()->save(wszFilename, szMapName);
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::LoadModData(lua_State* L)
@@ -118,17 +117,17 @@ void CvDllWorldBuilderMapLoader::ValidateCoast()
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::ClearResources()
 {
-	LEGACY_UNUSED_FUNCTION();
+	Legacy::worldBuilderMaps()->clearResources();
 }
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::ClearGoodies()
 {
-	LEGACY_UNUSED_FUNCTION();
+	Legacy::worldBuilderMaps()->clearGoodies();
 }
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::ResetPlayerSlots()
 {
-	LEGACY_UNUSED_FUNCTION();
+	Legacy::worldBuilderMaps()->resetPlayerSlots();
 }
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::MapPlayerToSlot(uint uiPlayer, PlayerTypes ePlayerSlot)
@@ -221,13 +220,15 @@ int CvDllWorldBuilderMapLoader::AddRandomItems(lua_State* L)
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::ScatterResources(lua_State* L)
 {
-	LEGACY_UNUSED_FUNCTION();
+	LegacyLuaState kScripts(L, false);
+	Legacy::worldBuilderMaps()->scatterResources(&kScripts);
 	return 0;
 }
 //------------------------------------------------------------------------------
 int CvDllWorldBuilderMapLoader::ScatterGoodies(lua_State* L)
 {
-	LEGACY_UNUSED_FUNCTION();
+	LegacyLuaState kScripts(L, false);
+	Legacy::worldBuilderMaps()->scatterGoodies(&kScripts);
 	return 0;
 }
 //------------------------------------------------------------------------------
