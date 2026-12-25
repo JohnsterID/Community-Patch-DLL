@@ -64,7 +64,7 @@ struct IGamecore {
 	virtual void uninit() = 0;
 };
 
-#ifdef FXS_IS_DLL
+#ifdef BUILD_VP_GAMECORE
 //! The only export in the new interface. Link using GetProcAddress!
 extern "C" __declspec(dllexport) IGamecore* getGamecore();
 #endif

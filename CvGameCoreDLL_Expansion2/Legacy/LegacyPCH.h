@@ -49,10 +49,6 @@
 //------------------------------------------------------------------------------
 // Assertions: the legacy macros on the bridge's own implementation (LegacyAssert.cpp)
 //------------------------------------------------------------------------------
-// The names are switched while the bridge and the gamecore are linked into one dll: the gamecore has functions of the
-// same names. Goes away with the split.
-#define CvAssertFailedFormat LegacyAssertFailedFormat
-#define CvPreconditionFailedFormat LegacyPreconditionFailedFormat
 #include "CvAssert.h"
 //! Ends the game if expr is false.
 #define PRECONDITION(expr, ...) if (!(expr)) {CvPreconditionFailedFormat(#expr, __FILE__, __LINE__, __VA_ARGS__);}

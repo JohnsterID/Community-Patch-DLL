@@ -10,7 +10,7 @@
 #include "CvDllDatabaseUtility.h"
 #include "CvDllContext.h"
 #include "LegacyLuaSupport.h"
-#include "VpCore.h"
+#include "LegacyCore.h"
 
 CvDllDatabaseUtility::CvDllDatabaseUtility()
 	: m_bGameDatabaseNeedsCaching(true)

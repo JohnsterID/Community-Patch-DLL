@@ -26,7 +26,7 @@
 #include "LegacyPCH.h"
 #include "LegacyLuaHost.h"
 #include "LegacyLogging.h"
-#include "VpCore.h"
+#include "LegacyCore.h"
 
 namespace LuaSupport {
 

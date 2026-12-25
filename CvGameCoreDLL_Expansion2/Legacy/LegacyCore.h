@@ -15,8 +15,19 @@
 #include "VpCorePregame.h"
 #include "VpCoreWorldBuilder.h"
 
+//! The gamecore, from its own dll. NULL before loadGamecore and after unloadGamecore.
+IGamecore* getGamecore();
+
 namespace Legacy
 {
+	//! Loads the gamecore dll from the folder of this dll, unless it is loaded already. Ends the game if the dll cannot
+	//! be used.
+	void loadGamecore();
+	//! Unloads the gamecore dll. Call IGamecore::uninit before.
+	void unloadGamecore();
+	//! Shows the message, unless the user has turned off error popups, and ends the game (LegacyAssert.cpp).
+	void exitGame(const char* message);
+
 	inline IPregame* pregame() { return getGamecore()->getPregame(); }
 	inline IWorldBuilderMaps* worldBuilderMaps() { return getGamecore()->getWorldBuilderMaps(); }
 	inline IGameSetup* gameSetup() { return getGamecore()->getGameSetup(); }

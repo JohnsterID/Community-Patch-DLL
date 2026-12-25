@@ -1,5 +1,5 @@
 #include "LegacyPCH.h"
-#include "VpCore.h"
+#include "LegacyCore.h"
 #include "LegacyLocalization.h"
 #include "LegacyDatabase.h"
 #include "LegacyWorldBuilder.h"

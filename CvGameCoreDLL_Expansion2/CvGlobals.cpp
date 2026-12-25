@@ -3727,7 +3727,9 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	char szMessage[4096];
 	const char* szBaseMsg  = NULL;
 
-	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "CvGameCore_Expansion2.dll") == 0);
+	// This dll, or the bridge between it and the exe
+	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "VpGamecore32.dll") == 0 ||
+	                 _stricmp(GetOnlyFilename(szCrashModule), "CvGameCore_Expansion2.dll") == 0);
 	if (bFromDLL)
 	{
 		szBaseMsg = ""
@@ -3861,6 +3863,8 @@ static void RemoveStackOverflowHandler()
 		g_hStackOverflowDone = NULL;
 	}
 }
+// The filter that was installed before ours: ours must not stay after this DLL is unloaded
+static LPTOP_LEVEL_EXCEPTION_FILTER g_pPreviousFilter = NULL;
 #endif // WIN32
 
 //
@@ -3873,7 +3877,7 @@ void CvGlobals::init()
 	       "FStringHash differs from the legacy FCRC hash");
 
 #ifdef WIN32
-	SetUnhandledExceptionFilter(CustomFilter);
+	g_pPreviousFilter = SetUnhandledExceptionFilter(CustomFilter);
 	InstallStackOverflowHandler();
 
 	// Read the runtime opt-outs (marker files, environment, config.ini) once;
@@ -4131,6 +4135,7 @@ void CvGlobals::uninit()
 
 #ifdef WIN32
 	CopyLogsToArchive(true);
+	SetUnhandledExceptionFilter(g_pPreviousFilter);
 #endif
 }
 
