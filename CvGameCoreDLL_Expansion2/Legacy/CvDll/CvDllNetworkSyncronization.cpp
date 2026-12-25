@@ -10,6 +10,8 @@
 #include "CvDllNetworkSyncronization.h"
 #include "CvDllContext.h"
 
+#include "Legacy/LegacyCore.h"
+
 
 CvDllNetworkSyncronization::CvDllNetworkSyncronization()
 {
@@ -46,7 +48,8 @@ void* CvDllNetworkSyncronization::operator new(size_t bytes)
 	return CvDllGameContext::Allocate(bytes);
 }
 //------------------------------------------------------------------------------
-// The sync checks are dropped for now (see CvSerialize.h): nothing to collect, send or clear.
+// The exe also asks to clear the changes recorded so far. That never had an effect: every change is recorded as sent in
+// the same call that sends it.
 void CvDllNetworkSyncronization::ClearCityDeltas()
 {
 }
@@ -69,17 +72,21 @@ void CvDllNetworkSyncronization::ClearUnitDeltas()
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncCities()
 {
+	Legacy::networkResponses()->sendSyncChecks(SYNC_OBJECT_CITIES);
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncPlayers()
 {
+	Legacy::networkResponses()->sendSyncChecks(SYNC_OBJECT_PLAYERS);
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncPlots()
 {
+	Legacy::networkResponses()->sendSyncChecks(SYNC_OBJECT_PLOTS);
 }
 //------------------------------------------------------------------------------
 void CvDllNetworkSyncronization::SyncUnits()
 {
+	Legacy::networkResponses()->sendSyncChecks(SYNC_OBJECT_UNITS);
 }
 //------------------------------------------------------------------------------

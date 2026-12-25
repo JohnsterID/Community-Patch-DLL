@@ -8,6 +8,7 @@
 #pragma once
 #include "CvDllInterfaces.h"
 #include "VpCorePlayer.h"
+#include "Legacy/LegacySyncArchive.h"
 
 class CvDllPlayer : public ICvPlayer3
 {
@@ -109,4 +110,5 @@ private:
 	unsigned int m_uiRefCount;
 	PlayerTypes m_ePlayer; // not m_pPlayer->getId(): that is none between uninit and the next init or read
 	IPlayer* m_pPlayer;
+	Legacy::SyncArchiveHolder m_syncArchive;
 };

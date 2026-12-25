@@ -73,3 +73,4 @@ bool UnitImplementation::canDoInterfaceMode(int32 interfaceMode, bool testVisibi
 {
 	return m_object->CanDoInterfaceMode((InterfaceModeTypes)interfaceMode, testVisibility);
 }
+ISyncArchive* UnitImplementation::getSyncArchive() const { return &m_object->getSyncArchive(); }

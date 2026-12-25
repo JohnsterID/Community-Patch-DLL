@@ -39,6 +39,7 @@
 #include "CvBarbarians.h"
 
 #include "CvDllNetMessageExt.h"
+#include "VpSyncTable.h"
 
 #include <algorithm>
 
@@ -459,6 +460,7 @@ CvCity::CvCity() :
 	, m_bConnectedToOcean()
 {
 	m_interface.attach(this);
+	m_syncArchive.attach(this, getSyncTable(*this));
 	reset(0, NO_PLAYER, 0, 0, true);
 
 	// The new city is in its owner's city list (CvPlayer::addCity) before init() runs, and the user interface can read the
@@ -472,6 +474,9 @@ CvCity::CvCity() :
 	m_pEmphases->Init(this);
 	m_pCityEspionage->Init(this);
 	m_pCityCulture->Init(this);
+
+	if (GC.getGame().isNetworkMultiPlayer())
+		m_syncArchive.startFromDefaults();
 }
 
 //	--------------------------------------------------------------------------------
@@ -1082,6 +1087,7 @@ void CvCity::uninit()
 void CvCity::reset(int iID, PlayerTypes eOwner, int iX, int iY, bool bConstructorCall)
 {
 	VALIDATE_OBJECT();
+	m_syncArchive.restart();
 
 	int iI = 0;
 

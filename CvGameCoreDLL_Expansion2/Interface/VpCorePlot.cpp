@@ -67,3 +67,4 @@ bool PlotImplementation::isFighting() const { return m_object->isFighting(); }
 IUnit* PlotImplementation::getCenterUnit() const { return interfaceOf(m_object->getCenterUnit()); }
 int32 PlotImplementation::getNumUnits() const { return m_object->getNumUnits(); }
 IUnit* PlotImplementation::getUnitByIndex(int32 index) const { return interfaceOf(m_object->getUnitByIndex(index)); }
+ISyncArchive* PlotImplementation::getSyncArchive() const { return &m_object->getSyncArchive(); }

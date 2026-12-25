@@ -81,6 +81,7 @@ public:
 	virtual IUnit* getFirstReadyUnit() const;
 	virtual bool mayUserDismissNotification(VpInterface::int32 notification) const;
 	virtual void write(VpStreamBase* stream) const;
+	virtual ISyncArchive* getSyncArchive() const;
 };
 
 class TeamImplementation : public ObjectImplementation<ITeam, CvTeam>
@@ -144,6 +145,7 @@ public:
 	virtual IUnit* getCenterUnit() const;
 	virtual VpInterface::int32 getNumUnits() const;
 	virtual IUnit* getUnitByIndex(VpInterface::int32 index) const;
+	virtual ISyncArchive* getSyncArchive() const;
 };
 
 class UnitImplementation : public ObjectImplementation<IUnit, CvUnit>
@@ -184,6 +186,7 @@ public:
 	virtual bool canMoveInto(VpInterface::int32 plot, VpInterface::int32 moveFlags) const;
 	virtual VpInterface::int32 getDeclareWarMove(VpInterface::int32 plot) const;
 	virtual bool canDoInterfaceMode(VpInterface::int32 interfaceMode, bool testVisibility) const;
+	virtual ISyncArchive* getSyncArchive() const;
 };
 
 class CityImplementation : public ObjectImplementation<ICity, CvCity>
@@ -210,6 +213,7 @@ public:
 	virtual const char* getCityBombardEffectTag() const;
 	virtual VpInterface::int32 getYieldRate(VpInterface::int32 yield) const;
 	virtual VpInterface::int32 getFoodTurnsLeft() const;
+	virtual ISyncArchive* getSyncArchive() const;
 };
 
 class DealImplementation : public ObjectImplementation<IDeal, CvDeal>

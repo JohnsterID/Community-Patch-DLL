@@ -71,3 +71,4 @@ void PlayerImplementation::write(VpStreamBase* stream) const
 	VpStream saveTo(stream);
 	m_object->Write(saveTo);
 }
+ISyncArchive* PlayerImplementation::getSyncArchive() const { return &m_object->getSyncArchive(); }

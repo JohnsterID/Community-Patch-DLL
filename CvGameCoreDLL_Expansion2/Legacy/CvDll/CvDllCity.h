@@ -8,6 +8,7 @@
 #pragma once
 #include "CvDllInterfaces.h"
 #include "VpCoreCity.h"
+#include "Legacy/LegacySyncArchive.h"
 
 class CvDllCity : public ICvCity1
 {
@@ -69,5 +70,6 @@ private:
 
 	unsigned int m_uiRefCount;
 	ICity* m_pCity;
+	Legacy::SyncArchiveHolder m_syncArchive;
 	CityHandle m_handle;
 };

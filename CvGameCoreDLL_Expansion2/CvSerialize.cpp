@@ -1,4 +1,8 @@
 #include "CvGameCoreDLLPCH.h"
 #include "CvSerialize.h"
+#include "CvGameCoreUtils.h"
 
-// The sync var code that lived here is dropped for now (see CvSerialize.h).
+void VpSyncText<fraction>::write(std::ostream& out, const fraction& value)
+{
+	out << value.getNum() << "/" << value.getDen();
+}

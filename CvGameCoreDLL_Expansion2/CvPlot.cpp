@@ -29,6 +29,7 @@
 #include "CvDiplomacyAI.h"
 #include "CvUnitMovement.h"
 #include "CvTargeting.h"
+#include "VpSyncTable.h"
 #include "CvTypes.h"
 
 // Public Functions...
@@ -68,6 +69,13 @@ CvPlot::CvPlot()
 	: m_szScriptData(NULL)
 {
 	m_interface.attach(this);
+	m_syncArchive.attach(this, getSyncTable(*this));
+
+	// CvPlot can be constructed during DLL static initialization (e.g. CvSupportPosition::dummyPlot via
+	// gSupportPosStorage), before the game object exists: getGamePointer() is NULL until CvGlobals::init() runs.
+	CvGame* pGame = GC.getGamePointer();
+	if (pGame && pGame->isNetworkMultiPlayer())
+		m_syncArchive.startFromCurrentValues();
 }
 
 

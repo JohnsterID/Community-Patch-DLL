@@ -140,8 +140,6 @@ namespace
 			if (CvDeal* pDeal = ObjectHandles::deal(deal))
 				playerOf(aiPlayer).GetDealAI()->DoAcceptedDemand((PlayerTypes)fromPlayer, *pDeal);
 		}
-		virtual void addUnitToPlot(int32 plot, UnitHandle unit, bool update);
-		virtual void removeUnitFromPlot(int32 plot, UnitHandle unit, bool update);
 
 		//==============================================================================================================
 		// User input that mostly ends in sending a network command
@@ -279,41 +277,6 @@ namespace
 		}
 	};
 
-	void GameUnsafeImplementation::addUnitToPlot(int32 plot, UnitHandle unit, bool update)
-	{
-		CvPlot* pPlot = ObjectHandles::plot(plot);
-		CvUnit* pUnit = ObjectHandles::unit(unit);
-		if (!pPlot || !pUnit)
-			return;
-		// units on another map layer (trade units) are not in the plot's unit list, same as in CvUnit::setXY
-		if (pUnit->GetMapLayer() != DEFAULT_UNIT_MAP_LAYER)
-		{
-			GC.getMap().plotManager().AddUnit(pUnit->GetIDInfo(), pPlot->getX(), pPlot->getY(), pUnit->GetMapLayer());
-			if (update)
-				pPlot->updateCenterUnit();
-			return;
-		}
-		pPlot->addUnit(pUnit, update);
-	}
-
-	void GameUnsafeImplementation::removeUnitFromPlot(int32 plot, UnitHandle unit, bool update)
-	{
-		CvPlot* pPlot = ObjectHandles::plot(plot);
-		CvUnit* pUnit = ObjectHandles::unit(unit);
-		if (!pPlot || !pUnit)
-			return;
-		// units on another map layer (trade units) are not in the plot's unit list, same as in CvUnit::setXY
-		if (pUnit->GetMapLayer() != DEFAULT_UNIT_MAP_LAYER)
-		{
-			GC.getMap().plotManager().RemoveUnit(pUnit->GetIDInfo(), pPlot->getX(), pPlot->getY(), pUnit->GetMapLayer());
-			if (update)
-				pPlot->updateCenterUnit();
-			return;
-		}
-		// the engine calls this only after a unit sync check has changed the unit's coordinates, to move the unit from
-		// its old plot to the new one: the unit is no longer at this plot, so skip the position check
-		pPlot->removeUnit(pUnit, update, false);
-	}
 }
 
 static GameUnsafeImplementation s_gameUnsafe;

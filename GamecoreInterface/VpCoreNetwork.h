@@ -15,7 +15,7 @@
 // that player's objects; if the object is gone, nothing happens. The other arguments: see the send function.
 //
 // Not here, because they are more than a command: deals, demands, turn control, connections (IGameUnsafe); the pregame
-// settings (IPregameSnapshot); sync checks and chat (engine only).
+// settings (IPregameSnapshot); received sync checks (ISyncArchive); chat (engine only).
 
 #include "!VpBasicTypes.h"
 
@@ -26,6 +26,14 @@ struct SyncRandomState {
 	VpInterface::uint32 resetCount;
 };
 VP_ASSERT_SIZE(SyncRandomState, 16, 16);
+
+//! For INetworkResponses::sendSyncChecks.
+enum SyncObjectTypes {
+	SYNC_OBJECT_PLAYERS,
+	SYNC_OBJECT_CITIES,
+	SYNC_OBJECT_UNITS,
+	SYNC_OBJECT_PLOTS
+};
 
 struct INetworkResponses {
 	// Options
@@ -152,6 +160,10 @@ struct INetworkResponses {
 	//! notifies both. No send: the engine sends it when the user answers.
 	virtual void responsePlayerDealFinalized(VpInterface::int32 fromPlayer, VpInterface::int32 toPlayer,
 		VpInterface::int32 actBy, bool accepted) = 0;
+
+	//! Sends the sync checks for all objects of one kind that this client is responsible for (see ISyncArchive).
+	//! objects: SyncObjectTypes. Does nothing outside of network multiplayer. Changes nothing in the game.
+	virtual void sendSyncChecks(VpInterface::int32 objects) = 0;
 
 	// The game's random number generator. The engine compares it between the clients (network multiplayer).
 	virtual void getSyncRandomState(SyncRandomState* state) const = 0;

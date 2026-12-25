@@ -9,6 +9,7 @@
 #include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
+#include "VpCoreSyncArchive.h"
 
 //! The mission at the head of a unit's queue.
 struct UnitMission {
@@ -79,6 +80,9 @@ struct IUnit {
 	virtual VpInterface::int32 getDeclareWarMove(VpInterface::int32 plot) const = 0;
 	//! interfaceMode: InterfaceModeTypes, not NO_INTERFACEMODE.
 	virtual bool canDoInterfaceMode(VpInterface::int32 interfaceMode, bool testVisibility = false) const = 0;
+
+	//! For received sync checks (network multiplayer).
+	virtual ISyncArchive* getSyncArchive() const = 0;
 };
 
 #endif

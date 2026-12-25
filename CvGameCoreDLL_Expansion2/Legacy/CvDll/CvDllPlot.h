@@ -8,6 +8,7 @@
 #pragma once
 #include "CvDllInterfaces.h"
 #include "VpCorePlot.h"
+#include "Legacy/LegacySyncArchive.h"
 
 class CvDllPlot : public ICvPlot1
 {
@@ -86,4 +87,5 @@ private:
 
 	unsigned int m_uiRefCount;
 	IPlot* m_pPlot;
+	Legacy::SyncArchiveHolder m_syncArchive;
 };

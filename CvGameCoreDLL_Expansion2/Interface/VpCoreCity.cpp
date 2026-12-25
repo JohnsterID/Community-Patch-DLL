@@ -54,3 +54,4 @@ int32 CityImplementation::getYieldRate(int32 yield) const
 	return m_object->getYieldRateTimes100((YieldTypes)yield) / 100;
 }
 int32 CityImplementation::getFoodTurnsLeft() const { return m_object->getFoodTurnsLeft(); }
+ISyncArchive* CityImplementation::getSyncArchive() const { return &m_object->getSyncArchive(); }

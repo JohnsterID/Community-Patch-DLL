@@ -89,10 +89,6 @@ struct IGameUnsafe {
 		VpInterface::int32 dealValueToMe, VpInterface::int32 valueImOffering,
 		VpInterface::int32 valueTheyreOffering) = 0;
 	virtual void doAcceptedDemand(VpInterface::int32 aiPlayer, VpInterface::int32 fromPlayer, DealHandle deal) = 0;
-	// Repair of a unit found out of sync: moves it from its old plot to the new one. removeUnitFromPlot does not
-	// require the unit's own coordinates to match the plot.
-	virtual void addUnitToPlot(VpInterface::int32 plot, UnitHandle unit, bool update = true) = 0;
-	virtual void removeUnitFromPlot(VpInterface::int32 plot, UnitHandle unit, bool update = true) = 0;
 
 	//==================================================================================================================
 	// User input that mostly ends in sending a network command

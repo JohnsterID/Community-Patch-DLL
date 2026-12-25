@@ -184,8 +184,7 @@ struct IEngineNetwork {
 		DealHandle deal) = 0;
 
 	// Sync checks (network multiplayer). The sender's state of one object, sent on the same ordered stream as the
-	// commands; every other client compares it with its own copy, reports a mismatch and takes the sender's values.
-	// data: the changed members, in the gamecore's sync format (the legacy engine reads it as an FAutoArchive delta).
+	// commands. Every other client passes data unchanged to the ISyncArchive of its own copy of the object.
 	// The random number generator check of the legacy engine has no send: the engine sends it on its own.
 	virtual void sendUnitSyncCheck(VpInterface::int32 player, VpInterface::int32 unitId,
 		const ConstArray<VpInterface::uint8>& data) = 0;

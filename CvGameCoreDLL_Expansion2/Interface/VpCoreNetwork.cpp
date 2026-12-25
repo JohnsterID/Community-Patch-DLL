@@ -4,6 +4,7 @@
 #include "CvDiplomacyAI.h"
 #include "CvDllNetMessageExt.h"
 #include "CvGameCoreUtils.h"
+#include "CvPlayer.h"
 #include "CvTypes.h"
 
 // INetworkResponses: applies the network commands.
@@ -91,6 +92,7 @@ namespace
 		virtual void responseIgnoreWarning(int32 player, int32 rivalTeam);
 		virtual void responseDiploVote(int32 player, int32 votePlayer);
 		virtual void responsePlayerDealFinalized(int32 fromPlayer, int32 toPlayer, int32 actBy, bool accepted);
+		virtual void sendSyncChecks(int32 objects);
 		virtual void getSyncRandomState(SyncRandomState* state) const;
 		virtual void setSyncRandomState(const SyncRandomState* state);
 		virtual bool checkSyncRandomState(const SyncRandomState* remoteState) const;
@@ -440,9 +442,9 @@ void NetworkResponses::responseCityBuyPlot(int32 player, int32 iCityID, int32 iX
 			if(pkCity->CanBuyPlot(pkPlot->getX(), pkPlot->getY()))
 			{
 				pkCity->BuyPlot(pkPlot->getX(), pkPlot->getY());
-				if(ePlayer == GC.getGame().getActivePlayer() && GC.GetEngineUserInterface()->isCityScreenUp())
+				if(ePlayer == GC.getGame().getActivePlayer() && gUI->isCityScreenUp())
 				{
-					GC.GetEngineUserInterface()->setDirty(CityScreen_DIRTY_BIT, true);
+					gUI->setDirty(CityScreen_DIRTY_BIT, true);
 				}
 			}
 		}
@@ -934,7 +936,7 @@ void NetworkResponses::responseMoveSpy(int32 player, int32 iSpyIndex, int32 iTar
 		if(iTargetCity == -1)
 		{
 			pPlayerEspionage->ExtractSpyFromCity(iSpyIndex);
-			GC.GetEngineUserInterface()->setDirty(EspionageScreen_DIRTY_BIT, true);
+			gUI->setDirty(EspionageScreen_DIRTY_BIT, true);
 		}
 		else
 		{
@@ -947,7 +949,7 @@ void NetworkResponses::responseMoveSpy(int32 player, int32 iSpyIndex, int32 iTar
 				if(pCity)
 				{
 					pPlayerEspionage->MoveSpyTo(pCity, iSpyIndex, bAsDiplomat);
-					GC.GetEngineUserInterface()->setDirty(EspionageScreen_DIRTY_BIT, true);
+					gUI->setDirty(EspionageScreen_DIRTY_BIT, true);
 				}
 			}
 		}
@@ -1354,6 +1356,67 @@ void NetworkResponses::responsePlayerDealFinalized(int32 fromPlayer, int32 toPla
 	}
 }
 
+void NetworkResponses::sendSyncChecks(int32 objects)
+{
+	const SyncObjectTypes eObjects = (SyncObjectTypes)objects;
+	CvGame& kGame = GC.getGame();
+	if (!kGame.isNetworkMultiPlayer())
+		return;
+
+	const PlayerTypes eActivePlayer = kGame.getActivePlayer();
+	std::vector<uint8> data;
+
+	if (eObjects == SYNC_OBJECT_PLOTS)
+	{
+		CvMap& kMap = GC.getMap();
+		for (int i = 0; i < kMap.numPlots(); ++i)
+		{
+			CvPlot* pPlot = kMap.plotByIndexUnchecked(i);
+			if (pPlot->getSyncArchive().collectChanges(data))
+				gNetwork->sendPlotSyncCheck(eActivePlayer, pPlot->getX(), pPlot->getY(), ConstArray<uint8>::make(&data[0], static_cast<uint32>(data.size())));
+		}
+		return;
+	}
+
+	if (eObjects == SYNC_OBJECT_PLAYERS && GC.getMap().IsVisibilityHashesDirty())
+		GC.getMap().RecomputeVisibilityHashes();
+
+	for (int iI = 0; iI < MAX_PLAYERS; ++iI)
+	{
+		const PlayerTypes ePlayer = static_cast<PlayerTypes>(iI);
+		CvPlayer& kPlayer = GET_PLAYER(ePlayer);
+		// The host is responsible for the AI players
+		if (ePlayer != eActivePlayer && (!gNetwork->isHost() || kPlayer.isHuman() || !kPlayer.isAlive()))
+			continue;
+
+		int iLoop = 0;
+		switch (eObjects)
+		{
+		case SYNC_OBJECT_PLAYERS:
+			if (kPlayer.getSyncArchive().collectChanges(data))
+				gNetwork->sendPlayerSyncCheck(ePlayer, ConstArray<uint8>::make(&data[0], static_cast<uint32>(data.size())));
+			break;
+		case SYNC_OBJECT_CITIES:
+			for (CvCity* pCity = kPlayer.firstCity(&iLoop); pCity != NULL; pCity = kPlayer.nextCity(&iLoop))
+			{
+				if (pCity->getSyncArchive().collectChanges(data))
+					gNetwork->sendCitySyncCheck(ePlayer, pCity->GetID(), ConstArray<uint8>::make(&data[0], static_cast<uint32>(data.size())));
+			}
+			break;
+		case SYNC_OBJECT_UNITS:
+			for (CvUnit* pUnit = kPlayer.firstUnit(&iLoop); pUnit != NULL; pUnit = kPlayer.nextUnit(&iLoop))
+			{
+				if (pUnit->getSyncArchive().collectChanges(data))
+					gNetwork->sendUnitSyncCheck(ePlayer, pUnit->GetID(), ConstArray<uint8>::make(&data[0], static_cast<uint32>(data.size())));
+			}
+			break;
+		default:
+			ASSERT(false, "sendSyncChecks: unknown kind of object");
+			return;
+		}
+	}
+}
+
 void NetworkResponses::getSyncRandomState(SyncRandomState* state) const
 {
 	const CvRandom& kRandom = GC.getGame().getJonRand();
@@ -1374,13 +1437,9 @@ bool NetworkResponses::checkSyncRandomState(const SyncRandomState* remoteState) 
 	if (local.seed == remoteState->seed)
 		return true;
 
-	FILogFile* logFile = LOGFILEMGR.GetLog("net_message_debug.log", 0);
-	if (logFile)
-	{
-		logFile->DebugMsg("Game Random Number Generators are out of sync : local.seed=%I64d, remote.seed=%I64d"
-			"\n\tlocal.callCount=%d, remote.callCount=%d\n\tlocal.resetCount=%d, remote.resetCount=%d\n",
-			local.seed, remoteState->seed, local.callCount, remoteState->callCount, local.resetCount, remoteState->resetCount);
-	}
+	Log("net_message_debug.log", LOG_LEVEL_DEBUG | LOG_TIMESTAMP, "Game Random Number Generators are out of sync : local.seed=%I64d, remote.seed=%I64d"
+		"\n\tlocal.callCount=%d, remote.callCount=%d\n\tlocal.resetCount=%d, remote.resetCount=%d\n",
+		local.seed, remoteState->seed, local.callCount, remoteState->callCount, local.resetCount, remoteState->resetCount);
 	return false;
 }
 
