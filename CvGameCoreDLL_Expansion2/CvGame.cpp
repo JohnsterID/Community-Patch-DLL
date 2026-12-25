@@ -72,7 +72,6 @@ extern "C" __declspec(dllimport) long __stdcall CoCreateGuid(GUID* pguid);
 
 int GetNextGlobalID() { return GC.getGame().GetNextGlobalID(); }
 unsigned long g_ulTContainerCacheThread = 0;
-int GetJonRand(int iRange) { return GC.getGame().getJonRandNum(iRange,"generic"); }
 
 struct stringHash
 {
