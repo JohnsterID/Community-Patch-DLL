@@ -10172,8 +10172,8 @@ void CvGame::debugSyncChecksum()
 		return;
 
 	pLog->Msg( "----global-----\n" );
-	pLog->Msg( CvString::format("MapRandSeed: %I64u\n",getMapRand().getSeed()).c_str() );
-	pLog->Msg( CvString::format("GameRandSeed: %I64u\n",getJonRand().getSeed()).c_str() );
+	pLog->Msg( CvString::format("MapRandSeed: %llu\n",getMapRand().getSeed()).c_str() );
+	pLog->Msg( CvString::format("GameRandSeed: %llu\n",getJonRand().getSeed()).c_str() );
 	pLog->Msg( CvString::format("NCities: %d\n",getNumCities()).c_str() );
 	pLog->Msg( CvString::format("TotalPop: %d\n",getTotalPopulation()).c_str() );
 	pLog->Msg( CvString::format("OwnedPlots: %d\n",GC.getMap().getOwnedPlots()).c_str() );

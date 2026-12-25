@@ -1437,7 +1437,7 @@ bool NetworkResponses::checkSyncRandomState(const SyncRandomState* remoteState) 
 	if (local.seed == remoteState->seed)
 		return true;
 
-	Log("net_message_debug.log", LOG_LEVEL_DEBUG | LOG_TIMESTAMP, "Game Random Number Generators are out of sync : local.seed=%I64d, remote.seed=%I64d"
+	Log("net_message_debug.log", LOG_LEVEL_DEBUG | LOG_TIMESTAMP, "Game Random Number Generators are out of sync : local.seed=%lld, remote.seed=%lld"
 		"\n\tlocal.callCount=%d, remote.callCount=%d\n\tlocal.resetCount=%d, remote.resetCount=%d\n",
 		local.seed, remoteState->seed, local.callCount, remoteState->callCount, local.resetCount, remoteState->resetCount);
 	return false;

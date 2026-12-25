@@ -7009,7 +7009,7 @@ const STacticalAssignment* CvBasePosition::getLatestAssignment(int iUnitID) cons
 
 
 //try to detect simple permutations in the unit assigments which result in equivalent results
-static bool positionIsEquivalent(const CvBasePosition* ref, const CvBasePosition* other)
+bool positionIsEquivalent(const CvBasePosition* ref, const CvBasePosition* other)
 {
 	//self comparison is false by definition!
 	if (ref == other)

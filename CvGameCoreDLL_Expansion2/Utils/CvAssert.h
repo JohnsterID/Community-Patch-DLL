@@ -60,7 +60,7 @@ CV_PRECONDITION_NORETURN void CvPreconditionFailedFormat(const char* expr, const
 	static bool bIgnoreAlways = false;														\
 	if( !bIgnoreAlways && !(expr) )								                			\
 	{																						\
-		CvAssertFailedFormat(#expr, __FILE__, __LINE__, bIgnoreAlways, __VA_ARGS__);\
+		CvAssertFailedFormat(#expr, __FILE__, __LINE__, bIgnoreAlways, ##__VA_ARGS__);\
 	}																						\
 }
 
