@@ -26,6 +26,8 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "LegacyLuaHost.h"
+#include "LegacyLogging.h"
+#include "VpCore.h"
 
 namespace LuaSupport {
 
@@ -459,6 +461,109 @@ namespace LuaSupport {
 			return n < 0 ? lua_error(L) : n;
 		}
 
+		//! Reads the results of IScriptApi::readReplay, tables with integers in the first columns, and puts them together:
+		//!  { <the record>, PlayerInfo = { { <player>, Scores = { [turn] = { [data set] = value } } } },
+		//!    Messages = { [from 0!] = { <message>, Plots = { { X, Y } } } }, Plots = { { [turn] = { <state> } } } }
+		class ReplayBuilder {
+			enum { REPLAY, PLAYERS, SCORES, MESSAGES, MESSAGE_PLOTS, PLOTS, NUM_RESULTS };
+
+			LuaScriptCall& call;
+			lua_State* L;
+			const ScriptValue* results;
+
+			//! A result table, read from its first row to its last
+			struct Rows {
+				const StructNode* node;
+				int row;
+				explicit Rows(const ScriptValue& table) : node(nodeOf<StructNode>(table)), row(0) {}
+				bool atEnd() const { return (size_t)((row + 1) * node->columnCount) > node->values.size(); }
+				const ScriptValue& cell(int column) const { return node->values[row * node->columnCount + column]; }
+				int integer(int column) const { return (int)cell(column).i; }
+				//! Is there a row left, and does it belong to key?
+				bool isAt(int key) const { return !atEnd() && integer(0) == key; }
+			};
+
+			//! Pushes a table with the cells of the row from firstColumn on.
+			void pushRow(const Rows& rows, int firstColumn) {
+				lua_createtable(L, 0, rows.node->columnCount - firstColumn);
+				for(int c = firstColumn; c < rows.node->columnCount; ++c) {
+					call.pushPlain(rows.cell(c));
+					lua_setfield(L, -2, rows.node->columns[c]);
+				}
+			}
+			int replayField(const char* name) {
+				lua_getfield(L, -1, name);
+				const int value = (int)lua_tointeger(L, -1);
+				lua_pop(L, 1);
+				return value;
+			}
+
+			void pushPlayers(int initialTurn, int finalTurn) {
+				Rows scores(results[SCORES]);
+				lua_newtable(L);
+				for(Rows players(results[PLAYERS]); !players.atEnd(); ++players.row) {
+					pushRow(players, 0);
+					lua_newtable(L);
+					for(int turn = initialTurn; turn <= finalTurn; ++turn) {
+						lua_newtable(L);
+						for(; scores.isAt(players.row + 1) && scores.integer(1) == turn; ++scores.row) {
+							call.pushPlain(scores.cell(2));
+							call.pushPlain(scores.cell(3));
+							lua_rawset(L, -3);
+						}
+						lua_rawseti(L, -2, turn);
+					}
+					lua_setfield(L, -2, "Scores");
+					lua_rawseti(L, -2, players.row + 1);
+				}
+			}
+			void pushMessages() {
+				Rows plots(results[MESSAGE_PLOTS]);
+				lua_newtable(L);
+				for(Rows messages(results[MESSAGES]); !messages.atEnd(); ++messages.row) {
+					pushRow(messages, 0);
+					lua_newtable(L);
+					for(int i = 1; plots.isAt(messages.row + 1); ++i, ++plots.row) {
+						pushRow(plots, 1);
+						lua_rawseti(L, -2, i);
+					}
+					lua_setfield(L, -2, "Plots");
+					lua_rawseti(L, -2, messages.row); // from 0, as it has always been
+				}
+			}
+			void pushPlots(int numPlots) {
+				Rows states(results[PLOTS]);
+				lua_createtable(L, numPlots, 0);
+				for(int plot = 1; plot <= numPlots; ++plot) {
+					lua_newtable(L);
+					for(; states.isAt(plot); ++states.row) {
+						pushRow(states, 2);
+						lua_rawseti(L, -2, states.integer(1));
+					}
+					lua_rawseti(L, -2, plot);
+				}
+			}
+
+		public:
+			ReplayBuilder(LuaScriptCall& call, const ScriptValue* results) : call(call), L(call.L), results(results) {}
+
+			//! Pushes the replay. false: an error, and nothing pushed.
+			bool push() {
+				if(call.outCount() != NUM_RESULTS || results[REPLAY].type != ScriptType::Record) return call.fail("Unexpected results");
+				for(int i = PLAYERS; i < NUM_RESULTS; ++i) {
+					if(results[i].type != ScriptType::Table) return call.fail("Unexpected results");
+				}
+				if(!call.room(12) || !call.pushResult(results[REPLAY])) return false;
+				pushPlayers(replayField("InitialTurn"), replayField("FinalTurn"));
+				lua_setfield(L, -2, "PlayerInfo");
+				pushMessages();
+				lua_setfield(L, -2, "Messages");
+				pushPlots(replayField("MapHeight") * replayField("MapWidth"));
+				lua_setfield(L, -2, "Plots");
+				return true;
+			}
+		};
+
 		void pushUpvalues(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info) {
 			lua_pushlightuserdata(L, api);
 			lua_pushlightuserdata(L, reinterpret_cast<void*>(function));
@@ -475,6 +580,15 @@ namespace LuaSupport {
 		pushUpvalues(L, api, function, info);
 		PushFunction(L, api, aux, auxInfo);
 		lua_pushcclosure(L, callTrampoline, UPVALUE_AUX);
+	}
+
+	void PushReplay(lua_State* L, VpStreamBase* stream) {
+		ScriptValue out[LOCAL_VALUES];
+		LuaScriptCall call(L, NULL, 0, out, LOCAL_VALUES);
+		const bool read = getGamecore()->getScriptApi()->readReplay(&call, stream) == 0 && call.error.empty();
+		if(read && ReplayBuilder(call, out).push()) return;
+		CUSTOMLOG("The replay could not be read: %s", call.error.c_str());
+		lua_pushnil(L);
 	}
 
 	void PushObject(lua_State* L, VpInterface::uint64 uid) {

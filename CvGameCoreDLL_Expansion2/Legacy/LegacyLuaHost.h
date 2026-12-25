@@ -15,6 +15,8 @@ namespace LuaSupport {
 	void PushFunction(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info);
 	//! The same, with aux as the function's aux function (ScriptType::AuxFunction).
 	void PushFunctionWithAux(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info, ScriptFunction aux, VpInterface::uint32 auxInfo);
+	//! Reads a replay (IScriptApi::readReplay) and pushes it as the table that the replay viewer expects, nil if that fails.
+	void PushReplay(lua_State* L, VpStreamBase* stream);
 	//! Pushes the userdata of a gamecore object (nil for UID 0).
 	void PushObject(lua_State* L, VpInterface::uint64 uid);
 	//! The UID of the gamecore object at idx; 0 if it is something else. The object may be gone.

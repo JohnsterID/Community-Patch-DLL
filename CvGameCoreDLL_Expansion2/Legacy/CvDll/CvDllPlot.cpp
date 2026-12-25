@@ -334,14 +334,26 @@ const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::NextUnitNode(IDInfo* pNode)
 {
-	CvPlot* pkPlot = GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex());
-	return Legacy::asIDInfo(pkPlot->nextUnitNode(Legacy::asOwnedID(pNode)));
+	for (size_t i = 0; i + 1 < m_unitNodes.size(); ++i)
+	{
+		if (&m_unitNodes[i] == pNode)
+			return &m_unitNodes[i + 1];
+	}
+	return NULL;
 }
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::HeadUnitNode()
 {
-	// The exe walks the nodes of the gamecore's list itself: no counterpart in IPlot
-	return Legacy::asIDInfo(GC.getMap().plotByIndexUnchecked(m_pPlot->getPlotIndex())->headUnitNode());
+	// The exe walks the list at once, with this object, and changes nothing meanwhile
+	m_unitNodes.clear();
+	const int iNumUnits = m_pPlot->getNumUnits();
+	for (int i = 0; i < iNumUnits; ++i)
+	{
+		const IUnit* pUnit = m_pPlot->getUnitByIndex(i);
+		if (pUnit != NULL)
+			m_unitNodes.push_back(IDInfo((PlayerTypes)pUnit->getOwner(), pUnit->getId()));
+	}
+	return m_unitNodes.empty() ? NULL : &m_unitNodes[0];
 }
 //------------------------------------------------------------------------------
 int CvDllPlot::GetPlotIndex() const

@@ -15,14 +15,4 @@
 
 #include "CvStructs.h"
 
-namespace Legacy
-{
-	// The exe walks the gamecore's unit lists in place. TEMPORARY: casts between two unrelated structs with the same layout.
-	VP_STATIC_ASSERT(sizeof(IDInfo) == sizeof(OwnedID), IDInfo_differs);
-	VP_STATIC_ASSERT(offsetof(IDInfo, eOwner) == offsetof(OwnedID, eOwner), IDInfo_differs);
-	VP_STATIC_ASSERT(offsetof(IDInfo, iID) == offsetof(OwnedID, iID), IDInfo_differs);
-	inline IDInfo* asIDInfo(OwnedID* p) { return reinterpret_cast<IDInfo*>(p); }
-	inline OwnedID* asOwnedID(IDInfo* p) { return reinterpret_cast<OwnedID*>(p); }
-}
-
 #endif
