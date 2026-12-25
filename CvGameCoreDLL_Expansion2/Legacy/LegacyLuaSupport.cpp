@@ -18,6 +18,7 @@
 #include "LegacyLuaSupport.h"
 #include "LegacyLuaHost.h"
 #include "LegacyCore.h"
+#include "LegacyModpackMaker.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
@@ -337,6 +338,7 @@ namespace LuaSupport {
 		void DoRegisterScriptData(lua_State* L)
 		{
 			DoRegisterScriptDataNew(L);
+			Legacy::registerModpackMaker(L);
 			DoPostProcess(L);
 		}
 	}
