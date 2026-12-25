@@ -8,21 +8,12 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvDllImprovementInfo : public ICvImprovementInfo1
+class CvDllImprovementInfo : public ICvImprovementInfo1, public Legacy::ImprovementInfo
 {
 public:
-	CvDllImprovementInfo(_In_ CvImprovementEntry* pImprovementInfo);
-	virtual ~CvDllImprovementInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
 
 	const char* DLLCALL GetType() const;
 	const char* DLLCALL GetText() const;
@@ -37,7 +28,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvImprovementEntry* m_pImprovementInfo;
 };

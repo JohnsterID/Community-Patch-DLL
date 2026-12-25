@@ -27,7 +27,8 @@ return. The gamecore implements them as `CvDll*Info` wrappers, each forwarding t
 object.
 
 The new interface provides **no replacement** for these classes. Whatever serves the engine builds its info
-objects straight from the database: `Legacy` for the 32-bit build, the 64-bit layer for 64-bit.
+objects straight from the database: `Legacy` for the 32-bit build (`Legacy/LegacyInfoData`), the 64-bit layer for
+64-bit. The same goes for the lookups by type name, the defines and the notification types.
 This loses nothing, because the rest of the system already fixes the shape of the infos:
 
 - **Ids are fixed by the database and the Lua paths.**
@@ -101,6 +102,8 @@ them is visible when it happens.
 - The data is valid until the game data is reloaded, for example when mods or DLC are activated.
 - Implementations may cache per id and must drop the cache on reload.
 - Strings returned to the engine stay valid until the next reload.
+- The info objects themselves stay valid until the DLL is unloaded, because the engine can release one after a reload.
+  In `Legacy` they are not reference counted: there is one object per row, and a reload only gives it new contents.
 
 ## Conventions
 
@@ -110,7 +113,7 @@ Column types:
 - `ref(T)` is a `Type` string of table `T`.
 
 Derivations:
-- **Localized(col)** is `GetLocalizedText` of the column's key.
+- **Localized(col)** is the text of the column's key in the current language, or the key itself if it has no text.
 - **TypeId(T, col)** is the `ID` of the row in `T` whose `Type` equals the column's value, or `-1` if there is
   no such row.
 - **AudioTag(col)** is the engine's `GetAudioTagIndex(value, AUDIOTAG_SOUNDSCAPE)`, or `-1` if the column is
@@ -125,8 +128,8 @@ Derivations:
 |---|---|---|---|
 | `ID` | int | (the index) | S1 |
 | `Type` | text | `GetType()` | raw |
-| `Description` | key | `GetDescription()` | Localized; `""` if NULL |
-| `Text` | key | `GetText()` | **derived:** Localized(`Text`). If `Text` is NULL or empty: Localized(`Description`). If both are missing: **NULL** (not `""`). |
+| `Description` | key | `GetDescription()` | Localized; the literal `"unknown"` if NULL (some `Missions`) |
+| `Text` | key | `GetText()` | **derived:** Localized(`Text`). If `Text` is NULL or empty: the value of `GetDescription()`. If that is empty: **NULL** (not `""`). |
 
 `GetDescription` and `GetText` are only listed below where the engine interface declares them.
 
@@ -344,8 +347,8 @@ Related tables:
 
 ## Counts and lookups
 
-- **`GetNum*Infos`** is N for the table (S1). For `Worlds`, `Climates` and `SeaLevels` the gamecore counts
-  rows, for the others it takes the size of its cached array. Under S1 both give the same result.
+- **`GetNum*Infos`** is N for the table (S1). All of them are determined once per load, also those of
+  `Worlds`, `Climates` and `SeaLevels`, and are 0 before the first one.
 - **`GetNumPlayableCivilizationInfos`, `GetNumAIPlayableCivilizationInfos`**: **derived**, the number of
   `Civilizations` rows with `Playable` (or `AIPlayable`) true.
 - **`GetNumPlayableMinorCivs`**: the number of `MinorCivilizations` rows. Despite the name, no playability
@@ -358,6 +361,30 @@ Related tables:
   - `PlayerOptionTypes` values are such hashes (for example `PLAYEROPTION_QUICK_SELECTION_ADVANCE = 0xDFA69818`), not
     ids. They are resolved to an id with this lookup.
   - An implementation hashes every `Type` once per load.
+
+## Defines
+
+The table `Defines` (`Name`: text, `Value`) holds named numbers. The engine asks for these through
+`ICvGameContext::Get<Name>()`:
+
+| kind | names |
+|---|---|
+| rules | `MOVE_DENOMINATOR`, `MAX_CITY_HIT_POINTS`, `DEFICIT_UNIT_DISBANDING_THRESHOLD`, `HEAVY_RESOURCE_THRESHOLD` |
+| camera (float) | `CITY_ZOOM_OFFSET`, `CITY_ZOOM_LEVEL_1`, `CITY_ZOOM_LEVEL_2`, `CITY_ZOOM_LEVEL_3` |
+| ids | `RUINS_IMPROVEMENT`, `SHALLOW_WATER_TERRAIN`, `LAST_UNIT_ART_ERA`, `LAST_EMBARK_ART_ERA`, `LAST_BRIDGE_ART_ERA`, `STANDARD_HANDICAP`, `STANDARD_GAMESPEED`, `BARBARIAN_CIVILIZATION`, `MINOR_CIVILIZATION`, `BARBARIAN_HANDICAP`, `BARBARIAN_LEADER`, `MINOR_CIV_HANDICAP`, `WALLS_BUILDINGCLASS`, `AI_HANDICAP` |
+
+- `GetDefineSTRING(name)` gives any row of the table as text.
+- The gamecore writes to this table in `IGamecore::cacheGameData`: the ids, which it resolves from `PostDefines`, and some
+  of its own constants. So it may only be read after that.
+- Before that, and for a name without a row, the engine gets the default the gamecore is compiled with.
+- `GetNUM_CITY_PLOTS` is not a define: it is the number of plots the selected city can work, or 37 without one.
+
+## Other data the engine asks for
+
+- **`GetNotificationType(id)`**: `NotificationType` of the row of `Notifications` with this `ID`. NULL if there is none.
+- **`GetPlotDirectionX/Y`, `GetCityPlotX/Y`**: fixed geometry, not data. The offsets of the six neighbors by
+  `DirectionTypes`, and of the plots around a city ring by ring, each ring from the northeast clockwise. In hex space.
+  The gamecore numbers the plots of a city the same way, so neither side may change the order alone.
 
 ## Out of scope
 

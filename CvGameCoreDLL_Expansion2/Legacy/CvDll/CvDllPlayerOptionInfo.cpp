@@ -8,78 +8,25 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllPlayerOptionInfo.h"
-#include "CvDllContext.h"
 
-CvDllPlayerOptionInfo::CvDllPlayerOptionInfo(CvPlayerOptionInfo* pPlayerOptionInfo)
-	: m_uiRefCount(1)
-	, m_pPlayerOptionInfo(pPlayerOptionInfo)
-{
-	ASSERT(pPlayerOptionInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllPlayerOptionInfo::~CvDllPlayerOptionInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllPlayerOptionInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvPlayerOptionInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvPlayerOptionInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllPlayerOptionInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllPlayerOptionInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllPlayerOptionInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllPlayerOptionInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllPlayerOptionInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllPlayerOptionInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvPlayerOptionInfo* CvDllPlayerOptionInfo::GetInstance()
-{
-	return m_pPlayerOptionInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 bool CvDllPlayerOptionInfo::GetDefault()
 {
-	return m_pPlayerOptionInfo->getDefault();
+	return defaultValue;
 }
 //------------------------------------------------------------------------------

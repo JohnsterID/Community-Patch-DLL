@@ -8,84 +8,31 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllVictoryInfo.h"
-#include "CvDllContext.h"
 
 
-CvDllVictoryInfo::CvDllVictoryInfo(CvVictoryInfo* pVictoryInfo)
-	: m_uiRefCount(1)
-	, m_pVictoryInfo(pVictoryInfo)
-{
-	ASSERT(pVictoryInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllVictoryInfo::~CvDllVictoryInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllVictoryInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvVictoryInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvVictoryInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllVictoryInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllVictoryInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllVictoryInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllVictoryInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllVictoryInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllVictoryInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvVictoryInfo* CvDllVictoryInfo::GetInstance()
-{
-	return m_pVictoryInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllVictoryInfo::GetType()
 {
-	return m_pVictoryInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllVictoryInfo::GetDescription()
 {
-	return m_pVictoryInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------

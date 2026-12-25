@@ -8,104 +8,50 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllTerrainInfo.h"
-#include "CvDllContext.h"
-#include "Legacy/LegacyInfoData.h"
 
-CvDllTerrainInfo::CvDllTerrainInfo(CvTerrainInfo* pTerrainInfo)
-	: m_uiRefCount(1)
-	, m_pTerrainInfo(pTerrainInfo)
-{
-	ASSERT(pTerrainInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllTerrainInfo::~CvDllTerrainInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllTerrainInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvTerrainInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvTerrainInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllTerrainInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllTerrainInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllTerrainInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllTerrainInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllTerrainInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllTerrainInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvTerrainInfo* CvDllTerrainInfo::GetInstance()
-{
-	return m_pTerrainInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllTerrainInfo::GetType()
 {
-	return m_pTerrainInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllTerrainInfo::GetDescription()
 {
-	return m_pTerrainInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllTerrainInfo::IsWater()
 {
-	return m_pTerrainInfo->isWater();
+	return water;
 }
 //------------------------------------------------------------------------------
 const char* CvDllTerrainInfo::GetArtDefineTag()
 {
-	return m_pTerrainInfo->getArtDefineTag();
+	return artDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllTerrainInfo::GetWorldSoundscapeScriptId()
 {
-	return Legacy::soundscape(Legacy::SOUNDSCAPE_TERRAINS, m_pTerrainInfo->GetID());
+	return soundscape;
 }
 //------------------------------------------------------------------------------
 const char* CvDllTerrainInfo::GetEffectTypeTag()
 {
-	return m_pTerrainInfo->getEffectTypeTag();
+	return effectTypeTag.c_str();
 }
 //------------------------------------------------------------------------------

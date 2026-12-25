@@ -8,23 +8,12 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvBuildingEntry;
-
-class CvDllBuildingInfo : public ICvBuildingInfo1
+class CvDllBuildingInfo : public ICvBuildingInfo1, public Legacy::BuildingInfo
 {
 public:
-	CvDllBuildingInfo(_In_ CvBuildingEntry* pBuildingInfo);
-	virtual ~CvDllBuildingInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
 
 	const char* DLLCALL GetType() const;
 	const char* DLLCALL GetText() const;
@@ -39,7 +28,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvBuildingEntry* m_pBuildingInfo;
 };

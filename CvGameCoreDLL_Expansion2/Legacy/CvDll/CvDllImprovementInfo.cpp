@@ -8,118 +8,70 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllImprovementInfo.h"
-#include "CvDllContext.h"
-#include "Legacy/LegacyInfoData.h"
 
-CvDllImprovementInfo::CvDllImprovementInfo(CvImprovementEntry* pImprovementInfo)
-	: m_uiRefCount(1)
-	, m_pImprovementInfo(pImprovementInfo)
-{
-}
-//------------------------------------------------------------------------------
-CvDllImprovementInfo::~CvDllImprovementInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllImprovementInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvImprovementInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvImprovementInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllImprovementInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllImprovementInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllImprovementInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllImprovementInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllImprovementInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllImprovementInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllImprovementInfo::GetType() const
 {
-	return m_pImprovementInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllImprovementInfo::GetText() const
 {
-	return m_pImprovementInfo->GetText();
+	return getText();
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::IsWater() const
 {
-	return m_pImprovementInfo->IsWater();
+	return water;
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::IsDestroyedWhenPillaged() const
 {
-	return m_pImprovementInfo->IsDestroyedWhenPillaged();
+	return destroyedWhenPillaged;
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::IsGoody() const
 {
-	return m_pImprovementInfo->IsGoody();
+	return goody;
 }
 //------------------------------------------------------------------------------
 const char* CvDllImprovementInfo::GetArtDefineTag() const
 {
-	return m_pImprovementInfo->GetArtDefineTag();
+	return artDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 ImprovementUsageTypes CvDllImprovementInfo::GetImprovementUsage() const
 {
-	return m_pImprovementInfo->GetImprovementUsage();
+	return buildableOnResources ? IMPROVEMENTUSAGE_LANDMARK : IMPROVEMENTUSAGE_BASIC;
 }
 //------------------------------------------------------------------------------
 int CvDllImprovementInfo::GetWorldSoundscapeScriptId() const
 {
-	return Legacy::soundscape(Legacy::SOUNDSCAPE_IMPROVEMENTS, m_pImprovementInfo->GetID());
+	return soundscape;
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::GetTerrainMakesValid(int i) const
 {
-	return m_pImprovementInfo->GetTerrainMakesValid(i);
+	return Legacy::entry(validTerrains, i);
 }
 //------------------------------------------------------------------------------
 bool CvDllImprovementInfo::IsImprovementResourceMakesValid(int i) const
 {
-	return m_pImprovementInfo->IsImprovementResourceMakesValid(i);
+	return Legacy::entry(resourceMakesValid, i);
 }
 //------------------------------------------------------------------------------

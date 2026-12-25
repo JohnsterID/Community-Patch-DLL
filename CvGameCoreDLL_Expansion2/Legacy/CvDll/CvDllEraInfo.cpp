@@ -8,98 +8,45 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllEraInfo.h"
-#include "CvDllContext.h"
 
-CvDllEraInfo::CvDllEraInfo(CvEraInfo* pEraInfo)
-	: m_uiRefCount(1)
-	, m_pEraInfo(pEraInfo)
-{
-	ASSERT(pEraInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllEraInfo::~CvDllEraInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllEraInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvEraInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvEraInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllEraInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllEraInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllEraInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllEraInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllEraInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllEraInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvEraInfo* CvDllEraInfo::GetInstance()
-{
-	return m_pEraInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllEraInfo::GetType()
 {
-	return m_pEraInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllEraInfo::GetDescription()
 {
-	return m_pEraInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllEraInfo::GetNumEraVOs()
 {
-	return m_pEraInfo->GetNumEraVOs();
+	return (int)newEraVOs.size();
 }
 //------------------------------------------------------------------------------
 const char* CvDllEraInfo::GetEraVO(int iIndex)
 {
-	return m_pEraInfo->GetEraVO(iIndex);
+	return Legacy::entry(newEraVOs, iIndex, "");
 }
 //------------------------------------------------------------------------------
 const char* CvDllEraInfo::GetArtPrefix()
 {
-	return m_pEraInfo->getArtPrefix();
+	return artPrefix.c_str();
 }
 //------------------------------------------------------------------------------

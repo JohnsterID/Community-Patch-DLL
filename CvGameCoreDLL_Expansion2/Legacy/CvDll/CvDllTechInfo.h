@@ -9,21 +9,12 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvDllTechInfo : public ICvTechInfo1
+class CvDllTechInfo : public ICvTechInfo1, public Legacy::TechInfo
 {
 public:
-	CvDllTechInfo(_In_ CvTechEntry* pTechInfo);
-	virtual ~CvDllTechInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
 
 	const char* DLLCALL GetDescription() const;
 	int DLLCALL GetEra() const;
@@ -34,7 +25,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvTechEntry* m_pTechInfo;
 };

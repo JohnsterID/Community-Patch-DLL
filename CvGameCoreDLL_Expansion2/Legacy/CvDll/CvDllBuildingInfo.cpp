@@ -8,117 +8,70 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllBuildingInfo.h"
-#include "CvDllContext.h"
 
-CvDllBuildingInfo::CvDllBuildingInfo(CvBuildingEntry* pBuildingInfo)
-	: m_uiRefCount(1)
-	, m_pBuildingInfo(pBuildingInfo)
-{
-}
-//------------------------------------------------------------------------------
-CvDllBuildingInfo::~CvDllBuildingInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllBuildingInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvBuildingInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvBuildingInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllBuildingInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllBuildingInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllBuildingInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllBuildingInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllBuildingInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllBuildingInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllBuildingInfo::GetType() const
 {
-	return m_pBuildingInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllBuildingInfo::GetText() const
 {
-	return m_pBuildingInfo->GetText();
+	return getText();
 }
 //------------------------------------------------------------------------------
 int CvDllBuildingInfo::GetPreferredDisplayPosition() const
 {
-	return m_pBuildingInfo->GetPreferredDisplayPosition();
+	return displayPosition;
 }
 //------------------------------------------------------------------------------
 bool CvDllBuildingInfo::IsBorderObstacle() const
 {
-	return m_pBuildingInfo->IsBorderObstacle();
+	return borderObstacle;
 }
 //------------------------------------------------------------------------------
 bool CvDllBuildingInfo::IsPlayerBorderObstacle() const
 {
-	return m_pBuildingInfo->IsPlayerBorderObstacle();
+	return playerBorderObstacle;
 }
 //------------------------------------------------------------------------------
 const char* CvDllBuildingInfo::GetArtDefineTag() const
 {
-	return m_pBuildingInfo->GetArtDefineTag();
+	return artDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 const bool CvDllBuildingInfo::GetArtInfoCulturalVariation() const
 {
-	return m_pBuildingInfo->GetArtInfoCulturalVariation();
+	return artCulturalVariation;
 }
 //------------------------------------------------------------------------------
 const bool CvDllBuildingInfo::GetArtInfoEraVariation() const
 {
-	return m_pBuildingInfo->GetArtInfoEraVariation();
+	return artEraVariation;
 }
 //------------------------------------------------------------------------------
 const bool CvDllBuildingInfo::GetArtInfoRandomVariation() const
 {
-	return m_pBuildingInfo->GetArtInfoRandomVariation();
+	return artRandomVariation;
 }
 //------------------------------------------------------------------------------
 const char* CvDllBuildingInfo::GetWonderSplashAudio() const
 {
-	return m_pBuildingInfo->GetWonderSplashAudio();
+	return wonderSplashAudio.c_str();
 }
 //------------------------------------------------------------------------------

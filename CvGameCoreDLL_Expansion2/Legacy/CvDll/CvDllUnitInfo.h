@@ -7,21 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvDllUnitInfo : public ICvUnitInfo1
+class CvDllUnitInfo : public ICvUnitInfo1, public Legacy::UnitInfo
 {
 public:
-	CvDllUnitInfo(_In_ CvUnitEntry* pUnitInfo);
-	virtual ~CvDllUnitInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
 
 	int DLLCALL GetCombat() const;
 	int DLLCALL GetDomainType() const;
@@ -35,7 +26,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvUnitEntry* m_pUnitInfo;
 };

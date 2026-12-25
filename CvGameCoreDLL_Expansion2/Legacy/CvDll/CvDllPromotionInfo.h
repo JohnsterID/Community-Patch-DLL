@@ -7,32 +7,16 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvPromotionEntry;
-
-class CvDllPromotionInfo : public ICvPromotionInfo1
+class CvDllPromotionInfo : public ICvPromotionInfo1, public Legacy::BaseInfo
 {
 public:
-	CvDllPromotionInfo(_In_ CvPromotionEntry* pPromotionInfo);
-	virtual ~CvDllPromotionInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvPromotionEntry* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvPromotionEntry* m_pPromotionInfo;
 };

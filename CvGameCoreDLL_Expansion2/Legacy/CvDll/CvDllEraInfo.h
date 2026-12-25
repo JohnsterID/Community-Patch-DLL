@@ -7,24 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvEraInfo;
-class CvDllEraInfo : public ICvEraInfo1
+class CvDllEraInfo : public ICvEraInfo1, public Legacy::EraInfo
 {
 public:
-	CvDllEraInfo(_In_ CvEraInfo* pEraInfo);
-	virtual ~CvDllEraInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvEraInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -34,7 +22,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvEraInfo* m_pEraInfo;
 };

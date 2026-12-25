@@ -8,133 +8,80 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllResourceInfo.h"
-#include "CvDllContext.h"
 
-CvDllResourceInfo::CvDllResourceInfo(CvResourceInfo* pResourceInfo)
-	: m_uiRefCount(1)
-	, m_pResourceInfo(pResourceInfo)
-{
-	ASSERT(pResourceInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllResourceInfo::~CvDllResourceInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllResourceInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvResourceInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvResourceInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllResourceInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllResourceInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllResourceInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllResourceInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllResourceInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllResourceInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvResourceInfo* CvDllResourceInfo::GetInstance()
-{
-	return m_pResourceInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetType()
 {
-	return m_pResourceInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetDescription()
 {
-	return m_pResourceInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllResourceInfo::GetResourceClassType()
 {
-	return m_pResourceInfo->getResourceClassType();
+	return resourceClass;
 }
 //------------------------------------------------------------------------------
 ResourceUsageTypes CvDllResourceInfo::GetResourceUsage()
 {
-	return m_pResourceInfo->getResourceUsage();
+	return (ResourceUsageTypes)usage;
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetIconString()
 {
-	return m_pResourceInfo->GetIconString();
+	return iconString.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetArtDefineTag()
 {
-	return m_pResourceInfo->getArtDefineTag();
+	return artDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetArtDefineTagHeavy()
 {
-	return m_pResourceInfo->getArtDefineTagHeavy();
+	return artDefineTagHeavy.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetAltArtDefineTag()
 {
-	return m_pResourceInfo->getAltArtDefineTag();
+	return altArtDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllResourceInfo::GetAltArtDefineTagHeavy()
 {
-	return m_pResourceInfo->getAltArtDefineTagHeavy();
+	return altArtDefineTagHeavy.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllResourceInfo::IsTerrain(int i)
 {
-	return m_pResourceInfo->isTerrain(i);
+	return Legacy::entry(terrains, i);
 }
 //------------------------------------------------------------------------------
 bool CvDllResourceInfo::IsFeature(int i)
 {
-	return m_pResourceInfo->isFeature(i);
+	return Legacy::entry(features, i);
 }
 //------------------------------------------------------------------------------
 bool CvDllResourceInfo::IsFeatureTerrain(int i)
 {
-	return m_pResourceInfo->isFeatureTerrain(i);
+	return Legacy::entry(featureTerrains, i);
 }
 //------------------------------------------------------------------------------

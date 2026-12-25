@@ -8,134 +8,80 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllFeatureInfo.h"
-#include "CvDllContext.h"
-#include "Legacy/LegacyInfoData.h"
 
-CvDllFeatureInfo::CvDllFeatureInfo(CvFeatureInfo* pFeatureInfo)
-	: m_uiRefCount(1)
-	, m_pFeatureInfo(pFeatureInfo)
-{
-	ASSERT(pFeatureInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllFeatureInfo::~CvDllFeatureInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllFeatureInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvFeatureInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvFeatureInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllFeatureInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllFeatureInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllFeatureInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllFeatureInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllFeatureInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllFeatureInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvFeatureInfo* CvDllFeatureInfo::GetInstance()
-{
-	return m_pFeatureInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllFeatureInfo::GetType()
 {
-	return m_pFeatureInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllFeatureInfo::GetDescription()
 {
-	return m_pFeatureInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsNoCoast()
 {
-	return m_pFeatureInfo->isNoCoast();
+	return noCoast;
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsNoRiver()
 {
-	return m_pFeatureInfo->isNoRiver();
+	return noRiver;
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsNoAdjacent()
 {
-	return m_pFeatureInfo->isNoAdjacent();
+	return noAdjacent;
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsRequiresFlatlands()
 {
-	return m_pFeatureInfo->isRequiresFlatlands();
+	return requiresFlatlands;
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsRequiresRiver()
 {
-	return m_pFeatureInfo->isRequiresRiver();
+	return requiresRiver;
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsNaturalWonder()
 {
-	return m_pFeatureInfo->IsNaturalWonder();
+	return naturalWonder;
 }
 //------------------------------------------------------------------------------
 const char* CvDllFeatureInfo::GetArtDefineTag()
 {
-	return m_pFeatureInfo->getArtDefineTag();
+	return artDefineTag.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllFeatureInfo::GetWorldSoundscapeScriptId()
 {
-	return Legacy::soundscape(Legacy::SOUNDSCAPE_FEATURES, m_pFeatureInfo->GetID());
+	return soundscape;
 }
 //------------------------------------------------------------------------------
 const char* CvDllFeatureInfo::GetEffectTypeTag()
 {
-	return m_pFeatureInfo->getEffectTypeTag();
+	return effectTypeTag.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllFeatureInfo::IsTerrain(int i)
 {
-	return m_pFeatureInfo->isTerrain(i);
+	return Legacy::entry(terrains, i);
 }
 //------------------------------------------------------------------------------

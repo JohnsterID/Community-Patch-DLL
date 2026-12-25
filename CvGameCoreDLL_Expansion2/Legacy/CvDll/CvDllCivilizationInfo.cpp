@@ -8,148 +8,95 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllCivilizationInfo.h"
-#include "CvDllContext.h"
 
-CvDllCivilizationInfo::CvDllCivilizationInfo(CvCivilizationInfo* pCivilizationInfo)
-	: m_uiRefCount(1)
-	, m_pCivilizationInfo(pCivilizationInfo)
-{
-	ASSERT(pCivilizationInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllCivilizationInfo::~CvDllCivilizationInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllCivilizationInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvCivilizationInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvCivilizationInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllCivilizationInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllCivilizationInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllCivilizationInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllCivilizationInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllCivilizationInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllCivilizationInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvCivilizationInfo* CvDllCivilizationInfo::GetInstance()
-{
-	return m_pCivilizationInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetType()
 {
-	return m_pCivilizationInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetDescription()
 {
-	return m_pCivilizationInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllCivilizationInfo::IsAIPlayable()
 {
-	return m_pCivilizationInfo->isAIPlayable();
+	return aiPlayable;
 }
 //------------------------------------------------------------------------------
 bool CvDllCivilizationInfo::IsPlayable()
 {
-	return m_pCivilizationInfo->isPlayable();
+	return playable;
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetShortDescription()
 {
-	return m_pCivilizationInfo->getShortDescription();
+	return shortDescription.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllCivilizationInfo::GetDefaultPlayerColor()
 {
-	return m_pCivilizationInfo->getDefaultPlayerColor();
+	return defaultPlayerColor;
 }
 //------------------------------------------------------------------------------
 int CvDllCivilizationInfo::GetArtStyleType()
 {
-	return m_pCivilizationInfo->getArtStyleType();
+	return artStyleType;
 }
 //------------------------------------------------------------------------------
 int CvDllCivilizationInfo::GetNumCityNames()
 {
-	return m_pCivilizationInfo->getNumCityNames();
+	return (int)cityNames.size();
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetArtStylePrefix()
 {
-	return m_pCivilizationInfo->getArtStylePrefix();
+	return artStylePrefix.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetArtStyleSuffix()
 {
-	return m_pCivilizationInfo->getArtStyleSuffix();
+	return artStyleSuffix.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetDawnOfManAudio()
 {
-	return m_pCivilizationInfo->GetDawnOfManAudio();
+	return dawnOfManAudio.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllCivilizationInfo::GetCivilizationBuildings(int i)
 {
-	return m_pCivilizationInfo->getCivilizationBuildings(i);
+	return Legacy::entry(buildings, i, -1);
 }
 //------------------------------------------------------------------------------
 bool CvDllCivilizationInfo::IsLeaders(int i)
 {
-	return m_pCivilizationInfo->isLeaders(i);
+	return Legacy::entry(leaders, i);
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetCityNames(int i)
 {
-	return m_pCivilizationInfo->getCityNames(i);
+	return i >= 0 ? Legacy::entry(cityNames, i, "") : "vilanova";
 }
 //------------------------------------------------------------------------------
 const char* CvDllCivilizationInfo::GetSoundtrackKey()
 {
-	return m_pCivilizationInfo->getSoundtrackKey();
+	return soundtrackKey.c_str();
 }
 //------------------------------------------------------------------------------

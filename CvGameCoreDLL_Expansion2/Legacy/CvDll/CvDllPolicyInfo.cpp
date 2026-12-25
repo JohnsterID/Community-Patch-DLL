@@ -8,83 +8,30 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllPolicyInfo.h"
-#include "CvDllContext.h"
 
-CvDllPolicyInfo::CvDllPolicyInfo(CvPolicyEntry* pPolicyInfo)
-	: m_uiRefCount(1)
-	, m_pPolicyInfo(pPolicyInfo)
-{
-	ASSERT(pPolicyInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllPolicyInfo::~CvDllPolicyInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllPolicyInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvPolicyInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvPolicyInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllPolicyInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllPolicyInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllPolicyInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllPolicyInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllPolicyInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllPolicyInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvPolicyEntry* CvDllPolicyInfo::GetInstance()
-{
-	return m_pPolicyInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllPolicyInfo::GetType()
 {
-	return m_pPolicyInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllPolicyInfo::GetDescription()
 {
-	return m_pPolicyInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------

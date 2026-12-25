@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvPlayerColorInfo;
-
-class CvDllPlayerColorInfo : public ICvPlayerColorInfo1
+class CvDllPlayerColorInfo : public ICvPlayerColorInfo1, public Legacy::PlayerColorInfo
 {
 public:
-	CvDllPlayerColorInfo(_In_ CvPlayerColorInfo* pPlayerColorInfo);
-	virtual ~CvDllPlayerColorInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvPlayerColorInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -34,7 +21,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvPlayerColorInfo* m_pPlayerColorInfo;
 };

@@ -8,78 +8,25 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllInterfaceModeInfo.h"
-#include "CvDllContext.h"
 
-CvDllInterfaceModeInfo::CvDllInterfaceModeInfo(CvInterfaceModeInfo* pInterfaceModeInfo)
-	: m_uiRefCount(1)
-	, m_pInterfaceModeInfo(pInterfaceModeInfo)
-{
-	ASSERT(pInterfaceModeInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllInterfaceModeInfo::~CvDllInterfaceModeInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllInterfaceModeInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvUnit1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvInterfaceModeInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllInterfaceModeInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllInterfaceModeInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllInterfaceModeInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllInterfaceModeInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllInterfaceModeInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllInterfaceModeInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvInterfaceModeInfo* CvDllInterfaceModeInfo::GetInstance()
-{
-	return m_pInterfaceModeInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 int CvDllInterfaceModeInfo::GetMissionType()
 {
-	return m_pInterfaceModeInfo->getMissionType();
+	return mission;
 }
 //------------------------------------------------------------------------------

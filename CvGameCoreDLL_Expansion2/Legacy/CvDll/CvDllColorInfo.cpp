@@ -8,84 +8,30 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllColorInfo.h"
-#include "CvDllContext.h"
-#include "Legacy/LegacyInfoData.h"
 
-CvDllColorInfo::CvDllColorInfo(CvColorInfo* pColorInfo)
-	: m_uiRefCount(1)
-	, m_pColorInfo(pColorInfo)
-{
-	ASSERT(pColorInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllColorInfo::~CvDllColorInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllColorInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvColorInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvColorInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllColorInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllColorInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllColorInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllColorInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllColorInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllColorInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvColorInfo* CvDllColorInfo::GetInstance()
-{
-	return m_pColorInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllColorInfo::GetType()
 {
-	return m_pColorInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const CvColorA& CvDllColorInfo::GetColor()
 {
-	return Legacy::color(m_pColorInfo->GetID());
+	return color;
 }
 //------------------------------------------------------------------------------

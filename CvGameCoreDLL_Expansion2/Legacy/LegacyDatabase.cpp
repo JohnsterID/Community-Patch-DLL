@@ -138,3 +138,7 @@ void legacySetGameDatabase(LegacyDatabaseConnection* connection) {
 IDbConnection* legacyGetGameDatabase() {
 	return s_gameDatabase.legacy() ? &s_gameDatabase : NULL;
 }
+
+::Database::Connection* legacyGameDatabase() {
+	return s_gameDatabase.legacy();
+}

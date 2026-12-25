@@ -8,88 +8,35 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllBuildInfo.h"
-#include "CvDllContext.h"
 
-CvDllBuildInfo::CvDllBuildInfo(CvBuildInfo* pBuildInfo)
-	: m_uiRefCount(1)
-	, m_pBuildInfo(pBuildInfo)
-{
-	ASSERT(pBuildInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllBuildInfo::~CvDllBuildInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllBuildInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvBuildInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvBuildInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllBuildInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllBuildInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllBuildInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllBuildInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllBuildInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllBuildInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvBuildInfo* CvDllBuildInfo::GetInstance()
-{
-	return m_pBuildInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllBuildInfo::GetType()
 {
-	return m_pBuildInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllBuildInfo::GetImprovement()
 {
-	return m_pBuildInfo->getImprovement();
+	return improvement;
 }
 //------------------------------------------------------------------------------
 int CvDllBuildInfo::GetRoute()
 {
-	return m_pBuildInfo->getRoute();
+	return route;
 }
 //------------------------------------------------------------------------------

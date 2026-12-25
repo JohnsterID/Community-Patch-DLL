@@ -8,97 +8,50 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllTechInfo.h"
-#include "CvDllContext.h"
 
-CvDllTechInfo::CvDllTechInfo(CvTechEntry* pTechInfo)
-	: m_uiRefCount(1)
-	, m_pTechInfo(pTechInfo)
-{
-}
-//------------------------------------------------------------------------------
-CvDllTechInfo::~CvDllTechInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllTechInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvTechInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvTechInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllTechInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllTechInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllTechInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllTechInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllTechInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllTechInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllTechInfo::GetDescription() const
 {
-	return m_pTechInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllTechInfo::GetEra() const
 {
-	return m_pTechInfo->GetEra();
+	return era;
 }
 //------------------------------------------------------------------------------
 const char* CvDllTechInfo::GetSound() const
 {
-	return m_pTechInfo->GetSound();
+	return sound.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllTechInfo::GetSoundMP() const
 {
-	return m_pTechInfo->GetSoundMP();
+	return soundMP.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllTechInfo::GetType() const
 {
-	return m_pTechInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllTechInfo::GetText() const
 {
-	return m_pTechInfo->GetText();
+	return getText();
 }
 //------------------------------------------------------------------------------

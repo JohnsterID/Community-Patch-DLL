@@ -8,84 +8,31 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllUnitCombatClassInfo.h"
-#include "CvDllContext.h"
 
 
-CvDllUnitCombatClassInfo::CvDllUnitCombatClassInfo(CvBaseInfo* pUnitCombatClassInfo)
-	: m_uiRefCount(1)
-	, m_pUnitCombatClassInfo(pUnitCombatClassInfo)
-{
-	ASSERT(pUnitCombatClassInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllUnitCombatClassInfo::~CvDllUnitCombatClassInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllUnitCombatClassInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvUnitCombatClassInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvUnitCombatClassInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllUnitCombatClassInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllUnitCombatClassInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllUnitCombatClassInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllUnitCombatClassInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllUnitCombatClassInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllUnitCombatClassInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvBaseInfo* CvDllUnitCombatClassInfo::GetInstance()
-{
-	return m_pUnitCombatClassInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitCombatClassInfo::GetType()
 {
-	return m_pUnitCombatClassInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitCombatClassInfo::GetDescription()
 {
-	return m_pUnitCombatClassInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
