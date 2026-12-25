@@ -243,6 +243,33 @@ void VpStreamWriteContainer(VpStream& saveTo, const ContainerType& readFrom)
 		saveTo << *it;
 }
 
+// Each standard library keeps the elements of a hash container in its own order. They are written in key order, so that
+// the same game gives the same bytes in every build.
+struct VpStreamLessByKey
+{
+	template<typename KeyType, typename ElementType>
+	bool operator()(const std::pair<const KeyType, ElementType>* left, const std::pair<const KeyType, ElementType>* right) const
+	{
+		return left->first < right->first;
+	}
+	template<typename KeyType>
+	bool operator()(const KeyType* left, const KeyType* right) const { return *left < *right; }
+};
+
+template<typename ContainerType>
+void VpStreamWriteHashContainer(VpStream& saveTo, const ContainerType& readFrom)
+{
+	std::vector<const typename ContainerType::value_type*> sorted;
+	sorted.reserve(readFrom.size());
+	for (typename ContainerType::const_iterator it = readFrom.begin(); it != readFrom.end(); ++it)
+		sorted.push_back(&*it);
+	std::sort(sorted.begin(), sorted.end(), VpStreamLessByKey());
+
+	saveTo << static_cast<unsigned int>(sorted.size());
+	for (size_t i = 0; i < sorted.size(); ++i)
+		saveTo << *sorted[i];
+}
+
 template<typename ElementType, typename ContainerType>
 void VpStreamReadSequence(VpStream& loadFrom, ContainerType& writeTo)
 {
@@ -330,7 +357,7 @@ VpStream& operator>>(VpStream& loadFrom, std::set<ElementType>& writeTo)
 template<typename KeyType>
 VpStream& operator<<(VpStream& saveTo, const std::tr1::unordered_set<KeyType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VpStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType>
@@ -358,7 +385,7 @@ VpStream& operator>>(VpStream& loadFrom, std::map<KeyType, ElementType>& writeTo
 template<typename KeyType, typename ElementType>
 VpStream& operator<<(VpStream& saveTo, const stdext::hash_map<KeyType, ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VpStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType, typename ElementType>
@@ -372,7 +399,7 @@ VpStream& operator>>(VpStream& loadFrom, stdext::hash_map<KeyType, ElementType>&
 template<typename KeyType, typename ElementType>
 VpStream& operator<<(VpStream& saveTo, const std::tr1::unordered_map<KeyType, ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VpStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType, typename ElementType>
