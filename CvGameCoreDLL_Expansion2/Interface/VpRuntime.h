@@ -23,7 +23,25 @@
 #  endif
 #endif
 
+// "byte" is the gamecore's own type (below), not std::byte
+#define _HAS_STD_BYTE 0
+
 #include <string>
+
+// For the newer libraries of Visual C++ (_CPPLIB_VER: 503 in 2008 SP1, 650 in 2022). As C++17 and later they have the parts of
+// std::tr1 in std only, and their <hash_map> does not compile as C++20. The gamecore uses the old names in about 80 lines.
+#if defined(_CPPLIB_VER) && _CPPLIB_VER >= 650
+#define VP_NEWER_STD_LIBRARY
+#include <array>
+#include <functional>
+#include <memory>
+#include <tuple>
+#include <type_traits>
+#include <unordered_map>
+#include <unordered_set>
+namespace std { namespace tr1 { using namespace ::std; } }
+namespace stdext { template<typename KeyType, typename ElementType> using hash_map = std::unordered_map<KeyType, ElementType>; }
+#endif
 
 //------------------------------------------------------------------------------
 // Compiler
