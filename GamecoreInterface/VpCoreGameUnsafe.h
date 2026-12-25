@@ -95,6 +95,8 @@ struct IGameUnsafe {
 
 	virtual void selectionListMove(VpInterface::int32 plot, bool shift) = 0;
 	virtual void handleAction(VpInterface::int32 action) = 0;                //!< see IGame::getAction
+	//! Finds out what keeps the active player from ending the turn (EndTurnBlockingTypes), for the engine and for the scripts.
+	//! The gamecore does not do it by itself: an engine that never calls it lets the player end a turn over open choices.
 	virtual void updateTestEndTurn() = 0;
 	//! Returns the AI's DealOfferResponseTypes.
 	virtual VpInterface::int32 doHumanOfferDealToThisAI(VpInterface::int32 aiPlayer, DealHandle deal) = 0;

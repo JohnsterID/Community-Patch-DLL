@@ -11,7 +11,9 @@
 // uninit functions end the game that was there before, and with it every pointer and handle.
 //
 // New game: initGame, initPlayersAndMap, laterInitPlayer for all players.
-// Loaded game: the parts of the save in the order below, recalculateLandmasses between 5 and 6, then validateMap.
+// Loaded game: the parts of the save in the order below, recalculateLandmasses between 5 and 6, then validateMap,
+// initScoreCalculation, setFinalInitialized(true) and laterInitPlayer for all players. laterInitPlayer computes what no
+// save has, such as the danger of the plots: without it the game runs, but the AI moves differently.
 // Both then: CoreSettings::graphicsInitialized = true, setupPlayerGraphical for all players, doGameStarted. After that
 // the engine may call IGameUnsafe::update.
 //

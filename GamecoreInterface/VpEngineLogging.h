@@ -23,7 +23,8 @@ namespace Logging {
 
 	//! Flags of the modifier
 	enum Flags {
-		//! The engine puts a timestamp before the message. Without it the text is written exactly as given.
+		//! The engine puts a timestamp before the message. With or without it, a message of the levels debug and warning
+		//! gets "DBG: " or "WRN: " in front, and the engine ends the line if the text does not.
 		LOG_TIMESTAMP = 0x100,
 		//! The message need not reach the disk right away (a hint for logs that write a lot).
 		LOG_DONT_FLUSH = 0x200,
