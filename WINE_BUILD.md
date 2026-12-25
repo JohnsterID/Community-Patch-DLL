@@ -1,4 +1,4 @@
-# Building the game core DLL under Wine (Linux)
+# Building the game core DLLs under Wine (Linux)
 
 The Wine build (`build_vp_clang_wine.py`) runs Windows `clang-cl` / `lld-link`
 against the Windows SDK and VC9 headers and libs. On Linux this is done by
@@ -9,7 +9,7 @@ invoke the build.
 ## Why Wine at all
 
 `lld-link` links against prebuilt VC9 (VS2008) static objects that ship in this
-repo, and the DLL's embedded manifest pins
+repo, and the embedded manifest of both DLLs pins
 `Microsoft.VC90.CRT 9.0.21022.8 / x86`. The 32-bit MSVC import libraries and STL
 headers used to satisfy them are Windows-only, so the compiler driver has to be
 the Windows one (`clang-cl.exe`) with the Windows SDK on disk. Wine provides the
@@ -62,7 +62,8 @@ Release DLL crashes on mod load (same fix as `build_vp_clang_sdk.py`, #13562).
 
 ## In-repo prerequisites
 
-The build links these prebuilt VC9 binaries from the repository. They are
+The build links these prebuilt VC9 binaries from the repository into
+`CvGameCore_Expansion2.dll`; `VpGamecore32.dll` needs none of them. They are
 expected to exist; the script logs `Warning: Library file "..." does not exist.`
 per missing entry, and the link fails.
 
@@ -92,8 +93,8 @@ WINEPREFIX=/path/to/wine-build-vp \
   stdout when not attached to a TTY, so a long compile looks stalled.
 - Wine's own diagnostics (`winediag`, `fixme:`) are noise here:
   `2>&1 | grep -v -e winediag -e fixme`
-- A from-scratch build compiles the precompiled header and all 177 translation
-  units, then links. Compiles run in parallel and finish in well under a minute;
+- A from-scratch build compiles the precompiled header and the translation units
+  of each of the two DLLs, then links it. Compiles run in parallel and finish in well under a minute;
   the Release link (LTCG with `/OPT:REF /OPT:ICF`) is the slowest step. Measured:
   Release ~3 min total, Debug well under a minute. Times vary with hardware and
   load.
@@ -102,19 +103,23 @@ WINEPREFIX=/path/to/wine-build-vp \
 
 | `--config` | Preprocessor | Optimisation | Link | Output |
 |---|---|---|---|---|
-| `release` | `STRONG_ASSUMPTIONS NDEBUG VPRELEASE_ERRORMSG` | `/Ox /Ob2 /Zo -flto` | `/LTCG /OPT:REF /OPT:ICF /FORCE:MULTIPLE` | `clang-output/Release` |
-| `debug` | `VPDEBUG` | `/Od /Oy-` | `/LTCG /FORCE:MULTIPLE` | `clang-output/Debug` |
+| `release` | `STRONG_ASSUMPTIONS NDEBUG VPRELEASE_ERRORMSG` | `/Ox /Ob2 /Zo -flto` | `/LTCG /OPT:REF /OPT:ICF` | `clang-output/Release` |
+| `debug` | `VPDEBUG` | `/Od /Oy-` | `/LTCG` | `clang-output/Debug` |
+
+`CvGameCore_Expansion2.dll` also links with `/FORCE:MULTIPLE`, for the prebuilt libraries.
 
 Each configuration has its own build directory (`clang-build/<name>`), so the
-precompiled header and objects are not shared between them.
+precompiled headers and objects are not shared between them.
 
 ## Checking the result
 
-The DLL is a 32-bit i386 library exporting exactly one symbol:
+Both DLLs are 32-bit i386 libraries. `CvGameCore_Expansion2.dll` exports exactly one symbol, `VpGamecore32.dll` two:
 
 ```bash
 llvm-readobj --coff-exports clang-output/Release/CvGameCore_Expansion2.dll
 # Expect: Ordinal 1, Name DllGetGameContext
+llvm-readobj --coff-exports clang-output/Release/VpGamecore32.dll
+# Expect: Names getGamecore and isGamecoreInterfaceCompatible
 ```
 
 ## Expected warnings
@@ -166,10 +171,13 @@ the build has no cmd dependency at all.
 
 ## Deploying to the game
 
-The output DLL carries an embedded manifest requesting
+Copy both DLLs to the folder of the mod "(1) Community Patch".
+
+Both carry an embedded manifest requesting
 `Microsoft.VC90.CRT 9.0.21022.8` (`x86`, `publicKeyToken=1fc8b3b9a1e18e3b`) and
-imports `MSVCR90.dll` / `MSVCP90.dll`. The prefix that runs the game must provide
-that side-by-side assembly (VC 2008 redistributable) plus the game's own
+import `MSVCR90.dll` / `MSVCP90.dll`. The prefix that runs the game must provide
+that side-by-side assembly (VC 2008 redistributable) plus, for
+`CvGameCore_Expansion2.dll`, the game's own
 `CvGameDatabaseWin32Final Release.dll`, `CvLocalizationWin32Final Release.dll`
 and `lua51_Win32.dll`. The build prefix and the game's Proton prefix are
 separate; the manifest is identical across all build configurations, so CRT
