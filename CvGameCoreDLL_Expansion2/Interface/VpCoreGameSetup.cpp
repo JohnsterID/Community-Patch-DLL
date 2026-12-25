@@ -44,6 +44,7 @@ namespace
 			MapInitData kData(width, height, topLatitude, bottomLatitude, wrapX, wrapY);
 			GC.getMap().init(&kData);
 		}
+		virtual void initMapFromPregame() { GC.getMap().init(); }
 
 		// End
 		virtual void uninitGame() { GC.getGame().uninit(); }

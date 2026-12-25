@@ -40,6 +40,9 @@ struct IGameSetup {
 	//! the map of a new game itself. The latitudes: of the top and the bottom row, -90 to 90.
 	virtual void initMap(VpInterface::int32 width, VpInterface::int32 height, VpInterface::int32 topLatitude,
 		VpInterface::int32 bottomLatitude, bool wrapX, bool wrapY) = 0;
+	//! The same with the world size of the pregame settings, for IWorldBuilderMaps::generateRandomMap. It wraps in x; the
+	//! latitudes stay as they were.
+	virtual void initMapFromPregame() = 0;
 
 	// Loaded game
 	//! Ends the process, after a message, if the save was made with another number of major civilizations.

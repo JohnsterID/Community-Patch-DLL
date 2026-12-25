@@ -2,6 +2,7 @@
 #include "VpCoreImplementations.h"
 #include "VpCoreWorldBuilder.h"
 #include "CvWorldBuilderMapLoader.h"
+#include "CvMapGenerator.h"
 
 using VpInterface::int32;
 using VpInterface::uint32;
@@ -76,6 +77,11 @@ namespace
 		virtual void clearResources() { CvWorldBuilderMapLoader::ClearResources(); }
 		virtual void clearGoodies() { CvWorldBuilderMapLoader::ClearGoodies(); }
 		virtual bool initMap() { return CvWorldBuilderMapLoader::InitMap(); }
+		virtual void generateRandomMap(const char* mapScript)
+		{
+			CvMapGenerator kGenerator(mapScript);
+			kGenerator.GenerateRandomMap();
+		}
 		virtual void scatterResources(IRemoteLuaState* scripts) { CvWorldBuilderMapLoader::ScatterResources(*scripts); }
 		virtual void scatterGoodies(IRemoteLuaState* scripts) { CvWorldBuilderMapLoader::ScatterGoodies(*scripts); }
 		virtual bool save(const wchar_t* filename, const char* mapName)

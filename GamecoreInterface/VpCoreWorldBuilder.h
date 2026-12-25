@@ -82,6 +82,8 @@ struct IWorldBuilderMaps {
 	virtual void clearGoodies() = 0;   //!< from the loaded map
 	//! Fills the game's map with the loaded one; both must have the same size. false: failed.
 	virtual bool initMap() = 0;
+	//! Runs a map script on the game's map, which must be empty (IGameSetup::initMapFromPregame). mapScript: UTF-8.
+	virtual void generateRandomMap(const char* mapScript) = 0;
 	//! Place resources or goody huts on the game's map at random. They run WorldBuilderRandomItems.lua in scripts.
 	virtual void scatterResources(IRemoteLuaState* scripts) = 0;
 	virtual void scatterGoodies(IRemoteLuaState* scripts) = 0;
