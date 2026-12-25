@@ -244,7 +244,7 @@ namespace
 		// cannot play in this game: leave it before the settings are applied.
 		if (m_iMaxMajorCivs >= 0 && m_iMaxMajorCivs != MAX_MAJOR_CIVS)
 		{
-			gDLL->netDisconnect();
+			gNetwork->netDisconnect();
 			ReportMajorCivCountMismatch(false, m_iMaxMajorCivs);
 			return false;
 		}
@@ -253,14 +253,12 @@ namespace
 
 		//The map script path cannot be trusted since this structure is sent over the network.
 		//Have the app search for the best candidate.
-		FILogFile* logFile = LOGFILEMGR.GetLog("net_message_debug.log", 0);
-
 		char szMapScriptPath[1040] = {0};
-		const bool bResult = gDLL->GetEvaluatedMapScriptPath(m_szMapScriptName.c_str(), szMapScriptPath, 1040);
+		const bool bResult = gEngine->getEvaluatedMapScriptPath(m_szMapScriptName.c_str(), Array<char>::make(szMapScriptPath, 1040));
 
 		CvString strMapScriptPath = szMapScriptPath;
 
-		logFile->DebugMsg("Evaluating Map Path: (%s)\nOriginal Path: %s\nNew Path: %s", (bResult)? "Success": "Failed", m_szMapScriptName.c_str(), strMapScriptPath.c_str());
+		Log("net_message_debug.log", LOG_LEVEL_DEBUG | LOG_TIMESTAMP, "Evaluating Map Path: (%s)\nOriginal Path: %s\nNew Path: %s", (bResult)? "Success": "Failed", m_szMapScriptName.c_str(), strMapScriptPath.c_str());
 
 		CvPreGame::setMapScriptName(strMapScriptPath);
 		CvPreGame::setRandomMapScript(m_bIsRandomMapScript);

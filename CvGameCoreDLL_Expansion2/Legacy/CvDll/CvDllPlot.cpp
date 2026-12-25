@@ -14,7 +14,6 @@
 #include "CvDllUnit.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacySyncArchive.h"
 
 CvDllPlot::CvDllPlot(IPlot* pPlot)
 	: m_uiRefCount(1)
@@ -319,12 +318,13 @@ ICvUnit1* CvDllPlot::GetUnitByIndex(int iIndex) const
 //------------------------------------------------------------------------------
 void CvDllPlot::AddUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	Legacy::gameUnsafe()->addUnitToPlot(m_pPlot->getPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
+	// The exe did this only after a sync check that changed a unit's position. The gamecore moves the unit itself now.
+	LEGACY_UNUSED_FUNCTION();
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::RemoveUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	Legacy::gameUnsafe()->removeUnitFromPlot(m_pPlot->getPlotIndex(), Legacy::unwrap(pUnit), bUpdate);
+	LEGACY_UNUSED_FUNCTION(); // see AddUnit
 }
 //------------------------------------------------------------------------------
 const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const
@@ -357,6 +357,6 @@ char CvDllPlot::GetContinentType() const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlot::GetSyncArchive()
 {
-	return legacyEmptySyncArchive();
+	return m_syncArchive.get(m_pPlot->getSyncArchive());
 }
 //------------------------------------------------------------------------------

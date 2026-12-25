@@ -11,6 +11,7 @@
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
+#include "VpCoreSyncArchive.h"
 
 struct IPlot {
 	// Position
@@ -73,6 +74,9 @@ struct IPlot {
 	virtual VpInterface::int32 getNumUnits() const = 0;
 	//! 0 <= index < getNumUnits(). NULL if the plot lists a unit that no longer exists (out of sync).
 	virtual IUnit* getUnitByIndex(VpInterface::int32 index) const = 0;
+
+	//! For received sync checks (network multiplayer).
+	virtual ISyncArchive* getSyncArchive() const = 0;
 };
 
 #endif

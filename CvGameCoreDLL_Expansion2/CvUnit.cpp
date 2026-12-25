@@ -34,6 +34,7 @@
 
 #include "CvGameQueries.h"
 #include "CvBarbarians.h"
+#include "VpSyncTable.h"
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)
 #include <sstream>
@@ -449,7 +450,10 @@ CvUnit::CvUnit() :
 	, m_iHomelandMoveSetTurn()
 {
 	m_interface.attach(this);
+	m_syncArchive.attach(this, getSyncTable(*this));
 	reset(0, NO_UNIT, NO_PLAYER, true);
+	if (GC.getGame().isNetworkMultiPlayer())
+		m_syncArchive.startFromDefaults();
 }
 
 
@@ -1200,6 +1204,8 @@ void CvUnit::uninit()
 void CvUnit::reset(int iID, UnitTypes eUnit, PlayerTypes eOwner, bool bConstructorCall)
 {
 	VALIDATE_OBJECT();
+	m_syncArchive.restart();
+
 	int iI = 0;
 
 	m_iID = iID;
@@ -34778,4 +34784,42 @@ void SCombatNeighborhood::build(const CvCombatPlacement& placement, const CvUnit
 	// only heavy charge and morale break read the retreat tiles
 	if (pAttacker->IsCanHeavyCharge() || pAttacker->GetMoraleBreakChance() != 0)
 		bDefenderTrapped = isDefenderTrapped(placement, cache, pDefender, pDefenderPlot, pAttackerPlot);
+}
+
+//--------------------------------------------------------------------------------------------------------------------
+// A unit whose position changes also has to move to the new plot's unit list
+template<>
+void customApply<CvUnit>(CvUnit& kUnit, VpSyncArchive& archive, const ConstArray<VpInterface::uint8>& data)
+{
+	CvPlot* pOldPlot = kUnit.plot();
+	const int iOldMapLayer = kUnit.GetMapLayer();
+
+	archive.applyValues(data);
+
+	// The new values were written straight into the members. Now the plots' unit lists have to follow.
+	CvPlot* pNewPlot = kUnit.plot();
+	if (!pOldPlot || !pNewPlot || (pOldPlot == pNewPlot && iOldMapLayer == kUnit.GetMapLayer()))
+		return;
+
+	std::ostringstream message;
+	message << "Moving the unit from " << pOldPlot->getX() << ", " << pOldPlot->getY() << " to " << pNewPlot->getX() << ", " << pNewPlot->getY();
+	LogText("net_message_debug.log", message.str().c_str(), LOG_TIMESTAMP);
+
+	// Units on another map layer (trade units) are not in the plot's unit list, same as in CvUnit::setXY
+	CvPlotManager& kPlotManager = GC.getMap().plotManager();
+	if (iOldMapLayer != DEFAULT_UNIT_MAP_LAYER)
+	{
+		kPlotManager.RemoveUnit(kUnit.GetIDInfo(), pOldPlot->getX(), pOldPlot->getY(), iOldMapLayer);
+		pOldPlot->updateCenterUnit();
+	}
+	else
+		pOldPlot->removeUnit(&kUnit, true, false); // no position check: the unit has its new position already
+
+	if (kUnit.GetMapLayer() != DEFAULT_UNIT_MAP_LAYER)
+	{
+		kPlotManager.AddUnit(kUnit.GetIDInfo(), pNewPlot->getX(), pNewPlot->getY(), kUnit.GetMapLayer());
+		pNewPlot->updateCenterUnit();
+	}
+	else
+		pNewPlot->addUnit(&kUnit, true);
 }

@@ -4,6 +4,7 @@
 #include "LegacyExe.h"
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
+#include "LegacySyncArchive.h"
 
 using VpInterface::int32;
 using VpInterface::uint8;
@@ -16,14 +17,10 @@ namespace
 	//! The legacy sync check call stacks: debug texts only, none are sent
 	typedef std::vector<std::pair<std::string, std::string> > SyncCallStacks;
 
-	//! The bytes of a sync check as the exe's stream (a copy: FMemoryStream wants a mutable buffer)
+	//! The data of a sync check in the exe's stream
 	struct SyncCheckStream
 	{
-		explicit SyncCheckStream(const ConstArray<uint8>& data) : stream(true)
-		{
-			if (data.count > 0)
-				stream.WriteIt(data.count, data.data);
-		}
+		explicit SyncCheckStream(const ConstArray<uint8>& data) : stream(true) { Legacy::writeSyncCheck(stream, data); }
 		FMemoryStream stream;
 	};
 
@@ -217,7 +214,7 @@ namespace
 			Legacy::exe()->sendNetDemandAccepted((PlayerTypes)fromPlayer, (PlayerTypes)toPlayer, pDeal.get());
 		}
 
-		// Sync checks. The exe reads the bytes as an FAutoArchive delta, so they must be one (see the interface).
+		// Sync checks
 		void sendUnitSyncCheck(int32 player, int32 unitId, const ConstArray<uint8>& data)
 		{
 			SyncCheckStream s(data);

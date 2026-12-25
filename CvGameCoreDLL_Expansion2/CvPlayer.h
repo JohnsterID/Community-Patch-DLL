@@ -22,6 +22,7 @@
 #include "TContainer.h"
 #include "CvMinorCivAI.h"
 #include "CvSerialize.h"
+#include "VpSyncArchive.h"
 #include "Lua/!CvScriptingUID.h"
 #include "Interface/VpObjectImplementations.h"
 
@@ -2964,7 +2965,8 @@ public:
 
 	void checkInitialTurnAIProcessed();
 	void checkRunAutoMovesForEveryone();
-	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
 	CvPlayerAchievements& GetPlayerAchievements(){return m_kPlayerAchievements;}

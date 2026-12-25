@@ -9,6 +9,7 @@
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
 #include "!VpStreamBase.h"
+#include "VpCoreSyncArchive.h"
 
 struct IPlayer {
 	// Identity
@@ -77,6 +78,9 @@ struct IPlayer {
 
 	//! Writes the player with all cities and units, for a save (order of the parts: VpCoreGameSetup.h).
 	virtual void write(VpStreamBase* stream) const = 0;
+
+	//! For received sync checks (network multiplayer).
+	virtual ISyncArchive* getSyncArchive() const = 0;
 };
 
 #endif

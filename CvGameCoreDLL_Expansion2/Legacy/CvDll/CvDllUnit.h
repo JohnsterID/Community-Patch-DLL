@@ -8,6 +8,7 @@
 #pragma once
 #include "CvDllInterfaces.h"
 #include "VpCoreUnit.h"
+#include "Legacy/LegacySyncArchive.h"
 
 class CvDllUnit : public ICvUnit2
 {
@@ -97,5 +98,6 @@ private:
 
 	unsigned int m_uiRefCount;
 	IUnit* m_pUnit;
+	Legacy::SyncArchiveHolder m_syncArchive;
 	UnitHandle m_handle;
 };

@@ -8,6 +8,7 @@
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
+#include "VpCoreSyncArchive.h"
 
 struct ICity {
 	// Identity
@@ -47,6 +48,9 @@ struct ICity {
 	//! Per turn, rounded towards 0. yield: YieldTypes. Food is the surplus after consumption.
 	virtual VpInterface::int32 getYieldRate(VpInterface::int32 yield) const = 0;
 	virtual VpInterface::int32 getFoodTurnsLeft() const = 0;
+
+	//! For received sync checks (network multiplayer).
+	virtual ISyncArchive* getSyncArchive() const = 0;
 };
 
 #endif

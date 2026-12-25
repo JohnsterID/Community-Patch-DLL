@@ -28,6 +28,7 @@
 #include "CvGame.h"
 #include "!VpEnums.h"
 #include "CvSerialize.h"
+#include "VpSyncArchive.h"
 #include "CvHomelandAI.h"
 #include "CvBitfield.h"
 
@@ -769,7 +770,8 @@ public:
 	char GetContinentType() const;
 	void SetContinentType(const char cContinent);
 
-	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
 	// Validate the contents of the plot.  This will attempt to clean up inconsistencies

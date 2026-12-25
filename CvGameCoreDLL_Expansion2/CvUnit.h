@@ -16,6 +16,7 @@
 #include "CvPromotionClasses.h"
 #include "CvAStarNode.h"
 #include "CvSerialize.h"
+#include "VpSyncArchive.h"
 #include "Utils/VpArrayList.h"
 #include "Lua/!CvScriptingUID.h"
 #include "Interface/VpObjectImplementations.h"
@@ -2499,7 +2500,8 @@ public:
 	static void dispatchingNetMessage(bool dispatching);
 	static bool dispatchingNetMessage();
 
-	// Desync context for a synced member, for when sync vars come back (see CvSerialize.h)
+	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
 	const char* GetMissionInfo();
@@ -3036,10 +3038,9 @@ SYNC_ARCHIVE_VAR(PlayerTypes, m_eOwner)
 SYNC_ARCHIVE_VAR(PlayerTypes, m_eOriginalOwner)
 SYNC_ARCHIVE_VAR(PlayerTypes, m_eGiftedByPlayer)
 SYNC_ARCHIVE_VAR(UnitTypes, m_eUnitType)
-// When the game applies a received unit sync check that changes the unit's coordinates, it moves the unit to
-// the new plot's unit list. It finds these two variables by these names: without them the unit keeps its old plot.
-SYNC_ARCHIVE_VAR_NAMED(int, m_iX, "CvUnit::m_iX")
-SYNC_ARCHIVE_VAR_NAMED(int, m_iY, "CvUnit::m_iY")
+// customApply (below) moves the unit to the new plot's unit list when these two change
+SYNC_ARCHIVE_VAR(int, m_iX)
+SYNC_ARCHIVE_VAR(int, m_iY)
 SYNC_ARCHIVE_VAR(int, m_iID)
 SYNC_ARCHIVE_VAR(int, m_iDamage)
 SYNC_ARCHIVE_VAR(int, m_iMoves)
@@ -3395,5 +3396,8 @@ SYNC_ARCHIVE_VAR(int, m_iTacticalMoveSetTurn)
 SYNC_ARCHIVE_VAR(AIHomelandMove, m_eHomelandMove)
 SYNC_ARCHIVE_VAR(int, m_iHomelandMoveSetTurn)
 SYNC_ARCHIVE_END()
+
+template<>
+void customApply<CvUnit>(CvUnit& kUnit, VpSyncArchive& archive, const ConstArray<VpInterface::uint8>& data);
 
 #endif

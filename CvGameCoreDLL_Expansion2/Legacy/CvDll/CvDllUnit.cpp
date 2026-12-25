@@ -14,7 +14,6 @@
 #include "CvDllUnitInfo.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
-#include "Legacy/LegacySyncArchive.h"
 
 CvDllUnit::CvDllUnit(IUnit* pUnit)
 	: m_uiRefCount(1)
@@ -309,6 +308,6 @@ bool CvDllUnit::IsTrade() const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllUnit::GetSyncArchive()
 {
-	return legacyEmptySyncArchive();
+	return m_syncArchive.get(m_pUnit->getSyncArchive());
 }
 //------------------------------------------------------------------------------

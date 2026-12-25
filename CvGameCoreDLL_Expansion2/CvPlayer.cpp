@@ -56,6 +56,7 @@
 #include "SqliteLoggerRegistrations.h"
 
 #include "CvDllNetMessageExt.h"
+#include "VpSyncTable.h"
 
 //Simply empty check utility.
 bool isEmpty(const char* szString)
@@ -706,6 +707,7 @@ CvPlayer::CvPlayer() :
 	, m_iMilitaryLandMight()
 {
 	m_interface.attach(this);
+	m_syncArchive.attach(this, getSyncTable(*this));
 	m_pPlayerPolicies = FNEW(CvPlayerPolicies, c_eCiv5GameplayDLL, 0);
 	m_pEconomicAI = FNEW(CvEconomicAI, c_eCiv5GameplayDLL, 0);
 	m_pMilitaryAI = FNEW(CvMilitaryAI, c_eCiv5GameplayDLL, 0);
@@ -2241,6 +2243,10 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 /// This is called after the map and other game constructs have been setup and just before the game starts (also after reload!)
 void CvPlayer::gameStartInit()
 {
+	// Players are reused across games in the same process (e.g. regenerating the map). Before the alive check: a player
+	// that was alive in an earlier game but is not now must not go on tracking.
+	m_syncArchive.stop();
+
 	verifyAlive();
 	if (!isAlive())
 		return;
@@ -2250,6 +2256,9 @@ void CvPlayer::gameStartInit()
 
 	//force the first update to restore the non-serialized state
 	m_pDangerPlots->UpdateDanger();
+
+	if (GC.getGame().isNetworkMultiPlayer())
+		m_syncArchive.startFromCurrentValues();
 }
 
 //////////////////////////////////////

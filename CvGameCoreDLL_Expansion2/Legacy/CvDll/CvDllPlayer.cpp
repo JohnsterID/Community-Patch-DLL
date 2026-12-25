@@ -15,7 +15,6 @@
 #include "CvDllPlot.h"
 #include "CvDllUnit.h"
 
-#include "Legacy/LegacySyncArchive.h"
 #include "Legacy/LegacyStream.h"
 #include "Legacy/LegacySaveReader.h"
 #include "Legacy/LegacyCore.h"
@@ -349,7 +348,7 @@ void CvDllPlayer::Write(FStream_Type& legacyStream) const
 //------------------------------------------------------------------------------
 FAutoArchive& CvDllPlayer::GetSyncArchive()
 {
-	return legacyEmptySyncArchive();
+	return m_syncArchive.get(m_pPlayer->getSyncArchive());
 }
 //------------------------------------------------------------------------------
 int CvDllPlayer::GetGold() const

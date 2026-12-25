@@ -13,10 +13,13 @@
 #include "CvSpanSerialization.h"
 
 #include <array>
+#include <type_traits>
 
 // Include for debug logging functionality
 #include <sstream>
 #include "CvGlobals.h"
+
+class fraction;
 
 // A serialize visitor that saves items it visits into a stream
 class CvStreamSaveVisitor
@@ -159,52 +162,6 @@ private:
 	FDataStream& m_stream;
 };
 
-// Sync vars are dropped for now; they come back with the network interface. The SYNC_ARCHIVE_* lists in CvCity.h,
-// CvPlayer.h, CvPlot.h and CvUnit.h keep the record of which members were synced, and whether a received value was
-// applied (SYNC_ARCHIVE_VAR) or only compared (SYNC_ARCHIVE_VAR_COMPARE_ONLY). They generate no code: each entry only
-// checks at compile time that the container still has that member, with that type.
-template<typename Container>
-struct CvSyncVarList;
-
-// Fails to compile unless the member's type is exactly T (a pointer does not convert, a reference would take a
-// converted temporary)
-template<typename T>
-inline void CvSyncVarCheckType(const T*) {}
-
-// In the container's class declaration: lets its list name the private members
-#define SYNC_ARCHIVE_MEMBER(containerType) \
-	friend struct CvSyncVarList<containerType>;
-
-// Begins a container's list of sync vars
-#define SYNC_ARCHIVE_BEGIN(containerType) \
-template<> struct CvSyncVarList<containerType> { \
-	typedef containerType ContainerType;
-
-// One synced member: a received value is applied. memberType is used here directly and never passed on to another
-// macro, so a type with commas (SYNC_ARCHIVE_VAR_TYPE) works.
-#define SYNC_ARCHIVE_VAR(memberType, memberName) \
-	static void memberName##_Check(const ContainerType& container) { CvSyncVarCheckType<memberType>(&container.memberName); }
-
-// Same as SYNC_ARCHIVE_VAR, but the sync var reported varName as its name() instead of the member name
-// (the game identified it by that name).
-#define SYNC_ARCHIVE_VAR_NAMED(memberType, memberName, varName) \
-	static void memberName##_Check(const ContainerType& container) { CvSyncVarCheckType<memberType>(&container.memberName); }
-
-// Same as SYNC_ARCHIVE_VAR, but a received sync check only compared the value and did not write it.
-// Used for counters that the game keeps up to date from other state which is not in the sync check
-// (worked plots, production queues, city-state friendships...): a written value would no longer match
-// that state, and the difference would stay when the state itself agrees again.
-#define SYNC_ARCHIVE_VAR_COMPARE_ONLY(memberType, memberName) \
-	static void memberName##_Check(const ContainerType& container) { CvSyncVarCheckType<memberType>(&container.memberName); }
-
-// Ends a container's list of sync vars
-#define SYNC_ARCHIVE_END() };
-
-// Expands into what you pass it
-// Useful if you need to pass multiple template parameters since the preprocessor wont cooperate otherwise
-// Feel free to move this to another file and give it a better name
-#define SYNC_ARCHIVE_VAR_TYPE(...) __VA_ARGS__
-
 template <typename T, std::size_t N>
 FDataStream& operator<<(FDataStream& saveTo, const tr1::array<T, N>& readFrom) {
 	const CvSpan<const T, N> span(readFrom.begin(), readFrom.end());
@@ -216,5 +173,70 @@ FDataStream& operator>>(FDataStream& loadFrom, tr1::array<T, N>& writeTo) {
 	return loadFrom >> span;
 }
 
+//--------------------------------------------------------------------------------------------------------------------
+// Values as text, for the desync log (VpSyncArchive.h). A type without a specialization is shown as "?".
+
+template<typename T, bool bIsNumber>
+struct VpSyncTextOfNumber
+{
+	static void write(std::ostream& out, const T& value) { out << static_cast<long long>(value); }
+};
+template<typename T>
+struct VpSyncTextOfNumber<T, false>
+{
+	static void write(std::ostream& out, const T&) { out << "?"; }
+};
+template<typename T>
+struct VpSyncText : VpSyncTextOfNumber<T, std::tr1::is_integral<T>::value || std::tr1::is_enum<T>::value> {};
+
+template<typename Iterator, typename Value>
+inline void VpSyncWriteRange(std::ostream& out, Iterator it, Iterator end, const Value*)
+{
+	out << "{";
+	for (bool bFirst = true; it != end; ++it, bFirst = false)
+	{
+		if (!bFirst)
+			out << ",";
+		const Value& value = *it;
+		VpSyncText<Value>::write(out, value);
+	}
+	out << "}";
+}
+
+template<>
+struct VpSyncText<CvString>
+{
+	static void write(std::ostream& out, const CvString& value) { out << "\"" << value.c_str() << "\""; }
+};
+template<>
+struct VpSyncText<fraction>
+{
+	static void write(std::ostream& out, const fraction& value);
+};
+template<typename A, typename B>
+struct VpSyncText<std::pair<A, B> >
+{
+	static void write(std::ostream& out, const std::pair<A, B>& value)
+	{
+		VpSyncText<typename std::tr1::remove_const<A>::type>::write(out, value.first);
+		out << ":";
+		VpSyncText<B>::write(out, value.second);
+	}
+};
+template<typename T>
+struct VpSyncText<std::vector<T> >
+{
+	static void write(std::ostream& out, const std::vector<T>& value) { VpSyncWriteRange(out, value.begin(), value.end(), static_cast<const T*>(NULL)); }
+};
+template<typename T>
+struct VpSyncText<std::set<T> >
+{
+	static void write(std::ostream& out, const std::set<T>& value) { VpSyncWriteRange(out, value.begin(), value.end(), static_cast<const T*>(NULL)); }
+};
+template<typename K, typename V>
+struct VpSyncText<std::map<K, V> >
+{
+	static void write(std::ostream& out, const std::map<K, V>& value) { VpSyncWriteRange(out, value.begin(), value.end(), static_cast<const std::pair<const K, V>*>(NULL)); }
+};
 
 #endif // CVSERIALIZE_H
