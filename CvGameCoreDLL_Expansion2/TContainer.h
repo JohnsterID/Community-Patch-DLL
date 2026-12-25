@@ -30,8 +30,6 @@
 
 //helper function to generate unique IDs
 int GetNextGlobalID();
-//helper function to generate a pseudorandom number
-int GetJonRand(int iRange);
 
 //thread id of the gamecore thread (set by CvGame::update); 0 until known.
 //Get() keeps a small direct-mapped lookup cache for that thread only, because
@@ -75,7 +73,6 @@ public:
 	void RemoveAll();
 
 	//generic ordering
-	void Shuffle();
 	template <class C>
 	void OrderByContent(const C& comparator);
 
@@ -267,13 +264,6 @@ int TContainer<T>::GetIndexAfterLast() const
 }
 
 template <class T>
-void TContainer<T>::Shuffle()
-{
-	//needs to be based on jonRand for reproducability
-	std::random_shuffle( m_order.begin(), m_order.end(), GetJonRand );
-}
-
-template <class T>
 template <class C>
 void TContainer<T>::OrderByContent(const C& comparator)
 {
@@ -287,7 +277,7 @@ template < class T >
 inline void TContainer< T >::Read( FDataStream* pStream )
 {
 	int nItems;
-	pStream->Read(nItems);
+	*pStream >> nItems;
 	for ( int i=0; i<nItems; i++ )
 	{
 		T* pNewItem = new(T);
@@ -299,7 +289,7 @@ inline void TContainer< T >::Read( FDataStream* pStream )
 template < class T >
 inline void TContainer< T >::Write( FDataStream* pStream ) const
 {
-	pStream->Write(GetCount());
+	*pStream << GetCount();
 	for ( int i=0; i<GetCount(); i++ )
 		GetAt(i)->Write(pStream);
 }
