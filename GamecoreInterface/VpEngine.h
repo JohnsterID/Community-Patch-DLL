@@ -137,6 +137,10 @@ struct IEngine {
 	virtual bool getDone() = 0;
 	//! FireTuner has been connected at some point in this session.
 	virtual bool tunerEverConnected() = 0;
+	//! Shows an error message (UTF-8) and waits until the user has closed it, unless the user has turned off error popups.
+	virtual void showError(const char* message) = 0;
+	//! Shows the message like showError and ends the application. Never returns.
+	virtual void exitGame(const char* message) = 0;
 };
 
 

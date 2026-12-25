@@ -10914,7 +10914,6 @@ void CvGame::Read(FDataStream& kStream)
 			// Every array sized by MAX_MAJOR_CIVS may have another size in this save, so reading on would misread all
 			// later data, and the engine has no way to cancel a load once it has started: close the game instead.
 			ReportMajorCivCountMismatch(true, iSaveMaxMajorCivs);
-			TerminateProcess(GetCurrentProcess(), 1);
 		}
 	}
 

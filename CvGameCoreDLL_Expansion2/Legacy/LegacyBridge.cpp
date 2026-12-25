@@ -55,6 +55,8 @@ static struct LegacyBridgeImplementation : IEngine {
 	bool getPlayerOption(VpInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }
 	bool getDone() { return legacyGetDone(); }
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
+	void showError(const char* message) { Legacy::showError(message); }
+	void exitGame(const char* message) { Legacy::exitGame(message); }
 } LegacyEngine;
 
 IEngine* legacyEngine() { return &LegacyEngine; }

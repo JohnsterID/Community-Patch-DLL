@@ -47,7 +47,7 @@ struct IGameSetup {
 	virtual void initMapFromPregame() = 0;
 
 	// Loaded game
-	//! Ends the process, after a message, if the save was made with another number of major civilizations.
+	//! Ends the game (IEngine::exitGame) if the save was made with another number of major civilizations.
 	virtual void readGame(VpStreamBase* stream) = 0;
 	virtual void readMap(VpStreamBase* stream) = 0;
 	virtual void readTeam(VpInterface::int32 team, VpStreamBase* stream) = 0;
