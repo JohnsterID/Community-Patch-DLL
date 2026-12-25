@@ -33,11 +33,14 @@
 #define VP_STATIC_ASSERT(cond, msg) typedef char VP_JOIN(VP_JOIN(vp_static_assert_, msg), __LINE__)[(cond) ? 1 : -1]
 #endif
 
-// Size of a struct whose layout crosses the boundary, in the 32-bit and the 64-bit build
+// Size of a struct whose layout crosses the boundary, in the 32-bit and the 64-bit build. type_SIZE_32 is the first of
+// them in both builds (getInterfaceBuildNumber in !VpVersion.h).
 #if defined(_WIN64)
-#define VP_ASSERT_SIZE(type, size32, size64) VP_STATIC_ASSERT(sizeof(type) == (size64), type##_size_changed)
+#define VP_ASSERT_SIZE(type, size32, size64) enum { type##_SIZE_32 = (size32) }; \
+	VP_STATIC_ASSERT(sizeof(type) == (size64), type##_size_changed)
 #else
-#define VP_ASSERT_SIZE(type, size32, size64) VP_STATIC_ASSERT(sizeof(type) == (size32), type##_size_changed)
+#define VP_ASSERT_SIZE(type, size32, size64) enum { type##_SIZE_32 = (size32) }; \
+	VP_STATIC_ASSERT(sizeof(type) == (size32), type##_size_changed)
 #endif
 
 // ---------------------------------------------------------------------------------------------------------------------

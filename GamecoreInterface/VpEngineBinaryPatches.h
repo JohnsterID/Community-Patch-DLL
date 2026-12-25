@@ -43,6 +43,7 @@ struct EventStreamStats {
 	VpInterface::uint32 bufferCapacity;
 	VpInterface::uint32 maxPublishedSize;
 };
+VP_ASSERT_SIZE(EventStreamStats, 20, 20);
 
 struct IEngineBinaryPatches {
 	//! true for the engine's implementation, false for the gamecore's stand-in.

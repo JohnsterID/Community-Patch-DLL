@@ -1,5 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpCore.h"
+#include "!VpVersion.h"
 #include "VpInterfaceGlobals.h"
 #include "VpCoreImplementations.h"
 #include "VpEngineStandIns.h"
@@ -44,6 +45,10 @@ IEngineUserInterface* getEngineUserInterface() { return globalUserInterfacePtr; 
 IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPtr; }
 IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
 IEngineBinaryPatches* getEngineBinaryPatches() { return globalBinaryPatchesPtr; }
+
+bool isGamecoreInterfaceCompatible(VpInterface::uint32 engineVersion, VpInterface::uint32 engineBuild) {
+	return engineVersion == VP_INTERFACE_VERSION && engineBuild == getInterfaceBuildNumber();
+}
 
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {
