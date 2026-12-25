@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvGameOptionInfo;
-
-class CvDllGameOptionInfo : public ICvGameOptionInfo1
+class CvDllGameOptionInfo : public ICvGameOptionInfo1, public Legacy::OptionInfo
 {
 public:
-	CvDllGameOptionInfo(_In_ CvGameOptionInfo* pGameOptionInfo);
-	virtual ~CvDllGameOptionInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvGameOptionInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -33,7 +20,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvGameOptionInfo* m_pGameOptionInfo;
 };

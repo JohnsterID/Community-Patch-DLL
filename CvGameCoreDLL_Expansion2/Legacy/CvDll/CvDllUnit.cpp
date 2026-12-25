@@ -13,6 +13,7 @@
 #include "CvDllPlot.h"
 #include "CvDllUnitInfo.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyInfoData.h"
 #include "Legacy/LegacyObjects.h"
 
 CvDllUnit::CvDllUnit(IUnit* pUnit)
@@ -161,7 +162,7 @@ ICvPlot1* CvDllUnit::GetPlot() const
 //------------------------------------------------------------------------------
 ICvUnitInfo1* DLLCALL CvDllUnit::GetUnitInfo() const
 {
-	return new CvDllUnitInfo(GC.getUnitInfo((UnitTypes)m_pUnit->getUnitType()));
+	return Legacy::infoData().units.get(m_pUnit->getUnitType());
 }
 //------------------------------------------------------------------------------
 bool CvDllUnit::IsEmbarked() const

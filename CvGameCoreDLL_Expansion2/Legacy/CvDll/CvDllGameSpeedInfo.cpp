@@ -8,88 +8,35 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllGameSpeedInfo.h"
-#include "CvDllContext.h"
 
-CvDllGameSpeedInfo::CvDllGameSpeedInfo(CvGameSpeedInfo* pGameSpeedInfo)
-	: m_uiRefCount(1)
-	, m_pGameSpeedInfo(pGameSpeedInfo)
-{
-	ASSERT(pGameSpeedInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllGameSpeedInfo::~CvDllGameSpeedInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllGameSpeedInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvGameSpeedInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvGameSpeedInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllGameSpeedInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllGameSpeedInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllGameSpeedInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllGameSpeedInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllGameSpeedInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllGameSpeedInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvGameSpeedInfo* CvDllGameSpeedInfo::GetInstance()
-{
-	return m_pGameSpeedInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllGameSpeedInfo::GetType()
 {
-	return m_pGameSpeedInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllGameSpeedInfo::GetDescription()
 {
-	return m_pGameSpeedInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllGameSpeedInfo::GetBarbPercent()
 {
-	return m_pGameSpeedInfo->getBarbPercent();
+	return barbPercent;
 }
 //------------------------------------------------------------------------------

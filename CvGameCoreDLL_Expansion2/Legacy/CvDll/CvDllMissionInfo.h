@@ -7,32 +7,16 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvMissionInfo;
-
-class CvDllMissionInfo : public ICvMissionInfo1
+class CvDllMissionInfo : public ICvMissionInfo1, public Legacy::BaseInfo
 {
 public:
-	CvDllMissionInfo(_In_ CvMissionInfo* pMissionInfo);
-	virtual ~CvDllMissionInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvMissionInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvMissionInfo* m_pMissionInfo;
 };

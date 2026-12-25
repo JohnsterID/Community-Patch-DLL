@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvMinorCivInfo;
-
-class CvDllMinorCivInfo : public ICvMinorCivInfo1
+class CvDllMinorCivInfo : public ICvMinorCivInfo1, public Legacy::MinorCivInfo
 {
 public:
-	CvDllMinorCivInfo(_In_ CvMinorCivInfo* pMinorCivInfo);
-	virtual ~CvDllMinorCivInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvMinorCivInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -38,7 +25,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvMinorCivInfo* m_pMinorCivInfo;
 };

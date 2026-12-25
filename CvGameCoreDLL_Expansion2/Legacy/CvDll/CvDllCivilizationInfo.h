@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvCivilizationInfo;
-
-class CvDllCivilizationInfo : public ICvCivilizationInfo1
+class CvDllCivilizationInfo : public ICvCivilizationInfo1, public Legacy::CivilizationInfo
 {
 public:
-	CvDllCivilizationInfo(_In_ CvCivilizationInfo* pCivilizationInfo);
-	virtual ~CvDllCivilizationInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvCivilizationInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -45,7 +32,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvCivilizationInfo* m_pCivilizationInfo;
 };

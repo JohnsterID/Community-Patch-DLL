@@ -9,50 +9,27 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllContext.h"
 
-#include "CvDllBuildingInfo.h"
 #include "CvDllGame.h"
 #include "CvDllGameAsynch.h"
-#include "CvDllImprovementInfo.h"
 #include "CvDllMap.h"
 #include "CvDllTeam.h"
 #include "Legacy/Exe/CvExe.h"
-#include "CvDllBuildInfo.h"
-#include "CvDllCivilizationInfo.h"
-#include "CvDllColorInfo.h"
-#include "CvDllEraInfo.h"
-#include "CvDllFeatureInfo.h"
-#include "CvDllGameOptionInfo.h"
-#include "CvDllGameSpeedInfo.h"
-#include "CvDllHandicapInfo.h"
-#include "CvDllInterfaceModeInfo.h"
-#include "CvDllLeaderheadInfo.h"
-#include "CvDllMinorCivInfo.h"
-#include "CvDllMissionInfo.h"
 #include "CvDllNetInitInfo.h"
 #include "CvDllNetLoadGameInfo.h"
 #include "CvDllNetMessageHandler.h"
 #include "CvDllNetworkSyncronization.h"
 #include "CvDllPathFinderUpdate.h"
-#include "CvDllPlayerColorInfo.h"
-#include "CvDllPlayerOptionInfo.h"
 #include "CvDllPlot.h"
-#include "CvDllPolicyInfo.h"
 #include "CvDllPreGame.h"
-#include "CvDllPromotionInfo.h"
 #include "CvDllRandom.h"
-#include "CvDllResourceInfo.h"
 #include "CvDllScriptSystemUtility.h"
-#include "CvDllTechInfo.h"
-#include "CvDllTerrainInfo.h"
-#include "CvDllUnitInfo.h"
-#include "CvDllUnitCombatClassInfo.h"
-#include "CvDllVictoryInfo.h"
 #include "CvDllWorldBuilderMapLoader.h"
 #include "Legacy/LegacyDatabase.h"
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyServices.h"
 #include "CvDllDatabaseUtility.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyInfoData.h"
 #include "Legacy/LegacyLogging.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyRandom.h"
@@ -244,309 +221,305 @@ ICvTeam1* CvDllGameContext::GetTeam(TeamTypes eTeam)
 
 	return NULL;
 }
+namespace
+{
+	int countCivilizations(bool Legacy::CivilizationInfo::* flag)
+	{
+		int iCount = 0;
+		for (int i = 0; i < Legacy::infoData().civilizations.size(); ++i)
+		{
+			const Legacy::CivilizationInfo* pInfo = Legacy::infoData().civilizations.get(i);
+			if (pInfo != NULL && pInfo->*flag)
+				++iCount;
+		}
+		return iCount;
+	}
+}
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetInfoTypeForString(const char* szType, bool hideAssert) const
 {
-	return GC.getInfoTypeForString(szType, hideAssert);
+	const int iType = Legacy::infoTypeForString(szType);
+	ASSERT(iType != -1 || hideAssert || (szType != NULL && (*szType == 0 || strcmp(szType, "NONE") == 0)),
+		"Info type not found");
+	return iType;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetInfoTypeForHash(uint uiHash, bool hideAssert) const
 {
-	return GC.getInfoTypeForHash(uiHash, hideAssert);
+	const int iType = Legacy::infoTypeForHash(uiHash);
+	ASSERT(iType != -1 || hideAssert || uiHash == 0, "Info type hash not found");
+	return iType;
 }
 //------------------------------------------------------------------------------
 CivilizationTypes CvDllGameContext::GetCivilizationInfoIndex(const char* pszType)
 {
-	return GC.getCivilizationInfoIndex(pszType);
+	return (CivilizationTypes)Legacy::infoData().civilizations.find(pszType);
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumPlayableCivilizationInfos()
 {
-	return GC.getNumPlayableCivilizationInfos();
+	return countCivilizations(&Legacy::CivilizationInfo::playable);
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumAIPlayableCivilizationInfos()
 {
-	return GC.getNumAIPlayableCivilizationInfos();
+	return countCivilizations(&Legacy::CivilizationInfo::aiPlayable);
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumPlayableMinorCivs()
 {
-	return GC.GetNumPlayableMinorCivs();
+	return Legacy::infoData().minorCivs.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumBuildInfos()
 {
-	return GC.getNumBuildInfos();
+	return Legacy::infoData().builds.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumBuildingInfos()
 {
-	return GC.getNumBuildingInfos();
+	return Legacy::infoData().buildings.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumCivilizationInfos()
 {
-	return GC.getNumCivilizationInfos();
+	return Legacy::infoData().civilizations.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumClimateInfos()
 {
-	return GC.getNumClimateInfos();
+	return Legacy::infoData().numClimates;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumColorInfos()
 {
-	return GC.GetNumColorInfos();
+	return Legacy::infoData().colors.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumEraInfos()
 {
-	return GC.getNumEraInfos();
+	return Legacy::infoData().eras.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumFeatureInfos()
 {
-	return GC.getNumFeatureInfos();
+	return Legacy::infoData().features.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumGameOptionInfos()
 {
-	return GC.getNumGameOptionInfos();
+	return Legacy::infoData().gameOptions.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumGameSpeedInfos()
 {
-	return GC.getNumGameSpeedInfos();
+	return Legacy::infoData().gameSpeeds.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumHandicapInfos()
 {
-	return GC.getNumHandicapInfos();
+	return Legacy::infoData().handicaps.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumImprovementInfos()
 {
-	return GC.getNumImprovementInfos();
+	return Legacy::infoData().improvements.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumLeaderHeadInfos()
 {
-	return GC.getNumLeaderHeadInfos();
+	return Legacy::infoData().leaders.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumMinorCivInfos()
 {
-	return GC.getNumMinorCivInfos();
+	return Legacy::infoData().minorCivs.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumPlayerColorInfos()
 {
-	return GC.GetNumPlayerColorInfos();
+	return Legacy::infoData().playerColors.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumPolicyInfos()
 {
-	return GC.getNumPolicyInfos();
+	return Legacy::infoData().policies.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumPromotionInfos()
 {
-	return GC.getNumPromotionInfos();
+	return Legacy::infoData().promotions.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumResourceInfos()
 {
-	return GC.getNumResourceInfos();
+	return Legacy::infoData().resources.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumSeaLevelInfos()
 {
-	return GC.getNumSeaLevelInfos();
+	return Legacy::infoData().numSeaLevels;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumTechInfos()
 {
-	return GC.getNumTechInfos();
+	return Legacy::infoData().techs.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumTerrainInfos()
 {
-	return GC.getNumTerrainInfos();
+	return Legacy::infoData().terrains.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumUnitCombatClassInfos()
 {
-	return GC.getNumUnitCombatClassInfos();
+	return Legacy::infoData().unitCombatClasses.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumUnitInfos()
 {
-	return GC.getNumUnitInfos();
+	return Legacy::infoData().units.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumVictoryInfos()
 {
-	return GC.getNumVictoryInfos();
+	return Legacy::infoData().victories.size();
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNumWorldInfos()
 {
-	return GC.getNumWorldInfos();
+	return Legacy::infoData().numWorlds;
 }
 //------------------------------------------------------------------------------
 ICvBuildInfo1* CvDllGameContext::GetBuildInfo(BuildTypes eBuildNum)
 {
-	CvBuildInfo* pkInfo = GC.getBuildInfo(eBuildNum);
-	return (NULL != pkInfo)? new CvDllBuildInfo(pkInfo) : NULL;
+	return Legacy::infoData().builds.get(eBuildNum);
 }
 //------------------------------------------------------------------------------
 ICvBuildingInfo1* CvDllGameContext::GetBuildingInfo(BuildingTypes eBuilding)
 {
-	CvBuildingEntry* pkEntry = GC.getBuildingInfo(eBuilding);
-	return (NULL != pkEntry)? new CvDllBuildingInfo(pkEntry) : NULL;
+	return Legacy::infoData().buildings.get(eBuilding);
 }
 //------------------------------------------------------------------------------
 ICvCivilizationInfo1* CvDllGameContext::GetCivilizationInfo(CivilizationTypes eCivilizationNum)
 {
-	CvCivilizationInfo* pkInfo = GC.getCivilizationInfo(eCivilizationNum);
-	return (NULL != pkInfo)? new CvDllCivilizationInfo(pkInfo) : NULL;
+	return Legacy::infoData().civilizations.get(eCivilizationNum);
 }
 //------------------------------------------------------------------------------
 ICvColorInfo1* CvDllGameContext::GetColorInfo(ColorTypes e)
 {
-	CvColorInfo* pkInfo = GC.GetColorInfo(e);
-	return (NULL != pkInfo)? new CvDllColorInfo(pkInfo) : NULL;
+	return Legacy::infoData().colors.get(e);
 }
 //------------------------------------------------------------------------------
 ICvEraInfo1* CvDllGameContext::GetEraInfo(EraTypes eEraNum)
 {
-	CvEraInfo* pkInfo = GC.getEraInfo(eEraNum);
-	return (NULL != pkInfo)? new CvDllEraInfo(pkInfo) : NULL;
+	return Legacy::infoData().eras.get(eEraNum);
 }
 //------------------------------------------------------------------------------
 ICvFeatureInfo1* CvDllGameContext::GetFeatureInfo(FeatureTypes eFeatureNum)
 {
-	CvFeatureInfo* pkInfo = GC.getFeatureInfo(eFeatureNum);
-	return (NULL != pkInfo)? new CvDllFeatureInfo(pkInfo) : NULL;
+	return Legacy::infoData().features.get(eFeatureNum);
 }
 //------------------------------------------------------------------------------
 ICvGameOptionInfo1* CvDllGameContext::GetGameOptionInfo(GameOptionTypes eGameOptionNum)
 {
-	CvGameOptionInfo* pkInfo = GC.getGameOptionInfo(eGameOptionNum);
-	return (NULL != pkInfo)? new CvDllGameOptionInfo(pkInfo) : NULL;
+	return Legacy::infoData().gameOptions.get(eGameOptionNum);
 }
 //------------------------------------------------------------------------------
 ICvGameSpeedInfo1* CvDllGameContext::GetGameSpeedInfo(GameSpeedTypes eGameSpeedNum)
 {
-	CvGameSpeedInfo* pkInfo = GC.getGameSpeedInfo(eGameSpeedNum);
-	return (NULL != pkInfo)? new CvDllGameSpeedInfo(pkInfo) : NULL;
+	return Legacy::infoData().gameSpeeds.get(eGameSpeedNum);
 }
 //------------------------------------------------------------------------------
 ICvHandicapInfo1* CvDllGameContext::GetHandicapInfo(HandicapTypes eHandicapNum)
 {
-	CvHandicapInfo* pkInfo = GC.getHandicapInfo(eHandicapNum);
-	return (NULL != pkInfo)? new CvDllHandicapInfo(pkInfo) : NULL;
+	return Legacy::infoData().handicaps.get(eHandicapNum);
 }
 //------------------------------------------------------------------------------
 ICvInterfaceModeInfo1* CvDllGameContext::GetInterfaceModeInfo(InterfaceModeTypes e)
 {
-	CvInterfaceModeInfo* pkInfo = GC.getInterfaceModeInfo(e);
-	return (NULL != pkInfo)? new CvDllInterfaceModeInfo(pkInfo) : NULL;
+	return Legacy::infoData().interfaceModes.get(e);
 }
 //------------------------------------------------------------------------------
 ICvImprovementInfo1* CvDllGameContext::GetImprovementInfo(ImprovementTypes eImprovement)
 {
-	CvImprovementEntry* pkEntry = GC.getImprovementInfo(eImprovement);
-	return (NULL != pkEntry)? new CvDllImprovementInfo(pkEntry) : NULL;
+	return Legacy::infoData().improvements.get(eImprovement);
 }
 //------------------------------------------------------------------------------
 ICvLeaderHeadInfo1* CvDllGameContext::GetLeaderHeadInfo(LeaderHeadTypes eLeaderHeadNum)
 {
-	CvLeaderHeadInfo* pkInfo = GC.getLeaderHeadInfo(eLeaderHeadNum);
-	return (NULL != pkInfo)? new CvDllLeaderHeadInfo(pkInfo) : NULL;
+	return Legacy::infoData().leaders.get(eLeaderHeadNum);
 }
 //------------------------------------------------------------------------------
 ICvMinorCivInfo1* CvDllGameContext::GetMinorCivInfo(MinorCivTypes eMinorCiv)
 {
-	CvMinorCivInfo* pkInfo = GC.getMinorCivInfo(eMinorCiv);
-	return (NULL != pkInfo)? new CvDllMinorCivInfo(pkInfo) : NULL;
+	return Legacy::infoData().minorCivs.get(eMinorCiv);
 }
 //------------------------------------------------------------------------------
 ICvMissionInfo1* CvDllGameContext::GetMissionInfo(MissionTypes eMission)
 {
-	CvMissionInfo* pkInfo = GC.getMissionInfo(eMission);
-	return (NULL != pkInfo)? new CvDllMissionInfo(pkInfo) : NULL;
+	return Legacy::infoData().missions.get(eMission);
 }
 //------------------------------------------------------------------------------
 ICvPlayerColorInfo1* CvDllGameContext::GetPlayerColorInfo(PlayerColorTypes e)
 {
-	CvPlayerColorInfo* pkInfo = GC.GetPlayerColorInfo(e);
-	return (NULL != pkInfo)? new CvDllPlayerColorInfo(pkInfo) : NULL;
+	return Legacy::infoData().playerColors.get(e);
 }
 //------------------------------------------------------------------------------
 ICvPlayerOptionInfo1* CvDllGameContext::GetPlayerOptionInfo(PlayerOptionTypes ePlayerOptionNum)
 {
-	CvPlayerOptionInfo* pkInfo = GC.getPlayerOptionInfo(ePlayerOptionNum);
-	return (NULL != pkInfo)? new CvDllPlayerOptionInfo(pkInfo) : NULL;
+	return Legacy::infoData().playerOptions.get(ePlayerOptionNum);
 }
 //------------------------------------------------------------------------------
 ICvPolicyInfo1* CvDllGameContext::GetPolicyInfo(PolicyTypes ePolicy)
 {
-	CvPolicyEntry* pkInfo = GC.getPolicyInfo(ePolicy);
-	return (NULL != pkInfo)? new CvDllPolicyInfo(pkInfo) : NULL;
+	return Legacy::infoData().policies.get(ePolicy);
 }
 //------------------------------------------------------------------------------
 ICvPromotionInfo1* CvDllGameContext::GetPromotionInfo(PromotionTypes ePromotion)
 {
-	CvPromotionEntry* pkInfo = GC.getPromotionInfo(ePromotion);
-	return (NULL != pkInfo)? new CvDllPromotionInfo(pkInfo) : NULL;
+	return Legacy::infoData().promotions.get(ePromotion);
 }
 //------------------------------------------------------------------------------
 ICvResourceInfo1* CvDllGameContext::GetResourceInfo(ResourceTypes eResourceNum)
 {
-	CvResourceInfo* pkInfo = GC.getResourceInfo(eResourceNum);
-	return (NULL != pkInfo)? new CvDllResourceInfo(pkInfo) : NULL;
+	return Legacy::infoData().resources.get(eResourceNum);
 }
 //------------------------------------------------------------------------------
 ICvTechInfo1* CvDllGameContext::GetTechInfo(TechTypes eTech)
 {
-	CvTechEntry* pkEntry = GC.getTechInfo(eTech);
-	return (NULL != pkEntry)? new CvDllTechInfo(pkEntry) : NULL;
+	return Legacy::infoData().techs.get(eTech);
 }
 //------------------------------------------------------------------------------
 ICvTerrainInfo1* CvDllGameContext::GetTerrainInfo(TerrainTypes eTerrainNum)
 {
-	CvTerrainInfo* pkInfo = GC.getTerrainInfo(eTerrainNum);
-	return (NULL != pkInfo)? new CvDllTerrainInfo(pkInfo) : NULL;
+	return Legacy::infoData().terrains.get(eTerrainNum);
 }
 //------------------------------------------------------------------------------
 ICvUnitInfo1* CvDllGameContext::GetUnitInfo(UnitTypes eUnit)
 {
-	CvUnitEntry* pkEntry = GC.getUnitInfo(eUnit);
-	return (NULL != pkEntry)? new CvDllUnitInfo(pkEntry) : NULL;
+	return Legacy::infoData().units.get(eUnit);
 }
 //------------------------------------------------------------------------------
 ICvUnitCombatClassInfo1* CvDllGameContext::GetUnitCombatClassInfo(UnitCombatTypes eUnitCombat)
 {
-	CvBaseInfo* pkEntry = GC.getUnitCombatClassInfo(eUnitCombat);
-	return (NULL != pkEntry)? new CvDllUnitCombatClassInfo(pkEntry) : NULL;
+	return Legacy::infoData().unitCombatClasses.get(eUnitCombat);
 }
 //------------------------------------------------------------------------------
 ICvVictoryInfo1* CvDllGameContext::GetVictoryInfo(VictoryTypes eVictoryType)
 {
-	CvVictoryInfo* pkEntry = GC.getVictoryInfo(eVictoryType);
-	return (NULL != pkEntry)? new CvDllVictoryInfo(pkEntry) : NULL;
+	return Legacy::infoData().victories.get(eVictoryType);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetDefineSTRING(char* szBuffer, size_t lenBuffer, const char* szName, bool bReportErrors)
 {
 	if(szBuffer != NULL && lenBuffer > 0)
 	{
-		CvString strDefine;
-		if (gGlobals.getDatabaseValue(szName, strDefine, bReportErrors))
+		const char* szDefine = Legacy::defineText(szName);
+		ASSERT(szDefine != NULL || !bReportErrors, "Define not found");
+		if (szDefine != NULL)
 		{
-			strcpy_s(szBuffer, lenBuffer, strDefine);
+			strcpy_s(szBuffer, lenBuffer, szDefine);
 			return true;
 		}
 	}
@@ -556,117 +529,117 @@ bool CvDllGameContext::GetDefineSTRING(char* szBuffer, size_t lenBuffer, const c
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetMOVE_DENOMINATOR() const
 {
-	return /*60*/ GD_INT_GET(MOVE_DENOMINATOR);
+	return /*60*/ Legacy::defines().MOVE_DENOMINATOR;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetMAX_CITY_HIT_POINTS() const
 {
-	return /*200 in CP, 250 in VP*/ GD_INT_GET(MAX_CITY_HIT_POINTS);
+	return /*200 in CP, 250 in VP*/ Legacy::defines().MAX_CITY_HIT_POINTS;
 }
 //------------------------------------------------------------------------------
 float CvDllGameContext::GetCITY_ZOOM_OFFSET() const
 {
-	return /*20.0f*/ GD_FLOAT_GET(CITY_ZOOM_OFFSET);
+	return /*20.0f*/ Legacy::defines().CITY_ZOOM_OFFSET;
 }
 //------------------------------------------------------------------------------
 float CvDllGameContext::GetCITY_ZOOM_LEVEL_1() const
 {
-	return /*500.0f*/ GD_FLOAT_GET(CITY_ZOOM_LEVEL_1);
+	return /*500.0f*/ Legacy::defines().CITY_ZOOM_LEVEL_1;
 }
 //------------------------------------------------------------------------------
 float CvDllGameContext::GetCITY_ZOOM_LEVEL_2() const
 {
-	return /*700.0f*/ GD_FLOAT_GET(CITY_ZOOM_LEVEL_2);
+	return /*700.0f*/ Legacy::defines().CITY_ZOOM_LEVEL_2;
 }
 //------------------------------------------------------------------------------
 float CvDllGameContext::GetCITY_ZOOM_LEVEL_3() const
 {
-	return /*800.0f*/ GD_FLOAT_GET(CITY_ZOOM_LEVEL_3);
+	return /*800.0f*/ Legacy::defines().CITY_ZOOM_LEVEL_3;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetRUINS_IMPROVEMENT() const
 {
-	return GD_INT_GET(RUINS_IMPROVEMENT);
+	return Legacy::defines().RUINS_IMPROVEMENT;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetSHALLOW_WATER_TERRAIN() const
 {
-	return GD_INT_GET(SHALLOW_WATER_TERRAIN);
+	return Legacy::defines().SHALLOW_WATER_TERRAIN;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetDEFICIT_UNIT_DISBANDING_THRESHOLD() const
 {
-	return /*-5*/ GD_INT_GET(DEFICIT_UNIT_DISBANDING_THRESHOLD);
+	return /*-5*/ Legacy::defines().DEFICIT_UNIT_DISBANDING_THRESHOLD;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetLAST_UNIT_ART_ERA() const
 {
-	return GD_INT_GET(LAST_UNIT_ART_ERA);
+	return Legacy::defines().LAST_UNIT_ART_ERA;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetLAST_EMBARK_ART_ERA() const
 {
-	return GD_INT_GET(LAST_EMBARK_ART_ERA);
+	return Legacy::defines().LAST_EMBARK_ART_ERA;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetHEAVY_RESOURCE_THRESHOLD() const
 {
-	return /*3 in CP, 2 in VP*/ GD_INT_GET(HEAVY_RESOURCE_THRESHOLD);
+	return /*3 in CP, 2 in VP*/ Legacy::defines().HEAVY_RESOURCE_THRESHOLD;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetSTANDARD_HANDICAP() const
 {
-	return GD_INT_GET(STANDARD_HANDICAP);
+	return Legacy::defines().STANDARD_HANDICAP;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetSTANDARD_GAMESPEED() const
 {
-	return GD_INT_GET(STANDARD_GAMESPEED);
+	return Legacy::defines().STANDARD_GAMESPEED;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetLAST_BRIDGE_ART_ERA() const
 {
-	return GD_INT_GET(LAST_BRIDGE_ART_ERA);
+	return Legacy::defines().LAST_BRIDGE_ART_ERA;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetBARBARIAN_CIVILIZATION() const
 {
-	return GD_INT_GET(BARBARIAN_CIVILIZATION);
+	return Legacy::defines().BARBARIAN_CIVILIZATION;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetMINOR_CIVILIZATION() const
 {
-	return GD_INT_GET(MINOR_CIVILIZATION);
+	return Legacy::defines().MINOR_CIVILIZATION;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetBARBARIAN_HANDICAP() const
 {
-	return GD_INT_GET(BARBARIAN_HANDICAP);
+	return Legacy::defines().BARBARIAN_HANDICAP;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetBARBARIAN_LEADER() const
 {
-	return GD_INT_GET(BARBARIAN_LEADER);
+	return Legacy::defines().BARBARIAN_LEADER;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetMINOR_CIV_HANDICAP() const
 {
-	return GD_INT_GET(MINOR_CIV_HANDICAP);
+	return Legacy::defines().MINOR_CIV_HANDICAP;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetWALLS_BUILDINGCLASS() const
 {
-	return GD_INT_GET(WALLS_BUILDINGCLASS);
+	return Legacy::defines().WALLS_BUILDINGCLASS;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetAI_HANDICAP() const
 {
-	return GD_INT_GET(AI_HANDICAP);
+	return Legacy::defines().AI_HANDICAP;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetNUM_CITY_PLOTS() const
 {
-	int iNumCityPlots = AVG_CITY_PLOTS;
+	int iNumCityPlots = 37; // three rings
 	
 	CityHandle city;
 	legacyUserInterface()->getHeadSelectedCity(&city);
@@ -727,15 +700,7 @@ ICvScriptSystemUtility1* CvDllGameContext::GetScriptSystemUtility()
 //------------------------------------------------------------------------------
 const char* CvDllGameContext::GetNotificationType(int NotificationID) const
 {
-	CvNotificationXMLEntries* pkEntries = GC.GetNotificationEntries();
-	if(pkEntries != NULL)
-	{
-		CvNotificationEntry* pkEntry = pkEntries->GetEntry(NotificationID);
-		if(pkEntry != NULL)
-			return pkEntry->GetType();
-	}
-
-	return NULL;
+	return Legacy::entry(Legacy::infoData().notificationTypes, NotificationID, NULL);
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetLogging()
@@ -845,25 +810,63 @@ ICvDLLDatabaseUtility1* CvDllGameContext::GetDatabaseLoadUtility()
 	//a new allocation.
 	return s_pDatabaseUtility->QueryInterface<ICvDLLDatabaseUtility1>();
 }
+// Geometry of the hexes, in hex space (x to the east, y to the northeast). Not const, because the exe's functions are not.
+namespace
+{
+	// By DirectionTypes, and two more entries that the exe expects
+	int s_aiPlotDirectionX[NUM_DIRECTION_TYPES + 2] = { 0, 1, 1, 0, -1, -1, 0, 0 };
+	int s_aiPlotDirectionY[NUM_DIRECTION_TYPES + 2] = { 1, 0, -1, -1, 0, 1, 0, 0 };
+
+	//! The plots around a city ring by ring, each from the northeast clockwise. The gamecore numbers them the same way.
+	struct CityPlots
+	{
+		enum { NUM_RINGS = 5, NUM_PLOTS = 1 + 3 * NUM_RINGS * (NUM_RINGS + 1) };
+
+		CityPlots()
+		{
+			x[0] = y[0] = 0;
+			int iPlot = 1;
+			for (int iRing = 1; iRing <= NUM_RINGS; ++iRing)
+			{
+				int iX = 0;
+				int iY = iRing;
+				for (int iSide = 0; iSide < NUM_DIRECTION_TYPES; ++iSide)
+				{
+					const int iDirection = (iSide + DIRECTION_SOUTHEAST) % NUM_DIRECTION_TYPES;
+					for (int i = 0; i < iRing; ++i, ++iPlot)
+					{
+						x[iPlot] = iX;
+						y[iPlot] = iY;
+						iX += s_aiPlotDirectionX[iDirection];
+						iY += s_aiPlotDirectionY[iDirection];
+					}
+				}
+			}
+		}
+
+		int x[NUM_PLOTS];
+		int y[NUM_PLOTS];
+	} s_cityPlots;
+}
 //------------------------------------------------------------------------------
 int* CvDllGameContext::GetPlotDirectionX()
 {
-	return GC.getPlotDirectionX();
+	return s_aiPlotDirectionX;
 }
 //------------------------------------------------------------------------------
 int* CvDllGameContext::GetPlotDirectionY()
 {
-	return GC.getPlotDirectionY();
+	return s_aiPlotDirectionY;
 }
 //------------------------------------------------------------------------------
 int* CvDllGameContext::GetCityPlotX()
 {
-	return GC.getCityPlotX();
+	return s_cityPlots.x;
 }
 //------------------------------------------------------------------------------
 int* CvDllGameContext::GetCityPlotY()
 {
-	return GC.getCityPlotY();
+	return s_cityPlots.y;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetGameDatabase(LegacyDatabaseConnection* pGameDatabase)

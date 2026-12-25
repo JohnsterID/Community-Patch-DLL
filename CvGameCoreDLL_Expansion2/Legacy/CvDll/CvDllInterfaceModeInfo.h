@@ -7,31 +7,15 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvInterfaceModeInfo;
-
-class CvDllInterfaceModeInfo : public ICvInterfaceModeInfo1
+class CvDllInterfaceModeInfo : public ICvInterfaceModeInfo1, public Legacy::InterfaceModeInfo
 {
 public:
-	CvDllInterfaceModeInfo(_In_ CvInterfaceModeInfo* pInterfaceModeInfo);
-	virtual ~CvDllInterfaceModeInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvInterfaceModeInfo* GetInstance();
 
 	int DLLCALL GetMissionType();
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvInterfaceModeInfo* m_pInterfaceModeInfo;
 };

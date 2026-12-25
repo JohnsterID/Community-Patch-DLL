@@ -8,113 +8,65 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllUnitInfo.h"
-#include "CvDllContext.h"
-#include "Legacy/LegacyInfoData.h"
 
-CvDllUnitInfo::CvDllUnitInfo(CvUnitEntry* pUnitInfo)
-	: m_uiRefCount(1)
-	, m_pUnitInfo(pUnitInfo)
-{
-}
-//------------------------------------------------------------------------------
-CvDllUnitInfo::~CvDllUnitInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllUnitInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvUnitInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvUnitInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllUnitInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllUnitInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllUnitInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllUnitInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllUnitInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllUnitInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 int CvDllUnitInfo::GetCombat() const
 {
-	return m_pUnitInfo->GetCombat();
+	return combat;
 }
 //------------------------------------------------------------------------------
 int CvDllUnitInfo::GetDomainType() const
 {
-	return m_pUnitInfo->GetDomainType();
+	return domain;
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitInfo::GetType() const
 {
-	return m_pUnitInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitInfo::GetText() const
 {
-	return m_pUnitInfo->GetText();
+	return getText();
 }
 //------------------------------------------------------------------------------
 UnitMoveRate CvDllUnitInfo::GetMoveRate(int numHexes) const
 {
-	return Legacy::moveRate(m_pUnitInfo->GetID(), numHexes);
+	return moveRates[max(0, min(numHexes, Legacy::UnitInfo::NUM_MOVE_RATES - 1))];
 }
 //------------------------------------------------------------------------------
 const char* CvDllUnitInfo::GetUnitArtInfoTag() const
 {
-	return m_pUnitInfo->GetUnitArtInfoTag();
+	return artInfoTag.c_str();
 }
 //------------------------------------------------------------------------------
 bool CvDllUnitInfo::GetUnitArtInfoCulturalVariation() const
 {
-	return m_pUnitInfo->GetUnitArtInfoCulturalVariation();
+	return artCulturalVariation;
 }
 //------------------------------------------------------------------------------
 bool CvDllUnitInfo::GetUnitArtInfoEraVariation() const
 {
-	return m_pUnitInfo->GetUnitArtInfoEraVariation();
+	return artEraVariation;
 }
 //------------------------------------------------------------------------------
 int CvDllUnitInfo::GetUnitFlagIconOffset() const
 {
-	return m_pUnitInfo->GetUnitFlagIconOffset();
+	return flagIconOffset;
 }
 //------------------------------------------------------------------------------

@@ -13,6 +13,7 @@
 #include "CvDllWorldInfo.h"
 #include "CvPreGame.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyInfoData.h"
 #include "Legacy/LegacyServices.h"
 #include "Legacy/LegacyStream.h"
 
@@ -925,12 +926,9 @@ void CvDllPreGame::setQuickHandicap(HandicapTypes h)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickHandicap(const CvString& h)
 {
-	for (int i = 0; i < GC.getNumHandicapInfos(); i++)
-	{
-		CvHandicapInfo* pkHandicapInfo = GC.getHandicapInfo((HandicapTypes)i);
-		if (pkHandicapInfo && _stricmp(h.c_str(), pkHandicapInfo->GetType()) == 0)
-			Legacy::pregame()->setQuickHandicap(i);
-	}
+	const int iHandicap = Legacy::infoData().handicaps.find(h.c_str(), true);
+	if (iHandicap >= 0)
+		Legacy::pregame()->setQuickHandicap(iHandicap);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setQuickstart(bool isQuickStart)
@@ -1079,9 +1077,8 @@ WorldSizeTypes CvDllPreGame::worldSize()
 //------------------------------------------------------------------------------
 ICvWorldInfo1* CvDllPreGame::GetWorldInfo()
 {
-	const CvWorldInfo& kWorldInfo = CvPreGame::worldInfo();
-	const CvWorldInfo* pWorldInfo = &(kWorldInfo);
-	return new CvDllWorldInfo(const_cast<CvWorldInfo*>(pWorldInfo));
+	static CvDllWorldInfo s_kWorldInfo;
+	return &s_kWorldInfo;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::write(FStream_Type& legacyStream)

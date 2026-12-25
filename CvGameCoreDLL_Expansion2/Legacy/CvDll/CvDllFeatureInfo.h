@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvFeatureInfo;
-
-class CvDllFeatureInfo : public ICvFeatureInfo1
+class CvDllFeatureInfo : public ICvFeatureInfo1, public Legacy::FeatureInfo
 {
 public:
-	CvDllFeatureInfo(_In_ CvFeatureInfo* pFeatureInfo);
-	virtual ~CvDllFeatureInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvFeatureInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -42,7 +29,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvFeatureInfo* m_pFeatureInfo;
 };

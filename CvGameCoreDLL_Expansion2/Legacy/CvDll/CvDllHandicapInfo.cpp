@@ -8,88 +8,35 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllHandicapInfo.h"
-#include "CvDllContext.h"
 
-CvDllHandicapInfo::CvDllHandicapInfo(CvHandicapInfo* pHandicapInfo)
-	: m_uiRefCount(1)
-	, m_pHandicapInfo(pHandicapInfo)
-{
-	ASSERT(pHandicapInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllHandicapInfo::~CvDllHandicapInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllHandicapInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvHandicapInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvHandicapInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllHandicapInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllHandicapInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllHandicapInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllHandicapInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllHandicapInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllHandicapInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvHandicapInfo* CvDllHandicapInfo::GetInstance()
-{
-	return m_pHandicapInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllHandicapInfo::GetType()
 {
-	return m_pHandicapInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllHandicapInfo::GetDescription()
 {
-	return m_pHandicapInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllHandicapInfo::GetBarbSpawnMod()
 {
-	return m_pHandicapInfo->getBarbarianSpawnDelay();
+	return barbarianSpawnDelay;
 }
 //------------------------------------------------------------------------------

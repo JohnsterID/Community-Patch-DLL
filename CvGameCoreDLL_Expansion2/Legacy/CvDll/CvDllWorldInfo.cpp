@@ -8,94 +8,42 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllWorldInfo.h"
-#include "CvDllContext.h"
+#include "Legacy/LegacyCore.h"
 
 
-CvDllWorldInfo::CvDllWorldInfo(CvWorldInfo* pWorldInfo)
-	: m_uiRefCount(1)
-	, m_pWorldInfo(pWorldInfo)
-{
-	ASSERT(pWorldInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllWorldInfo::~CvDllWorldInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllWorldInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvWorldInfo1::GetInterfaceId())
 	{
-		IncrementReference();
 		return this;
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllWorldInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllWorldInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllWorldInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllWorldInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllWorldInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllWorldInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvWorldInfo* CvDllWorldInfo::GetInstance()
-{
-	return m_pWorldInfo;
+	// Nothing to do: there is only one object, and it stays
 }
 //------------------------------------------------------------------------------
 const char* CvDllWorldInfo::GetType()
 {
-	return m_pWorldInfo->GetType();
+	return Legacy::pregame()->getWorldType();
 }
 //------------------------------------------------------------------------------
 const char* CvDllWorldInfo::GetDescriptionKey()
 {
-	return m_pWorldInfo->GetDescriptionKey();
+	return Legacy::pregame()->getWorldDescriptionKey();
 }
 //------------------------------------------------------------------------------
 int CvDllWorldInfo::GetDefaultPlayers()
 {
-	return m_pWorldInfo->getDefaultPlayers();
+	return Legacy::pregame()->getWorldDefaultPlayers();
 }
 //------------------------------------------------------------------------------
 int CvDllWorldInfo::GetDefaultMinorCivs()
 {
-	return m_pWorldInfo->getDefaultMinorCivs();
+	return Legacy::pregame()->getWorldDefaultMinorCivs();
 }
 //------------------------------------------------------------------------------

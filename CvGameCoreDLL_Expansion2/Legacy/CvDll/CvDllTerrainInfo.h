@@ -7,25 +7,12 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "Legacy/LegacyInfoTypes.h"
 
-class CvTerrainInfo;
-
-class CvDllTerrainInfo : public ICvTerrainInfo1
+class CvDllTerrainInfo : public ICvTerrainInfo1, public Legacy::TerrainInfo
 {
 public:
-	CvDllTerrainInfo(_In_ CvTerrainInfo* pTerrainInfo);
-	virtual ~CvDllTerrainInfo();
-
 	void* DLLCALL QueryInterface(GUID guidInterface);
-
-	unsigned int IncrementReference();
-	unsigned int DecrementReference();
-	unsigned int GetReferenceCount() const;
-
-	static void operator delete(void* p);
-	static void* operator new(size_t bytes);
-
-	CvTerrainInfo* GetInstance();
 
 	const char* DLLCALL GetType();
 	const char* DLLCALL GetDescription();
@@ -36,7 +23,4 @@ public:
 
 private:
 	void DLLCALL Destroy();
-
-	unsigned int m_uiRefCount;
-	CvTerrainInfo* m_pTerrainInfo;
 };

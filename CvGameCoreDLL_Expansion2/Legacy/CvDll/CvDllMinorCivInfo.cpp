@@ -8,115 +8,62 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllMinorCivInfo.h"
-#include "CvDllContext.h"
 
 #include "CvMinorCivAI.h"
 
-CvDllMinorCivInfo::CvDllMinorCivInfo(CvMinorCivInfo* pMinorCivInfo)
-	: m_uiRefCount(1)
-	, m_pMinorCivInfo(pMinorCivInfo)
-{
-	ASSERT(pMinorCivInfo != NULL, "SHOULD NOT HAPPEN");
-}
-//------------------------------------------------------------------------------
-CvDllMinorCivInfo::~CvDllMinorCivInfo()
-{
-}
-//------------------------------------------------------------------------------
 void* CvDllMinorCivInfo::QueryInterface(GUID guidInterface)
 {
 	if(guidInterface == ICvUnknown::GetInterfaceId() ||
 	        guidInterface == ICvMinorCivInfo1::GetInterfaceId())
 	{
-		IncrementReference();
-		return this;
+		return static_cast<ICvMinorCivInfo1*>(this);
 	}
 
 	return NULL;
 }
 //------------------------------------------------------------------------------
-unsigned int CvDllMinorCivInfo::IncrementReference()
-{
-	++m_uiRefCount;
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllMinorCivInfo::DecrementReference()
-{
-	if(m_uiRefCount == 1)
-	{
-		delete this;
-		return 0;
-	}
-	else
-	{
-		--m_uiRefCount;
-		return m_uiRefCount;
-	}
-}
-//------------------------------------------------------------------------------
-unsigned int CvDllMinorCivInfo::GetReferenceCount() const
-{
-	return m_uiRefCount;
-}
-//------------------------------------------------------------------------------
 void CvDllMinorCivInfo::Destroy()
 {
-	DecrementReference();
-}
-//------------------------------------------------------------------------------
-void CvDllMinorCivInfo::operator delete(void* p)
-{
-	CvDllGameContext::Free(p);
-}
-//------------------------------------------------------------------------------
-void* CvDllMinorCivInfo::operator new(size_t bytes)
-{
-	return CvDllGameContext::Allocate(bytes);
-}
-//------------------------------------------------------------------------------
-CvMinorCivInfo* CvDllMinorCivInfo::GetInstance()
-{
-	return m_pMinorCivInfo;
+	// Nothing to do: the object belongs to Legacy::infoData()
 }
 //------------------------------------------------------------------------------
 const char* CvDllMinorCivInfo::GetType()
 {
-	return m_pMinorCivInfo->GetType();
+	return type.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllMinorCivInfo::GetDescription()
 {
-	return m_pMinorCivInfo->GetDescription();
+	return description.c_str();
 }
 //------------------------------------------------------------------------------
 int CvDllMinorCivInfo::GetDefaultPlayerColor() const
 {
-	return m_pMinorCivInfo->getDefaultPlayerColor();
+	return defaultPlayerColor;
 }
 //------------------------------------------------------------------------------
 int CvDllMinorCivInfo::GetArtStyleType() const
 {
-	return m_pMinorCivInfo->getArtStyleType();
+	return artStyleType;
 }
 //------------------------------------------------------------------------------
 int CvDllMinorCivInfo::GetNumCityNames() const
 {
-	return m_pMinorCivInfo->getNumCityNames();
+	return (int)cityNames.size();
 }
 //------------------------------------------------------------------------------
 const char* CvDllMinorCivInfo::GetArtStylePrefix() const
 {
-	return m_pMinorCivInfo->getArtStylePrefix();
+	return artStylePrefix.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllMinorCivInfo::GetArtStyleSuffix() const
 {
-	return m_pMinorCivInfo->getArtStyleSuffix();
+	return artStyleSuffix.c_str();
 }
 //------------------------------------------------------------------------------
 const char* CvDllMinorCivInfo::GetCityNames(int i) const
 {
-	return m_pMinorCivInfo->getCityNames(i).c_str();
+	return Legacy::entry(cityNames, i, "");
 }
 //------------------------------------------------------------------------------
