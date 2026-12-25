@@ -39,7 +39,6 @@
     <ClCompile Include="CvEventLog.cpp" />
     <ClCompile Include="CvFlavorManager.cpp" />
     <ClCompile Include="CvGame.cpp" />
-    <ClCompile Include="CvGameCoreDLL.cpp" />
     <ClCompile Include="CvGameCoreEnumSerialization.cpp" />
     <ClCompile Include="CvGameCoreStructs.cpp" />
     <ClCompile Include="CvGameCoreUtils.cpp" />
@@ -69,7 +68,6 @@
     <ClCompile Include="CvPlotManager.cpp" />
     <ClCompile Include="CvPolicyAI.cpp" />
     <ClCompile Include="CvPolicyClasses.cpp" />
-    <ClCompile Include="CvPopupInfoSerialization.cpp" />
     <ClCompile Include="CvPreGame.cpp" />
     <ClCompile Include="CvProcessProductionAI.cpp" />
     <ClCompile Include="CvProjectClasses.cpp" />
@@ -104,178 +102,10 @@
     <ClCompile Include="CvWonderProductionAI.cpp" />
     <ClCompile Include="CvWorldBuilderMapLoader.cpp" />
     <ClCompile Include="_precompile.cpp" />
-    <ClCompile Include="CvDllBuildInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllBuildingInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllCity.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllCivilizationInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllColorInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllCombatInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllContext.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllDatabaseUtility.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllDeal.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllDealAI.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllDiplomacyAI.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllDlcPackageInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllEraInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllFeatureInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllGame.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExe.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeApi.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeBuild.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeSymbols.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllGameAsynch.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllGameDeals.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllGameOptionInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllGameSpeedInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllHandicapInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllImprovementInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllInterfaceModeInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllLeaderheadInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllMap.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllMinorCivInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllMissionData.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllMissionInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllNetInitInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllNetLoadGameInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
     <ClCompile Include="CvDllNetMessageExt.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="CvDllNetMessageHandler.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllNetworkSyncronization.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPathFinderUpdate.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayer.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayerColorInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayerOptionInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPlot.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPolicyInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPreGame.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllPromotionInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllRandom.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllResourceInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllScriptSystemUtility.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllTeam.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllTechInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllTerrainInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllUnit.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllUnitCombatClassInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllUnitInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllVictoryInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllWorldBuilderMapLoader.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="CvDllWorldInfo.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
     <ClCompile Include="Lua\CvLuaArea.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
-    <ClCompile Include="Lua\CvLuaArgsHandle.cpp">
       <Filter>interface</Filter>
     </ClCompile>
     <ClCompile Include="Lua\CvLuaCity.cpp">
@@ -311,9 +141,6 @@
     <ClCompile Include="Lua\CvLuaPlot.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Lua\CvLuaSupport.cpp">
-      <Filter>interface</Filter>
-    </ClCompile>
     <ClCompile Include="Lua\CvLuaTeam.cpp">
       <Filter>interface</Filter>
     </ClCompile>
@@ -323,9 +150,87 @@
     <ClCompile Include="Lua\CvLuaUnit.cpp">
       <Filter>interface</Filter>
     </ClCompile>
+    <ClCompile Include="!VpThreading.cpp" />
+    <ClCompile Include="CvGameDataLoader.cpp" />
+    <ClCompile Include="SqliteLogger.cpp" />
+    <ClCompile Include="VpSyncArchive.cpp" />
+    <ClCompile Include="Interface\!LegacyCallShims.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpContentPackages.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreCity.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreDeal.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreGame.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreGameSetup.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreGameUnsafe.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreMap.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreNetwork.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCorePlayer.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCorePlot.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCorePregame.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreReplay.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreTeam.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreUnit.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpCoreWorldBuilder.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpInterfaceGlobals.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpLogging.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpObjectHandles.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpRuntime.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpScriptingEvents.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Interface\VpWorldBuilder.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Lua\!CvLuaApiBase.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Lua\CvScriptingUID.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
+    <ClCompile Include="Lua\ScriptingSupport.cpp">
+      <Filter>interface</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\CvGameCoreDLLUtil\include\CvEnums.h" />
     <ClInclude Include="CustomMods.h" />
     <ClInclude Include="CvAchievementInfo.h" />
     <ClInclude Include="CvAchievementUnlocker.h" />
@@ -369,7 +274,6 @@
     <ClInclude Include="CvEventLog.h" />
     <ClInclude Include="CvFlavorManager.h" />
     <ClInclude Include="CvGame.h" />
-    <ClInclude Include="CvGameCoreDLL.h" />
     <ClInclude Include="CvGameCoreDLLPCH.h" />
     <ClInclude Include="CvGameCoreEnums.h" />
     <ClInclude Include="CvGameCoreEnumSerialization.h" />
@@ -404,7 +308,6 @@
     <ClInclude Include="CvPlotManager.h" />
     <ClInclude Include="CvPolicyAI.h" />
     <ClInclude Include="CvPolicyClasses.h" />
-    <ClInclude Include="CvPopupInfoSerialization.h" />
     <ClInclude Include="CvPreGame.h" />
     <ClInclude Include="CvProcessProductionAI.h" />
     <ClInclude Include="CvProjectClasses.h" />
@@ -443,181 +346,7 @@
     <ClInclude Include="HHMods.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="TContainer.h" />
-    <ClInclude Include="CvDllBuildInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllBuildingInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllCity.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllCivilizationInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllColorInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllCombatInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllContext.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllDatabaseUtility.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllDeal.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllDealAI.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllDiplomacyAI.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllDlcPackageInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllEraInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDLLFAStarIFaceBase.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllFeatureInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllGame.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Exe\CvExe.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Exe\CvExeAddresses.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Exe\CvExeApi.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Exe\CvExeBuild.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Exe\CvExeSymbols.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllGameAsynch.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllGameDeals.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllGameOptionInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllGameSpeedInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllHandicapInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllImprovementInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllInterfaceModeInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllLeaderheadInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllMap.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllMinorCivInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllMissionData.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllMissionInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllNetInitInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllNetLoadGameInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
     <ClInclude Include="CvDllNetMessageExt.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllNetMessageHandler.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllNetworkSyncronization.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPathFinderUpdate.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPlayer.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPlayerColorInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPlayerOptionInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPlot.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPolicyInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPreGame.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllPromotionInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllRandom.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllResourceInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllScriptSystemUtility.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllTeam.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllTechInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllTerrainInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllUnit.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllUnitCombatClassInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllUnitInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllVersion.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllVictoryInfo.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllWorldBuilderMapLoader.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="CvDllWorldInfo.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\CvLuaUnit.h">
@@ -635,16 +364,10 @@
     <ClInclude Include="Lua\!CvScriptingUID.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Lua\!VpScriptingClasses.h">
-      <Filter>interface</Filter>
-    </ClInclude>
     <ClInclude Include="Lua\!VpScriptingSupport.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\CvLuaArea.h">
-      <Filter>interface</Filter>
-    </ClInclude>
-    <ClInclude Include="Lua\CvLuaArgsHandle.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\CvLuaCity.h">
@@ -668,14 +391,203 @@
     <ClInclude Include="Lua\CvLuaPlot.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Lua\CvLuaSupport.h">
-      <Filter>interface</Filter>
-    </ClInclude>
     <ClInclude Include="Lua\CvLuaTeam.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\CvLuaTeamTech.h">
       <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="!VpThreading.h" />
+    <ClInclude Include="CvGameDataLoader.h" />
+    <ClInclude Include="CvPoint.h" />
+    <ClInclude Include="CvTimer.h" />
+    <ClInclude Include="SqliteLogger.h" />
+    <ClInclude Include="SqliteLoggerRegistrations.h" />
+    <ClInclude Include="VpSyncArchive.h" />
+    <ClInclude Include="VpSyncTable.h" />
+    <ClInclude Include="Interface\!LegacyCallShims.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\!LegacyStructShims.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\MigrationWorkarounds.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpContentPackages.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpCoreImplementations.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpDatabase.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpEngineStandIns.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpInterfaceGlobals.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpLocalization.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpLogging.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpObjectHandles.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpObjectImplementations.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpRuntime.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpScriptingEventList.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpScriptingEvents.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpStream.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpWindows.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Interface\VpWorldBuilder.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Lua\!CvLuaApiBase.h">
+      <Filter>interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils\CvAssert.h" />
+    <ClInclude Include="Utils\CvEnumSerialization.h" />
+    <ClInclude Include="Utils\CvString.h" />
+    <ClInclude Include="Utils\CvWeightedVector.h" />
+    <ClInclude Include="Utils\LinkedList.h" />
+    <ClInclude Include="Utils\VpArrayList.h" />
+    <ClInclude Include="Utils\VpObjectPool.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpArray.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpConstants.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpEnums.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpKeyboardCodes.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpScriptEvents.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpScripting.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpSettings.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpStreamBase.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\!VpVersion.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCore.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreCity.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreDeal.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreGame.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreGameSetup.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreGameUnsafe.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreMap.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreNetwork.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCorePlayer.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCorePlot.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCorePregame.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreSyncArchive.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreTeam.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreUnit.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpCoreWorldBuilder.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngine.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineAchievements.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineBinaryPatches.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineDatabase.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineFiles.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineGameplayEvents.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineIniReader.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineLocalization.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineLogging.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineNetwork.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineScripting.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineSession.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineUserInterface.h">
+      <Filter>GamecoreInterface</Filter>
+    </ClInclude>
+    <ClInclude Include="..\GamecoreInterface\VpEngineWorldBuilder.h">
+      <Filter>GamecoreInterface</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -687,6 +599,9 @@
     <None Include="GAMECORE_OVERVIEW.md" />
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="GamecoreInterface">
+      <UniqueIdentifier>{3086a829-8440-4769-b729-aa233cb36017}</UniqueIdentifier>
+    </Filter>
     <Filter Include="interface">
       <UniqueIdentifier>{09218e5e-5258-4d86-9df3-0a1916f36324}</UniqueIdentifier>
     </Filter>

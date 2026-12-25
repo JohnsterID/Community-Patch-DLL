@@ -61,7 +61,7 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <TargetName>CvGameCore_Expansion2</TargetName>
+    <TargetName>VpGamecore32</TargetName>
     <OutDir>$(SolutionDir)\BuildOutput\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)\BuildTemp\$(Configuration)\</IntDir>
   </PropertyGroup>
@@ -69,16 +69,16 @@
     <LinkIncremental>false</LinkIncremental>
     <OutDir>$(SolutionDir)\BuildOutput\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)\BuildTemp\$(Configuration)\</IntDir>
-    <TargetName>CvGameCore_Expansion2</TargetName>
+    <TargetName>VpGamecore32</TargetName>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <PreprocessorDefinitions>FXS_IS_DLL;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;VPDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>BUILD_VP_GAMECORE;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;VPDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>$(SolutionDir)CvGameCoreDLL_Expansion2\;$(SolutionDir)CvWorldBuilderMap\include\;$(SolutionDir)CvGameCoreDLLUtil\include\;$(SolutionDir)CvLocalization\include\;$(SolutionDir)CvGameDatabase\include\;$(SolutionDir)FirePlace\include\;$(SolutionDir)FirePlace\include\FireWorks\;$(SolutionDir)ThirdPartyLibs\Lua51\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)CvGameCoreDLL_Expansion2\;$(SolutionDir)GamecoreInterface\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
       <AdditionalOptions>/Oy- /Zm450 %(AdditionalOptions)</AdditionalOptions>
@@ -89,9 +89,7 @@
       <TargetMachine>MachineX86</TargetMachine>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
-      <AdditionalLibraryDirectories>$(SolutionDir)CvWorldBuilderMap\lib\;$(SolutionDir)CvGameCoreDLLUtil\lib\;$(SolutionDir)CvLocalization\lib\;$(SolutionDir)CvGameDatabase\lib\;$(SolutionDir)FirePlace\lib\;$(SolutionDir)ThirdPartyLibs\Lua51\lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>CvWorldBuilderMapWin32.lib;CvGameCoreDLLUtilWin32.lib;CvLocalizationWin32.lib;CvGameDatabaseWin32.lib;FireWorksWin32.lib;FLuaWin32.lib;lua51_Win32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <ModuleDefinitionFile>$(ProjectDir)CvGameCoreDLL.def</ModuleDefinitionFile>
+      <AdditionalDependencies>winmm.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PreBuildEvent>
       <Command>..\update_commit_id.bat</Command>
@@ -99,11 +97,11 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
-      <PreprocessorDefinitions>FXS_IS_DLL;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;STRONG_ASSUMPTIONS;NDEBUG;VPRELEASE_ERRORMSG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>BUILD_VP_GAMECORE;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;STRONG_ASSUMPTIONS;NDEBUG;VPRELEASE_ERRORMSG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
       <WarningLevel>Level3</WarningLevel>
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
-      <AdditionalIncludeDirectories>$(SolutionDir)CvGameCoreDLL_Expansion2\;$(SolutionDir)CvWorldBuilderMap\include\;$(SolutionDir)CvGameCoreDLLUtil\include\;$(SolutionDir)CvLocalization\include\;$(SolutionDir)CvGameDatabase\include\;$(SolutionDir)FirePlace\include\;$(SolutionDir)FirePlace\include\FireWorks\;$(SolutionDir)ThirdPartyLibs\Lua51\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)CvGameCoreDLL_Expansion2\;$(SolutionDir)GamecoreInterface\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
       <Optimization>Full</Optimization>
@@ -116,9 +114,7 @@
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
-      <AdditionalDependencies>CvWorldBuilderMapWin32.lib;CvGameCoreDLLUtilWin32.lib;CvLocalizationWin32.lib;CvGameDatabaseWin32.lib;FireWorksWin32.lib;FLuaWin32.lib;lua51_Win32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(SolutionDir)CvWorldBuilderMap\lib\;$(SolutionDir)CvGameCoreDLLUtil\lib\;$(SolutionDir)CvLocalization\lib\;$(SolutionDir)CvGameDatabase\lib\;$(SolutionDir)FirePlace\lib\;$(SolutionDir)ThirdPartyLibs\Lua51\lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <ModuleDefinitionFile>$(ProjectDir)CvGameCoreDLL.def</ModuleDefinitionFile>
+      <AdditionalDependencies>winmm.lib;psapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
     </Link>
     <PreBuildEvent>
@@ -264,172 +260,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="CvDllBuildInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllBuildingInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllCity.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllCivilizationInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllColorInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllCombatInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllContext.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllDatabaseUtility.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllDeal.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllDealAI.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllDiplomacyAI.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllDlcPackageInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllEraInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllFeatureInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllGame.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExe.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeApi.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeBuild.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="Exe\CvExeSymbols.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllGameAsynch.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllGameDeals.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllGameOptionInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllGameSpeedInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllHandicapInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllImprovementInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllInterfaceModeInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllLeaderheadInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllMap.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllMinorCivInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllMissionData.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllMissionInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllNetInitInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllNetLoadGameInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="CvDllNetMessageExt.cpp" />
-    <ClCompile Include="CvDllNetMessageHandler.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllNetworkSyncronization.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPathFinderUpdate.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayer.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayerColorInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPlayerOptionInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPlot.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPolicyInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPreGame.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllPromotionInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllRandom.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllResourceInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllScriptSystemUtility.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllTeam.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllTechInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllTerrainInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllUnit.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllUnitCombatClassInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllUnitInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllVictoryInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllWorldBuilderMapLoader.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvDllWorldInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="CvEconomicAI.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
@@ -448,10 +279,6 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
     <ClCompile Include="CvGame.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvGameCoreDLL.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -562,10 +389,6 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
     <ClCompile Include="CvPolicyClasses.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
-    <ClCompile Include="CvPopupInfoSerialization.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Use</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -705,9 +528,6 @@
     <ClCompile Include="Lua\CvLuaArea.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="Lua\CvLuaArgsHandle.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="Lua\CvLuaCity.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -741,9 +561,6 @@
     <ClCompile Include="Lua\CvLuaPlot.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
-    <ClCompile Include="Lua\CvLuaSupport.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
-    </ClCompile>
     <ClCompile Include="Lua\CvLuaTeam.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
     </ClCompile>
@@ -758,6 +575,34 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">CvGameCoreDLLPCH.h</PrecompiledHeaderFile>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="!VpThreading.cpp" />
+    <ClCompile Include="CvGameDataLoader.cpp" />
+    <ClCompile Include="VpSyncArchive.cpp" />
+    <ClCompile Include="Interface\!LegacyCallShims.cpp" />
+    <ClCompile Include="Interface\VpContentPackages.cpp" />
+    <ClCompile Include="Interface\VpCoreCity.cpp" />
+    <ClCompile Include="Interface\VpCoreDeal.cpp" />
+    <ClCompile Include="Interface\VpCoreGame.cpp" />
+    <ClCompile Include="Interface\VpCoreGameSetup.cpp" />
+    <ClCompile Include="Interface\VpCoreGameUnsafe.cpp" />
+    <ClCompile Include="Interface\VpCoreMap.cpp" />
+    <ClCompile Include="Interface\VpCoreNetwork.cpp" />
+    <ClCompile Include="Interface\VpCorePlayer.cpp" />
+    <ClCompile Include="Interface\VpCorePlot.cpp" />
+    <ClCompile Include="Interface\VpCorePregame.cpp" />
+    <ClCompile Include="Interface\VpCoreReplay.cpp" />
+    <ClCompile Include="Interface\VpCoreTeam.cpp" />
+    <ClCompile Include="Interface\VpCoreUnit.cpp" />
+    <ClCompile Include="Interface\VpCoreWorldBuilder.cpp" />
+    <ClCompile Include="Interface\VpInterfaceGlobals.cpp" />
+    <ClCompile Include="Interface\VpLogging.cpp" />
+    <ClCompile Include="Interface\VpObjectHandles.cpp" />
+    <ClCompile Include="Interface\VpRuntime.cpp" />
+    <ClCompile Include="Interface\VpScriptingEvents.cpp" />
+    <ClCompile Include="Interface\VpWorldBuilder.cpp" />
+    <ClCompile Include="Lua\!CvLuaApiBase.cpp" />
+    <ClCompile Include="Lua\CvScriptingUID.cpp" />
+    <ClCompile Include="Lua\ScriptingSupport.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="CvGameCoreDLL.def" />
@@ -765,7 +610,6 @@
     <None Include="GAMECORE_OVERVIEW.md" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\CvGameCoreDLLUtil\include\CvEnums.h" />
     <ClInclude Include="CustomMods.h" />
     <ClInclude Include="CvAchievementInfo.h" />
     <ClInclude Include="CvAchievementUnlocker.h" />
@@ -802,65 +646,7 @@
     <ClInclude Include="CvDiplomacyAIEnums.h" />
     <ClInclude Include="CvDiplomacyRequests.h" />
     <ClInclude Include="CvDistanceMap.h" />
-    <ClInclude Include="CvDllBuildInfo.h" />
-    <ClInclude Include="CvDllBuildingInfo.h" />
-    <ClInclude Include="CvDllCity.h" />
-    <ClInclude Include="CvDllCivilizationInfo.h" />
-    <ClInclude Include="CvDllColorInfo.h" />
-    <ClInclude Include="CvDllCombatInfo.h" />
-    <ClInclude Include="CvDllContext.h" />
-    <ClInclude Include="CvDllDatabaseUtility.h" />
-    <ClInclude Include="CvDllDeal.h" />
-    <ClInclude Include="CvDllDealAI.h" />
-    <ClInclude Include="CvDllDiplomacyAI.h" />
-    <ClInclude Include="CvDllDlcPackageInfo.h" />
-    <ClInclude Include="CvDllEraInfo.h" />
-    <ClInclude Include="CvDLLFAStarIFaceBase.h" />
-    <ClInclude Include="CvDllFeatureInfo.h" />
-    <ClInclude Include="CvDllGame.h" />
-    <ClInclude Include="Exe\CvExe.h" />
-    <ClInclude Include="Exe\CvExeAddresses.h" />
-    <ClInclude Include="Exe\CvExeApi.h" />
-    <ClInclude Include="Exe\CvExeBuild.h" />
-    <ClInclude Include="Exe\CvExeSymbols.h" />
-    <ClInclude Include="CvDllGameAsynch.h" />
-    <ClInclude Include="CvDllGameDeals.h" />
-    <ClInclude Include="CvDllGameOptionInfo.h" />
-    <ClInclude Include="CvDllGameSpeedInfo.h" />
-    <ClInclude Include="CvDllHandicapInfo.h" />
-    <ClInclude Include="CvDllImprovementInfo.h" />
-    <ClInclude Include="CvDllInterfaceModeInfo.h" />
-    <ClInclude Include="CvDllLeaderheadInfo.h" />
-    <ClInclude Include="CvDllMap.h" />
-    <ClInclude Include="CvDllMinorCivInfo.h" />
-    <ClInclude Include="CvDllMissionData.h" />
-    <ClInclude Include="CvDllMissionInfo.h" />
-    <ClInclude Include="CvDllNetInitInfo.h" />
-    <ClInclude Include="CvDllNetLoadGameInfo.h" />
     <ClInclude Include="CvDllNetMessageExt.h" />
-    <ClInclude Include="CvDllNetMessageHandler.h" />
-    <ClInclude Include="CvDllNetworkSyncronization.h" />
-    <ClInclude Include="CvDllPathFinderUpdate.h" />
-    <ClInclude Include="CvDllPlayer.h" />
-    <ClInclude Include="CvDllPlayerColorInfo.h" />
-    <ClInclude Include="CvDllPlayerOptionInfo.h" />
-    <ClInclude Include="CvDllPlot.h" />
-    <ClInclude Include="CvDllPolicyInfo.h" />
-    <ClInclude Include="CvDllPreGame.h" />
-    <ClInclude Include="CvDllPromotionInfo.h" />
-    <ClInclude Include="CvDllRandom.h" />
-    <ClInclude Include="CvDllResourceInfo.h" />
-    <ClInclude Include="CvDllScriptSystemUtility.h" />
-    <ClInclude Include="CvDllTeam.h" />
-    <ClInclude Include="CvDllTechInfo.h" />
-    <ClInclude Include="CvDllTerrainInfo.h" />
-    <ClInclude Include="CvDllUnit.h" />
-    <ClInclude Include="CvDllUnitCombatClassInfo.h" />
-    <ClInclude Include="CvDllUnitInfo.h" />
-    <ClInclude Include="CvDllVersion.h" />
-    <ClInclude Include="CvDllVictoryInfo.h" />
-    <ClInclude Include="CvDllWorldBuilderMapLoader.h" />
-    <ClInclude Include="CvDllWorldInfo.h" />
     <ClInclude Include="CvEconomicAI.h" />
     <ClInclude Include="CvEmphasisClasses.h" />
     <ClInclude Include="CvEnumMapSerialization.h" />
@@ -868,7 +654,6 @@
     <ClInclude Include="CvEventLog.h" />
     <ClInclude Include="CvFlavorManager.h" />
     <ClInclude Include="CvGame.h" />
-    <ClInclude Include="CvGameCoreDLL.h" />
     <ClInclude Include="CvGameCoreDLLPCH.h" />
     <ClInclude Include="CvGameCoreEnums.h" />
     <ClInclude Include="CvGameCoreEnumSerialization.h" />
@@ -903,7 +688,6 @@
     <ClInclude Include="CvPlotManager.h" />
     <ClInclude Include="CvPolicyAI.h" />
     <ClInclude Include="CvPolicyClasses.h" />
-    <ClInclude Include="CvPopupInfoSerialization.h" />
     <ClInclude Include="CvPreGame.h" />
     <ClInclude Include="CvProcessProductionAI.h" />
     <ClInclude Include="CvProjectClasses.h" />
@@ -946,10 +730,8 @@
     <ClInclude Include="Lua\!CvLuaApiExec.h" />
     <ClInclude Include="Lua\!CvLuaApiInstanceTemplates.h" />
     <ClInclude Include="Lua\!CvScriptingUID.h" />
-    <ClInclude Include="Lua\!VpScriptingClasses.h" />
     <ClInclude Include="Lua\!VpScriptingSupport.h" />
     <ClInclude Include="Lua\CvLuaArea.h" />
-    <ClInclude Include="Lua\CvLuaArgsHandle.h" />
     <ClInclude Include="Lua\CvLuaCity.h" />
     <ClInclude Include="Lua\CvLuaDeal.h" />
     <ClInclude Include="Lua\CvLuaGame.h" />
@@ -957,12 +739,83 @@
     <ClInclude Include="Lua\CvLuaMap.h" />
     <ClInclude Include="Lua\CvLuaPlayer.h" />
     <ClInclude Include="Lua\CvLuaPlot.h" />
-    <ClInclude Include="Lua\CvLuaSupport.h" />
     <ClInclude Include="Lua\CvLuaTeam.h" />
     <ClInclude Include="Lua\CvLuaTeamTech.h" />
     <ClInclude Include="Lua\CvLuaUnit.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="TContainer.h" />
+    <ClInclude Include="!VpThreading.h" />
+    <ClInclude Include="CvGameDataLoader.h" />
+    <ClInclude Include="CvPoint.h" />
+    <ClInclude Include="CvTimer.h" />
+    <ClInclude Include="VpSyncArchive.h" />
+    <ClInclude Include="VpSyncTable.h" />
+    <ClInclude Include="Interface\!LegacyCallShims.h" />
+    <ClInclude Include="Interface\!LegacyStructShims.h" />
+    <ClInclude Include="Interface\MigrationWorkarounds.h" />
+    <ClInclude Include="Interface\VpContentPackages.h" />
+    <ClInclude Include="Interface\VpCoreImplementations.h" />
+    <ClInclude Include="Interface\VpDatabase.h" />
+    <ClInclude Include="Interface\VpEngineStandIns.h" />
+    <ClInclude Include="Interface\VpInterfaceGlobals.h" />
+    <ClInclude Include="Interface\VpLocalization.h" />
+    <ClInclude Include="Interface\VpLogging.h" />
+    <ClInclude Include="Interface\VpObjectHandles.h" />
+    <ClInclude Include="Interface\VpObjectImplementations.h" />
+    <ClInclude Include="Interface\VpRuntime.h" />
+    <ClInclude Include="Interface\VpScriptingEventList.h" />
+    <ClInclude Include="Interface\VpScriptingEvents.h" />
+    <ClInclude Include="Interface\VpStream.h" />
+    <ClInclude Include="Interface\VpWindows.h" />
+    <ClInclude Include="Interface\VpWorldBuilder.h" />
+    <ClInclude Include="Lua\!CvLuaApiBase.h" />
+    <ClInclude Include="Utils\CvAssert.h" />
+    <ClInclude Include="Utils\CvEnumSerialization.h" />
+    <ClInclude Include="Utils\CvString.h" />
+    <ClInclude Include="Utils\CvWeightedVector.h" />
+    <ClInclude Include="Utils\LinkedList.h" />
+    <ClInclude Include="Utils\VpArrayList.h" />
+    <ClInclude Include="Utils\VpObjectPool.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpArray.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpConstants.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpEnums.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpKeyboardCodes.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpScriptEvents.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpScripting.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpSettings.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpStreamBase.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpVersion.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCore.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreCity.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreDeal.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreGame.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreGameSetup.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreGameUnsafe.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreMap.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreNetwork.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCorePlayer.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCorePlot.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCorePregame.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreSyncArchive.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreTeam.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreUnit.h" />
+    <ClInclude Include="..\GamecoreInterface\VpCoreWorldBuilder.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngine.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineAchievements.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineBinaryPatches.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineDatabase.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineFiles.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineGameplayEvents.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineIniReader.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineLocalization.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineLogging.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineNetwork.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineScripting.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineSession.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineUserInterface.h" />
+    <ClInclude Include="..\GamecoreInterface\VpEngineWorldBuilder.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CvGameCoreDLL.rc" />

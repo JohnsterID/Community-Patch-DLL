@@ -1,0 +1,277 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{B99B18B1-ECFC-4B2D-B818-4CFBAD5D12BA}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <VCProjectUpgraderObjectName>NoUpgrade</VCProjectUpgraderObjectName>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v90</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v90</PlatformToolset>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <TargetName>CvGameCore_Expansion2</TargetName>
+    <OutDir>$(SolutionDir)\BuildOutput\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\BuildTemp\$(Configuration)\Legacy\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <OutDir>$(SolutionDir)\BuildOutput\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)\BuildTemp\$(Configuration)\Legacy\</IntDir>
+    <TargetName>CvGameCore_Expansion2</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <PreprocessorDefinitions>FXS_IS_DLL;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;VPDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <Optimization>Disabled</Optimization>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)CvDll\;$(ProjectDir)Exe\;$(SolutionDir)GamecoreInterface\;$(SolutionDir)CvWorldBuilderMap\include\;$(SolutionDir)CvGameCoreDLLUtil\include\;$(SolutionDir)CvLocalization\include\;$(SolutionDir)CvGameDatabase\include\;$(SolutionDir)FirePlace\include\;$(SolutionDir)FirePlace\include\FireWorks\;$(SolutionDir)ThirdPartyLibs\Lua51\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>LegacyPCH.h</PrecompiledHeaderFile>
+      <AdditionalOptions>/Oy- /Zm450 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <MinimalRebuild>false</MinimalRebuild>
+    </ClCompile>
+    <Link>
+      <TargetMachine>MachineX86</TargetMachine>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalLibraryDirectories>$(SolutionDir)CvWorldBuilderMap\lib\;$(SolutionDir)CvGameCoreDLLUtil\lib\;$(SolutionDir)CvLocalization\lib\;$(SolutionDir)CvGameDatabase\lib\;$(SolutionDir)FirePlace\lib\;$(SolutionDir)ThirdPartyLibs\Lua51\lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>CvWorldBuilderMapWin32.lib;CvGameCoreDLLUtilWin32.lib;CvLocalizationWin32.lib;CvGameDatabaseWin32.lib;FireWorksWin32.lib;FLuaWin32.lib;lua51_Win32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <ModuleDefinitionFile>$(ProjectDir)..\CvGameCoreDLL.def</ModuleDefinitionFile>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <PreprocessorDefinitions>FXS_IS_DLL;WIN32;_WINDOWS;_USRDLL;EXTERNAL_PAUSING;CVGAMECOREDLL_EXPORTS;FINAL_RELEASE;_CRT_SECURE_NO_WARNINGS;STRONG_ASSUMPTIONS;NDEBUG;VPRELEASE_ERRORMSG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)CvDll\;$(ProjectDir)Exe\;$(SolutionDir)GamecoreInterface\;$(SolutionDir)CvWorldBuilderMap\include\;$(SolutionDir)CvGameCoreDLLUtil\include\;$(SolutionDir)CvLocalization\include\;$(SolutionDir)CvGameDatabase\include\;$(SolutionDir)FirePlace\include\;$(SolutionDir)FirePlace\include\FireWorks\;$(SolutionDir)ThirdPartyLibs\Lua51\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>LegacyPCH.h</PrecompiledHeaderFile>
+      <Optimization>Full</Optimization>
+      <AdditionalOptions>/Zm450 %(AdditionalOptions)</AdditionalOptions>
+      <WholeProgramOptimization>true</WholeProgramOptimization>
+    </ClCompile>
+    <Link>
+      <TargetMachine>MachineX86</TargetMachine>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SubSystem>Windows</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <AdditionalDependencies>CvWorldBuilderMapWin32.lib;CvGameCoreDLLUtilWin32.lib;CvLocalizationWin32.lib;CvGameDatabaseWin32.lib;FireWorksWin32.lib;FLuaWin32.lib;lua51_Win32.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)CvWorldBuilderMap\lib\;$(SolutionDir)CvGameCoreDLLUtil\lib\;$(SolutionDir)CvLocalization\lib\;$(SolutionDir)CvGameDatabase\lib\;$(SolutionDir)FirePlace\lib\;$(SolutionDir)ThirdPartyLibs\Lua51\lib\;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ModuleDefinitionFile>$(ProjectDir)..\CvGameCoreDLL.def</ModuleDefinitionFile>
+      <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="LegacyAssert.cpp" />
+    <ClCompile Include="LegacyBinaryPatches.cpp" />
+    <ClCompile Include="LegacyBridge.cpp" />
+    <ClCompile Include="LegacyCore.cpp" />
+    <ClCompile Include="LegacyDatabase.cpp" />
+    <ClCompile Include="LegacyDllMain.cpp" />
+    <ClCompile Include="LegacyEngineUtility.cpp" />
+    <ClCompile Include="LegacyExe.cpp" />
+    <ClCompile Include="LegacyFiles.cpp" />
+    <ClCompile Include="LegacyGameplayEvents.cpp" />
+    <ClCompile Include="LegacyInfoData.cpp" />
+    <ClCompile Include="LegacyIniReader.cpp" />
+    <ClCompile Include="LegacyLocalization.cpp" />
+    <ClCompile Include="LegacyLogging.cpp" />
+    <ClCompile Include="LegacyLuaScriptCall.cpp" />
+    <ClCompile Include="LegacyLuaSupport.cpp" />
+    <ClCompile Include="LegacyModpackMaker.cpp" />
+    <ClCompile Include="LegacyNetwork.cpp" />
+    <ClCompile Include="LegacyObjects.cpp" />
+    <ClCompile Include="LegacyPCH.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="LegacyRandom.cpp" />
+    <ClCompile Include="LegacySaveReader.cpp" />
+    <ClCompile Include="LegacyScripting.cpp" />
+    <ClCompile Include="LegacySession.cpp" />
+    <ClCompile Include="LegacyStream.cpp" />
+    <ClCompile Include="LegacySyncArchive.cpp" />
+    <ClCompile Include="LegacyUserInterface.cpp" />
+    <ClCompile Include="LegacyWorldBuilder.cpp" />
+    <ClCompile Include="CvDll\CvDllBuildInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllBuildingInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllCity.cpp" />
+    <ClCompile Include="CvDll\CvDllCivilizationInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllColorInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllCombatInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllContext.cpp" />
+    <ClCompile Include="CvDll\CvDllDatabaseUtility.cpp" />
+    <ClCompile Include="CvDll\CvDllDeal.cpp" />
+    <ClCompile Include="CvDll\CvDllDealAI.cpp" />
+    <ClCompile Include="CvDll\CvDllDiplomacyAI.cpp" />
+    <ClCompile Include="CvDll\CvDllDlcPackageInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllEraInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllFeatureInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllGame.cpp" />
+    <ClCompile Include="CvDll\CvDllGameAsynch.cpp" />
+    <ClCompile Include="CvDll\CvDllGameDeals.cpp" />
+    <ClCompile Include="CvDll\CvDllGameOptionInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllGameSpeedInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllHandicapInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllImprovementInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllInterfaceModeInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllLeaderheadInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllMap.cpp" />
+    <ClCompile Include="CvDll\CvDllMinorCivInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllMissionData.cpp" />
+    <ClCompile Include="CvDll\CvDllMissionInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllNetInitInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllNetLoadGameInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllNetMessageHandler.cpp" />
+    <ClCompile Include="CvDll\CvDllNetworkSyncronization.cpp" />
+    <ClCompile Include="CvDll\CvDllPathFinderUpdate.cpp" />
+    <ClCompile Include="CvDll\CvDllPlayer.cpp" />
+    <ClCompile Include="CvDll\CvDllPlayerColorInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllPlayerOptionInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllPlot.cpp" />
+    <ClCompile Include="CvDll\CvDllPolicyInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllPreGame.cpp" />
+    <ClCompile Include="CvDll\CvDllPromotionInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllRandom.cpp" />
+    <ClCompile Include="CvDll\CvDllResourceInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllScriptSystemUtility.cpp" />
+    <ClCompile Include="CvDll\CvDllTeam.cpp" />
+    <ClCompile Include="CvDll\CvDllTechInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllTerrainInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllUnit.cpp" />
+    <ClCompile Include="CvDll\CvDllUnitCombatClassInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllUnitInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllVictoryInfo.cpp" />
+    <ClCompile Include="CvDll\CvDllWorldBuilderMapLoader.cpp" />
+    <ClCompile Include="CvDll\CvDllWorldInfo.cpp" />
+    <ClCompile Include="Exe\CvExe.cpp" />
+    <ClCompile Include="Exe\CvExeApi.cpp" />
+    <ClCompile Include="Exe\CvExeBuild.cpp" />
+    <ClCompile Include="Exe\CvExeSymbols.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="LegacyCore.h" />
+    <ClInclude Include="LegacyDatabase.h" />
+    <ClInclude Include="LegacyExe.h" />
+    <ClInclude Include="LegacyFiles.h" />
+    <ClInclude Include="LegacyInfoData.h" />
+    <ClInclude Include="LegacyInfoTypes.h" />
+    <ClInclude Include="LegacyLocalization.h" />
+    <ClInclude Include="LegacyLogging.h" />
+    <ClInclude Include="LegacyLuaHost.h" />
+    <ClInclude Include="LegacyLuaSupport.h" />
+    <ClInclude Include="LegacyModpackMaker.h" />
+    <ClInclude Include="LegacyObjects.h" />
+    <ClInclude Include="LegacyPCH.h" />
+    <ClInclude Include="LegacyRandom.h" />
+    <ClInclude Include="LegacySaveReader.h" />
+    <ClInclude Include="LegacyScripting.h" />
+    <ClInclude Include="LegacyServices.h" />
+    <ClInclude Include="LegacyStream.h" />
+    <ClInclude Include="LegacySyncArchive.h" />
+    <ClInclude Include="LegacyWorldBuilder.h" />
+    <ClInclude Include="CvDll\CvDllBuildInfo.h" />
+    <ClInclude Include="CvDll\CvDllBuildingInfo.h" />
+    <ClInclude Include="CvDll\CvDllCity.h" />
+    <ClInclude Include="CvDll\CvDllCivilizationInfo.h" />
+    <ClInclude Include="CvDll\CvDllColorInfo.h" />
+    <ClInclude Include="CvDll\CvDllCombatInfo.h" />
+    <ClInclude Include="CvDll\CvDllContext.h" />
+    <ClInclude Include="CvDll\CvDllDatabaseUtility.h" />
+    <ClInclude Include="CvDll\CvDllDeal.h" />
+    <ClInclude Include="CvDll\CvDllDealAI.h" />
+    <ClInclude Include="CvDll\CvDllDiplomacyAI.h" />
+    <ClInclude Include="CvDll\CvDllDlcPackageInfo.h" />
+    <ClInclude Include="CvDll\CvDllEraInfo.h" />
+    <ClInclude Include="CvDll\CvDllFeatureInfo.h" />
+    <ClInclude Include="CvDll\CvDllGame.h" />
+    <ClInclude Include="CvDll\CvDllGameAsynch.h" />
+    <ClInclude Include="CvDll\CvDllGameDeals.h" />
+    <ClInclude Include="CvDll\CvDllGameOptionInfo.h" />
+    <ClInclude Include="CvDll\CvDllGameSpeedInfo.h" />
+    <ClInclude Include="CvDll\CvDllHandicapInfo.h" />
+    <ClInclude Include="CvDll\CvDllImprovementInfo.h" />
+    <ClInclude Include="CvDll\CvDllInterfaceModeInfo.h" />
+    <ClInclude Include="CvDll\CvDllLeaderheadInfo.h" />
+    <ClInclude Include="CvDll\CvDllMap.h" />
+    <ClInclude Include="CvDll\CvDllMinorCivInfo.h" />
+    <ClInclude Include="CvDll\CvDllMissionData.h" />
+    <ClInclude Include="CvDll\CvDllMissionInfo.h" />
+    <ClInclude Include="CvDll\CvDllNetInitInfo.h" />
+    <ClInclude Include="CvDll\CvDllNetLoadGameInfo.h" />
+    <ClInclude Include="CvDll\CvDllNetMessageHandler.h" />
+    <ClInclude Include="CvDll\CvDllNetworkSyncronization.h" />
+    <ClInclude Include="CvDll\CvDllPathFinderUpdate.h" />
+    <ClInclude Include="CvDll\CvDllPlayer.h" />
+    <ClInclude Include="CvDll\CvDllPlayerColorInfo.h" />
+    <ClInclude Include="CvDll\CvDllPlayerOptionInfo.h" />
+    <ClInclude Include="CvDll\CvDllPlot.h" />
+    <ClInclude Include="CvDll\CvDllPolicyInfo.h" />
+    <ClInclude Include="CvDll\CvDllPreGame.h" />
+    <ClInclude Include="CvDll\CvDllPromotionInfo.h" />
+    <ClInclude Include="CvDll\CvDllRandom.h" />
+    <ClInclude Include="CvDll\CvDllResourceInfo.h" />
+    <ClInclude Include="CvDll\CvDllScriptSystemUtility.h" />
+    <ClInclude Include="CvDll\CvDllTeam.h" />
+    <ClInclude Include="CvDll\CvDllTechInfo.h" />
+    <ClInclude Include="CvDll\CvDllTerrainInfo.h" />
+    <ClInclude Include="CvDll\CvDllUnit.h" />
+    <ClInclude Include="CvDll\CvDllUnitCombatClassInfo.h" />
+    <ClInclude Include="CvDll\CvDllUnitInfo.h" />
+    <ClInclude Include="CvDll\CvDllVersion.h" />
+    <ClInclude Include="CvDll\CvDllVictoryInfo.h" />
+    <ClInclude Include="CvDll\CvDllWorldBuilderMapLoader.h" />
+    <ClInclude Include="CvDll\CvDllWorldInfo.h" />
+    <ClInclude Include="Exe\CvExe.h" />
+    <ClInclude Include="Exe\CvExeAddresses.h" />
+    <ClInclude Include="Exe\CvExeApi.h" />
+    <ClInclude Include="Exe\CvExeBuild.h" />
+    <ClInclude Include="Exe\CvExeSymbols.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\CvGameCoreDLL.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\CvGameCoreDLL.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>
