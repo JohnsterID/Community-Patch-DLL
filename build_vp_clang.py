@@ -49,7 +49,6 @@ DEFAULT_LIBS = [
     'uuid.lib',
     'odbc32.lib',
     'odbccp32.lib',
-    'psapi.lib',
 ]
 LEGACY_INCLUDE_DIRS = [
     'CvWorldBuilderMap\\include',

@@ -56,7 +56,6 @@ DEFAULT_LIBS = [
     'uuid.lib',
     'odbc32.lib',
     'odbccp32.lib',
-    'psapi.lib',
     'msvcrt.lib',
 ]
 LEGACY_INCLUDE_DIRS = [

@@ -20,7 +20,6 @@
 #include "CvInfos.h"
 #include "CvImprovementClasses.h"
 #include "CvGlobals.h"
-#include "psapi.h"
 #include <time.h> // ShowAssertFailure
 
 
@@ -2287,25 +2286,6 @@ CvString FormatYieldTimes100(int iYieldTimes100)
 		strIntegerPart = "-" + strIntegerPart;
 
 	return CvString::format("%s.%02d", strIntegerPart.c_str(), iDecimalPart);
-}
-
-//------------------------------------------------------------------------------
-void PrintMemoryInfo(const char* hint)
-{
-	DWORD processID = GetCurrentProcessId();
-
-	// Print information about the memory usage of the process.
-	HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION |
-		PROCESS_VM_READ,
-		FALSE, processID);
-	if (NULL == hProcess)
-		return;
-
-	PROCESS_MEMORY_COUNTERS pmc;
-	if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc)))
-		CUSTOMLOG("%s:\tWorkingSetSize\t%08u kB\tPrivateUsage\t%08u kB", hint, pmc.WorkingSetSize/1024, pmc.PagefileUsage/1024);
-
-	CloseHandle(hProcess);
 }
 
 //------------------------------------------------------------------------------
