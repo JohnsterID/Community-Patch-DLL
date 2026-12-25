@@ -33,9 +33,16 @@
 #define VP_STATIC_ASSERT(cond, msg) typedef char VP_JOIN(VP_JOIN(vp_static_assert_, msg), __LINE__)[(cond) ? 1 : -1]
 #endif
 
+// _WIN64 on Windows, __LP64__ elsewhere
+#if defined(_WIN64) || defined(__LP64__)
+#define VP_64_BIT 1
+#else
+#define VP_64_BIT 0
+#endif
+
 // Size of a struct whose layout crosses the boundary, in the 32-bit and the 64-bit build. type_SIZE_32 is the first of
 // them in both builds (getInterfaceBuildNumber in !VpVersion.h).
-#if defined(_WIN64)
+#if VP_64_BIT
 #define VP_ASSERT_SIZE(type, size32, size64) enum { type##_SIZE_32 = (size32) }; \
 	VP_STATIC_ASSERT(sizeof(type) == (size64), type##_size_changed)
 #else
@@ -63,11 +70,15 @@ namespace VpInterface
 
 VP_STATIC_ASSERT(sizeof(char) == 1, char_is_not_1_byte);
 VP_STATIC_ASSERT(static_cast<char>(-1) < 0, char_is_not_signed); // MSVC default; /J makes it unsigned
-VP_STATIC_ASSERT(sizeof(wchar_t) == 2, wchar_t_is_not_2_bytes);  // UTF-16 on Windows
+#if defined(_WIN32)
+VP_STATIC_ASSERT(sizeof(wchar_t) == 2, wchar_t_is_not_2_bytes);  // UTF-16; 4 bytes elsewhere, file names only
+#endif
 VP_STATIC_ASSERT(sizeof(bool) == 1, bool_is_not_1_byte);
 VP_STATIC_ASSERT(sizeof(short) == 2, short_is_not_2_bytes);
 VP_STATIC_ASSERT(sizeof(int) == 4, int_is_not_4_bytes);
-VP_STATIC_ASSERT(sizeof(long) == 4, long_is_not_4_bytes);        // LLP64; would be 8 on an LP64 (Unix) ABI
+#if defined(_WIN32)
+VP_STATIC_ASSERT(sizeof(long) == 4, long_is_not_4_bytes);        // LLP64; 8 on an LP64 (Unix) ABI. No signature has it
+#endif
 VP_STATIC_ASSERT(sizeof(long long) == 8, long_long_is_not_8_bytes);
 VP_STATIC_ASSERT(sizeof(float) == 4, float_is_not_4_bytes);
 VP_STATIC_ASSERT(sizeof(double) == 8, double_is_not_8_bytes);
@@ -82,7 +93,7 @@ namespace VpInterface { enum EnumSizeProbe { ENUM_SIZE_PROBE }; }
 VP_STATIC_ASSERT(sizeof(VpInterface::EnumSizeProbe) == 4, enum_is_not_4_bytes);
 
 // The exceptions: pointer-sized
-#if defined(_WIN64)
+#if VP_64_BIT
 VP_STATIC_ASSERT(sizeof(void*) == 8, pointer_is_not_8_bytes);
 #else
 VP_STATIC_ASSERT(sizeof(void*) == 4, pointer_is_not_4_bytes);
