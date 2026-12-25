@@ -1,9 +1,9 @@
 #include "CvGameCoreDLLPCH.h"
 #include "!LegacyCallShims.h"
-#include "VpContentPackages.h"
+#include "VPContentPackages.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
+using VPInterface::int32;
+using VPInterface::uint32;
 
 namespace
 {

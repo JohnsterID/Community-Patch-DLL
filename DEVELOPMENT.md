@@ -13,10 +13,10 @@
 * If you encounter an "unexpected precompiler header error", install [this hotfix](http://thehotfixshare.net/board/index.php?autocom=downloads&showfile=11640)
 * The build makes two DLLs, and the game needs both in the folder of the mod "(1) Community Patch":
   * `CvGameCore_Expansion2.dll` (project `LegacyBridge`) is what the game loads. It needs the game's own libraries.
-  * `VpGamecore32.dll` (project `VoxPopuli`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
+  * `VPGameCore32.dll` (project `VoxPopuli`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
 * A tutorial with visual aids has been posted [here](https://forums.civfanatics.com/threads/how-to-compile-the-vox-populi-dll.665916/), courtesy of ASCII Guy
 * To build the 43 Civ version of the DLL:
-  * Open the file `GamecoreInterface\!VpConstants.h`
+  * Open the file `GameCoreInterface\!VPConstants.h`
   * Remove everything **before** the `#` in this line: `// #define MOD_GLOBAL_MAX_MAJOR_CIVS (43)`
   * Save the file.
 * Release builds use Whole Program Optimization: after pass 1 the linker generates all the code on one core, which takes several minutes while link.exe grows to about 700 MB. That is normal, so let it finish; there is no need to turn Whole Program Optimization off (the released DLL is built with it).

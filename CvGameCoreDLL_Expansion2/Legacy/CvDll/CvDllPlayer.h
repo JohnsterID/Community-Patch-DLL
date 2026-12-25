@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCorePlayer.h"
+#include "VPCorePlayer.h"
 #include "LegacySyncArchive.h"
 
 class CvDllPlayer : public ICvPlayer3

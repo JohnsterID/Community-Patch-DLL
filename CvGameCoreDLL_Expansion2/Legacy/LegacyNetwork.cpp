@@ -4,8 +4,8 @@
 #include "LegacyObjects.h"
 #include "LegacySyncArchive.h"
 
-using VpInterface::int32;
-using VpInterface::uint8;
+using VPInterface::int32;
+using VPInterface::uint8;
 
 namespace
 {

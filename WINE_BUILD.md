@@ -63,7 +63,7 @@ Release DLL crashes on mod load (same fix as `build_vp_clang_sdk.py`, #13562).
 ## In-repo prerequisites
 
 The build links these prebuilt VC9 binaries from the repository into
-`CvGameCore_Expansion2.dll`; `VpGamecore32.dll` needs none of them. They are
+`CvGameCore_Expansion2.dll`; `VPGameCore32.dll` needs none of them. They are
 expected to exist; the script logs `Warning: Library file "..." does not exist.`
 per missing entry, and the link fails.
 
@@ -113,13 +113,13 @@ precompiled headers and objects are not shared between them.
 
 ## Checking the result
 
-Both DLLs are 32-bit i386 libraries. `CvGameCore_Expansion2.dll` exports exactly one symbol, `VpGamecore32.dll` two:
+Both DLLs are 32-bit i386 libraries. `CvGameCore_Expansion2.dll` exports exactly one symbol, `VPGameCore32.dll` two:
 
 ```bash
 llvm-readobj --coff-exports clang-output/Release/CvGameCore_Expansion2.dll
 # Expect: Ordinal 1, Name DllGetGameContext
-llvm-readobj --coff-exports clang-output/Release/VpGamecore32.dll
-# Expect: Names getGamecore and isGamecoreInterfaceCompatible
+llvm-readobj --coff-exports clang-output/Release/VPGameCore32.dll
+# Expect: Names getGameCore and isGameCoreInterfaceCompatible
 ```
 
 ## Expected warnings

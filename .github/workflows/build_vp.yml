@@ -74,7 +74,7 @@ jobs:
           filters: |
             dll-source:
               - 'CvGameCoreDLL_Expansion2/**'
-              - 'GamecoreInterface/**'
+              - 'GameCoreInterface/**'
               - 'CvGameCoreDLLUtil/**'
               - 'CvGameDatabase/**'
               - 'CvLocalization/**'
@@ -224,9 +224,9 @@ jobs:
                      'PSAPI.DLL', 'USER32.dll', 'WINMM.dll'
           $game = 'CvGameDatabaseWin32Final Release.dll', 'CvLocalizationWin32Final Release.dll', 'lua51_Win32.dll'
           $failed = $false
-          foreach ($name in 'CvGameCore_Expansion2', 'VpGamecore32') {
+          foreach ($name in 'CvGameCore_Expansion2', 'VPGameCore32') {
             $dll = "clang-output\${{ matrix.config }}\$name.dll"
-            $allowed = if ($name -eq 'VpGamecore32') { $windows } else { $windows + $game }
+            $allowed = if ($name -eq 'VPGameCore32') { $windows } else { $windows + $game }
             $imports = llvm-readobj --coff-imports $dll | Select-String '^\s*Name: (.+)$' | ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() }
             echo "${dll}: $($imports -join ', ')"
             if (-not $imports) { echo "::error::$dll has no imports"; $failed = $true }

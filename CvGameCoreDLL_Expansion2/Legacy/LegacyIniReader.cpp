@@ -2,7 +2,7 @@
 #include "LegacyCore.h"
 #include <list>
 #include <FireWorks/FIGameIniParser.h>
-#include "VpEngineIniReader.h"
+#include "VPEngineIniReader.h"
 #include "CvDllPreGame.h"
 
 namespace

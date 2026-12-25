@@ -10,7 +10,7 @@
 #include "ICvDLLDatabaseUtility.h"
 
 // Shim: the exe loads the game data in three steps (flush, post process, cache) and also asks for the cache when it may
-// be there already. The gamecore does it all in one (IGamecore::cacheGameData), each time it is asked. This class keeps
+// be there already. The gamecore does it all in one (IGameCore::cacheGameData), each time it is asked. This class keeps
 // track of whether that is needed.
 class CvDllDatabaseUtility: public ICvDLLDatabaseUtility1
 {

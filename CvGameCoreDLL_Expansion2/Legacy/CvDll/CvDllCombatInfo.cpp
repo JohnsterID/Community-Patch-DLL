@@ -13,8 +13,8 @@
 #include "CvDllUnit.h"
 #include "LegacyObjects.h"
 #include "LegacyCore.h"
-#include "VpCoreCity.h"
-#include "VpCoreUnit.h"
+#include "VPCoreCity.h"
+#include "VPCoreUnit.h"
 
 VP_STATIC_ASSERT((int)BATTLE_UNIT_COUNT == (int)CombatInfo::SIDE_COUNT, CombatInfo_sides_differ);
 
@@ -27,7 +27,7 @@ CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 {
 	m_info.damageMembers = ConstArray<CombatMember>::empty();
 
-	for(VpInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < CombatInfo::MAX_DAMAGE_MEMBERS; ++i)
+	for(VPInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < CombatInfo::MAX_DAMAGE_MEMBERS; ++i)
 	{
 		const CombatMember& member = info.damageMembers[i];
 		CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];

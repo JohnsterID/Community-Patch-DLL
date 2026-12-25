@@ -3,7 +3,7 @@
 #include "LegacyExe.h"
 #include "LegacyLocalization.h"
 #include "LegacyLogging.h"
-#include "VpCoreCity.h"
+#include "VPCoreCity.h"
 #include "CvExe.h"
 #include "CvExeApi.h"
 #include "CvExeBuild.h"
@@ -619,7 +619,7 @@ const char* Exe::GetBuildName()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanScheduleResync()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -667,7 +667,7 @@ Exe::Reason Exe::TryScheduleResync()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanDisableEngineYieldIconManager()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -728,7 +728,7 @@ Exe::Reason Exe::TryDisableEngineYieldIconManager()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanRepairCityArt()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -831,7 +831,7 @@ Exe::Reason Exe::TryRepairCityArt(const ICity& kCity)
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanReleaseTerrainReserve()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -905,7 +905,7 @@ Exe::Reason Exe::TryReleaseTerrainReserve()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanCompactTerrain()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -969,7 +969,7 @@ Exe::Reason Exe::TryCompactTerrain()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanEnableTunerInMultiplayer()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -1375,7 +1375,7 @@ GrowResult GrowStream(BYTE* pStream)
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanGrowUICommandStream()
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -1544,7 +1544,7 @@ Exe::Reason Exe::TryReadLocalMachineEventStreamStats(
 	LocalMachineEventStreamStats& kStats
 )
 {
-	if (!getGamecore()->getSettings()->binaryPatches)
+	if (!getGameCore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}

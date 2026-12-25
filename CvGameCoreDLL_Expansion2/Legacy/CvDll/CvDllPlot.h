@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCorePlot.h"
+#include "VPCorePlot.h"
 #include "LegacySyncArchive.h"
 
 class CvDllPlot : public ICvPlot1

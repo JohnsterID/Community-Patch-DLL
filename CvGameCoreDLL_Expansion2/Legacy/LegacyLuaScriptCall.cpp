@@ -1,7 +1,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //!	 \file		LegacyLuaScriptCall.cpp
 //!  \brief     Calls into the gamecore's script functions from real Lua: the Lua
-//!				implementation of ScriptCall (!VpScripting.h).
+//!				implementation of ScriptCall (!VPScripting.h).
 //!
 //!		Copy-in/copy-out: opaque values are host nodes owned by the call; their
 //!		payload is the node's address. Lua is read when the call starts and
@@ -54,10 +54,10 @@ namespace LuaSupport {
 		};
 
 		template<class T> T* nodeOf(const ScriptValue& v) { return reinterpret_cast<T*>(static_cast<size_t>(v.opaque)); }
-		inline void setNode(ScriptValue& v, VpInterface::int32 type, const void* node) {
+		inline void setNode(ScriptValue& v, VPInterface::int32 type, const void* node) {
 			v.type = type;
 			v.tag = 0;
-			v.opaque = static_cast<VpInterface::uint64>(reinterpret_cast<size_t>(node));
+			v.opaque = static_cast<VPInterface::uint64>(reinterpret_cast<size_t>(node));
 		}
 
 		//! A record (names[i] = values[i]), a table (rows of columnCount values) or a list created in this call.
@@ -154,7 +154,7 @@ namespace LuaSupport {
 				}
 				memcpy(copy, text, length);
 				copy[length] = 0;
-				return ScriptValue::fromString(copy, (VpInterface::uint32)length);
+				return ScriptValue::fromString(copy, (VPInterface::uint32)length);
 			}
 			ScriptValue makeForeign(int argIndex) {
 				ForeignNode* f = foreigns.alloc();
@@ -192,12 +192,12 @@ namespace LuaSupport {
 				case LUA_TSTRING: {
 					size_t len = 0;
 					const char* text = lua_tolstring(L, idx, &len); // a string: no conversion, no allocation
-					v = ScriptValue::fromString(text, (VpInterface::uint32)len);
+					v = ScriptValue::fromString(text, (VPInterface::uint32)len);
 					break;
 				}
 				case LUA_TUSERDATA:
-					if(lua_objlen(L, idx) == sizeof(VpInterface::uint64)) { // a gamecore object
-						v = ScriptValue::fromUID(*static_cast<const VpInterface::uint64*>(lua_touserdata(L, idx)));
+					if(lua_objlen(L, idx) == sizeof(VPInterface::uint64)) { // a gamecore object
+						v = ScriptValue::fromUID(*static_cast<const VPInterface::uint64*>(lua_touserdata(L, idx)));
 						break;
 					}
 					// fall through: other userdata
@@ -210,7 +210,7 @@ namespace LuaSupport {
 			// ---------------------------------------------------------------------------------------------------------
 			// Going back to Lua
 
-			static bool isStruct(VpInterface::int32 type) {
+			static bool isStruct(VPInterface::int32 type) {
 				return type == ScriptType::Record || type == ScriptType::Table || type == ScriptType::List;
 			}
 
@@ -304,12 +304,12 @@ namespace LuaSupport {
 			// ---------------------------------------------------------------------------------------------------------
 			// Records, tables and lists
 
-			StructNode* structOf(const ScriptValue& v, VpInterface::int32 type) {
+			StructNode* structOf(const ScriptValue& v, VPInterface::int32 type) {
 				if(v.type == type) return nodeOf<StructNode>(v);
 				setError(type == ScriptType::Record ? "record expected" : type == ScriptType::Table ? "table expected" : "list expected");
 				return NULL;
 			}
-			StructNode* newStruct(ScriptValue& slot, VpInterface::int32 type) {
+			StructNode* newStruct(ScriptValue& slot, VPInterface::int32 type) {
 				StructNode* t = new StructNode();
 				t->next = structs;
 				structs = t;
@@ -343,7 +343,7 @@ namespace LuaSupport {
 				pushPrimitive(L, value);
 				return true;
 			}
-			virtual bool toInteger(const ScriptValue& value, VpInterface::int64* result) {
+			virtual bool toInteger(const ScriptValue& value, VPInterface::int64* result) {
 				*result = 0;
 				if(!pushConvertible(value)) return false;
 				const lua_Integer r = lua_tointeger(L, -1);
@@ -360,7 +360,7 @@ namespace LuaSupport {
 				lua_pop(L, 1);
 				return ok;
 			}
-			virtual const char* toString(const ScriptValue& value, VpInterface::uint32* length) {
+			virtual const char* toString(const ScriptValue& value, VPInterface::uint32* length) {
 				ScriptValue s = ScriptValue::nil();
 				if(value.type == ScriptType::String) {
 					s = value;
@@ -373,16 +373,16 @@ namespace LuaSupport {
 					lua_pop(L, 1);
 				}
 				const bool ok = s.type == ScriptType::String;
-				if(length) *length = ok ? (VpInterface::uint32)s.tag : 0;
+				if(length) *length = ok ? (VPInterface::uint32)s.tag : 0;
 				return ok ? s.text : NULL;
 			}
-			virtual VpInterface::uint32 length(const ScriptValue& value) {
+			virtual VPInterface::uint32 length(const ScriptValue& value) {
 				switch(value.type) {
 				case ScriptType::String:
-					return (VpInterface::uint32)value.tag;
+					return (VPInterface::uint32)value.tag;
 				case ScriptType::Integer:
 				case ScriptType::Number: {
-					VpInterface::uint32 len = 0;
+					VPInterface::uint32 len = 0;
 					toString(value, &len);
 					return len;
 				}
@@ -391,11 +391,11 @@ namespace LuaSupport {
 				}
 			}
 
-			virtual void newString(ScriptValue& slot, const char* text, VpInterface::uint32 length) {
+			virtual void newString(ScriptValue& slot, const char* text, VPInterface::uint32 length) {
 				slot = copyString(text, length);
 			}
 
-			virtual void newRecord(ScriptValue& slot, VpInterface::int32 fieldHint) {
+			virtual void newRecord(ScriptValue& slot, VPInterface::int32 fieldHint) {
 				StructNode* r = newStruct(slot, ScriptType::Record);
 				if(fieldHint > 0) { r->names.reserve(fieldHint); r->values.reserve(fieldHint); }
 			}
@@ -406,7 +406,7 @@ namespace LuaSupport {
 				r->names.push_back(name);
 				r->values.push_back(value);
 			}
-			virtual void newTable(ScriptValue& slot, const char* const* columns, VpInterface::int32 columnCount, VpInterface::int32 rowHint) {
+			virtual void newTable(ScriptValue& slot, const char* const* columns, VPInterface::int32 columnCount, VPInterface::int32 rowHint) {
 				StructNode* a = newStruct(slot, ScriptType::Table);
 				for(int c = 0; c < columnCount; ++c) {
 					if(!columns[c]) { setError("column name is NULL"); return; }
@@ -422,7 +422,7 @@ namespace LuaSupport {
 				a->values.resize(at + a->columnCount, ScriptValue::nil());
 				return &a->values[at];
 			}
-			virtual void newList(ScriptValue& slot, VpInterface::int32 itemHint) {
+			virtual void newList(ScriptValue& slot, VPInterface::int32 itemHint) {
 				StructNode* l = newStruct(slot, ScriptType::List);
 				if(itemHint > 0) l->values.reserve(itemHint);
 			}
@@ -434,7 +434,7 @@ namespace LuaSupport {
 
 		//! Runs the call. Returns the number of results, or -1 with the error message on top of the stack.
 		//! Everything with a destructor lives here, so that lua_error in the caller skips nothing.
-		int callGamecore(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info) {
+		int callGameCore(lua_State* L, IScriptApi* api, ScriptFunction function, VPInterface::uint32 info) {
 			const int argc = lua_gettop(L);
 
 			ScriptValue argsLocal[LOCAL_VALUES];
@@ -446,7 +446,7 @@ namespace LuaSupport {
 			LuaScriptCall call(L, args, argc, outLocal, LOCAL_VALUES);
 			for(int i = 0; i < argc; ++i) call.readArgument(i + 1, args[i]);
 
-			const VpInterface::int32 status = api->execute(&call, function, info);
+			const VPInterface::int32 status = api->execute(&call, function, info);
 
 			if(status != 0 || !call.error.empty()) return call.errorOnTop();
 			return call.copyOut();
@@ -455,8 +455,8 @@ namespace LuaSupport {
 		int callTrampoline(lua_State* L) {
 			IScriptApi* api = static_cast<IScriptApi*>(lua_touserdata(L, lua_upvalueindex(UPVALUE_API)));
 			const ScriptFunction function = reinterpret_cast<ScriptFunction>(lua_touserdata(L, lua_upvalueindex(UPVALUE_FUNCTION)));
-			const VpInterface::uint32 info = (VpInterface::uint32)lua_tonumber(L, lua_upvalueindex(UPVALUE_INFO));
-			const int n = callGamecore(L, api, function, info);
+			const VPInterface::uint32 info = (VPInterface::uint32)lua_tonumber(L, lua_upvalueindex(UPVALUE_INFO));
+			const int n = callGameCore(L, api, function, info);
 			return n < 0 ? lua_error(L) : n;
 		}
 
@@ -563,51 +563,51 @@ namespace LuaSupport {
 			}
 		};
 
-		void pushUpvalues(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info) {
+		void pushUpvalues(lua_State* L, IScriptApi* api, ScriptFunction function, VPInterface::uint32 info) {
 			lua_pushlightuserdata(L, api);
 			lua_pushlightuserdata(L, reinterpret_cast<void*>(function));
 			lua_pushnumber(L, (lua_Number)info);
 		}
 	}
 
-	void PushFunction(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info) {
+	void PushFunction(lua_State* L, IScriptApi* api, ScriptFunction function, VPInterface::uint32 info) {
 		pushUpvalues(L, api, function, info);
 		lua_pushcclosure(L, callTrampoline, UPVALUE_INFO);
 	}
 
-	void PushFunctionWithAux(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info, ScriptFunction aux, VpInterface::uint32 auxInfo) {
+	void PushFunctionWithAux(lua_State* L, IScriptApi* api, ScriptFunction function, VPInterface::uint32 info, ScriptFunction aux, VPInterface::uint32 auxInfo) {
 		pushUpvalues(L, api, function, info);
 		PushFunction(L, api, aux, auxInfo);
 		lua_pushcclosure(L, callTrampoline, UPVALUE_AUX);
 	}
 
-	void PushReplay(lua_State* L, VpStreamBase* stream) {
+	void PushReplay(lua_State* L, VPStreamBase* stream) {
 		ScriptValue out[LOCAL_VALUES];
 		LuaScriptCall call(L, NULL, 0, out, LOCAL_VALUES);
-		const bool read = getGamecore()->getScriptApi()->readReplay(&call, stream) == 0 && call.error.empty();
+		const bool read = getGameCore()->getScriptApi()->readReplay(&call, stream) == 0 && call.error.empty();
 		if(read && ReplayBuilder(call, out).push()) return;
 		CUSTOMLOG("The replay could not be read: %s", call.error.c_str());
 		lua_pushnil(L);
 	}
 
-	void PushObject(lua_State* L, VpInterface::uint64 uid) {
-		const VpInterface::uint32 index = ScriptUID::index(uid);
+	void PushObject(lua_State* L, VPInterface::uint64 uid) {
+		const VPInterface::uint32 index = ScriptUID::index(uid);
 		if(!index) { lua_pushnil(L); return; }
 		if(void* ud = LuaVp::luaVp_tryPushUIDObject(L, index)) {
-			if(lua_objlen(L, -1) == sizeof(uid) && *static_cast<VpInterface::uint64*>(ud) == uid) return;
+			if(lua_objlen(L, -1) == sizeof(uid) && *static_cast<VPInterface::uint64*>(ud) == uid) return;
 			lua_pop(L, 1);
 		}
 		void* ud = LuaVp::luaVp_pushCreateUIDObject(L, sizeof(uid), index, ScriptUID::tag(uid));
-		*static_cast<VpInterface::uint64*>(ud) = uid;
+		*static_cast<VPInterface::uint64*>(ud) = uid;
 	}
 
-	VpInterface::uint64 ToUID(lua_State* L, int idx) {
-		if(lua_type(L, idx) != LUA_TUSERDATA || lua_objlen(L, idx) != sizeof(VpInterface::uint64)) return 0;
-		return *static_cast<const VpInterface::uint64*>(lua_touserdata(L, idx));
+	VPInterface::uint64 ToUID(lua_State* L, int idx) {
+		if(lua_type(L, idx) != LUA_TUSERDATA || lua_objlen(L, idx) != sizeof(VPInterface::uint64)) return 0;
+		return *static_cast<const VPInterface::uint64*>(lua_touserdata(L, idx));
 	}
 
 	void RaiseObjectError(lua_State* L, int idx, const char* typeName) {
-		const VpInterface::uint64 uid = ToUID(L, idx);
+		const VPInterface::uint64 uid = ToUID(L, idx);
 		if(lua_type(L, idx) != LUA_TUSERDATA) luaL_error(L, "Invalid type!(lua)");
 		else if(!uid) luaL_error(L, "Invalid userdata!");
 		else if(!LuaVp::luaVp_hasHint(L, ScriptUID::tag(uid), typeName)) luaL_error(L, "Wrong object type!(dll)");

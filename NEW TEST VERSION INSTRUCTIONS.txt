@@ -29,7 +29,7 @@ Program Files (x86)/Steam/steamapps/common/Sid Meier's Civilization V/Assets/DLC
 [STEP 3]
 If changes were made to the DLL since the latest release commit, you'll need to build the DLL. If the DLL doesn't successfully build, you must fix your code before continuing. Any new build warnings that pop up in Visual Studio (not the ones that are always there) should also be addressed before continuing.
 
-If you're testing the 43 Civs version, uncomment "#define MOD_GLOBAL_MAX_MAJOR_CIVS (43)" in GamecoreInterface/!VpConstants.h before building the DLL.
+If you're testing the 43 Civs version, uncomment "#define MOD_GLOBAL_MAX_MAJOR_CIVS (43)" in GameCoreInterface/!VPConstants.h before building the DLL.
 
 If you don't need to use the debugger or test the DLL, then build the Release config normally, since it runs faster.
 
@@ -38,7 +38,7 @@ If you do want to use the debugger or test the DLL, build the Debug configuratio
 cd {folder path for Community-Patch-DLL}
 py build_vp_clang.py --config debug
 
-Go to the clang-output/Debug folder. Cut and paste both compiled DLLs and their PDB files into the (1) Community Patch mod folder, replacing the existing DLL files there. CvGameCore_Expansion2.dll and VpGamecore32.dll only work together.
+Go to the clang-output/Debug folder. Cut and paste both compiled DLLs and their PDB files into the (1) Community Patch mod folder, replacing the existing DLL files there. CvGameCore_Expansion2.dll and VPGameCore32.dll only work together.
 
 Then, delete the clang-output and clang-build folders in the repository.
 

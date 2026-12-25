@@ -9,7 +9,7 @@
 #pragma once
 
 #include "CvDllInterfaces.h"
-#include "VpCoreUnit.h"
+#include "VPCoreUnit.h"
 
 class CvDllMissionData: public ICvMissionData1
 {

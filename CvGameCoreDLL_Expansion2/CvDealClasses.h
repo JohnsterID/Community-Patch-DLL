@@ -13,7 +13,7 @@
 #include "CvDiplomacyAIEnums.h"
 #include "Utils/CvWeightedVector.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 enum CLOSED_ENUM TradeableItems
 {

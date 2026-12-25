@@ -2,24 +2,24 @@
 #include "LegacyCore.h"
 #include "LegacyFiles.h"
 #include "LegacyLogging.h"
-#include "!VpVersion.h"
+#include "!VPVersion.h"
 
 // Loading and unloading of the gamecore dll
 
 namespace
 {
-	const wchar_t* const GAMECORE_DLL = L"VpGamecore32.dll";
+	const wchar_t* const GAMECORE_DLL = L"VPGameCore32.dll";
 
 	HMODULE s_module = NULL;
-	IGamecore* s_gamecore = NULL;
+	IGameCore* s_gameCore = NULL;
 
 	//! The gamecore dll is next to this one, which the exe loads from the folder of a mod: not a folder the system searches.
-	std::wstring gamecorePath()
+	std::wstring gameCorePath()
 	{
 		HMODULE self = NULL;
 		wchar_t path[1024];
 		if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-			reinterpret_cast<const wchar_t*>(&gamecorePath), &self))
+			reinterpret_cast<const wchar_t*>(&gameCorePath), &self))
 			return std::wstring();
 		const DWORD length = GetModuleFileNameW(self, path, _countof(path));
 		if (length == 0 || length >= _countof(path))
@@ -38,27 +38,27 @@ namespace
 	}
 }
 
-IGamecore* getGamecore()
+IGameCore* getGameCore()
 {
-	return s_gamecore;
+	return s_gameCore;
 }
 
-void Legacy::loadGamecore()
+void Legacy::loadGameCore()
 {
-	if (s_gamecore != NULL)
+	if (s_gameCore != NULL)
 		return;
 
-	const std::wstring path = gamecorePath();
+	const std::wstring path = gameCorePath();
 	s_module = LoadLibraryW(path.c_str());
 	if (s_module == NULL)
 	{
 		failToLoad(path, "The gamecore could not be loaded", GetLastError());
 		return;
 	}
-	typedef bool (*IsCompatible)(VpInterface::uint32, VpInterface::uint32);
-	typedef IGamecore* (*GetGamecore)();
-	const IsCompatible isCompatible = reinterpret_cast<IsCompatible>(GetProcAddress(s_module, "isGamecoreInterfaceCompatible"));
-	const GetGamecore function = reinterpret_cast<GetGamecore>(GetProcAddress(s_module, "getGamecore"));
+	typedef bool (*IsCompatible)(VPInterface::uint32, VPInterface::uint32);
+	typedef IGameCore* (*GetGameCore)();
+	const IsCompatible isCompatible = reinterpret_cast<IsCompatible>(GetProcAddress(s_module, "isGameCoreInterfaceCompatible"));
+	const GetGameCore function = reinterpret_cast<GetGameCore>(GetProcAddress(s_module, "getGameCore"));
 	if (function == NULL)
 	{
 		failToLoad(path, "This file is not a gamecore", GetLastError());
@@ -70,12 +70,12 @@ void Legacy::loadGamecore()
 		failToLoad(path, "This gamecore does not belong to this version of CvGameCore_Expansion2.dll", 0);
 		return;
 	}
-	s_gamecore = function();
+	s_gameCore = function();
 }
 
-void Legacy::unloadGamecore()
+void Legacy::unloadGameCore()
 {
-	s_gamecore = NULL;
+	s_gameCore = NULL;
 	if (s_module != NULL)
 		FreeLibrary(s_module);
 	s_module = NULL;

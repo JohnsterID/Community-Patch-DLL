@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_SYNC_ARCHIVE
 #define INCLUDED_LEGACY_SYNC_ARCHIVE
 
-#include "VpCoreSyncArchive.h"
+#include "VPCoreSyncArchive.h"
 
 // The exe handles received sync checks itself, on an FAutoArchive of the object (ICvUnit1::GetSyncArchive etc.): it calls
 // compare on every variable the message names, logs those that differ, and then calls loadDelta. To the exe, every
@@ -33,7 +33,7 @@ namespace Legacy
 	};
 
 	//! Writes the gamecore's data as the delta above, for the exe's send*SyncCheck.
-	void writeSyncCheck(FMemoryStream& stream, const ConstArray<VpInterface::uint8>& data);
+	void writeSyncCheck(FMemoryStream& stream, const ConstArray<VPInterface::uint8>& data);
 }
 
 #endif

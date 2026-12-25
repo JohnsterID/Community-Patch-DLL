@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCoreCity.h"
+#include "VPCoreCity.h"
 #include "LegacySyncArchive.h"
 
 class CvDllCity : public ICvCity1

@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_DATABASE
 #define INCLUDED_LEGACY_DATABASE
 
-#include "VpEngineDatabase.h"
+#include "VPEngineDatabase.h"
 
 // The database part of the legacy engine, on top of CvGameDatabase.h
 IDbConnection* legacyNewDbConnection();

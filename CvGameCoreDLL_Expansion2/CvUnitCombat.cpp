@@ -2783,7 +2783,7 @@ int CvUnitCombat::GenerateNuclearExplosionDamage(CvPlot* pkTargetPlot, int iDama
 			{
 				CvCity* pLoopCity = pLoopPlot->getPlotCity();
 
-				VpArrayList<IDInfo> oldUnits;
+				VPArrayList<IDInfo> oldUnits;
 				IDInfo* pUnitNode = pLoopPlot->headUnitNode();
 				while (pUnitNode)
 				{

@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_FILES
 #define INCLUDED_LEGACY_FILES
 
-#include "VpEngineFiles.h"
+#include "VPEngineFiles.h"
 #include <string>
 
 // The file part of the legacy engine: paths from the exe (gDLL) and the shell, the file test from FirePlace's

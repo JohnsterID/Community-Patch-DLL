@@ -3,12 +3,12 @@
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
 #include "LegacyCore.h"
-#include "VpCoreCity.h"
-#include "VpCorePlayer.h"
-#include "VpCoreUnit.h"
+#include "VPCoreCity.h"
+#include "VPCorePlayer.h"
+#include "VPCoreUnit.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
+using VPInterface::int32;
+using VPInterface::uint32;
 
 namespace
 {

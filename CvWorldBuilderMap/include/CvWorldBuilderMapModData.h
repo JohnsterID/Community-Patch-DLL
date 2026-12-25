@@ -19,7 +19,7 @@
 
 #pragma once
 #if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "CvWorldBuilderMapModData.h is legacy and only for the legacy bridge. The gamecore uses Interface/VpWorldBuilder.h."
+#error "CvWorldBuilderMapModData.h is legacy and only for the legacy bridge. The gamecore uses Interface/VPWorldBuilder.h."
 #endif
 #ifndef CvWorldBuilderMapModData_h
 #define CvWorldBuilderMapModData_h

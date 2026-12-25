@@ -16,13 +16,13 @@
 #include "../CvGameCoreDLLPCH.h"
 #include "../CustomMods.h"
 #include "!CvLuaApi.h"
-#include "!VpScriptingSupport.h"
-#include "!VpEnums.h"
+#include "!VPScriptingSupport.h"
+#include "!VPEnums.h"
 #include "../CvDiplomacyAI.h"
 #include "../CvMinorCivAI.h"
 
 // Helpers for the flat list below: EnumStart selects the table that the following RegisterEnum calls write to.
-#define EnumStart(name) { IScriptApiTable* pEnum = coll->addGamecoreUtility(name)
+#define EnumStart(name) { IScriptApiTable* pEnum = coll->addGameCoreUtility(name)
 #define EnumEnd() }((void)0)
 #define RegisterEnum(e) pEnum->addInteger(#e, (int)(e))
 

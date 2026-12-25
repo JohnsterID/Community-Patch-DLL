@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpEngineGameplayEvents.h"
+#include "VPEngineGameplayEvents.h"
 
 //! A combat for the exe: a copy of the interface's CombatInfo, with the damage members as the exe's own struct.
 class CvDllCombatInfo : public ICvCombatInfo1

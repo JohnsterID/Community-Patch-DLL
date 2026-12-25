@@ -150,74 +150,74 @@
     <ClCompile Include="Lua\CvLuaUnit.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="!VpThreading.cpp" />
+    <ClCompile Include="!VPThreading.cpp" />
     <ClCompile Include="CvGameDataLoader.cpp" />
     <ClCompile Include="SqliteLogger.cpp" />
-    <ClCompile Include="VpSyncArchive.cpp" />
+    <ClCompile Include="VPSyncArchive.cpp" />
     <ClCompile Include="Interface\!LegacyCallShims.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpContentPackages.cpp">
+    <ClCompile Include="Interface\VPContentPackages.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreCity.cpp">
+    <ClCompile Include="Interface\VPCoreCity.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreDeal.cpp">
+    <ClCompile Include="Interface\VPCoreDeal.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreGame.cpp">
+    <ClCompile Include="Interface\VPCoreGame.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreGameSetup.cpp">
+    <ClCompile Include="Interface\VPCoreGameSetup.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreGameUnsafe.cpp">
+    <ClCompile Include="Interface\VPCoreGameUnsafe.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreMap.cpp">
+    <ClCompile Include="Interface\VPCoreMap.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreNetwork.cpp">
+    <ClCompile Include="Interface\VPCoreNetwork.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCorePlayer.cpp">
+    <ClCompile Include="Interface\VPCorePlayer.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCorePlot.cpp">
+    <ClCompile Include="Interface\VPCorePlot.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCorePregame.cpp">
+    <ClCompile Include="Interface\VPCorePregame.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreReplay.cpp">
+    <ClCompile Include="Interface\VPCoreReplay.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreTeam.cpp">
+    <ClCompile Include="Interface\VPCoreTeam.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreUnit.cpp">
+    <ClCompile Include="Interface\VPCoreUnit.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpCoreWorldBuilder.cpp">
+    <ClCompile Include="Interface\VPCoreWorldBuilder.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpInterfaceGlobals.cpp">
+    <ClCompile Include="Interface\VPInterfaceGlobals.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpLogging.cpp">
+    <ClCompile Include="Interface\VPLogging.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpObjectHandles.cpp">
+    <ClCompile Include="Interface\VPObjectHandles.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpRuntime.cpp">
+    <ClCompile Include="Interface\VPRuntime.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpScriptingEvents.cpp">
+    <ClCompile Include="Interface\VPScriptingEvents.cpp">
       <Filter>interface</Filter>
     </ClCompile>
-    <ClCompile Include="Interface\VpWorldBuilder.cpp">
+    <ClCompile Include="Interface\VPWorldBuilder.cpp">
       <Filter>interface</Filter>
     </ClCompile>
     <ClCompile Include="Lua\!CvLuaApiBase.cpp">
@@ -364,7 +364,7 @@
     <ClInclude Include="Lua\!CvScriptingUID.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Lua\!VpScriptingSupport.h">
+    <ClInclude Include="Lua\!VPScriptingSupport.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\CvLuaArea.h">
@@ -397,14 +397,14 @@
     <ClInclude Include="Lua\CvLuaTeamTech.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="!VpThreading.h" />
+    <ClInclude Include="!VPThreading.h" />
     <ClInclude Include="CvGameDataLoader.h" />
     <ClInclude Include="CvPoint.h" />
     <ClInclude Include="CvTimer.h" />
     <ClInclude Include="SqliteLogger.h" />
     <ClInclude Include="SqliteLoggerRegistrations.h" />
-    <ClInclude Include="VpSyncArchive.h" />
-    <ClInclude Include="VpSyncTable.h" />
+    <ClInclude Include="VPSyncArchive.h" />
+    <ClInclude Include="VPSyncTable.h" />
     <ClInclude Include="Interface\!LegacyCallShims.h">
       <Filter>interface</Filter>
     </ClInclude>
@@ -414,49 +414,49 @@
     <ClInclude Include="Interface\MigrationWorkarounds.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpContentPackages.h">
+    <ClInclude Include="Interface\VPContentPackages.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpCoreImplementations.h">
+    <ClInclude Include="Interface\VPCoreImplementations.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpDatabase.h">
+    <ClInclude Include="Interface\VPDatabase.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpEngineStandIns.h">
+    <ClInclude Include="Interface\VPEngineStandIns.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpInterfaceGlobals.h">
+    <ClInclude Include="Interface\VPInterfaceGlobals.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpLocalization.h">
+    <ClInclude Include="Interface\VPLocalization.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpLogging.h">
+    <ClInclude Include="Interface\VPLogging.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpObjectHandles.h">
+    <ClInclude Include="Interface\VPObjectHandles.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpObjectImplementations.h">
+    <ClInclude Include="Interface\VPObjectImplementations.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpRuntime.h">
+    <ClInclude Include="Interface\VPRuntime.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpScriptingEventList.h">
+    <ClInclude Include="Interface\VPScriptingEventList.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpScriptingEvents.h">
+    <ClInclude Include="Interface\VPScriptingEvents.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpStream.h">
+    <ClInclude Include="Interface\VPStream.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpWindows.h">
+    <ClInclude Include="Interface\VPWindows.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Interface\VpWorldBuilder.h">
+    <ClInclude Include="Interface\VPWorldBuilder.h">
       <Filter>interface</Filter>
     </ClInclude>
     <ClInclude Include="Lua\!CvLuaApiBase.h">
@@ -467,127 +467,127 @@
     <ClInclude Include="Utils\CvString.h" />
     <ClInclude Include="Utils\CvWeightedVector.h" />
     <ClInclude Include="Utils\LinkedList.h" />
-    <ClInclude Include="Utils\VpArrayList.h" />
-    <ClInclude Include="Utils\VpObjectPool.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpArray.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="Utils\VPArrayList.h" />
+    <ClInclude Include="Utils\VPObjectPool.h" />
+    <ClInclude Include="..\GameCoreInterface\!VPArray.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPBasicTypes.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpConstants.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPConstants.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpEnums.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPEnums.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPGameObjects.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpKeyboardCodes.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPKeyboardCodes.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpScriptEvents.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPScriptEvents.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpScripting.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPScripting.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpSettings.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPSettings.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpStreamBase.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPStreamBase.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpVersion.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\!VPVersion.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCore.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCore.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreCity.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreCity.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreDeal.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreDeal.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreGame.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreGame.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreGameSetup.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreGameSetup.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreGameUnsafe.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreGameUnsafe.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreMap.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreMap.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreNetwork.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreNetwork.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCorePlayer.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCorePlayer.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCorePlot.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCorePlot.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCorePregame.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCorePregame.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreSyncArchive.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreSyncArchive.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreTeam.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreTeam.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreUnit.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreUnit.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreWorldBuilder.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPCoreWorldBuilder.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngine.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngine.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineAchievements.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineAchievements.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineBinaryPatches.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineBinaryPatches.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineDatabase.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineDatabase.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineFiles.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineFiles.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineGameplayEvents.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineGameplayEvents.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineIniReader.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineIniReader.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineLocalization.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineLocalization.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineLogging.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineLogging.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineNetwork.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineNetwork.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineScripting.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineScripting.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineSession.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineSession.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineUserInterface.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineUserInterface.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineWorldBuilder.h">
-      <Filter>GamecoreInterface</Filter>
+    <ClInclude Include="..\GameCoreInterface\VPEngineWorldBuilder.h">
+      <Filter>GameCoreInterface</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -599,7 +599,7 @@
     <None Include="GAMECORE_OVERVIEW.md" />
   </ItemGroup>
   <ItemGroup>
-    <Filter Include="GamecoreInterface">
+    <Filter Include="GameCoreInterface">
       <UniqueIdentifier>{3086a829-8440-4769-b729-aa233cb36017}</UniqueIdentifier>
     </Filter>
     <Filter Include="interface">

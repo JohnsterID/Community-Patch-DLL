@@ -105,7 +105,7 @@ bool CvDllDatabaseUtility::LoadIfNeeded()
 {
 	if(m_bGameDatabaseNeedsCaching)
 	{
-		m_bGameDatabaseNeedsCaching = !getGamecore()->cacheGameData();
+		m_bGameDatabaseNeedsCaching = !getGameCore()->cacheGameData();
 		Legacy::cacheInfoData();
 	}
 	return !m_bGameDatabaseNeedsCaching;

@@ -60,11 +60,11 @@ MODS = {
 }
 
 # What the exe loads, and the gamecore which that DLL loads from its own folder
-DLLS = ("CvGameCore_Expansion2", "VpGamecore32")
+DLLS = ("CvGameCore_Expansion2", "VPGameCore32")
 
 # Files to update
 CUSTOM_MODS_H = PROJECT_DIR / "CvGameCoreDLL_Expansion2" / "CustomMods.h"
-VP_CONSTANTS_H = PROJECT_DIR / "GamecoreInterface" / "!VpConstants.h"
+VP_CONSTANTS_H = PROJECT_DIR / "GameCoreInterface" / "!VPConstants.h"
 VP_SETUP_ISS = PROJECT_DIR / "VPSetupData.iss"
 BUG_REPORT_YML = PROJECT_DIR / ".github" / "ISSUE_TEMPLATE" / "bug_report_v5.yml"
 BUILD_DIR = PROJECT_DIR / "Build"
@@ -403,7 +403,7 @@ def create_release_commit_and_tag(version: str):
 # =============================================================================
 
 def enable_43_civ_build():
-    """Uncomment the 43 Civ define in !VpConstants.h."""
+    """Uncomment the 43 Civ define in !VPConstants.h."""
     with open(VP_CONSTANTS_H, 'r', encoding='utf-8') as f:
         content = f.read()
 
@@ -416,11 +416,11 @@ def enable_43_civ_build():
     with open(VP_CONSTANTS_H, 'w', encoding='utf-8') as f:
         f.write(content)
 
-    print("  Enabled 43 Civ build in !VpConstants.h")
+    print("  Enabled 43 Civ build in !VPConstants.h")
 
 
 def disable_43_civ_build():
-    """Re-comment the 43 Civ define in !VpConstants.h."""
+    """Re-comment the 43 Civ define in !VPConstants.h."""
     with open(VP_CONSTANTS_H, 'r', encoding='utf-8') as f:
         content = f.read()
 
@@ -435,7 +435,7 @@ def disable_43_civ_build():
     with open(VP_CONSTANTS_H, 'w', encoding='utf-8') as f:
         f.write(content)
 
-    print("  Disabled 43 Civ build in !VpConstants.h")
+    print("  Disabled 43 Civ build in !VPConstants.h")
 
 
 def build_dll(config: str) -> bool:

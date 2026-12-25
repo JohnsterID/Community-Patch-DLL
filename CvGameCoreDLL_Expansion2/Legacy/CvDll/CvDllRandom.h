@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCoreNetwork.h"
+#include "VPCoreNetwork.h"
 
 namespace Legacy { class Random; }
 

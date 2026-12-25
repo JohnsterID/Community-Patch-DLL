@@ -7,11 +7,11 @@
 // Included by the PCH before the gamecore's own headers.
 //
 // Workarounds that cannot live here (listed so that they are not forgotten):
-// - Interface/VpDatabase.h, Interface/VpLocalization.h: INTERFACE_MIGRATION_HELPER::Database / ::Localization mirror
+// - Interface/VPDatabase.h, Interface/VPLocalization.h: INTERFACE_MIGRATION_HELPER::Database / ::Localization mirror
 //   the legacy namespaces so that call sites stay unchanged (pulled in with a using-directive).
 
 #include <array>
-#include "!VpKeyboardCodes.h"
+#include "!VPKeyboardCodes.h"
 
 //------------------------------------------------------------------------------
 // std namespace
@@ -63,6 +63,6 @@ FDataStream& operator>>(FDataStream& loadFrom, Firaxis::Array<T, N>& writeTo)
 // Keyboard codes
 //------------------------------------------------------------------------------
 // The legacy spelling FKBInputDevice::KB_* (FirePlace Win32/FKBInputDevice.h) for the interface's keyboard codes.
-namespace FKBInputDevice = VpKeyboard;
+namespace FKBInputDevice = VPKeyboard;
 
 #endif

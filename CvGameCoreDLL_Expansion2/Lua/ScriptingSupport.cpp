@@ -1,14 +1,14 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //!	 \file		ScriptingSupport.cpp
-//!  \brief     The gamecore side of the scripting interface (!VpScripting.h).
+//!  \brief     The gamecore side of the scripting interface (!VPScripting.h).
 //!
 //!		Collects the scripting libraries (REGISTER_SCRIPTING_LIBRARY) and hands them to a
 //!		host's IScriptApiCollector. Knows nothing about the host's script language.
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
-#include "!VpScriptingSupport.h"
-#include "Interface/VpCoreImplementations.h"
+#include "!VPScriptingSupport.h"
+#include "Interface/VPCoreImplementations.h"
 
 namespace ScriptingSupport {
 
@@ -38,16 +38,16 @@ namespace ScriptingSupport {
 			const char* tableName;
 			NamingTable(IScriptApiTable* table, const char* tableName) : table(table), tableName(tableName) {}
 
-			virtual void addFunction(const char* name, ScriptFunction function, VpInterface::uint32 info) {
+			virtual void addFunction(const char* name, ScriptFunction function, VPInterface::uint32 info) {
 				noteFunctionName(tableName, name, function);
 				table->addFunction(name, function, info);
 			}
-			virtual void addFunctionWithAux(const char* name, ScriptFunction function, ScriptFunction aux, VpInterface::uint32 info, VpInterface::uint32 auxInfo) {
+			virtual void addFunctionWithAux(const char* name, ScriptFunction function, ScriptFunction aux, VPInterface::uint32 info, VPInterface::uint32 auxInfo) {
 				noteFunctionName(tableName, name, function);
 				noteFunctionName(tableName, (std::string(name) + " (aux)").c_str(), aux);
 				table->addFunctionWithAux(name, function, aux, info, auxInfo);
 			}
-			virtual void addInteger(const char* name, VpInterface::int32 value) { table->addInteger(name, value); }
+			virtual void addInteger(const char* name, VPInterface::int32 value) { table->addInteger(name, value); }
 			virtual void addBoolean(const char* name, bool value) { table->addBoolean(name, value); }
 			virtual void addString(const char* name, const char* value) { table->addString(name, value); }
 		};
@@ -60,13 +60,13 @@ namespace ScriptingSupport {
 			IScriptApiTable* wrap(IScriptApiTable* table, const char* name) { tables.push_back(NamingTable(table, name)); return &tables.back(); }
 
 			virtual IScriptApiTable* addUtility(const char* name) { return wrap(host->addUtility(name), name); }
-			virtual IScriptApiTable* addGamecoreUtility(const char* name) { return wrap(host->addGamecoreUtility(name), name); }
-			virtual IScriptApiTable* addGamecoreType(const char* name, VpInterface::int32 typeTag) { return wrap(host->addGamecoreType(name, typeTag), name); }
-			virtual IScriptApiArray* addGamecoreArray(const char* name, VpInterface::int32 rowsHint) { return host->addGamecoreArray(name, rowsHint); }
+			virtual IScriptApiTable* addGameCoreUtility(const char* name) { return wrap(host->addGameCoreUtility(name), name); }
+			virtual IScriptApiTable* addGameCoreType(const char* name, VPInterface::int32 typeTag) { return wrap(host->addGameCoreType(name, typeTag), name); }
+			virtual IScriptApiArray* addGameCoreArray(const char* name, VPInterface::int32 rowsHint) { return host->addGameCoreArray(name, rowsHint); }
 		};
 #endif
 
-		struct GamecoreScriptApi : IScriptApi {
+		struct GameCoreScriptApi : IScriptApi {
 			virtual void registerApi(IScriptApiCollector* collector) {
 #if defined(VPDEBUG)
 				NamingCollector naming(collector);
@@ -75,10 +75,10 @@ namespace ScriptingSupport {
 				ScriptingSupport::registerApi(collector);
 #endif
 			}
-			virtual VpInterface::int32 execute(ScriptCall* call, ScriptFunction function, VpInterface::uint32 info) {
+			virtual VPInterface::int32 execute(ScriptCall* call, ScriptFunction function, VPInterface::uint32 info) {
 				return executeLuaApi(function, call, (info & ScriptFunctionInfo::ReadOnly) == 0);
 			}
-			virtual VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream) { return ::readReplay(call, stream); }
+			virtual VPInterface::int32 readReplay(ScriptCall* call, VPStreamBase* stream) { return ::readReplay(call, stream); }
 		} gScriptApi;
 	}
 

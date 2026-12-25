@@ -18,7 +18,7 @@
 namespace
 {
 	//! A text that IPregame makes for the call.
-	CvString playerText(VpInterface::uint32 (IPregame::*getText)(VpInterface::int32, const Array<char>&) const, PlayerTypes p)
+	CvString playerText(VPInterface::uint32 (IPregame::*getText)(VPInterface::int32, const Array<char>&) const, PlayerTypes p)
 	{
 		char szText[256];
 		const uint uiLength = (Legacy::pregame()->*getText)(p, Array<char>::make(szText, sizeof(szText)));
@@ -30,7 +30,7 @@ namespace
 		return &aLongText[0];
 	}
 
-	ICvEnumerator* packageList(const std::vector<VpInterface::int32>& aiPackages, uint uiCount)
+	ICvEnumerator* packageList(const std::vector<VPInterface::int32>& aiPackages, uint uiCount)
 	{
 		PackageIDList kIDs;
 		for (uint i = 0; i < uiCount; ++i)
@@ -276,7 +276,7 @@ bool CvDllPreGame::GetMapOption(const char* szOptionName, int& iValue)
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetPersistSettings()
 {
-	return getGamecore()->getSettings()->persistSettings;
+	return getGameCore()->getSettings()->persistSettings;
 }
 //------------------------------------------------------------------------------
 GameSpeedTypes CvDllPreGame::gameSpeed()
@@ -465,7 +465,7 @@ MinorCivTypes CvDllPreGame::minorCivType(PlayerTypes p)
 //------------------------------------------------------------------------------
 bool CvDllPreGame::multiplayerAIEnabled()
 {
-	return getGamecore()->getSettings()->multiplayerAIEnabled;
+	return getGameCore()->getSettings()->multiplayerAIEnabled;
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::netID(PlayerTypes p)
@@ -873,7 +873,7 @@ void CvDllPreGame::setMinorCiv(PlayerTypes p, bool isMinor)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setMultiplayerAIEnabled(bool isEnabled)
 {
-	getGamecore()->getSettings()->multiplayerAIEnabled = isEnabled;
+	getGameCore()->getSettings()->multiplayerAIEnabled = isEnabled;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setNetID(PlayerTypes p, int id)
@@ -893,7 +893,7 @@ void CvDllPreGame::setNumMinorCivs(int n)
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPersistSettings(bool bPersist)
 {
-	getGamecore()->getSettings()->persistSettings = bPersist;
+	getGameCore()->getSettings()->persistSettings = bPersist;
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::setPlayable(PlayerTypes p, bool playable)
@@ -1112,23 +1112,23 @@ void CvDllPreGame::SetLoadFileName(const char* szFileName, StorageLocation eStor
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllPreGame::GetDLCAllowed()
 {
-	const uint uiCount = Legacy::pregame()->getDLCAllowed(Array<VpInterface::int32>::empty());
-	std::vector<VpInterface::int32> aiPackages(uiCount + 1);
-	Legacy::pregame()->getDLCAllowed(Array<VpInterface::int32>::make(&aiPackages[0], uiCount));
+	const uint uiCount = Legacy::pregame()->getDLCAllowed(Array<VPInterface::int32>::empty());
+	std::vector<VPInterface::int32> aiPackages(uiCount + 1);
+	Legacy::pregame()->getDLCAllowed(Array<VPInterface::int32>::make(&aiPackages[0], uiCount));
 	return packageList(aiPackages, uiCount);
 }
 //------------------------------------------------------------------------------
 ICvEnumerator* CvDllPreGame::GetDLCAvailable(PlayerTypes p)
 {
-	const uint uiCount = Legacy::pregame()->getDLCAvailable(p, Array<VpInterface::int32>::empty());
-	std::vector<VpInterface::int32> aiPackages(uiCount + 1);
-	Legacy::pregame()->getDLCAvailable(p, Array<VpInterface::int32>::make(&aiPackages[0], uiCount));
+	const uint uiCount = Legacy::pregame()->getDLCAvailable(p, Array<VPInterface::int32>::empty());
+	std::vector<VPInterface::int32> aiPackages(uiCount + 1);
+	Legacy::pregame()->getDLCAvailable(p, Array<VPInterface::int32>::make(&aiPackages[0], uiCount));
 	return packageList(aiPackages, uiCount);
 }
 //------------------------------------------------------------------------------
 void CvDllPreGame::SetDLCAvailable(PlayerTypes p, ICvEnumerator* pList)
 {
-	std::vector<VpInterface::int32> aiPackages;
+	std::vector<VPInterface::int32> aiPackages;
 
 	// Because CvEnumerator OWNS the pointer it's passed, use QueryInterface to
 	// construct a new pointer.
@@ -1139,14 +1139,14 @@ void CvDllPreGame::SetDLCAvailable(PlayerTypes p, ICvEnumerator* pList)
 		if(pPackageInfo)
 		{
 			// Only the packages of the game itself have a number
-			const VpInterface::int32 iPackage = legacyPackageFromGUID(pPackageInfo->GetPackageID());
+			const VPInterface::int32 iPackage = legacyPackageFromGUID(pPackageInfo->GetPackageID());
 			if (iPackage != -1)
 				aiPackages.push_back(iPackage);
 		}
 	}
 
-	Legacy::pregame()->setDLCAvailable(p, aiPackages.empty() ? ConstArray<VpInterface::int32>::empty()
-		: ConstArray<VpInterface::int32>::make(&aiPackages[0], aiPackages.size()));
+	Legacy::pregame()->setDLCAvailable(p, aiPackages.empty() ? ConstArray<VPInterface::int32>::empty()
+		: ConstArray<VPInterface::int32>::make(&aiPackages[0], aiPackages.size()));
 }
 //------------------------------------------------------------------------------
 int CvDllPreGame::pitBossTurnTime()

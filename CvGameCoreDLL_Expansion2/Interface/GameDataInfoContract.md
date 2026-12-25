@@ -67,7 +67,7 @@ them is visible when it happens.
 - `GetNum*Infos` is therefore N. A row count and `MAX(ID) + 1` are the same, so it doesn't matter which one
   an implementation uses.
 - Today the DLL enforces this itself. `CvGameDataLoader::DatabaseRemapper` renumbers `ID` for every table
-  listed in the `Remapper` table. It runs at the start of `IGamecore::cacheGameData`, which the engine calls
+  listed in the `Remapper` table. It runs at the start of `IGameCore::cacheGameData`, which the engine calls
   after all mods have been applied. So the engine, `GameInfo` and the gamecore all see the renumbered ids, as
   long as nobody else keeps ids from before that call.
   - CP fills `Remapper` from `sqlite_sequence`, that is, with every table that has an `AUTOINCREMENT` id and
@@ -374,7 +374,7 @@ The table `Defines` (`Name`: text, `Value`) holds named numbers. The engine asks
 | ids | `RUINS_IMPROVEMENT`, `SHALLOW_WATER_TERRAIN`, `LAST_UNIT_ART_ERA`, `LAST_EMBARK_ART_ERA`, `LAST_BRIDGE_ART_ERA`, `STANDARD_HANDICAP`, `STANDARD_GAMESPEED`, `BARBARIAN_CIVILIZATION`, `MINOR_CIVILIZATION`, `BARBARIAN_HANDICAP`, `BARBARIAN_LEADER`, `MINOR_CIV_HANDICAP`, `WALLS_BUILDINGCLASS`, `AI_HANDICAP` |
 
 - `GetDefineSTRING(name)` gives any row of the table as text.
-- The gamecore writes to this table in `IGamecore::cacheGameData`: the ids, which it resolves from `PostDefines`, and some
+- The gamecore writes to this table in `IGameCore::cacheGameData`: the ids, which it resolves from `PostDefines`, and some
   of its own constants. So it may only be read after that.
 - Before that, and for a name without a row, the engine gets the default the gamecore is compiled with.
 - `GetNUM_CITY_PLOTS` is not a define: it is the number of plots the selected city can work, or 37 without one.

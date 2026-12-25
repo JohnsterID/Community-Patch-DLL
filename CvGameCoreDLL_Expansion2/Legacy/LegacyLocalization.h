@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_LOCALIZATION
 #define INCLUDED_LEGACY_LOCALIZATION
 
-#include "VpEngineLocalization.h"
+#include "VPEngineLocalization.h"
 
 // The localization part of the legacy engine, on top of CvLocalization.h
 ILocString* legacyNewLocString(const char* text);

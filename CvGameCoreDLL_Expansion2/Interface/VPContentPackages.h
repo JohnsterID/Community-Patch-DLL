@@ -1,0 +1,19 @@
+#pragma once
+#ifndef INCLUDED_VP_CONTENT_PACKAGES
+#define INCLUDED_VP_CONTENT_PACKAGES
+
+// Content packages have a GUID in the gamecore (and in saves) and a number, FiraxisPackage (VPEngine.h), in the
+// interfaces.
+
+#include <guiddef.h>
+#include "VPEngine.h"
+
+namespace ContentPackages
+{
+	//! The FiraxisPackage of a GUID; -1 for any other, also the empty one of the base game.
+	VPInterface::int32 fromGUID(const GUID& id);
+	//! false, and an empty id, if package is not a FiraxisPackage.
+	bool toGUID(VPInterface::int32 package, GUID& id);
+}
+
+#endif

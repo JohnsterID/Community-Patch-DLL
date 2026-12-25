@@ -97,7 +97,7 @@ This ensures every minidump is traceable to an exact commit, even for official r
 
 
 [STEP 6]
-A. Build the CvGameCore_Expansion2.dll and VpGamecore32.dll files using the Release config (one build makes both, and they only work together; instructions are on the main repository page).
+A. Build the CvGameCore_Expansion2.dll and VPGameCore32.dll files using the Release config (one build makes both, and they only work together; instructions are on the main repository page).
 
 
 B. Place both compiled DLLs (not the PDBs) in the "(1) Community Patch" folder, replacing the existing files there.
@@ -119,7 +119,7 @@ F. Delete the clang-output and clang-build folders in the repository.
 
 
 [STEP 7]
-A. Build the 43 Civ version of the game core using the Release config: Uncomment "#define MOD_GLOBAL_MAX_MAJOR_CIVS (43)" in GamecoreInterface/!VpConstants.h, amend the release commit to include the changed file, then build normally.
+A. Build the 43 Civ version of the game core using the Release config: Uncomment "#define MOD_GLOBAL_MAX_MAJOR_CIVS (43)" in GameCoreInterface/!VPConstants.h, amend the release commit to include the changed file, then build normally.
 
 
 B. Place both compiled 43 Civ DLLs (not the PDBs) in the "(3b) 43 Civs Community Patch" folder, replacing the existing files there.
@@ -146,7 +146,7 @@ G. Delete the clang-output and clang-build folders in the repository.
 Delete the "Release-{Version Number}" tag you've added to the new release commit, and undo the commit.
 Command: git tag -d Release-{Version Number}
 Command: git reset --soft HEAD~1
-Revert the change to !VpConstants.h from the previous step.
+Revert the change to !VPConstants.h from the previous step.
 
 
 

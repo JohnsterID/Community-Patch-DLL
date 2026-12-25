@@ -34,41 +34,41 @@ template<> inline void luaEx_push(lua_State* L,const char* in) { lua_pushstring(
 
 // TypeHelper<CLASS> connects a gamecore class to its binding (Implementer) for the generic
 // luaEx_to/luaEx_push/luaEx_exec templates. Declare here, define next to the binding.
-namespace VpScripting { template<class T> struct TypeHelper; }
+namespace VPScripting { template<class T> struct TypeHelper; }
 
 #define LuaTypes_DeclareStatic( CLASS ) class CLASS;\
-namespace VpScripting { template<> struct TypeHelper<CLASS> {\
+namespace VPScripting { template<> struct TypeHelper<CLASS> {\
 	static const bool IsStatic = true;\
 	static CLASS* GetInstance(lua_State* L,int idx,bool err=true);\
 };}
 
 #define LuaTypes_DefineStatic( CLASS, Implementer ) \
-CLASS* VpScripting::TypeHelper<CLASS>::GetInstance(lua_State*,int,bool) { return Implementer::GetInstance(); }
+CLASS* VPScripting::TypeHelper<CLASS>::GetInstance(lua_State*,int,bool) { return Implementer::GetInstance(); }
 
 #define LuaTypes_DeclareInstanced( Name, CLASS ) class CLASS ;\
-namespace VpScripting { template<> struct TypeHelper<CLASS> {\
+namespace VPScripting { template<> struct TypeHelper<CLASS> {\
 	static const bool IsStatic = false;\
 	static void PushInstance(lua_State* L,CLASS* inst);\
 	static ScriptValue Value(CLASS* inst);\
 	static CLASS* GetInstance(lua_State* L,int idx,bool err=true);\
 };}\
 \
-template<> inline CLASS* luaEx_to(lua_State* L,int idx) { return VpScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
-template<> inline const CLASS* luaEx_to(lua_State* L,int idx) { return VpScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
-template<> inline CLASS& luaEx_to(lua_State* L,int idx) { return *VpScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
-template<> inline const CLASS& luaEx_to(lua_State* L,int idx) { return *VpScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
-template<> inline void luaEx_push(lua_State* L,CLASS* inst) { VpScripting::TypeHelper<CLASS>::PushInstance(L,inst); }\
-template<> inline void luaEx_push(lua_State* L,CLASS& inst) { VpScripting::TypeHelper<CLASS>::PushInstance(L,&inst); }\
-template<> inline void luaEx_push(lua_State* L,const CLASS& inst) { VpScripting::TypeHelper<CLASS>::PushInstance(L,const_cast<CLASS*>(&inst)); }\
-inline CLASS* luaEx_to##Name(lua_State* L,int idx,bool err=true) { return VpScripting::TypeHelper<CLASS>::GetInstance(L,idx,err); }\
-inline void luaEx_push##Name(lua_State* L,CLASS* inst) { VpScripting::TypeHelper<CLASS>::PushInstance(L,inst); }\
+template<> inline CLASS* luaEx_to(lua_State* L,int idx) { return VPScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
+template<> inline const CLASS* luaEx_to(lua_State* L,int idx) { return VPScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
+template<> inline CLASS& luaEx_to(lua_State* L,int idx) { return *VPScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
+template<> inline const CLASS& luaEx_to(lua_State* L,int idx) { return *VPScripting::TypeHelper<CLASS>::GetInstance(L,idx); }\
+template<> inline void luaEx_push(lua_State* L,CLASS* inst) { VPScripting::TypeHelper<CLASS>::PushInstance(L,inst); }\
+template<> inline void luaEx_push(lua_State* L,CLASS& inst) { VPScripting::TypeHelper<CLASS>::PushInstance(L,&inst); }\
+template<> inline void luaEx_push(lua_State* L,const CLASS& inst) { VPScripting::TypeHelper<CLASS>::PushInstance(L,const_cast<CLASS*>(&inst)); }\
+inline CLASS* luaEx_to##Name(lua_State* L,int idx,bool err=true) { return VPScripting::TypeHelper<CLASS>::GetInstance(L,idx,err); }\
+inline void luaEx_push##Name(lua_State* L,CLASS* inst) { VPScripting::TypeHelper<CLASS>::PushInstance(L,inst); }\
 /* The object as a value (nil for NULL), e.g. for a record field or an array cell */\
-inline ScriptValue luaEx_value##Name(CLASS* inst) { return VpScripting::TypeHelper<CLASS>::Value(inst); }
+inline ScriptValue luaEx_value##Name(CLASS* inst) { return VPScripting::TypeHelper<CLASS>::Value(inst); }
 
 #define LuaTypes_DefineInstanced( CLASS, Implementer ) \
-void VpScripting::TypeHelper<CLASS>::PushInstance(lua_State* L,CLASS* inst) { Implementer::Push(L,inst); }\
-CLASS* VpScripting::TypeHelper<CLASS>::GetInstance(lua_State* L,int idx,bool err) { return Implementer::GetInstance(L,idx,err); }\
-ScriptValue VpScripting::TypeHelper<CLASS>::Value(CLASS* inst) { return Implementer::Value(inst); }
+void VPScripting::TypeHelper<CLASS>::PushInstance(lua_State* L,CLASS* inst) { Implementer::Push(L,inst); }\
+CLASS* VPScripting::TypeHelper<CLASS>::GetInstance(lua_State* L,int idx,bool err) { return Implementer::GetInstance(L,idx,err); }\
+ScriptValue VPScripting::TypeHelper<CLASS>::Value(CLASS* inst) { return Implementer::Value(inst); }
 
 LuaTypes_DeclareStatic( CvMap );
 LuaTypes_DeclareStatic( CvGame );

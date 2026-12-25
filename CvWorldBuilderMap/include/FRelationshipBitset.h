@@ -20,7 +20,7 @@
 
 #pragma once
 #if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FRelationshipBitset.h is legacy and only for the legacy bridge. The gamecore uses Interface/VpWorldBuilder.h."
+#error "FRelationshipBitset.h is legacy and only for the legacy bridge. The gamecore uses Interface/VPWorldBuilder.h."
 #endif
 #ifndef FRelationshipBitset_h
 #define FRelationshipBitset_h

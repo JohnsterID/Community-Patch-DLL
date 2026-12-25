@@ -20,9 +20,9 @@
 #include "LegacyStream.h"
 #include "LegacyCore.h"
 #include "LegacyObjects.h"
-#include "VpCoreCity.h"
-#include "VpCorePlot.h"
-#include "VpCoreUnit.h"
+#include "VPCoreCity.h"
+#include "VPCorePlot.h"
+#include "VPCoreUnit.h"
 
 namespace
 {

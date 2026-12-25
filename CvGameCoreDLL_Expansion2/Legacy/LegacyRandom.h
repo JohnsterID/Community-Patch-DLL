@@ -3,8 +3,8 @@
 #define INCLUDED_LEGACY_RANDOM
 
 #include <string>
-#include "!VpStreamBase.h"
-#include "VpCoreNetwork.h"
+#include "!VPStreamBase.h"
+#include "VPCoreNetwork.h"
 
 namespace Legacy
 {
@@ -16,17 +16,17 @@ namespace Legacy
 		explicit Random(const std::string& name);
 
 		//! Starts over with a seed.
-		void reset(VpInterface::uint64 seed);
+		void reset(VPInterface::uint64 seed);
 		//! 0 to num - 1
-		VpInterface::uint32 get(VpInterface::uint32 num, const char* log = NULL);
+		VPInterface::uint32 get(VPInterface::uint32 num, const char* log = NULL);
 		//! 0 to 1
 		float getFloat();
 
 		const SyncRandomState& getState() const { return m_state; }
 		void setState(const SyncRandomState& state) { m_state = state; }
 
-		void read(VpStreamBase* stream);
-		void write(VpStreamBase* stream) const;
+		void read(VPStreamBase* stream);
+		void write(VPStreamBase* stream) const;
 
 	private:
 		Random(const Random&);

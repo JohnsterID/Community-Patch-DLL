@@ -17,7 +17,7 @@
 #define CVGAMECOREDLLPCH_H
 
 // First: it configures the runtime (_SECURE_SCL), which must precede every runtime header
-#include "Interface/VpRuntime.h"
+#include "Interface/VPRuntime.h"
 
 #include <assert.h>
 
@@ -103,7 +103,7 @@
 // Similar to UNUSED_VARIABLE, but implies that the variable IS used in debug builds.
 #define DEBUG_VARIABLE(x) UNUSED_VARIABLE(x)
 
-#include "Interface/VpWindows.h"
+#include "Interface/VPWindows.h"
 #include <MMSystem.h>
 
 #include <algorithm>
@@ -153,8 +153,8 @@ typedef wchar_t          wchar;
 #define NULL nullptr
 #endif // __cplusplus >= 201103L
 
-#include "Interface/VpLogging.h"
-#include "Interface/VpStream.h"
+#include "Interface/VPLogging.h"
+#include "Interface/VPStream.h"
 
 #include "TContainer.h"
 #include "CustomMods.h"
@@ -168,11 +168,11 @@ typedef wchar_t          wchar;
 #ifndef VP_NEWER_STD_LIBRARY
 #include <hash_map>
 #endif
-#include "Interface/VpDatabase.h"
+#include "Interface/VPDatabase.h"
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>
-#include "!VpConstants.h"
-#include "!VpEnums.h"
+#include "!VPConstants.h"
+#include "!VPEnums.h"
 #include "Utils/CvAssert.h"
 #include "Utils/CvString.h"
 #include "Interface/!LegacyStructShims.h"
@@ -182,10 +182,10 @@ typedef wchar_t          wchar;
 #include "Utils/CvEnumSerialization.h"
 #include "CvGameCoreStructs.h"
 #include "Interface/!LegacyCallShims.h"
-#include "Interface/VpInterfaceGlobals.h"
-#include "!VpThreading.h"
-#include "Interface/VpObjectHandles.h"
-#include "Interface/VpScriptingEvents.h"
+#include "Interface/VPInterfaceGlobals.h"
+#include "!VPThreading.h"
+#include "Interface/VPObjectHandles.h"
+#include "Interface/VPScriptingEvents.h"
 
 #include "CvPlayerAI.h"
 #include "CvTreasury.h"

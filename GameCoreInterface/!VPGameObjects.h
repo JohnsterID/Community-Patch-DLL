@@ -1,0 +1,73 @@
+#pragma once
+#ifndef INCLUDED_VP_GAME_OBJECTS
+#define INCLUDED_VP_GAME_OBJECTS
+
+// DRAFT for review.
+//
+// How the interfaces refer to game objects, and the rules for the object interfaces: IGame (VPCoreGame.h), IMap, IPlot,
+// IPlayer, ITeam, IUnit, ICity, IDeal and IGameDeals. They only read. IGameUnsafe (VPCoreGameUnsafe.h) and
+// INetworkResponses (VPCoreNetwork.h) change the game; IGameSetup (VPCoreGameSetup.h) creates, loads and ends one.
+//
+// Referring to objects
+//  - Players and teams: their id (PlayerTypes, TeamTypes).
+//  - Plots: the plot index (y * map width + x); -1 for none. A parameter that is a position rather than a plot (a
+//    message's flash position, a minimap click) stays a pair of coordinates.
+//  - Units, cities and deals, which can die: from the gamecore to the engine as a pointer (return values of the
+//    gamecore's functions, arguments of the engine's functions), from the engine to the gamecore as a handle (the other
+//    way round). So the gamecore never has to trust a pointer that the engine kept.
+//    A handle holds the object's UID (layout: ScriptUID in !VPScripting.h); getHandle() gives it, IGame::resolve*()
+//    turns it back into a pointer, or NULL if the object is gone. The engine also uses it to remember an object.
+//    Handles are only good for the running session: saves and network commands name a unit or city by its owner and id.
+//    Structs with several objects (CombatInfo) hold handles in either direction.
+//    TODO: the arguments of IEngineUserInterface, IEngineGameplayEvents and IEngineNetwork are still handles.
+//  - Ids inside network commands stay plain ids (unit id, city id): they are packet contents, resolved by the
+//    receiving client.
+//  - Enums of the game (!VPEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.
+//
+// Using objects
+//  - Reading needs the read lock whenever another thread could change the game (IGameCore::acquireReadLock). The object
+//    interfaces do not check this. Exceptions are marked.
+//  - A pointer the engine is given in a call is valid during that call. A pointer it asked for is valid until it
+//    releases its lock or calls something that changes the game. The same goes for texts (UTF-8) that are returned.
+//    IGame, IMap, IGameDeals, IPlayer, ITeam and IPlot objects do not die like units do, but plots go with their map.
+//  - Every object is made by the gamecore. The engine never implements these interfaces and never deletes an object.
+//  - Pointer arguments must not be NULL, and ids and plots must be valid, unless noted.
+//  - A function that gets the handle of an object that is gone, or none, does nothing and returns false, or -1 for an
+//    enum.
+
+#include "!VPBasicTypes.h"
+
+struct IGame;
+struct IGameUnsafe;
+struct IGameSetup;
+struct IGameDeals;
+struct IMap;
+struct IPlot;
+struct IPlayer;
+struct ITeam;
+struct IUnit;
+struct ICity;
+struct IDeal;
+
+//! A game object that may die, by UID.
+//! The one struct the interfaces pass by value: a trivial aggregate of one uint64, which every target passes exactly
+//! like a uint64. It is never returned by value, though: MSVC returns any class type from a member function through
+//! a hidden pointer, unlike a plain uint64, so getters write it to an out parameter instead.
+template<class T>
+struct ObjectHandle {
+	VPInterface::uint64 uid; //!< 0: none
+
+	static ObjectHandle none() { ObjectHandle h; h.uid = 0; return h; }
+	static ObjectHandle fromUID(VPInterface::uint64 uid) { ObjectHandle h; h.uid = uid; return h; }
+	bool isNone() const { return uid == 0; }
+};
+
+typedef ObjectHandle<IUnit> UnitHandle;
+typedef ObjectHandle<ICity> CityHandle;
+typedef ObjectHandle<IDeal> DealHandle;
+
+VP_ASSERT_SIZE(UnitHandle, 8, 8);
+VP_ASSERT_SIZE(CityHandle, 8, 8);
+VP_ASSERT_SIZE(DealHandle, 8, 8);
+
+#endif

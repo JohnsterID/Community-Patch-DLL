@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "Utils/VpObjectPool.h"
+#include "Utils/VPObjectPool.h"
 
 #define DEFAULT_INFO_ARRAY_SIZE	8
 
@@ -52,7 +52,7 @@ public:
 	}
 };
 
-typedef VpObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
+typedef VPObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
 
 class CvSparseIDInfoGrid
 {

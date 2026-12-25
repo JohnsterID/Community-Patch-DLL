@@ -156,7 +156,7 @@ namespace Legacy
 #undef X
 	};
 
-	//! Reads all of it from the game database. Right after IGamecore::cacheGameData, which gives the ids their final
+	//! Reads all of it from the game database. Right after IGameCore::cacheGameData, which gives the ids their final
 	//! values; no other thread may ask meanwhile.
 	void cacheInfoData();
 

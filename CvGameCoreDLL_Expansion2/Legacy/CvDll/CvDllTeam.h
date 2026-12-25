@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCoreTeam.h"
+#include "VPCoreTeam.h"
 
 class CvDllTeam : public ICvTeam1
 {

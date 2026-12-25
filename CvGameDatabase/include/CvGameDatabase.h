@@ -1,7 +1,7 @@
 
 #pragma once
 #if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "CvGameDatabase.h is legacy and only for the legacy bridge. The gamecore uses Interface/VpDatabase.h."
+#error "CvGameDatabase.h is legacy and only for the legacy bridge. The gamecore uses Interface/VPDatabase.h."
 #endif
 
 #ifndef CvGameDatabaseAPI

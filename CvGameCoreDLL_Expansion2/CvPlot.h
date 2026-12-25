@@ -26,14 +26,14 @@
 #include "CvCity.h"
 #include "CvGlobals.h"
 #include "CvGame.h"
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
+#include "VPSyncArchive.h"
 #include "CvHomelandAI.h"
 #include "CvBitfield.h"
 
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 #pragma warning( disable: 4251 )		// needs to have dll-interface to be used by clients of class
 
@@ -770,7 +770,7 @@ public:
 	char GetContinentType() const;
 	void SetContinentType(const char cContinent);
 
-	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	VPSyncArchive& getSyncArchive() { return m_syncArchive; }
 	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
@@ -895,7 +895,7 @@ protected:
 	CvPlayerBitfield m_bfRevealed;
 	CvPlayerBitfield m_bfJammingActive;
 
-	VpArrayList<IDInfo> m_units;
+	VPArrayList<IDInfo> m_units;
 
 	IDInfo m_owningCity;
 	IDInfo m_owningCityOverride;

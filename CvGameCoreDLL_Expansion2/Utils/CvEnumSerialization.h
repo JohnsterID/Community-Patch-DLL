@@ -13,12 +13,12 @@
 // one byte (read back sign-extended).
 // AITacticalMove and AIHomelandMove are only declared: the library lacks them, CvGameCoreEnumSerialization.cpp defines them.
 #define CV_ENUM_SERIALIZATION_INT(EnumType) \
-	inline VpStream& operator<<(VpStream& saveTo, const EnumType& readFrom) \
+	inline VPStream& operator<<(VPStream& saveTo, const EnumType& readFrom) \
 	{ \
 		saveTo << static_cast<int>(readFrom); \
 		return saveTo; \
 	} \
-	inline VpStream& operator>>(VpStream& loadFrom, EnumType& writeTo) \
+	inline VPStream& operator>>(VPStream& loadFrom, EnumType& writeTo) \
 	{ \
 		int iValue = 0; \
 		loadFrom >> iValue; \
@@ -27,12 +27,12 @@
 	}
 
 #define CV_ENUM_SERIALIZATION_CHAR(EnumType) \
-	inline VpStream& operator<<(VpStream& saveTo, const EnumType& readFrom) \
+	inline VPStream& operator<<(VPStream& saveTo, const EnumType& readFrom) \
 	{ \
 		saveTo << static_cast<char>(readFrom); \
 		return saveTo; \
 	} \
-	inline VpStream& operator>>(VpStream& loadFrom, EnumType& writeTo) \
+	inline VPStream& operator>>(VPStream& loadFrom, EnumType& writeTo) \
 	{ \
 		char cValue = 0; \
 		loadFrom >> cValue; \
@@ -100,10 +100,10 @@ CV_ENUM_SERIALIZATION_INT(DiploCommentTypes)
 CV_ENUM_SERIALIZATION_INT(GameStateTypes)
 CV_ENUM_SERIALIZATION_INT(BuildTypes)
 CV_ENUM_SERIALIZATION_INT(CultureLevelTypes)
-VpStream& operator<<(VpStream& saveTo, const AITacticalMove& readFrom);
-VpStream& operator>>(VpStream& loadFrom, AITacticalMove& writeTo);
-VpStream& operator<<(VpStream& saveTo, const AIHomelandMove& readFrom);
-VpStream& operator>>(VpStream& loadFrom, AIHomelandMove& writeTo);
+VPStream& operator<<(VPStream& saveTo, const AITacticalMove& readFrom);
+VPStream& operator>>(VPStream& loadFrom, AITacticalMove& writeTo);
+VPStream& operator<<(VPStream& saveTo, const AIHomelandMove& readFrom);
+VPStream& operator>>(VPStream& loadFrom, AIHomelandMove& writeTo);
 CV_ENUM_SERIALIZATION_INT(CitySpecializationTypes)
 CV_ENUM_SERIALIZATION_INT(InvisibleTypes)
 CV_ENUM_SERIALIZATION_INT(PolicyBranchTypes)

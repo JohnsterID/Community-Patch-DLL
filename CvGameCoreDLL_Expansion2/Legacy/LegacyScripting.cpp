@@ -60,11 +60,11 @@ bool LegacyLuaState::runScript(const char* filename)
 	return filename != NULL && runProtected(L, NULL, filename);
 }
 
-void LegacyLuaState::setGlobalFunction(const char* name, ScriptFunction function, VpInterface::uint32 info)
+void LegacyLuaState::setGlobalFunction(const char* name, ScriptFunction function, VPInterface::uint32 info)
 {
 	if(name == NULL || function == NULL || !lua_checkstack(L, 4))
 		return;
-	LuaSupport::PushFunction(L, getGamecore()->getScriptApi(), function, info);
+	LuaSupport::PushFunction(L, getGameCore()->getScriptApi(), function, info);
 	lua_setglobal(L, name);
 }
 
@@ -91,19 +91,19 @@ IRemoteLuaState* legacyCreateRemoteLuaState(const char* name)
 // ---------------------------------------------------------------------------------------------------------------------
 // Script events: the exe's GameEvents, called by name
 
-bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result)
+bool legacyFireScriptEvent(VPInterface::uint32 eventId, const ScriptValue* args, VPInterface::int32 argCount, ScriptValue* result)
 {
 	// The gamecore's static objects are destroyed while Windows unloads its dll (the support positions of the tactical AI
 	// hold plots, and releasing a plot's scripting UID fires an event). The exe is still there then, but Lua no longer
 	// needs to be told, and nothing may call into the exe from there.
-	if(getGamecore() == NULL)
+	if(getGameCore() == NULL)
 		return false;
 
 	// The registry never changes while the dll is loaded
 	static const ScriptEventDesc* s_events = NULL;
-	static VpInterface::uint32 s_eventCount = 0;
+	static VPInterface::uint32 s_eventCount = 0;
 	if(s_events == NULL)
-		s_events = getGamecore()->getScriptEvents(&s_eventCount);
+		s_events = getGameCore()->getScriptEvents(&s_eventCount);
 	if(eventId >= s_eventCount)
 		return false;
 	const ScriptEventDesc& desc = s_events[eventId];
@@ -113,7 +113,7 @@ bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args,
 		return false;
 
 	ICvEngineScriptSystemArgs1* pkArgs = pkScriptSystem->CreateArgs();
-	for(VpInterface::int32 i = 0; i < argCount; ++i)
+	for(VPInterface::int32 i = 0; i < argCount; ++i)
 	{
 		const ScriptValue& value = args[i];
 		switch(value.type)

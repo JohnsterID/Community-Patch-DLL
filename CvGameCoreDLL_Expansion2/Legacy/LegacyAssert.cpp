@@ -74,7 +74,7 @@ namespace
 	{
 		logFailure("Assert", expr, file, line, message);
 		// In a network game a message box would stall everyone
-		if (arePopupsDisabled() || (getGamecore() != NULL && Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER))
+		if (arePopupsDisabled() || (getGameCore() != NULL && Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER))
 		{
 			ignore = true;
 			return;

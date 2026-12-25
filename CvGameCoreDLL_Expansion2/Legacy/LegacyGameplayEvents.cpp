@@ -4,12 +4,12 @@
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
 #include "LegacyCore.h"
-#include "VpCorePlot.h"
+#include "VPCorePlot.h"
 #include "CvDllCombatInfo.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-using VpInterface::uint8;
+using VPInterface::int32;
+using VPInterface::uint32;
+using VPInterface::uint8;
 
 // The exe's plot index list. Declared (incomplete) in ICvDLLUtility.h, defined only here. Derives from the vector
 // without adding anything, so a reference to it is a reference to the FFastVector the exe expects.

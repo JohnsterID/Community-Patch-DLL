@@ -2,7 +2,7 @@
 #include "LegacyExe.h"
 #include "LegacyServices.h"
 
-using VpInterface::int32;
+using VPInterface::int32;
 
 namespace
 {

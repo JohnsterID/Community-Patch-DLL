@@ -2,40 +2,40 @@
 #ifndef INCLUDED_LEGACY_CORE
 #define INCLUDED_LEGACY_CORE
 
-// How the wrappers of the exe's ICv* interfaces (Legacy/CvDll) reach the gamecore: through the parts of IGamecore.
+// How the wrappers of the exe's ICv* interfaces (Legacy/CvDll) reach the gamecore: through the parts of IGameCore.
 // For the bridge sources only.
 
-#include "VpCore.h"
-#include "VpCoreDeal.h"
-#include "VpCoreGame.h"
-#include "VpCoreGameSetup.h"
-#include "VpCoreGameUnsafe.h"
-#include "VpCoreMap.h"
-#include "VpCoreNetwork.h"
-#include "VpCorePregame.h"
-#include "VpCoreWorldBuilder.h"
+#include "VPCore.h"
+#include "VPCoreDeal.h"
+#include "VPCoreGame.h"
+#include "VPCoreGameSetup.h"
+#include "VPCoreGameUnsafe.h"
+#include "VPCoreMap.h"
+#include "VPCoreNetwork.h"
+#include "VPCorePregame.h"
+#include "VPCoreWorldBuilder.h"
 
-//! The gamecore, from its own dll. NULL before loadGamecore and after unloadGamecore.
-IGamecore* getGamecore();
+//! The gamecore, from its own dll. NULL before loadGameCore and after unloadGameCore.
+IGameCore* getGameCore();
 
 namespace Legacy
 {
 	//! Loads the gamecore dll from the folder of this dll, unless it is loaded already. Ends the game if the dll cannot
 	//! be used.
-	void loadGamecore();
-	//! Unloads the gamecore dll. Call IGamecore::uninit before.
-	void unloadGamecore();
+	void loadGameCore();
+	//! Unloads the gamecore dll. Call IGameCore::uninit before.
+	void unloadGameCore();
 	//! Shows the message (UTF-8), unless the user has turned off error popups (LegacyAssert.cpp).
 	void showError(const char* message);
 	//! The same, then ends the game.
 	void exitGame(const char* message);
 
-	inline IPregame* pregame() { return getGamecore()->getPregame(); }
-	inline IWorldBuilderMaps* worldBuilderMaps() { return getGamecore()->getWorldBuilderMaps(); }
-	inline IGameSetup* gameSetup() { return getGamecore()->getGameSetup(); }
-	inline IGame* game() { return getGamecore()->getGame(); }
-	inline IGameUnsafe* gameUnsafe() { return getGamecore()->getGameUnsafe(); }
-	inline INetworkResponses* networkResponses() { return getGamecore()->getNetworkResponses(); }
+	inline IPregame* pregame() { return getGameCore()->getPregame(); }
+	inline IWorldBuilderMaps* worldBuilderMaps() { return getGameCore()->getWorldBuilderMaps(); }
+	inline IGameSetup* gameSetup() { return getGameCore()->getGameSetup(); }
+	inline IGame* game() { return getGameCore()->getGame(); }
+	inline IGameUnsafe* gameUnsafe() { return getGameCore()->getGameUnsafe(); }
+	inline INetworkResponses* networkResponses() { return getGameCore()->getNetworkResponses(); }
 	inline IMap* map() { return game()->getMap(); }
 	inline IGameDeals* gameDeals() { return game()->getGameDeals(); }
 }

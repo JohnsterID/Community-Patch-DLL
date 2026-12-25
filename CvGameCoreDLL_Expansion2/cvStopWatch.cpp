@@ -36,7 +36,7 @@ cvStopWatch::~cvStopWatch()
 //------------------------------------------------------------------------------
 void cvStopWatch::StartPerfTest()
 {
-	m_iStartTicks = VpClockTicks();
+	m_iStartTicks = VPClockTicks();
 	m_bStarted = true;
 }
 //------------------------------------------------------------------------------
@@ -45,7 +45,7 @@ void cvStopWatch::EndPerfTest()
 	if(!m_bStarted)
 		return;
 
-	m_dtseconds = (double)(VpClockTicks() - m_iStartTicks) * VpClockSecondsPerTick();
+	m_dtseconds = (double)(VPClockTicks() - m_iStartTicks) * VPClockSecondsPerTick();
 
 	PerfLog(m_szName, m_dtseconds);
 }

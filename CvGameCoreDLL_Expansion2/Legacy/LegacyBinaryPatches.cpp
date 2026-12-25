@@ -4,8 +4,8 @@
 #include "LegacyCore.h"
 #include "CvExe.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
+using VPInterface::int32;
+using VPInterface::uint32;
 
 namespace
 {

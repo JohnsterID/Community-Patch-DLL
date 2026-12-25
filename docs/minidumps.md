@@ -155,7 +155,7 @@ Symbol files (`.pdb`) are essential for meaningful minidump analysis. Without ma
 | **CI Artifacts** | Release and Debug DLL+PDB for Clang and MSVC builds | Download from the GitHub Actions build for the specific commit (e.g. `VP_Clang_Release_*`). Note: CI artifacts are built from the final tagged commit and may not match the DLL shipped in the installer (see below). |
 | **Local Build** | PDB for your build | `BuildOutput\Release\` (MSVC) or `clang-output\Release\` (Clang) after building |
 
-There are two DLLs, each with its own PDB: `VpGamecore32` is the game core, `CvGameCore_Expansion2` is the part between it and the game. A crash can go through both, so get both PDBs.
+There are two DLLs, each with its own PDB: `VPGameCore32` is the game core, `CvGameCore_Expansion2` is the part between it and the game. A crash can go through both, so get both PDBs.
 
 **Important:** The PDB must match the exact DLL binary. For analyzing user crash dumps, always use the PDB from **Debug.zip** — it was built alongside the installer DLL and has a matching PDB signature. CI artifacts are built from the tagged commit after the installer is packaged, so their PDB signatures will not match the shipped DLL.
 
@@ -175,7 +175,7 @@ Visual Studio can open and analyze minidump files.
 
 **If symbols aren't loading automatically**, set the symbol path:
 - Debug → Options → Debugging → Symbols
-- Add the folder containing the matching `VpGamecore32.pdb` and `CvGameCore_Expansion2.pdb` from Debug.zip (see [Obtaining Symbol Files](#obtaining-symbol-files-pdb) above)
+- Add the folder containing the matching `VPGameCore32.pdb` and `CvGameCore_Expansion2.pdb` from Debug.zip (see [Obtaining Symbol Files](#obtaining-symbol-files-pdb) above)
 
 ### Using WinDbg
 
@@ -221,9 +221,9 @@ WinDbg is a more powerful alternative that can analyze dumps even when Visual St
 ```
 0:000> k
 ChildEBP RetAddr
-0019f530 64b28588 VpGamecore32!CvPlayer::GetCity+0x42
-0019f750 64b28876 VpGamecore32!CvDiplomacyAI::DoUpdateOpinion+0x128
-0019f77c 64b2a0f6 VpGamecore32!CvGame::update+0xa6
+0019f530 64b28588 VPGameCore32!CvPlayer::GetCity+0x42
+0019f750 64b28876 VPGameCore32!CvDiplomacyAI::DoUpdateOpinion+0x128
+0019f77c 64b2a0f6 VPGameCore32!CvGame::update+0xa6
 ```
 
 The call stack shows:
@@ -266,7 +266,7 @@ Then examine the exception:
 
 ```
 0:000> .exr 0019ef30
-ExceptionAddress: 0067ff41 (VpGamecore32!CvPlayer::GetCity+0x42)
+ExceptionAddress: 0067ff41 (VPGameCore32!CvPlayer::GetCity+0x42)
    ExceptionCode: c0000005 (Access violation)
   ExceptionFlags: 00000000
 NumberParameters: 2

@@ -2,7 +2,7 @@
 #ifndef CVTIMER_H
 #define CVTIMER_H
 
-// Elapsed wall-clock time in seconds, on the runtime clock (VpRuntime.h). Replaces FirePlace's FTimer with the same
+// Elapsed wall-clock time in seconds, on the runtime clock (VPRuntime.h). Replaces FirePlace's FTimer with the same
 // behaviour: Start() resets, Peek() reads the running time, Stop() also stores it.
 class CvTimer
 {
@@ -11,7 +11,7 @@ public:
 
 	float Start()
 	{
-		m_iStartTicks = VpClockTicks();
+		m_iStartTicks = VPClockTicks();
 		return (m_fStopped = 0.0f);
 	}
 
@@ -19,13 +19,13 @@ public:
 	float StartWithOffset(float fOffsetSeconds)
 	{
 		Start();
-		m_iStartTicks -= (long long)(fOffsetSeconds / VpClockSecondsPerTick());
+		m_iStartTicks -= (long long)(fOffsetSeconds / VPClockSecondsPerTick());
 		return (m_fStopped = 0.0f);
 	}
 
 	float Peek() const
 	{
-		return (float)((double)(VpClockTicks() - m_iStartTicks) * VpClockSecondsPerTick());
+		return (float)((double)(VPClockTicks() - m_iStartTicks) * VPClockSecondsPerTick());
 	}
 
 	float Stop()

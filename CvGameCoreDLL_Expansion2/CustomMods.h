@@ -5,7 +5,7 @@
 #define CUSTOM_MODS_H
 
 // Custom #defines used by all DLLs
-#include "!VpConstants.h"
+#include "!VPConstants.h"
 
 /****************************************************************************
  ****************************************************************************

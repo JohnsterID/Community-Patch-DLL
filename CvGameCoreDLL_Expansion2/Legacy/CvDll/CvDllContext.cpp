@@ -32,7 +32,7 @@
 #include "LegacyLogging.h"
 #include "LegacyObjects.h"
 #include "LegacyRandom.h"
-#include "VpCoreCity.h"
+#include "VPCoreCity.h"
 
 CvDllGameContext* CvDllGameContext::s_pSingleton = NULL;
 HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
@@ -40,12 +40,12 @@ HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
 // The gamecore has its game and map objects from Init to Uninit. Outside of that the exe gets NULL for them.
 static bool s_bGameExists = false;
 
-// The settings exist before IGamecore::oneTimeInit. The exe only uses them after Init, but civ5-headless sets the logging
+// The settings exist before IGameCore::oneTimeInit. The exe only uses them after Init, but civ5-headless sets the logging
 // flags before it.
 static CoreSettings* settings()
 {
-	Legacy::loadGamecore();
-	return getGamecore()->getSettings();
+	Legacy::loadGameCore();
+	return getGameCore()->getSettings();
 }
 
 //------------------------------------------------------------------------------
@@ -695,19 +695,19 @@ void CvDllGameContext::Init()
 	// is ready. Nothing the exe calls before this needs the gamecore. Once per load of the dll: the exe unloads it after
 	// Uninit.
 	Legacy::exe()->InitGlobals();	// some globals need to be allocated outside the dll
-	Legacy::loadGamecore();
-	getGamecore()->oneTimeInit(legacyEngine());
+	Legacy::loadGameCore();
+	getGameCore()->oneTimeInit(legacyEngine());
 	s_bGameExists = true;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::Uninit()
 {
-	getGamecore()->uninit();
+	getGameCore()->uninit();
 	s_bGameExists = false;
 	if (Legacy::exe() != NULL)
 		Legacy::exe()->UninitGlobals();	// free globals allocated outside the dll
 	// The exe only takes back its interface (SetDLLIFace) after this, and then unloads this dll.
-	Legacy::unloadGamecore();
+	Legacy::unloadGameCore();
 }
 //------------------------------------------------------------------------------
 ICvScriptSystemUtility1* CvDllGameContext::GetScriptSystemUtility()
@@ -1058,12 +1058,12 @@ void CvDllGameContext::DestroyNetLoadGameInfo(unsigned int index)
 static void showReachablePlots(ICvUnit1* pUnit, bool bAttack)
 {
 	const UnitHandle unit = Legacy::unwrap(pUnit);
-	std::vector<VpInterface::int32> aiPlots(256);
-	uint uiCount = Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], aiPlots.size()));
+	std::vector<VPInterface::int32> aiPlots(256);
+	uint uiCount = Legacy::game()->getReachablePlots(unit, bAttack, Array<VPInterface::int32>::make(&aiPlots[0], aiPlots.size()));
 	if (uiCount > aiPlots.size())
 	{
 		aiPlots.resize(uiCount);
-		uiCount = std::min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<VpInterface::int32>::make(&aiPlots[0], uiCount)));
+		uiCount = std::min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<VPInterface::int32>::make(&aiPlots[0], uiCount)));
 	}
 	for (uint i = 0; i < uiCount; ++i)
 		legacyUserInterface()->addHexToUIRange(aiPlots[i]);

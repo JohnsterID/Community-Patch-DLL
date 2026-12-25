@@ -6,7 +6,7 @@
 // SyncArchive passes itself to its variable, which only stores it in its constructor
 #pragma warning(disable : 4355)
 
-using VpInterface::uint8;
+using VPInterface::uint8;
 
 namespace
 {

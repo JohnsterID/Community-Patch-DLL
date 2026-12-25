@@ -1,12 +1,12 @@
 #include "CvGameCoreDLLPCH.h"
 // Add every function registered here to LuaCATS/Exe.d.lua as well.
 #include "!CvLuaApi.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 
 namespace
 {
 //! Pushes `ok` and, when refused, the reason name. Returns the number pushed.
-int PushResult(lua_State* L, VpInterface::int32 iReason)
+int PushResult(lua_State* L, VPInterface::int32 iReason)
 {
 	lua_pushboolean(L, iReason == BinaryPatch::REASON_OK);
 
@@ -77,9 +77,9 @@ static int lCanGetUICommandStreamUsage(lua_State* L)
 
 static int lTryGetUICommandStreamUsage(lua_State* L)
 {
-	VpInterface::uint32 uiUsed = 0;
-	VpInterface::uint32 uiCapacity = 0;
-	const VpInterface::int32 iReason =
+	VPInterface::uint32 uiUsed = 0;
+	VPInterface::uint32 uiCapacity = 0;
+	const VPInterface::int32 iReason =
 		gBinaryPatches->tryGetUICommandStreamUsage(&uiUsed, &uiCapacity);
 
 	if (iReason != BinaryPatch::REASON_OK)
@@ -98,7 +98,7 @@ static int lTryGetUICommandStreamUsage(lua_State* L)
 //------------------------------------------------------------------------------
 static void RegisterExe(IScriptApiCollector* coll)
 {
-	IScriptApiTable& exe = *coll->addGamecoreUtility("Exe");
+	IScriptApiTable& exe = *coll->addGameCoreUtility("Exe");
 	exe.addFunction("GetBuildName", lGetBuildName);
 	exe.addFunction("CanScheduleResync", lCanScheduleResync);
 	exe.addFunction("TryScheduleResync", lTryScheduleResync);

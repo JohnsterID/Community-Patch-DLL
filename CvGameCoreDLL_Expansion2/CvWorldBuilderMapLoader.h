@@ -10,7 +10,7 @@
 #ifndef CIV5_WORLD_BUILDER_MAP_LOADER_H
 #define CIV5_WORLD_BUILDER_MAP_LOADER_H
 
-class VpWorldBuilderMap;
+class VPWorldBuilderMap;
 struct IRemoteLuaState;
 
 //! The size of the loaded map and what it holds (GetCurrentMapInfo)
@@ -89,7 +89,7 @@ public:
 	static void ClearGoodies();
 
 	static WorldSizeTypes GetCurrentWorldSizeType();
-	static WorldSizeTypes GetWorldSizeType(const VpWorldBuilderMap& kMap);
+	static WorldSizeTypes GetWorldSizeType(const VPWorldBuilderMap& kMap);
 	
 	// Player slot mapping utilities
 	static void ResetPlayerSlots();

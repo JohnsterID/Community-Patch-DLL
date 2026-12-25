@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_PCH
 #define INCLUDED_LEGACY_PCH
 
-// The precompiled header of the bridge. The bridge is built from the legacy headers and GamecoreInterface/ alone: no
+// The precompiled header of the bridge. The bridge is built from the legacy headers and GameCoreInterface/ alone: no
 // header of the gamecore is on its include path. It stays C++03, on the VC9 runtime of the exe.
 
 //------------------------------------------------------------------------------
@@ -74,8 +74,8 @@
 #include <FireWorks/FFireTypes.h>
 // The enums and limits are the interface's, so that the 43 civ switch and the lists exist only once. They are copies of
 // the legacy CvEnums.h and CvDLLUtilDefines.h.
-#include "!VpConstants.h"
-#include "!VpEnums.h"
+#include "!VPConstants.h"
+#include "!VPEnums.h"
 #include "CvString.h"
 #include "CvStructs.h"
 #include "ICvDLLUtility.h"

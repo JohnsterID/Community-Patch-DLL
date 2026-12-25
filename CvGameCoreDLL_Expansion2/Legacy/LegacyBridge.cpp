@@ -22,7 +22,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	// World Builder maps
 	bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacyLoadWbMap(map, filename, typeDesc, scenario); }
 	bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacySaveWbMap(map, filename, typeDesc, scenario); }
-	VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
+	VPInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
 
 	// Logs
 	void log(const char* channel, const char* text, int modifier) { legacyLog(channel, text, modifier); }
@@ -33,7 +33,7 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Scripting
 	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
-	bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
+	bool fireScriptEvent(VPInterface::uint32 eventId, const ScriptValue* args, VPInterface::int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
 
 	// Engine services
 	IEngineSession* getSession() { return legacySession(); }
@@ -45,14 +45,14 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Mods and DLC
 	bool isModActivated(const char* modId) { return legacyIsModActivated(modId); }
-	bool isDLCValid(VpInterface::int32 package) { return legacyIsDLCValid(package); }
+	bool isDLCValid(VPInterface::int32 package) { return legacyIsDLCValid(package); }
 
 	// Database and map scripts
 	bool shouldValidateGameDatabase() { return legacyShouldValidateGameDatabase(); }
 	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
 
 	// Application state
-	bool getPlayerOption(VpInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }
+	bool getPlayerOption(VPInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }
 	bool getDone() { return legacyGetDone(); }
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 	void showError(const char* message) { Legacy::showError(message); }

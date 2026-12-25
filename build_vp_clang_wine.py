@@ -93,7 +93,7 @@ CL_SUPPRESS = [
 ]
 SOURCE_DIR = 'CvGameCoreDLL_Expansion2'
 LEGACY_DIR = 'CvGameCoreDLL_Expansion2/Legacy'
-INTERFACE_DIR = 'GamecoreInterface'
+INTERFACE_DIR = 'GameCoreInterface'
 
 def find_cpps(folder: str, pch_cpp: str) -> list[str]:
     """Every .cpp under the folder, except the one of the precompiled header, which is built separately: there is no list to keep up to date."""
@@ -127,7 +127,7 @@ BRIDGE = Dll(
 )
 GAMECORE_PCH_CPP = 'CvGameCoreDLL_Expansion2/_precompile.cpp'
 GAMECORE = Dll(
-    name='VpGamecore32',
+    name='VPGameCore32',
     cpps=[cpp for cpp in find_cpps(SOURCE_DIR, GAMECORE_PCH_CPP) if Path(LEGACY_DIR) not in Path(cpp).parents],
     pch_cpp=GAMECORE_PCH_CPP,
     pch_h='CvGameCoreDLLPCH.h',

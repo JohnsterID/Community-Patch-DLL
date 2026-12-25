@@ -2,7 +2,7 @@
 //------------------------------------------------------------------------------
 #pragma once
 #if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "CvLocalization.h is legacy and only for the legacy bridge. The gamecore uses Interface/VpLocalization.h."
+#error "CvLocalization.h is legacy and only for the legacy bridge. The gamecore uses Interface/VPLocalization.h."
 #endif
 #ifndef _CVLOCALIZATION_H
 #define _CVLOCALIZATION_H

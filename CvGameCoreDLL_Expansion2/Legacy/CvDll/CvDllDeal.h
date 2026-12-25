@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
-#include "VpCoreDeal.h"
+#include "VPCoreDeal.h"
 
 class CvDllDeal : public ICvDeal1
 {

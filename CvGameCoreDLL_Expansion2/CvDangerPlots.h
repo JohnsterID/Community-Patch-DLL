@@ -12,7 +12,7 @@
 
 #include <vector>
 #include <set>
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 
 // The unit and city lists of a danger plot entry. Every player keeps one entry per plot of the map, so the size of the
 // list object matters more than its speed: this one is a pointer and two 16-bit counts (8 bytes; std::vector is 16 with

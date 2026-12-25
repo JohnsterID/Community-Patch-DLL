@@ -3,4 +3,4 @@
 To manually install the 43 civ version of Community Patch/Vox Populi:
 1) Install Community Patch or Vox Populi following the instructions in "(1) Community Patch" or "(2) Vox Populi", respectively.
 2) Copy this folder to your MODS folder.
-3) Replace the CvGameCore_Expansion2.dll and VpGamecore32.dll files in (1) Community Patch with the versions in this folder. The two files belong together.
+3) Replace the CvGameCore_Expansion2.dll and VPGameCore32.dll files in (1) Community Patch with the versions in this folder. The two files belong together.

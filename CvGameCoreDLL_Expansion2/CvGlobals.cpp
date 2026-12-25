@@ -52,7 +52,7 @@ void deleteInfoArray(std::vector<T*>& array)
 }
 
 // CRC-32 (polynomial 0xEDB88320, the zlib table) without the final inversion, as FirePlace's FCRC::Calc computed it:
-// VpCrc32(s) == ~crc32(s). Its values are hard-coded in enums (NOTIFICATION_*, ...), saved in savegames and shared with
+// VPCrc32(s) == ~crc32(s). Its values are hard-coded in enums (NOTIFICATION_*, ...), saved in savegames and shared with
 // the exe and the UI, so they must never change.
 static const uint s_auiCrc32Table[256] =
 {
@@ -90,7 +90,7 @@ static const uint s_auiCrc32Table[256] =
 	0xB3667A2E, 0xC4614AB8, 0x5D681B02, 0x2A6F2B94, 0xB40BBE37, 0xC30C8EA1, 0x5A05DF1B, 0x2D02EF8D,
 };
 
-static uint VpCrc32(const void* pData, size_t uiBytes, uint uiCrc = 0xFFFFFFFFu)
+static uint VPCrc32(const void* pData, size_t uiBytes, uint uiCrc = 0xFFFFFFFFu)
 {
 	const unsigned char* pBytes = static_cast<const unsigned char*>(pData);
 	for(size_t i = 0; i < uiBytes; ++i)
@@ -102,12 +102,12 @@ static uint VpCrc32(const void* pData, size_t uiBytes, uint uiCrc = 0xFFFFFFFFu)
 uint FStringHash(LPCWSTR pszStr)
 {
 	size_t len = (pszStr ? wcslen(pszStr) : 0);
-	return VpCrc32(pszStr, len * sizeof(wchar));
+	return VPCrc32(pszStr, len * sizeof(wchar));
 }
 uint FStringHash(LPCSTR pszStr)
 {
 	size_t len = (pszStr ? strlen(pszStr) : 0);
-	return VpCrc32(pszStr, len * sizeof(char));
+	return VPCrc32(pszStr, len * sizeof(char));
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3730,7 +3730,7 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	const char* szBaseMsg  = NULL;
 
 	// This dll, or the bridge between it and the exe
-	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "VpGamecore32.dll") == 0 ||
+	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "VPGameCore32.dll") == 0 ||
 	                 _stricmp(GetOnlyFilename(szCrashModule), "CvGameCore_Expansion2.dll") == 0);
 	if (bFromDLL)
 	{

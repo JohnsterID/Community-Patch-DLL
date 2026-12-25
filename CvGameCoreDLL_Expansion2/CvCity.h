@@ -17,9 +17,9 @@
 #include "CvAIOperation.h"
 #include "CvPreGame.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
+#include "VPSyncArchive.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 // 0 = center of city, 1-6 = the edge of city on points, 7-12 = one tile out
 #define NUM_CITY_BUILDING_DISPLAY_SLOTS (13)
@@ -1661,7 +1661,7 @@ public:
 	void changeDamageReductionFlat(int iChange);
 
 	int GetMaxHitPoints() const;
-	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	VPSyncArchive& getSyncArchive() { return m_syncArchive; }
 	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
@@ -2181,7 +2181,7 @@ protected:
 	bool m_bOwedCultureBuilding;
 	bool m_bOwedFoodBuilding;
 
-	mutable VpArrayList<OrderData> m_orderQueue;
+	mutable VPArrayList<OrderData> m_orderQueue;
 
 	vector<SCityExtraYields> m_yieldChanges; //[NUM_YIELD_TYPES]
 

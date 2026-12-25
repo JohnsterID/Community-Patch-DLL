@@ -9,7 +9,7 @@
 #ifndef CVENUMS_H
 #define CVENUMS_H
 #if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
-#error "CvEnums.h is legacy. The gamecore and the bridge use GamecoreInterface/!VpEnums.h."
+#error "CvEnums.h is legacy. The gamecore and the bridge use GameCoreInterface/!VPEnums.h."
 #endif
 
 // Mem Allocation Tags

@@ -4,7 +4,7 @@
 
 // The small services of the exe's ICvEngineUtility4 (gDLL) that sit on IEngine itself, and the achievements.
 
-using VpInterface::int32;
+using VPInterface::int32;
 
 bool legacyIsModActivated(const char* modId)
 {

@@ -3,10 +3,10 @@
 #ifndef CVENUMSUTIL
 #define CVENUMSUTIL
 
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 #include "CvGameCoreEnums.h"
 #include "CvGlobals.h"
-#include "!VpConstants.h"
+#include "!VPConstants.h"
 
 #include <cstddef>
 

@@ -8,7 +8,7 @@ namespace
 	// to the game's memory use.
 	const unsigned int WRITE_BUFFER_SIZE = 64 * 1024;
 
-	class LegacyStreamAdapter : public VpStreamBase
+	class LegacyStreamAdapter : public VPStreamBase
 	{
 	public:
 		LegacyStreamAdapter(FDataStream& kTarget, Legacy::SaveReader* pReader) : m_kTarget(kTarget), m_pReader(pReader), m_pBuffer(NULL), m_uiUsed(0) {}
@@ -63,12 +63,12 @@ namespace
 	};
 }
 
-VpStreamBase* Legacy::AllocStream(FDataStream& legacyStream, SaveReader* pReader)
+VPStreamBase* Legacy::AllocStream(FDataStream& legacyStream, SaveReader* pReader)
 {
 	return new LegacyStreamAdapter(legacyStream, pReader);
 }
 
-void Legacy::ReleaseStream(VpStreamBase* stream)
+void Legacy::ReleaseStream(VPStreamBase* stream)
 {
 	LegacyStreamAdapter* pAdapter = static_cast<LegacyStreamAdapter*>(stream);
 	// Not while an exception unwinds (StreamScope): the bytes belong to a save that failed part way, and a write that

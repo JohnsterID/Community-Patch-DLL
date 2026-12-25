@@ -5,7 +5,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
 #include "!CvLuaApiBase.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -64,12 +64,12 @@ namespace CvLuaApiBase {
 		}
 #endif
 
-		VpInterface::int32 fail(ScriptCall* c, const char* text) {
+		VPInterface::int32 fail(ScriptCall* c, const char* text) {
 			if(text) c->setError(text);
 			return 1;
 		}
 
-		VpInterface::int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
+		VPInterface::int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
 			// TODO: with bWriting, take or check the writing lock (once the locks exist)
 			(void)bWriting;
 			try {
@@ -97,6 +97,6 @@ void ScriptingSupport::throwError(const char* fmt, ...) {
 
 void ScriptingSupport::throwAbort() { throw CvLuaApiBase::ScriptAbort(); }
 
-VpInterface::int32 ScriptingSupport::executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting) {
+VPInterface::int32 ScriptingSupport::executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting) {
 	return CvLuaApiBase::execute(function, call, bWriting);
 }
