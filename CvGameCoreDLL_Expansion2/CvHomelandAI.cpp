@@ -2806,7 +2806,9 @@ bool CvHomelandAI::ExecuteExplorerMoves(CvUnit* pUnit)
 	if(!pUnit || !pUnit->canMove())
 		return true;
 
-	ScriptingEvents.UnitGetSpecialExploreTarget.Hook(pUnit->getOwner(), pUnit);
+	// True if any script took the unit
+	if (ScriptingEvents.UnitGetSpecialExploreTarget.TestAny(pUnit->getOwner(), pUnit))
+		return true;
 
 	if (!m_pPlayer->isHuman(ISHUMAN_AI_UNITS) && pUnit->CanStartMission(CvTypes::getMISSION_SELL_EXOTIC_GOODS(), -1, -1))
 	{

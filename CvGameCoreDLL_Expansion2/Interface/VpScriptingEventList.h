@@ -143,7 +143,7 @@ struct ScriptingEventList
 	SCRIPT_EVENT_2(Accumulate, 0, BattleDamageDelta, BattleUnitTypes, role, int, baseDamage)
 
 	// CvHomelandAI.cpp
-	SCRIPT_HOOK_2(UnitGetSpecialExploreTarget, PlayerTypes, playerID, CvUnit, unitID)
+	SCRIPT_EVENT_2(TestAny, false, UnitGetSpecialExploreTarget, PlayerTypes, playerID, CvUnit, unitID)
 
 	// CvMilitaryAI.cpp
 	SCRIPT_EVENT_2(TestAll, true, MilitaryStrategyCanActivate, int, militaryStrategyType, PlayerTypes, playerID)
