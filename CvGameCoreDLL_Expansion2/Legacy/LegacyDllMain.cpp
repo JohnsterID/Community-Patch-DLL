@@ -7,7 +7,6 @@
 	------------------------------------------------------------------------------------------------------- */
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
-#include "CvGameCoreUtils.h"
 #include "Legacy/CvDll/CvDllContext.h"
 #include "Legacy/LegacyExe.h"
 #include "Legacy/LegacyLuaSupport.h"
@@ -49,7 +48,6 @@ BOOL APIENTRY DllMain(HANDLE hModule,
 		LuaSupport::NotifyDllUnload(lpReserved != NULL); // non-NULL: the process is exiting
 		CvDllGameContext::DestroySingleton();
 		Legacy::setExe(NULL);
-		CloseLogsArchive(); // after the DLL's last log lines
 		break;
 	}
 

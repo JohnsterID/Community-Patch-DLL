@@ -5,7 +5,7 @@
 
 #include "VpEngineBinaryPatches.h"
 
-class CvCity;
+struct ICity;
 
 namespace Exe
 {
@@ -59,10 +59,11 @@ namespace Exe
 	//! The engine keeps a removed Palace in a city's art (its Palace branch
 	//! clears the wrong field), so a captured capital kept its Palace model
 	//! until a reload. TryRepairCityArt removes it the way the engine removes
-	//! other buildings. Main thread only. REASON_OK: nothing (more) to do;
+	//! other buildings. Only for a city without a building at the Palace
+	//! position (PreferredDisplayPosition 32). Main thread only. REASON_OK: nothing (more) to do;
 	//! REASON_BUSY: the engine is not taking changes now, try again later.
 	Reason CanRepairCityArt();
-	Reason TryRepairCityArt(const CvCity& kCity);
+	Reason TryRepairCityArt(const ICity& kCity);
 
 	//! The engine reserves the terrain's texel memory at startup for the
 	//! largest map it supports (152 x 96 plots, about 178 MB), before the DLL

@@ -24,8 +24,6 @@ public:
 	static void operator delete(void* p);
 	static void* operator new(size_t bytes);
 
-	CvMinorCivInfo* GetInstance();
-
 	int DLLCALL GetX() const;
 	int DLLCALL GetY() const;
 	int DLLCALL GetTurnNumber() const;

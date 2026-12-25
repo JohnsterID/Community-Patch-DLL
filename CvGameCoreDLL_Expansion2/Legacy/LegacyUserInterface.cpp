@@ -4,6 +4,10 @@
 #include "LegacyExe.h"
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
+#include "LegacyCore.h"
+#include "VpCoreCity.h"
+#include "VpCorePlayer.h"
+#include "VpCoreUnit.h"
 
 using VpInterface::int32;
 using VpInterface::uint32;
@@ -13,8 +17,8 @@ namespace
 	inline ICvUserInterface2* ui() { return Legacy::exeUI(); }
 
 	//! The exe's id of a unit or city; (NO_PLAYER, -1) for a stale handle
-	inline IDInfo idInfo(UnitHandle h) { CvUnit* p = Legacy::unit(h); return p ? Legacy::idInfo(p->GetIDInfo()) : IDInfo(); }
-	inline IDInfo idInfo(CityHandle h) { CvCity* p = Legacy::city(h); return p ? Legacy::idInfo(p->GetIDInfo()) : IDInfo(); }
+	inline IDInfo idInfo(UnitHandle h) { const IUnit* p = Legacy::game()->resolveUnit(h); return p ? IDInfo((PlayerTypes)p->getOwner(), p->getId()) : IDInfo(); }
+	inline IDInfo idInfo(CityHandle h) { const ICity* p = Legacy::game()->resolveCity(h); return p ? IDInfo((PlayerTypes)p->getOwner(), p->getId()) : IDInfo(); }
 
 	// The handles of the objects behind the exe's wrappers (owned references, released here)
 	inline void unwrapTo(ICvUnit1* p, UnitHandle* out) { CvInterfacePtr<ICvUnit1> ref(p); *out = Legacy::unwrap(ref.get()); }
@@ -286,11 +290,13 @@ namespace
 			uint32 count = 0;
 			for (IDInfo* pNode = ui()->headSelectedCitiesNode(); pNode != NULL; pNode = ui()->nextSelectedCitiesNode(pNode))
 			{
-				CvCity* pkCity = ::GetPlayerCity(Legacy::ownedID(*pNode));
-				if (!pkCity)
+				if (pNode->eOwner < 0 || pNode->eOwner >= MAX_PLAYERS)
+					continue;
+				const ICity* pCity = Legacy::game()->getPlayer(pNode->eOwner)->getCity(pNode->iID);
+				if (!pCity)
 					continue;
 				if (count < cities.count)
-					cities[count] = Legacy::handle(pkCity);
+					cities[count] = pCity->getHandle();
 				++count;
 			}
 			return count;

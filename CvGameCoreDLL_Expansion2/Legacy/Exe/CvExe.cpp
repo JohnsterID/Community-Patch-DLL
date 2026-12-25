@@ -1,12 +1,14 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyExe.h"
-#include "Legacy/LegacyExe.h"
+#include "Legacy/LegacyLocalization.h"
+#include "Legacy/LegacyLogging.h"
+#include "VpCoreCity.h"
 #include "CvExe.h"
 #include "CvExeApi.h"
 #include "CvExeBuild.h"
 #include "CvExeSymbols.h"
-#include "CvGameCoreUtils.h"
 
 #include <string.h>
 
@@ -124,8 +126,6 @@ const ExeSymbol CITY_ART_SYMBOLS[] =
 // passes when it changes the Palace position
 const int CITY_ART_DIRTY_PALACE = 13;
 
-// Buildings with this PreferredDisplayPosition go to the Palace position
-const int CITY_ART_PALACE_POSITION = 32;
 
 const ExeSymbol TERRAIN_RESERVE_SYMBOLS[] =
 {
@@ -193,6 +193,14 @@ bool HasSymbols(const ExeSymbol* aSymbols, unsigned int uiCount)
 	}
 
 	return true;
+}
+
+//! Sends the text of a text key to every player's chat.
+void SendChatToAll(const char* szTextKey)
+{
+	ILocString* pText = legacyLookupLocString(szTextKey);
+	Legacy::exe()->sendChat(pText->toUTF8(), CHATTARGET_ALL, NO_PLAYER);
+	pText->release();
 }
 
 Exe::Reason Refuse(const char* szWhat, Exe::Reason eReason)
@@ -589,11 +597,7 @@ void AnnounceTuner()
 {
 	s_bTunerAnnouncePending = false;
 
-	Legacy::exe()->sendChat(
-		GetLocalizedText("TXT_KEY_VP_MP_WARNING_FIRETUNER_ENABLED"),
-		CHATTARGET_ALL,
-		NO_PLAYER
-	);
+	SendChatToAll("TXT_KEY_VP_MP_WARNING_FIRETUNER_ENABLED");
 }
 } // namespace
 
@@ -616,7 +620,7 @@ const char* Exe::GetBuildName()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanScheduleResync()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -626,12 +630,12 @@ Exe::Reason Exe::CanScheduleResync()
 		return REASON_UNSUPPORTED_EXE;
 	}
 
-	if (!GC.getGame().isNetworkMultiPlayer())
+	if (!Legacy::game()->isNetworkMultiPlayer())
 	{
 		return REASON_NOT_NETWORK_GAME;
 	}
 
-	if (!gDLL->IsHost())
+	if (!Legacy::exe()->IsHost())
 	{
 		return REASON_NOT_HOST;
 	}
@@ -656,11 +660,7 @@ Exe::Reason Exe::TryScheduleResync()
 		(unsigned int)reinterpret_cast<DWORD>(pFlag)
 	);
 
-	Legacy::exe()->sendChat(
-		GetLocalizedText("TXT_KEY_VP_MP_WARNING_RESYNC_SCHEDULED"),
-		CHATTARGET_ALL,
-		NO_PLAYER
-	);
+	SendChatToAll("TXT_KEY_VP_MP_WARNING_RESYNC_SCHEDULED");
 
 	return REASON_OK;
 }
@@ -668,7 +668,7 @@ Exe::Reason Exe::TryScheduleResync()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanDisableEngineYieldIconManager()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -729,7 +729,7 @@ Exe::Reason Exe::TryDisableEngineYieldIconManager()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanRepairCityArt()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -742,7 +742,7 @@ Exe::Reason Exe::CanRepairCityArt()
 	return REASON_OK;
 }
 
-Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
+Exe::Reason Exe::TryRepairCityArt(const ICity& kCity)
 {
 	const Reason eReason = CanRepairCityArt();
 
@@ -781,7 +781,7 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 	if (uiSlot == 0x7FFF || uiSlot >= dwNumCities)
 	{
 		CUSTOMLOG("Exe: TryRepairCityArt: no art record for %s (%d, %d)",
-			kCity.getName().c_str(), kCity.getX(), kCity.getY());
+			kCity.getNameKey(), kCity.getX(), kCity.getY());
 		return REASON_UNAVAILABLE;
 	}
 
@@ -795,7 +795,7 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 	if (pData[ExeApi::CityData_Free()] != 0 || psHex[0] != iX || psHex[1] != iY)
 	{
 		CUSTOMLOG("Exe: TryRepairCityArt: record %u is not %s's (free %d, hex %d, %d; expected %d, %d)",
-			uiSlot, kCity.getName().c_str(),
+			uiSlot, kCity.getNameKey(),
 			static_cast<int>(pData[ExeApi::CityData_Free()]),
 			static_cast<int>(psHex[0]), static_cast<int>(psHex[1]),
 			iX, iY);
@@ -813,23 +813,6 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 		return REASON_OK;
 	}
 
-	// A building the city has belongs there; the engine replaces the entry
-	// itself when that building's art changes
-	for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
-	{
-		const BuildingTypes eBuilding = static_cast<BuildingTypes>(i);
-		const CvBuildingEntry* pkBuilding = GC.getBuildingInfo(eBuilding);
-
-		if (
-			pkBuilding != NULL
-			&& pkBuilding->GetPreferredDisplayPosition() == CITY_ART_PALACE_POSITION
-			&& kCity.GetCityBuildings()->GetNumBuilding(eBuilding) > 0
-		)
-		{
-			return REASON_OK;
-		}
-	}
-
 	// What the engine does when it removes a building from its other
 	// positions: clear the record, lay the city out again, remove the model
 	*piPalace = -1;
@@ -841,7 +824,7 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 	);
 
 	CUSTOMLOG("Exe: TryRepairCityArt: removed art entry %d from %s's Palace position (record %u)",
-		iArtEntry, kCity.getName().c_str(), uiSlot);
+		iArtEntry, kCity.getNameKey(), uiSlot);
 
 	return REASON_OK;
 }
@@ -849,7 +832,7 @@ Exe::Reason Exe::TryRepairCityArt(const CvCity& kCity)
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanReleaseTerrainReserve()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -923,7 +906,7 @@ Exe::Reason Exe::TryReleaseTerrainReserve()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanCompactTerrain()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -987,7 +970,7 @@ Exe::Reason Exe::TryCompactTerrain()
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanEnableTunerInMultiplayer()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -997,7 +980,7 @@ Exe::Reason Exe::CanEnableTunerInMultiplayer()
 		return REASON_UNSUPPORTED_EXE;
 	}
 
-	if (!GC.getGame().isGameMultiPlayer())
+	if (!Legacy::game()->isGameMultiPlayer())
 	{
 		return REASON_NOT_MULTIPLAYER;
 	}
@@ -1393,7 +1376,7 @@ GrowResult GrowStream(BYTE* pStream)
 //------------------------------------------------------------------------------
 Exe::Reason Exe::CanGrowUICommandStream()
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}
@@ -1562,7 +1545,7 @@ Exe::Reason Exe::TryReadLocalMachineEventStreamStats(
 	LocalMachineEventStreamStats& kStats
 )
 {
-	if (!MOD_BIN_HOOKS)
+	if (!getGamecore()->getSettings()->binaryPatches)
 	{
 		return REASON_BIN_HOOKS_OFF;
 	}

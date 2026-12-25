@@ -24,6 +24,8 @@ struct IMap {
 	virtual IPlot* getPlot(VpInterface::int32 plot) const = 0;
 	//! Wraps the coordinates where the map does. NULL if there is no such plot.
 	virtual IPlot* getPlotAt(VpInterface::int32 x, VpInterface::int32 y) const = 0;
+	//! The plot with this UID (IPlot::getUID). NULL if it no longer exists, or if the UID is not one of a plot.
+	virtual IPlot* resolvePlot(VpInterface::uint64 uid) const = 0;
 
 	//! Writes the map with all plots, for a save (order of the parts: VpCoreGameSetup.h).
 	virtual void write(VpStreamBase* stream) const = 0;

@@ -17,9 +17,6 @@
 
 namespace Legacy
 {
-	inline IDInfo idInfo(const OwnedID& id) { return IDInfo(id.eOwner, id.iID); }
-	inline OwnedID ownedID(const IDInfo& id) { return OwnedID(id.eOwner, id.iID); }
-
 	// The exe walks the gamecore's unit lists in place. TEMPORARY: casts between two unrelated structs with the same layout.
 	VP_STATIC_ASSERT(sizeof(IDInfo) == sizeof(OwnedID), IDInfo_differs);
 	VP_STATIC_ASSERT(offsetof(IDInfo, eOwner) == offsetof(OwnedID, eOwner), IDInfo_differs);

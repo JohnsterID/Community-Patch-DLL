@@ -106,6 +106,7 @@ class PlotImplementation : public ObjectImplementation<IPlot, CvPlot>
 {
 public:
 	virtual VpInterface::int32 getPlotIndex() const;
+	virtual VpInterface::uint64 getUID() const;
 	virtual VpInterface::int32 getX() const;
 	virtual VpInterface::int32 getY() const;
 	virtual VpInterface::int32 getContinentType() const;

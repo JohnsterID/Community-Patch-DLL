@@ -14,8 +14,12 @@
 #include "CvDllUnit.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyCore.h"
+#include "VpCoreCity.h"
+#include "VpCoreUnit.h"
 
 VP_STATIC_ASSERT((int)BATTLE_UNIT_COUNT == (int)CombatInfo::SIDE_COUNT, CombatInfo_sides_differ);
+
+#define CHECK_BATTLE_UNIT_TYPE(unitType) ASSERT((unitType) >= 0 && (unitType) < BATTLE_UNIT_COUNT, "Invalid battle unit type.")
 
 CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 	: m_uiRefCount(1)
@@ -28,15 +32,15 @@ CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 	{
 		const CombatMember& member = info.damageMembers[i];
 		CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
-		if(CvUnit* pUnit = Legacy::unit(member.unit))
+		if(const IUnit* pUnit = Legacy::game()->resolveUnit(member.unit))
 		{
-			entry.SetPlayer(pUnit->getOwner());
-			entry.SetID(pUnit->GetID(), CvCombatMemberEntry::MEMBER_UNIT);
+			entry.SetPlayer((PlayerTypes)pUnit->getOwner());
+			entry.SetID(pUnit->getId(), CvCombatMemberEntry::MEMBER_UNIT);
 		}
-		else if(CvCity* pCity = Legacy::city(member.city))
+		else if(const ICity* pCity = Legacy::game()->resolveCity(member.city))
 		{
-			entry.SetPlayer(pCity->getOwner());
-			entry.SetID(pCity->GetID(), CvCombatMemberEntry::MEMBER_CITY);
+			entry.SetPlayer((PlayerTypes)pCity->getOwner());
+			entry.SetID(pCity->getId(), CvCombatMemberEntry::MEMBER_CITY);
 		}
 		else
 			continue; // gone: the exe would find nothing to show
@@ -110,14 +114,14 @@ void* CvDllCombatInfo::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllCombatInfo::GetUnit(BattleUnitTypes unitType) const
 {
-	checkBattleUnitType(unitType);
-	return Legacy::newWrapper(Legacy::interfaceOf(Legacy::unit(m_info.units[unitType])));
+	CHECK_BATTLE_UNIT_TYPE(unitType);
+	return Legacy::newWrapper(Legacy::game()->resolveUnit(m_info.units[unitType]));
 }
 //------------------------------------------------------------------------------
 ICvCity1* CvDllCombatInfo::GetCity(BattleUnitTypes unitType) const
 {
-	checkBattleUnitType(unitType);
-	return Legacy::newWrapper(Legacy::interfaceOf(Legacy::city(m_info.cities[unitType])));
+	CHECK_BATTLE_UNIT_TYPE(unitType);
+	return Legacy::newWrapper(Legacy::game()->resolveCity(m_info.cities[unitType]));
 }
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllCombatInfo::GetPlot() const
@@ -137,13 +141,13 @@ bool CvDllCombatInfo::GetVisualizeCombat() const
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetDamageInflicted(BattleUnitTypes unitType) const
 {
-	checkBattleUnitType(unitType);
+	CHECK_BATTLE_UNIT_TYPE(unitType);
 	return m_info.damageInflicted[unitType];
 }
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetFinalDamage(BattleUnitTypes unitType) const
 {
-	checkBattleUnitType(unitType);
+	CHECK_BATTLE_UNIT_TYPE(unitType);
 	return m_info.finalDamage[unitType];
 }
 //------------------------------------------------------------------------------

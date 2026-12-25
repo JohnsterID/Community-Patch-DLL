@@ -56,7 +56,6 @@ const char* GetCrashLogDir();
 // CopyLogsToArchive appends what the logs gained since the last copy; bFinal
 // for the crash handler (waits for another thread's pass, allocates nothing).
 void CopyLogsToArchive(bool bFinal);
-void CloseLogsArchive();
 #endif
 
 //! Removes the characters with a meaning in the UI's text markup (<, > and &) from a name the user entered.

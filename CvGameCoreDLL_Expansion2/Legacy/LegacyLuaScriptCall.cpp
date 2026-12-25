@@ -99,7 +99,7 @@ namespace LuaSupport {
 			case ScriptType::Boolean: lua_pushboolean(L, v.i != 0); break;
 			case ScriptType::Integer: lua_pushnumber(L, (lua_Number)v.i); break;
 			case ScriptType::Number:  lua_pushnumber(L, v.n); break;
-			case ScriptType::UID:     PushObject(L, (uid_ttag_t)v.tag, v.uid); break;
+			case ScriptType::UID:     PushObject(L, v.uid); break;
 			case ScriptType::AuxFunction: lua_pushvalue(L, lua_upvalueindex(UPVALUE_AUX)); break;
 			default:                  lua_pushnil(L); break;
 			}
@@ -195,8 +195,8 @@ namespace LuaSupport {
 					break;
 				}
 				case LUA_TUSERDATA:
-					if(lua_objlen(L, idx) == sizeof(ScriptingUID)) { // a gamecore object
-						v = ScriptValue::fromUID(*static_cast<const uid_uid_t*>(lua_touserdata(L, idx)));
+					if(lua_objlen(L, idx) == sizeof(VpInterface::uint64)) { // a gamecore object
+						v = ScriptValue::fromUID(*static_cast<const VpInterface::uint64*>(lua_touserdata(L, idx)));
 						break;
 					}
 					// fall through: other userdata
@@ -477,32 +477,27 @@ namespace LuaSupport {
 		lua_pushcclosure(L, callTrampoline, UPVALUE_AUX);
 	}
 
-	void PushObject(lua_State* L, uid_ttag_t typeTag, uid_uid_t uid) {
-		const uid_index_t index = (uid_index_t)(uid & UIDSystem::INDEX_BITMASK);
+	void PushObject(lua_State* L, VpInterface::uint64 uid) {
+		const VpInterface::uint32 index = ScriptUID::index(uid);
 		if(!index) { lua_pushnil(L); return; }
 		if(void* ud = LuaVp::luaVp_tryPushUIDObject(L, index)) {
-			if(lua_objlen(L, -1) == sizeof(ScriptingUID) && *static_cast<uid_uid_t*>(ud) == uid) return;
+			if(lua_objlen(L, -1) == sizeof(uid) && *static_cast<VpInterface::uint64*>(ud) == uid) return;
 			lua_pop(L, 1);
 		}
-		void* ud = LuaVp::luaVp_pushCreateUIDObject(L, sizeof(ScriptingUID), index, typeTag);
-		*static_cast<uid_uid_t*>(ud) = uid;
+		void* ud = LuaVp::luaVp_pushCreateUIDObject(L, sizeof(uid), index, ScriptUID::tag(uid));
+		*static_cast<VpInterface::uint64*>(ud) = uid;
 	}
 
-	void* ToObject(lua_State* L, int idx, uid_ttag_t typeTag, bool bErrorOnFail) {
-		const char* errmsg = NULL;
-		void* obj = NULL;
-		if(lua_type(L, idx) != LUA_TUSERDATA) errmsg = "Invalid type!(lua)";
-		else if(lua_objlen(L, idx) != sizeof(ScriptingUID)) errmsg = "Invalid userdata!";
-		else {
-			const ScriptingUID uid = ScriptingUID::fromRaw(*static_cast<const uid_uid_t*>(lua_touserdata(L, idx)));
-			obj = uid.validObject(typeTag);
-			if(obj) return obj;
-			if(uid.isInvalidRecord()) errmsg = "Invalid userdata!";
-			else if(uid.isObjectDeleted()) errmsg = "Object deleted!";
-			else if(!uid.matchesExternalTag(typeTag)) errmsg = "Wrong object type!(dll)";
-			else errmsg = "Corrupted userdata!";
-		}
-		if(bErrorOnFail) luaL_error(L, errmsg);
-		return NULL;
+	VpInterface::uint64 ToUID(lua_State* L, int idx) {
+		if(lua_type(L, idx) != LUA_TUSERDATA || lua_objlen(L, idx) != sizeof(VpInterface::uint64)) return 0;
+		return *static_cast<const VpInterface::uint64*>(lua_touserdata(L, idx));
+	}
+
+	void RaiseObjectError(lua_State* L, int idx, const char* typeName) {
+		const VpInterface::uint64 uid = ToUID(L, idx);
+		if(lua_type(L, idx) != LUA_TUSERDATA) luaL_error(L, "Invalid type!(lua)");
+		else if(!uid) luaL_error(L, "Invalid userdata!");
+		else if(!LuaVp::luaVp_hasHint(L, ScriptUID::tag(uid), typeName)) luaL_error(L, "Wrong object type!(dll)");
+		else luaL_error(L, "Object deleted!");
 	}
 }

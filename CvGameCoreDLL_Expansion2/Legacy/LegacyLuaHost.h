@@ -7,7 +7,6 @@
 
 #include "lua.hpp"
 #include "!VpScripting.h"
-#include "Lua/!CvScriptingUID.h"
 
 namespace LuaSupport {
 
@@ -16,21 +15,22 @@ namespace LuaSupport {
 	void PushFunction(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info);
 	//! The same, with aux as the function's aux function (ScriptType::AuxFunction).
 	void PushFunctionWithAux(lua_State* L, IScriptApi* api, ScriptFunction function, VpInterface::uint32 info, ScriptFunction aux, VpInterface::uint32 auxInfo);
-	//! Pushes the userdata of a gamecore object (nil for an invalid UID).
-	void PushObject(lua_State* L, uid_ttag_t typeTag, uid_uid_t uid);
-	//! The gamecore object at idx, if it is a valid one of typeTag. Raises a Lua error otherwise if bErrorOnFail.
-	void* ToObject(lua_State* L, int idx, uid_ttag_t typeTag, bool bErrorOnFail);
-
-	template<class T> void PushInstance(lua_State* L, T* p) { PushObject(L, T::getTypeTag(), ScriptingUID(p).raw()); }
-	template<class T> T* ToInstance(lua_State* L, int idx, bool bErrorOnFail) { return static_cast<T*>(ToObject(L, idx, T::getTypeTag(), bErrorOnFail)); }
+	//! Pushes the userdata of a gamecore object (nil for UID 0).
+	void PushObject(lua_State* L, VpInterface::uint64 uid);
+	//! The UID of the gamecore object at idx; 0 if it is something else. The object may be gone.
+	VpInterface::uint64 ToUID(lua_State* L, int idx);
+	//! Raises the Lua error for an argument at idx that is not a living object of the type (IScriptApiCollector::addGamecoreType).
+	void RaiseObjectError(lua_State* L, int idx, const char* typeName);
 
 	// LegacyLuaSupport.cpp
 	namespace LuaVp {
-		void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, uid_index_t index, uid_ttag_t type_tag);
-		void* luaVp_tryPushUIDObject(lua_State* L, uid_index_t index);
+		void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, VpInterface::uint32 index, VpInterface::int32 typeTag);
+		void* luaVp_tryPushUIDObject(lua_State* L, VpInterface::uint32 index);
 		//! Pops the function table on top of the stack and registers it as the __index of typeTag's metatable
-		void luaVp_registerMetatable(lua_State* L, uid_ttag_t typeTag, const char* hint = NULL);
-		void luaVp_applyMetatable(lua_State* L, int idx, uid_ttag_t typeTag);
+		void luaVp_registerMetatable(lua_State* L, VpInterface::int32 typeTag, const char* hint = NULL);
+		void luaVp_applyMetatable(lua_State* L, int idx, VpInterface::int32 typeTag);
+		//! Whether typeTag was registered with this hint
+		bool luaVp_hasHint(lua_State* L, VpInterface::int32 typeTag, const char* hint);
 	}
 }
 

@@ -11,6 +11,7 @@
 #include "CvDllRandom.h"
 #include "CvDllContext.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyRandom.h"
 #include "Legacy/LegacyStream.h"
 
 namespace
@@ -20,41 +21,30 @@ namespace
 	class Generator
 	{
 	public:
-		explicit Generator(CvRandom* pRandom) : m_kGameCopy("GameRng"), m_pRandom(pRandom)
+		explicit Generator(Legacy::Random* pRandom) : m_kGameCopy("GameRng"), m_pRandom(pRandom)
 		{
 			if (m_pRandom)
 				return;
 			SyncRandomState kState;
 			Legacy::networkResponses()->getSyncRandomState(&kState);
-			m_kGameCopy.setState(kState.seed, kState.callCount, kState.resetCount);
+			m_kGameCopy.setState(kState);
 		}
 
-		CvRandom* operator->() { return m_pRandom ? m_pRandom : &m_kGameCopy; }
-		CvRandom& operator*() { return *operator->(); }
+		Legacy::Random* operator->() { return m_pRandom ? m_pRandom : &m_kGameCopy; }
 
-		SyncRandomState state()
-		{
-			SyncRandomState kState;
-			kState.seed = operator->()->getSeed();
-			kState.callCount = operator->()->getCallCount();
-			kState.resetCount = operator->()->getResetCount();
-			return kState;
-		}
 		void commit()
 		{
-			if (m_pRandom)
-				return;
-			const SyncRandomState kState = state();
-			Legacy::networkResponses()->setSyncRandomState(&kState);
+			if (!m_pRandom)
+				Legacy::networkResponses()->setSyncRandomState(&m_kGameCopy.getState());
 		}
 
 	private:
-		CvRandom m_kGameCopy;
-		CvRandom* m_pRandom;
+		Legacy::Random m_kGameCopy;
+		Legacy::Random* m_pRandom;
 	};
 }
 
-CvDllRandom::CvDllRandom(CvRandom* pRandom)
+CvDllRandom::CvDllRandom(Legacy::Random* pRandom)
 	: m_uiRefCount(1)
 	, m_pRandom(pRandom)
 {
@@ -118,13 +108,13 @@ void* CvDllRandom::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 SyncRandomState CvDllRandom::GetState() const
 {
-	return Generator(m_pRandom).state();
+	return Generator(m_pRandom)->getState();
 }
 //------------------------------------------------------------------------------
 void CvDllRandom::Init(unsigned long ulSeed)
 {
 	Generator kRandom(m_pRandom);
-	kRandom->init(ulSeed);
+	kRandom->reset(ulSeed);
 	kRandom.commit();
 }
 //------------------------------------------------------------------------------
@@ -141,7 +131,7 @@ void CvDllRandom::CopyFrom(ICvRandom1* pOther)
 		return;
 	const SyncRandomState kState = static_cast<CvDllRandom*>(pOther)->GetState();
 	Generator kRandom(m_pRandom);
-	kRandom->setState(kState.seed, kState.callCount, kState.resetCount);
+	kRandom->setState(kState);
 	kRandom.commit();
 }
 //------------------------------------------------------------------------------
@@ -169,17 +159,14 @@ unsigned long long CvDllRandom::GetSeed() const
 void CvDllRandom::Read(FStream_Type& legacyStream)
 {
 	Legacy::StreamScope kStream(legacyStream);
-	VpStream loadFrom(kStream.base());
 	Generator kRandom(m_pRandom);
-	loadFrom >> *kRandom;
+	kRandom->read(kStream.base());
 	kRandom.commit();
 }
 //------------------------------------------------------------------------------
 void CvDllRandom::Write(FStream_Type& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
-	VpStream saveTo(kStream.base());
-	Generator kRandom(m_pRandom);
-	saveTo << *kRandom;
+	Generator(m_pRandom)->write(kStream.base());
 }
 //------------------------------------------------------------------------------

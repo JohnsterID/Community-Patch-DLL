@@ -2584,7 +2584,7 @@ void CopyLogsToArchive(bool bFinal)
 
 // Last pass, then closes every handle: when the DLL unloads (after its last
 // log lines) and before KeepLogs is read again.
-void CloseLogsArchive()
+static void CloseLogsArchive()
 {
 	if (g_wszLogsArchiveDir[0] == L'\0')
 		return;
@@ -2598,6 +2598,12 @@ void CloseLogsArchive()
 	g_aLogCopies.clear();
 	g_wszLogsArchiveDir[0] = L'\0';
 }
+
+// Runs CloseLogsArchive when the DLL unloads. Defined after g_aLogCopies, so it is destroyed before it.
+static struct LogsArchiveCloser
+{
+	~LogsArchiveCloser() { CloseLogsArchive(); }
+} g_kLogsArchiveCloser;
 
 // Reads [Vox Populi] KeepLogs, creates this session's folder, deletes the
 // oldest session folders beyond KeepLogs and makes the first copy pass.

@@ -3,7 +3,7 @@
 #define I_NEED_LEGACY_ACCESS
 #include "LegacyExe.h"
 #include "LegacyServices.h"
-#include "LegacyObjects.h"
+#include "LegacyCore.h"
 #include "Exe/CvExe.h"
 
 using VpInterface::int32;
@@ -71,7 +71,7 @@ namespace
 		int32 canRepairCityArt() { return Exe::CanRepairCityArt(); }
 		int32 tryRepairCityArt(CityHandle city)
 		{
-			const CvCity* pCity = Legacy::city(city);
+			const ICity* pCity = Legacy::game()->resolveCity(city);
 			return pCity ? Exe::TryRepairCityArt(*pCity) : Exe::REASON_UNAVAILABLE;
 		}
 	};

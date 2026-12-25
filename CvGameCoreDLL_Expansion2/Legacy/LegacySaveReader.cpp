@@ -3,6 +3,7 @@
 #include "Legacy/Exe/CvExeApi.h"
 #include "Legacy/Exe/CvExeSymbols.h"
 #include "LegacySaveReader.h"
+#include "Legacy/LegacyLogging.h"
 
 namespace
 {

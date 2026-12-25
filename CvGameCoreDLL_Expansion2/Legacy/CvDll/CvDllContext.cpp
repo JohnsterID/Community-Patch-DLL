@@ -53,7 +53,10 @@
 #include "Legacy/LegacyServices.h"
 #include "CvDllDatabaseUtility.h"
 #include "Legacy/LegacyCore.h"
+#include "Legacy/LegacyLogging.h"
 #include "Legacy/LegacyObjects.h"
+#include "Legacy/LegacyRandom.h"
+#include "VpCoreCity.h"
 
 CvDllGameContext* CvDllGameContext::s_pSingleton = NULL;
 HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
@@ -78,7 +81,7 @@ CvDllGameContext::~CvDllGameContext()
 	delete m_pScriptSystemUtility;
 	delete m_pWorldBuilderMapLoader;
 
-	for(std::vector<std::pair<uint, CvRandom*> >::iterator it = m_RandomNumberGenerators.begin();
+	for(std::vector<std::pair<uint, Legacy::Random*> >::iterator it = m_RandomNumberGenerators.begin();
 	        it != m_RandomNumberGenerators.end(); ++it)
 	{
 		delete(*it).second;
@@ -158,10 +161,8 @@ void CvDllGameContext::InitializeSingleton()
 //------------------------------------------------------------------------------
 void CvDllGameContext::DestroySingleton()
 {
-#if defined(CUSTOM_MODS_H)
 	// Call this first, in case the logging sub-system needs the memory we are about to free
-	CUSTOMLOG("%s - Shutdown", MOD_DLL_NAME);
-#endif
+	CUSTOMLOG("Shutdown");
 
 	SAFE_DELETE(s_pSingleton);
 	HeapDestroy(s_hHeap);
@@ -667,8 +668,10 @@ int CvDllGameContext::GetNUM_CITY_PLOTS() const
 {
 	int iNumCityPlots = AVG_CITY_PLOTS;
 	
-	if (CvCity* pkCity = ObjectHandles::headSelectedCity()) {
-		iNumCityPlots = pkCity->GetNumWorkablePlots();
+	CityHandle city;
+	legacyUserInterface()->getHeadSelectedCity(&city);
+	if (const ICity* pCity = Legacy::game()->resolveCity(city)) {
+		iNumCityPlots = pCity->getNumWorkablePlots();
 	}
 
 	return iNumCityPlots;
@@ -915,7 +918,7 @@ bool CvDllGameContext::RandomNumberGeneratorSyncCheck(PlayerTypes ePlayer, ICvRa
 unsigned int CvDllGameContext::CreateRandomNumberGenerator()
 {
 	uint index = m_uiRngCounter++;
-	std::pair<uint, CvRandom*> entry(index, FNEW(CvRandom( CvString::format("GenericRng%02d",index).c_str() ), c_eCiv5GameplayDLL, 0));
+	std::pair<uint, Legacy::Random*> entry(index, new Legacy::Random(CvString::format("GenericRng%02d",index).c_str()));
 
 	m_RandomNumberGenerators.push_back(entry);
 	return index;
@@ -923,7 +926,7 @@ unsigned int CvDllGameContext::CreateRandomNumberGenerator()
 //------------------------------------------------------------------------------
 ICvRandom1* CvDllGameContext::GetRandomNumberGenerator(unsigned int index)
 {
-	for(std::vector<std::pair<uint, CvRandom*> >::iterator it = m_RandomNumberGenerators.begin();
+	for(std::vector<std::pair<uint, Legacy::Random*> >::iterator it = m_RandomNumberGenerators.begin();
 	        it != m_RandomNumberGenerators.end(); ++it)
 	{
 		if((*it).first == index)
@@ -935,7 +938,7 @@ ICvRandom1* CvDllGameContext::GetRandomNumberGenerator(unsigned int index)
 //------------------------------------------------------------------------------
 void CvDllGameContext::DestroyRandomNumberGenerator(unsigned int index)
 {
-	std::vector<std::pair<uint, CvRandom*> >::iterator it;
+	std::vector<std::pair<uint, Legacy::Random*> >::iterator it;
 	for(it = m_RandomNumberGenerators.begin();
 	        it != m_RandomNumberGenerators.end(); ++it)
 	{
