@@ -3503,9 +3503,9 @@ CvPlot* CvPlayerAI::FindBestMusicianTargetPlot(CvUnit* pMusician, PlayerTypes& e
 	return pBestPlot;
 }
 
-priority_queue<SPlotWithScore> CvPlayerAI::GetBestCultureBombPlots(const UnitTypes eUnit, const vector<CvPlot*>& vPlotsToAvoid, bool bCheckDanger)
+PlotHeap CvPlayerAI::GetBestCultureBombPlots(const UnitTypes eUnit, const vector<CvPlot*>& vPlotsToAvoid, bool bCheckDanger)
 {
-	priority_queue<SPlotWithScore> goodPlots;
+	PlotHeap goodPlots;
 	if (eUnit == NO_UNIT)
 		return goodPlots;
 
@@ -3733,7 +3733,7 @@ const vector<CvPlot*>& CvPlayerAI::GetTopCitadelPlotsCached()
 	const UnitTypes eGeneral = GetSpecificUnitType(eGeneralClass);
 
 	m_vCurrentCitadelTargets.clear();
-	priority_queue<SPlotWithScore> goodPlots = GetBestCultureBombPlots(eGeneral, vector<CvPlot*>(), false);
+	PlotHeap goodPlots = GetBestCultureBombPlots(eGeneral, vector<CvPlot*>(), false);
 	for (int i = 0; i < MAX_CANDIDATES && !goodPlots.empty(); i++)
 	{
 		SPlotWithScore candidate = goodPlots.top();
@@ -3761,7 +3761,7 @@ CvPlot* CvPlayerAI::FindBestCultureBombPlot(CvUnit* pUnit, const vector<CvPlot*>
 	if (!pUnit)
 		return NULL;
 
-	priority_queue<SPlotWithScore> goodPlots = GetBestCultureBombPlots(pUnit->getUnitType(), vPlotsToAvoid, true);
+	PlotHeap goodPlots = GetBestCultureBombPlots(pUnit->getUnitType(), vPlotsToAvoid, true);
 
 	if (goodPlots.empty())
 		return NULL;
