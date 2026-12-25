@@ -440,6 +440,15 @@ namespace
 		{
 			return CvPreGame::GetMapOption(option, *value);
 		}
+		virtual uint32 getNumMapOptions() const { return (uint32)CvPreGame::GetMapOptions().size(); }
+		virtual const char* getMapOptionByIndex(uint32 index, int32* value) const
+		{
+			const std::vector<CvPreGame::CustomOption>& options = CvPreGame::GetMapOptions();
+			if (index >= options.size())
+				return NULL;
+			*value = options[index].GetValue();
+			return options[index].GetName();
+		}
 		virtual bool setMapOption(const char* option, int32 value) { return CvPreGame::SetMapOption(option, value); }
 		virtual void resetMapOptions() { CvPreGame::ResetMapOptions(); }
 		virtual bool isMapNoPlayers() const { return CvPreGame::mapNoPlayers(); }

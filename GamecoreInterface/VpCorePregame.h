@@ -12,7 +12,7 @@
 //
 // Getters
 //  - Numbers and flags: safe at any time without a lock, but the running game changes some of them (e.g. slot status,
-//    handicap, game turn), so they can be outdated at once. Exception: the game options, which are a list.
+//    handicap, game turn), so they can be outdated at once. Exceptions: the game and map options, which are lists.
 //  - Texts: UTF-8, never NULL, valid until the setting changes. During a game they need the read lock. Those with a
 //    buffer are made for the call: buffer receives as much as fits, zero-terminated; returned is the length of the
 //    whole text without the terminator.
@@ -137,6 +137,9 @@ struct IPregame {
 
 	//! false: the option has not been set, value stays as it is.
 	virtual bool getMapOption(const char* option, VpInterface::int32* value) const = 0;
+	//! The options that have been set, 0 <= index < getNumMapOptions(). The name stays valid until an option changes.
+	virtual VpInterface::uint32 getNumMapOptions() const = 0;
+	virtual const char* getMapOptionByIndex(VpInterface::uint32 index, VpInterface::int32* value) const = 0;
 	virtual bool setMapOption(const char* option, VpInterface::int32 value) = 0;
 	virtual void resetMapOptions() = 0;
 
