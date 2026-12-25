@@ -203,12 +203,9 @@ const std::vector<CvContentPackage>& GetContentPackages()
 	if (!s_bScanned)
 	{
 		s_bScanned = true;
-		wchar_t wszExePath[MAX_PATH];
-		const DWORD dwLength = GetModuleFileNameW(NULL, wszExePath, MAX_PATH);
-		const std::wstring strExePath(wszExePath, dwLength < MAX_PATH ? dwLength : 0);
-		const size_t uiSlash = strExePath.find_last_of(L"\\/");
-		if (uiSlash != std::wstring::npos)
-			FindContentPackages(strExePath.substr(0, uiSlash) + L"\\Assets", uiSlash + 1, 0, s_vPackages);
+		wchar_t wszGameFolder[MAX_PATH];
+		if (MultiByteToWideChar(CP_UTF8, 0, gEngineSafe->getPath(ENGINE_PATH_GAME_FOLDER), -1, wszGameFolder, MAX_PATH) > 1)
+			FindContentPackages(std::wstring(wszGameFolder) + L"Assets", wcslen(wszGameFolder), 0, s_vPackages);
 	}
 	return s_vPackages;
 }
