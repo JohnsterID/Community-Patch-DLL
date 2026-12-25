@@ -100,7 +100,8 @@ protected:
 	void Write(const unsigned int& value) { WriteIt(sizeof(value), &value); }
 	void Write(const unsigned __int64& value) { WriteIt(sizeof(value), &value); }
 	void Write(const __int64& value) { WriteIt(sizeof(value), &value); }
-	void Write(const unsigned long& value) { WriteIt(sizeof(value), &value); }
+	// 4 bytes also where long has 8, as in every save
+	void Write(const unsigned long& value) { Write(static_cast<unsigned int>(value)); }
 	void Write(const short& value) { WriteIt(sizeof(value), &value); }
 	void Write(const unsigned short& value) { WriteIt(sizeof(value), &value); }
 	void Write(const wchar_t& value) { WriteIt(sizeof(value), &value); }
@@ -115,7 +116,7 @@ protected:
 	void Read(unsigned int& value) { ReadIt(sizeof(value), &value); }
 	void Read(unsigned __int64& value) { ReadIt(sizeof(value), &value); }
 	void Read(__int64& value) { ReadIt(sizeof(value), &value); }
-	void Read(unsigned long& value) { ReadIt(sizeof(value), &value); }
+	void Read(unsigned long& value) { unsigned int bytes = 0; Read(bytes); value = bytes; }
 	void Read(short& value) { ReadIt(sizeof(value), &value); }
 	void Read(unsigned short& value) { ReadIt(sizeof(value), &value); }
 	void Read(wchar_t& value) { ReadIt(sizeof(value), &value); }
