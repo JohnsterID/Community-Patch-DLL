@@ -1051,6 +1051,16 @@ struct SPlotWithScore
 FDataStream& operator<<(FDataStream&, const SPlotWithScore&);
 FDataStream& operator>>(FDataStream&, SPlotWithScore&);
 
+//best score first. Equal scores leave a heap in an order which depends on the standard library, so the plot index decides
+struct PlotHeapOrder
+{
+	bool operator()(const SPlotWithScore& a, const SPlotWithScore& b) const
+	{
+		return a.score != b.score ? a.score < b.score : a.pPlot->GetPlotIndex() > b.pPlot->GetPlotIndex();
+	}
+};
+typedef std::priority_queue<SPlotWithScore, std::vector<SPlotWithScore>, PlotHeapOrder> PlotHeap;
+
 struct SPlotWithTwoScoresL2
 {
 	SPlotWithTwoScoresL2() {}
