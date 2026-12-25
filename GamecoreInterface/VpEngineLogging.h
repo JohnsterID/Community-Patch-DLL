@@ -31,6 +31,9 @@ namespace Logging {
 		//! holds for it, and the next message starts the file anew.
 		LOG_CLOSE = 0x400,
 	};
+
+	//! C++20 warns about | between two different enums, C++26 forbids it.
+	inline int operator|(Level level, Flags flag) { return static_cast<int>(level) | static_cast<int>(flag); }
 }
 
 #endif
