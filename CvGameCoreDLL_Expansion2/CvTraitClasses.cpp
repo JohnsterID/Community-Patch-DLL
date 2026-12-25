@@ -5537,7 +5537,7 @@ void CvPlayerTraits::Reset()
 	m_ppaaiUnimprovedFeatureYieldChange.clear();
 	m_ppaaiUnimprovedFeatureYieldChange.resize(GC.getNumFeatureInfos());
 
-	Firaxis::Array< int, NUM_YIELD_TYPES > yield;
+	Firaxis::Array< int, NUM_YIELD_TYPES > yield = Firaxis::Array< int, NUM_YIELD_TYPES >();
 	for(unsigned int j = 0; j < NUM_YIELD_TYPES; ++j)
 	{
 		yield[j] = 0;

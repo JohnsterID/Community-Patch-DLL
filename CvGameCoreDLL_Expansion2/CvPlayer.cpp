@@ -2085,7 +2085,7 @@ void CvPlayer::reset(PlayerTypes eID, bool bConstructorCall)
 			}
 		}
 
-		Firaxis::Array< int, NUM_YIELD_TYPES > yield;
+		Firaxis::Array< int, NUM_YIELD_TYPES > yield = Firaxis::Array< int, NUM_YIELD_TYPES >();
 		for(unsigned int j = 0; j < NUM_YIELD_TYPES; ++j)
 		{
 			yield[j] = 0;
