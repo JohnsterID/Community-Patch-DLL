@@ -87,5 +87,6 @@ private:
 
 	unsigned int m_uiRefCount;
 	IPlot* m_pPlot;
+	std::vector<IDInfo> m_unitNodes; //!< for HeadUnitNode and NextUnitNode: the plot's units at the last HeadUnitNode
 	Legacy::SyncArchiveHolder m_syncArchive;
 };

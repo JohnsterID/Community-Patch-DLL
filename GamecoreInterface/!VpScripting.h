@@ -5,6 +5,8 @@
 #include "!VpBasicTypes.h"
 #include <string.h> // strlen
 
+struct VpStreamBase;
+
 // DRAFT (prototype for performance measurements).
 //
 // The scripting interface between the gamecore and a script host. The host owns the script language; the gamecore only
@@ -420,6 +422,21 @@ struct IScriptApi {
 	//! Runs a registered function with its info word on call. Returns 0 on success, nonzero if the call failed. Never
 	//! throws.
 	virtual VpInterface::int32 execute(ScriptCall* call, ScriptFunction function, VpInterface::uint32 info) = 0;
+	//! Reads a replay that IGameUnsafe::writeReplay wrote, for the replay viewer. It needs no game and changes none, but
+	//! the game data must be loaded. The arguments of call are ignored. Returns 0 on success, nonzero if the call failed,
+	//! e.g. because the data is damaged. Never throws. The results:
+	//!  1. The replay, a record: MapScriptName, ActivePlayer (from 0), WorldSize, Climate, SeaLevel, Era, GameSpeed,
+	//!     VictoryType, GameType, InitialTurn, FinalTurn, StartYear, FinalDate, Calendar, NormalizedScore, MapHeight,
+	//!     MapWidth
+	//!  2. Its players, a table: Civilization, Leader, PlayerColor, Difficulty, LeaderName, CivDescription,
+	//!     CivShortDescription, CivAdjective
+	//!  3. Their scores, a table: Player (row in 2), Turn, DataSet (its name), Value; ordered by player and turn
+	//!  4. The messages, a table: Turn, Type, Player (row in 2, or -1), Text
+	//!  5. The plots of the messages, a table: Message (row in 4), X, Y; ordered by message
+	//!  6. The states of the map's plots, a table: Plot (plot index + 1), Turn, PlotType, TerrainType, FeatureType,
+	//!     NEOfRiver, WOfRiver, NWOfRiver (0 or 1); ordered by plot and turn
+	//! The columns come in this order. Turns outside of InitialTurn to FinalTurn are left out.
+	virtual VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream) = 0;
 };
 
 #endif

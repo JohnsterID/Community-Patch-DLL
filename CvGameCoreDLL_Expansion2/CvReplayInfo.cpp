@@ -444,7 +444,8 @@ const char* CvReplayInfo::getPlayerDataSetName(unsigned int idx) const
 bool CvReplayInfo::getPlayerDataSetValue(unsigned int uiPlayer, unsigned int uiDataSet, unsigned int iTurn, int& outValue) const
 {
 	const unsigned int uiAdjustedTurn = iTurn - m_iInitialTurn;
-	if(uiPlayer < m_listPlayerInfo.size() && uiDataSet < m_dataSetMap.size())
+	// A player only has the data sets that were known when the player was added
+	if(uiPlayer < m_listPlayerDataSets.size() && uiDataSet < m_listPlayerDataSets[uiPlayer].size())
 	{
 		const TurnData& data = m_listPlayerDataSets[uiPlayer][uiDataSet];
 		TurnData::const_iterator it = data.find(uiAdjustedTurn);

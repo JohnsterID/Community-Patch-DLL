@@ -8,6 +8,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
 #include "!VpScriptingSupport.h"
+#include "Interface/VpCoreImplementations.h"
 
 namespace ScriptingSupport {
 
@@ -77,6 +78,7 @@ namespace ScriptingSupport {
 			virtual VpInterface::int32 execute(ScriptCall* call, ScriptFunction function, VpInterface::uint32 info) {
 				return executeLuaApi(function, call, (info & ScriptFunctionInfo::ReadOnly) == 0);
 			}
+			virtual VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream) { return ::readReplay(call, stream); }
 		} gScriptApi;
 	}
 

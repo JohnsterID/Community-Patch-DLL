@@ -34,4 +34,7 @@ inline VpInterface::uint32 copyText(const std::string& text, const Array<char>& 
 	return (VpInterface::uint32)text.size();
 }
 
+//! IScriptApi::readReplay (VpCoreReplay.cpp)
+VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream);
+
 #endif
