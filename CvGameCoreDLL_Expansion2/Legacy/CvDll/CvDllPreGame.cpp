@@ -255,14 +255,18 @@ bool CvDllPreGame::GetGameOption(uint uiIndex, char* szOptionNameBuffer, uint nO
 //------------------------------------------------------------------------------
 uint CvDllPreGame::GetMapOptionCount()
 {
-	LEGACY_UNUSED_FUNCTION();
-	return 0;
+	return Legacy::pregame()->getNumMapOptions();
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetMapOption(uint uiIndex, char* szOptionNameBuffer, uint nOptionNameBufferSize, int& iValue)
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	int iOptionValue = 0;
+	const char* szOptionName = Legacy::pregame()->getMapOptionByIndex(uiIndex, &iOptionValue);
+	if (!szOptionName || strlen(szOptionName) >= nOptionNameBufferSize)
+		return false;
+	strcpy(szOptionNameBuffer, szOptionName);
+	iValue = iOptionValue;
+	return true;
 }
 //------------------------------------------------------------------------------
 bool CvDllPreGame::GetMapOption(const char* szOptionName, int& iValue)
