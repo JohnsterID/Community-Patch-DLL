@@ -39,6 +39,12 @@ namespace
 		virtual void setupPlayerGraphical(int32 player) { playerOf(player).setupGraphical(); }
 		virtual void doGameStarted() { GC.getGame().DoGameStarted(); }
 
+		virtual void initMap(int32 width, int32 height, int32 topLatitude, int32 bottomLatitude, bool wrapX, bool wrapY)
+		{
+			MapInitData kData(width, height, topLatitude, bottomLatitude, wrapX, wrapY);
+			GC.getMap().init(&kData);
+		}
+
 		// End
 		virtual void uninitGame() { GC.getGame().uninit(); }
 		virtual void uninitMap() { GC.getMap().uninit(); }

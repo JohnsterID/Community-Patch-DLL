@@ -76,6 +76,16 @@ struct IUnit {
 	// Actions
 	//! moveFlags: CvUnit::MOVEFLAG_*. For a whole path: IGame::canMoveUnitTo.
 	virtual bool canMoveInto(VpInterface::int32 plot, VpInterface::int32 moveFlags = 0) const = 0;
+	//! Whether the unit could swap places with a unit on plot this turn. Runs the pathfinder: slow, and waits for other
+	//! threads that use it.
+	virtual bool canSwapWithUnitHere(VpInterface::int32 plot) const = 0;
+	//! Whether a step from one plot to the next would embark the unit. ignoreEmbarked: also if it is embarked now,
+	//! for a later step of a path.
+	virtual bool canEmbarkOnto(VpInterface::int32 fromPlot, VpInterface::int32 toPlot,
+		bool ignoreEmbarked = false) const = 0;
+	//! The same for disembarking; without ignoreEmbarked only if the unit is embarked now.
+	virtual bool canDisembarkOnto(VpInterface::int32 fromPlot, VpInterface::int32 toPlot,
+		bool ignoreEmbarked = false) const = 0;
 	//! The team this unit's owner would have to declare war on to move to plot; NO_TEAM: none. Human units only.
 	virtual VpInterface::int32 getDeclareWarMove(VpInterface::int32 plot) const = 0;
 	//! interfaceMode: InterfaceModeTypes, not NO_INTERFACEMODE.

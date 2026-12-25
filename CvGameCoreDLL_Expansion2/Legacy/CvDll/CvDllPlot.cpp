@@ -95,8 +95,7 @@ void CvDllPlot::UpdateCenterUnit()
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsAdjacent(ICvPlot1* pPlot) const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return false;
+	return pPlot != NULL && m_pPlot->isAdjacent(Legacy::unwrapPlot(pPlot));
 }
 //------------------------------------------------------------------------------
 bool CvDllPlot::IsRiver() const
@@ -318,19 +317,19 @@ ICvUnit1* CvDllPlot::GetUnitByIndex(int iIndex) const
 //------------------------------------------------------------------------------
 void CvDllPlot::AddUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	// The exe did this only after a sync check that changed a unit's position. The gamecore moves the unit itself now.
-	LEGACY_UNUSED_FUNCTION();
+	// Nothing to do: the exe calls this after a sync check that changed a unit's position, but the gamecore has already
+	// moved the unit itself.
 }
 //------------------------------------------------------------------------------
 void CvDllPlot::RemoveUnit(ICvUnit1* pUnit, bool bUpdate)
 {
-	LEGACY_UNUSED_FUNCTION(); // see AddUnit
+	// Nothing to do, see AddUnit
 }
 //------------------------------------------------------------------------------
 const IDInfo* CvDllPlot::NextUnitNode(const IDInfo* pNode) const
 {
-	LEGACY_UNUSED_FUNCTION();
-	return NULL;
+	// The overload that the exe uses
+	return const_cast<CvDllPlot*>(this)->NextUnitNode(const_cast<IDInfo*>(pNode));
 }
 //------------------------------------------------------------------------------
 IDInfo* CvDllPlot::NextUnitNode(IDInfo* pNode)

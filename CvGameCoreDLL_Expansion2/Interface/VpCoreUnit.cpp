@@ -64,6 +64,23 @@ bool UnitImplementation::canMoveInto(int32 plot, int32 moveFlags) const
 	const CvPlot* pPlot = ObjectHandles::plot(plot);
 	return pPlot && m_object->canMoveInto(*pPlot, moveFlags);
 }
+bool UnitImplementation::canSwapWithUnitHere(int32 plot) const
+{
+	const CvPlot* pPlot = ObjectHandles::plot(plot);
+	return pPlot && m_object->CanSwapWithUnitHere(*pPlot);
+}
+bool UnitImplementation::canEmbarkOnto(int32 fromPlot, int32 toPlot, bool ignoreEmbarked) const
+{
+	const CvPlot* pFrom = ObjectHandles::plot(fromPlot);
+	const CvPlot* pTo = ObjectHandles::plot(toPlot);
+	return pFrom && pTo && m_object->canEmbarkOnto(*pFrom, *pTo, ignoreEmbarked);
+}
+bool UnitImplementation::canDisembarkOnto(int32 fromPlot, int32 toPlot, bool ignoreEmbarked) const
+{
+	const CvPlot* pFrom = ObjectHandles::plot(fromPlot);
+	const CvPlot* pTo = ObjectHandles::plot(toPlot);
+	return pFrom && pTo && m_object->canDisembarkOnto(*pFrom, *pTo, ignoreEmbarked);
+}
 int32 UnitImplementation::getDeclareWarMove(int32 plot) const
 {
 	const CvPlot* pPlot = ObjectHandles::plot(plot);

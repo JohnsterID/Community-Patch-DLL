@@ -110,6 +110,7 @@ public:
 	virtual VpInterface::int32 getX() const;
 	virtual VpInterface::int32 getY() const;
 	virtual VpInterface::int32 getContinentType() const;
+	virtual bool isAdjacent(VpInterface::int32 plot) const;
 	virtual VpInterface::int32 getPlotType() const;
 	virtual VpInterface::int32 getTerrainType() const;
 	virtual VpInterface::int32 getFeatureType() const;
@@ -185,6 +186,9 @@ public:
 	virtual bool isFirstTimeSelected() const;
 	virtual bool readyToSelect() const;
 	virtual bool canMoveInto(VpInterface::int32 plot, VpInterface::int32 moveFlags) const;
+	virtual bool canSwapWithUnitHere(VpInterface::int32 plot) const;
+	virtual bool canEmbarkOnto(VpInterface::int32 fromPlot, VpInterface::int32 toPlot, bool ignoreEmbarked) const;
+	virtual bool canDisembarkOnto(VpInterface::int32 fromPlot, VpInterface::int32 toPlot, bool ignoreEmbarked) const;
 	virtual VpInterface::int32 getDeclareWarMove(VpInterface::int32 plot) const;
 	virtual bool canDoInterfaceMode(VpInterface::int32 interfaceMode, bool testVisibility) const;
 	virtual ISyncArchive* getSyncArchive() const;

@@ -12,6 +12,7 @@ VpInterface::uint64 PlotImplementation::getUID() const { return ScriptingUID(m_o
 int32 PlotImplementation::getX() const { return m_object->getX(); }
 int32 PlotImplementation::getY() const { return m_object->getY(); }
 int32 PlotImplementation::getContinentType() const { return m_object->GetContinentType(); }
+bool PlotImplementation::isAdjacent(int32 plot) const { return m_object->isAdjacent(ObjectHandles::plot(plot)); }
 int32 PlotImplementation::getPlotType() const { return m_object->getPlotType(); }
 int32 PlotImplementation::getTerrainType() const { return m_object->getTerrainType(); }
 int32 PlotImplementation::getFeatureType() const { return m_object->getFeatureType(); }

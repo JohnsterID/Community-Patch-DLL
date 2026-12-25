@@ -21,6 +21,8 @@ struct IPlot {
 	virtual VpInterface::int32 getX() const = 0;
 	virtual VpInterface::int32 getY() const = 0;
 	virtual VpInterface::int32 getContinentType() const = 0;
+	//! Is plot (a plot index) one of the up to six neighbors?
+	virtual bool isAdjacent(VpInterface::int32 plot) const = 0;
 
 	// Terrain
 	virtual VpInterface::int32 getPlotType() const = 0;    //!< PlotTypes

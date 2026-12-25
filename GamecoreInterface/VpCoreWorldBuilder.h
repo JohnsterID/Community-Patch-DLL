@@ -52,6 +52,8 @@ struct WorldBuilderMapPlayer {
 };
 VP_ASSERT_SIZE(WorldBuilderMapPlayer, 12, 12);
 
+struct IRemoteLuaState;
+
 struct IWorldBuilderMaps {
 	// A look into a map file, without loading it. mapFile: UTF-8.
 	//! false: the file cannot be read.
@@ -71,6 +73,21 @@ struct IWorldBuilderMaps {
 	//! The player slot (PlayerTypes) that the map's player number mapPlayer goes to; NO_PLAYER: none.
 	virtual VpInterface::int32 getMapPlayerSlot(VpInterface::uint32 mapPlayer) const = 0;
 	virtual void mapPlayerToSlot(VpInterface::uint32 mapPlayer, VpInterface::int32 player) = 0;
+	//! Back to: every player of the map in the slot with their number.
+	virtual void resetPlayerSlots() = 0;
+
+	// For the World Builder's own tools, which change a map file without a game: load it (preload), remove what is to
+	// be placed anew, build the map (IGameSetup::initMap with the size of the loaded map, then initMap), scatter, save.
+	virtual void clearResources() = 0; //!< from the loaded map
+	virtual void clearGoodies() = 0;   //!< from the loaded map
+	//! Fills the game's map with the loaded one; both must have the same size. false: failed.
+	virtual bool initMap() = 0;
+	//! Place resources or goody huts on the game's map at random. They run WorldBuilderRandomItems.lua in scripts.
+	virtual void scatterResources(IRemoteLuaState* scripts) = 0;
+	virtual void scatterGoodies(IRemoteLuaState* scripts) = 0;
+	//! Writes the game's map to a file; it becomes the loaded map. mapName: UTF-8, NULL: the name of the file. false:
+	//! failed.
+	virtual bool save(const wchar_t* filename, const char* mapName) = 0;
 };
 
 #endif
