@@ -11,6 +11,7 @@
 
 #include "LegacyCore.h"
 #include "LegacyScripting.h"
+#include "LegacyWorldBuilder.h"
 #include "lua.hpp"
 
 
@@ -135,8 +136,7 @@ void CvDllWorldBuilderMapLoader::MapPlayerToSlot(uint uiPlayer, PlayerTypes ePla
 //------------------------------------------------------------------------------
 unsigned int CvDllWorldBuilderMapLoader::PreviewPlayableCivCount(const wchar_t* wszFilename)
 {
-	LEGACY_UNUSED_FUNCTION();
-	return 0;
+	return legacyPreviewWbMapPlayableCivCount(wszFilename);
 }
 //------------------------------------------------------------------------------
 // The exe's Lua callers get the preview as tables (the shapes the setup screens expect)
