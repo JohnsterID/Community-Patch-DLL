@@ -7602,7 +7602,7 @@ const STacticalAssignment* CvBasePosition::getLatestAssignment(int iUnitID) cons
 
 //try to detect simple permutations in the unit assigments which result in equivalent results
 //the caller knows that the first nShared assignments are the same in both positions, so they are not compared
-static bool positionIsEquivalent(const CvBasePosition* ref, const CvBasePosition* other, size_t nShared)
+bool positionIsEquivalent(const CvBasePosition* ref, const CvBasePosition* other, size_t nShared)
 {
 	const size_t nFirst = max(nShared, ref->getFirstInterestingAssignment());
 

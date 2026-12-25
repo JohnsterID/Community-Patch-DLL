@@ -8506,7 +8506,7 @@ int CvReligionAI::ScoreBelief(CvBeliefEntry* pEntry, CvWeightedVector<int> viPlo
 
 		if (iMultiplier != 100)
 		{
-			strTemp.Format(". Belief requirements score reduction: %d%", iMultiplier - 100);
+			strTemp.Format(". Belief requirements score reduction: %d%%", iMultiplier - 100);
 			strOutBuf = strOutBuf + strTemp;
 		}
 		pLog->Msg(strOutBuf);

@@ -2118,7 +2118,7 @@ void CvCityStrategyAI::LogCityProduction(CvCityBuildable buildable, bool bRush)
 		if (pEntry != NULL)
 			strDesc = pEntry->GetDescription();
 
-		strTemp.Format("SEED: %I64u, CHOSEN: %s, %s, %s, ERA: %d, TURNS: %d, GPT: %d", GC.getGame().getJonRand().getSeed(), 
+		strTemp.Format("SEED: %llu, CHOSEN: %s, %s, %s, ERA: %d, TURNS: %d, GPT: %d", GC.getGame().getJonRand().getSeed(), 
 			strType.c_str(), strDesc.c_str(), bRush?"Rush":"NoRush", iEra, buildable.m_iTurnsToConstruct, GET_PLAYER(m_pCity->getOwner()).getAvgGoldRate());
 
 		strOutBuf = strBaseString + strTemp;

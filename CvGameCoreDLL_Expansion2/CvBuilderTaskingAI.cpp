@@ -2788,7 +2788,7 @@ void CvBuilderTaskingAI::AddImprovingPlotsDirective(vector<OptionWithScore<Build
 			{
 				CvString strTemp;
 				strTemp.Format(
-					"%Weight,Improvement Blocked by Special Improvement,%s,%i,%i",
+					"Weight,Improvement Blocked by Special Improvement,%s,%i,%i",
 					GC.getImprovementInfo(pPlot->getImprovementType())->GetType(),
 					pPlot->getX(),
 					pPlot->getY()
