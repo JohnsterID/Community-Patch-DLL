@@ -11,7 +11,7 @@
 
 // Not in the reduced windows.h of the PCH
 extern "C" __declspec(dllimport) int __stdcall MessageBoxA(void* hWnd, const char* lpText, const char* lpCaption, unsigned int uType);
-enum { BOX_OKCANCEL = 0x1, BOX_YESNOCANCEL = 0x3, BOX_ICONERROR = 0x10, BOX_TASKMODAL = 0x2000 };
+enum { BOX_OK = 0x0, BOX_OKCANCEL = 0x1, BOX_YESNOCANCEL = 0x3, BOX_ICONERROR = 0x10, BOX_TASKMODAL = 0x2000 };
 enum { ANSWER_OK = 1, ANSWER_YES = 6, ANSWER_NO = 7 };
 
 namespace
@@ -72,7 +72,7 @@ namespace
 	{
 		logFailure("Assert", expr, file, line, message);
 		// In a network game a message box would stall everyone
-		if (arePopupsDisabled() || Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER)
+		if (arePopupsDisabled() || (getGamecore() != NULL && Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER))
 		{
 			ignore = true;
 			return;
@@ -103,6 +103,13 @@ namespace
 		logFailure("Precondition failed", expr, file, line, message);
 		BUILTIN_TRAP();
 	}
+}
+
+void Legacy::exitGame(const char* message)
+{
+	if (!arePopupsDisabled())
+		MessageBoxA(NULL, message, "Community Patch", BOX_OK | BOX_ICONERROR | BOX_TASKMODAL);
+	TerminateProcess(GetCurrentProcess(), 1);
 }
 
 #ifdef CVASSERT_ENABLE

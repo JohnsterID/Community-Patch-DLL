@@ -40,6 +40,14 @@ HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
 // The gamecore has its game and map objects from Init to Uninit. Outside of that the exe gets NULL for them.
 static bool s_bGameExists = false;
 
+// The settings exist before IGamecore::oneTimeInit. The exe only uses them after Init, but civ5-headless sets the logging
+// flags before it.
+static CoreSettings* settings()
+{
+	Legacy::loadGamecore();
+	return getGamecore()->getSettings();
+}
+
 //------------------------------------------------------------------------------
 // Constructor
 CvDllGameContext::CvDllGameContext() :
@@ -684,8 +692,10 @@ bool CvDllGameContext::GetHexDebugLayerString(ICvPlot1* pPlot, const char* szLay
 void CvDllGameContext::Init()
 {
 	// The exe has handed over its interface (SetDLLIFace) and the game database (SetGameDatabase) by now, so the engine
-	// is ready. Once per load of the dll: the exe unloads it after Uninit.
+	// is ready. Nothing the exe calls before this needs the gamecore. Once per load of the dll: the exe unloads it after
+	// Uninit.
 	Legacy::exe()->InitGlobals();	// some globals need to be allocated outside the dll
+	Legacy::loadGamecore();
 	getGamecore()->oneTimeInit(legacyEngine());
 	s_bGameExists = true;
 }
@@ -696,6 +706,8 @@ void CvDllGameContext::Uninit()
 	s_bGameExists = false;
 	if (Legacy::exe() != NULL)
 		Legacy::exe()->UninitGlobals();	// free globals allocated outside the dll
+	// The exe only takes back its interface (SetDLLIFace) after this, and then unloads this dll.
+	Legacy::unloadGamecore();
 }
 //------------------------------------------------------------------------------
 ICvScriptSystemUtility1* CvDllGameContext::GetScriptSystemUtility()
@@ -710,102 +722,102 @@ const char* CvDllGameContext::GetNotificationType(int NotificationID) const
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetLogging()
 {
-	return getGamecore()->getSettings()->logging;
+	return settings()->logging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetLogging(bool bEnable)
 {
-	getGamecore()->getSettings()->logging = bEnable;
+	settings()->logging = bEnable;
 }
 //------------------------------------------------------------------------------
 int CvDllGameContext::GetRandLogging()
 {
-	return getGamecore()->getSettings()->randLogging;
+	return settings()->randLogging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetRandLogging(int iRandLoggingFlags)
 {
-	getGamecore()->getSettings()->randLogging = iRandLoggingFlags;
+	settings()->randLogging = iRandLoggingFlags;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetAILogging()
 {
-	return getGamecore()->getSettings()->aiLogging;
+	return settings()->aiLogging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetAILogging(bool bEnable)
 {
-	getGamecore()->getSettings()->aiLogging = bEnable;
+	settings()->aiLogging = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetAIPerfLogging()
 {
-	return getGamecore()->getSettings()->aiPerfLogging;
+	return settings()->aiPerfLogging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetAIPerfLogging(bool bEnable)
 {
-	getGamecore()->getSettings()->aiPerfLogging = bEnable;
+	settings()->aiPerfLogging = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetBuilderAILogging()
 {
-	return getGamecore()->getSettings()->builderAILogging;
+	return settings()->builderAILogging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetBuilderAILogging(bool bEnable)
 {
-	getGamecore()->getSettings()->builderAILogging = bEnable;
+	settings()->builderAILogging = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetPlayerAndCityAILogSplit()
 {
-	return getGamecore()->getSettings()->playerAndCityAILogSplit;
+	return settings()->playerAndCityAILogSplit;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetPlayerAndCityAILogSplit(bool bEnable)
 {
-	getGamecore()->getSettings()->playerAndCityAILogSplit = bEnable;
+	settings()->playerAndCityAILogSplit = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetTutorialLogging()
 {
-	return getGamecore()->getSettings()->tutorialLogging;
+	return settings()->tutorialLogging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetTutorialLogging(bool bEnable)
 {
-	getGamecore()->getSettings()->tutorialLogging = bEnable;
+	settings()->tutorialLogging = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetTutorialDebugging()
 {
-	return getGamecore()->getSettings()->tutorialDebugging;
+	return settings()->tutorialDebugging;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetTutorialDebugging(bool bEnable)
 {
-	getGamecore()->getSettings()->tutorialDebugging = bEnable;
+	settings()->tutorialDebugging = bEnable;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetAllowRClickMovementWhileScrolling()
 {
-	return getGamecore()->getSettings()->allowRClickMovementWhileScrolling;
+	return settings()->allowRClickMovementWhileScrolling;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetAllowRClickMovementWhileScrolling(bool bAllow)
 {
-	getGamecore()->getSettings()->allowRClickMovementWhileScrolling = bAllow;
+	settings()->allowRClickMovementWhileScrolling = bAllow;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::GetPostTurnAutosaves()
 {
-	return getGamecore()->getSettings()->postTurnAutosaves;
+	return settings()->postTurnAutosaves;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetPostTurnAutosaves(bool bEnable)
 {
-	getGamecore()->getSettings()->postTurnAutosaves = bEnable;
+	settings()->postTurnAutosaves = bEnable;
 }
 //------------------------------------------------------------------------------
 ICvDLLDatabaseUtility1* CvDllGameContext::GetDatabaseLoadUtility()
@@ -897,12 +909,12 @@ bool CvDllGameContext::SetDLLIFace(ICvEngineUtility1* pDll)
 //------------------------------------------------------------------------------
 bool CvDllGameContext::IsGraphicsInitialized() const
 {
-	return getGamecore()->getSettings()->graphicsInitialized;
+	return settings()->graphicsInitialized;
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetGraphicsInitialized(bool bVal)
 {
-	getGamecore()->getSettings()->graphicsInitialized = bVal;
+	settings()->graphicsInitialized = bVal;
 
 	// The engine sets this on the main thread while a game loads, after it
 	// has built the map's terrain and before play starts
@@ -914,7 +926,7 @@ void CvDllGameContext::SetGraphicsInitialized(bool bVal)
 //------------------------------------------------------------------------------
 void CvDllGameContext::SetOutOfSyncDebuggingEnabled(bool isEnabled)
 {
-	getGamecore()->getSettings()->outOfSyncDebugging = isEnabled;
+	settings()->outOfSyncDebugging = isEnabled;
 }
 //------------------------------------------------------------------------------
 bool CvDllGameContext::RandomNumberGeneratorSyncCheck(PlayerTypes ePlayer, ICvRandom1* pRandom, bool bIsHost)

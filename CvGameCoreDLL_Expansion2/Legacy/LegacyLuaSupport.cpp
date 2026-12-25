@@ -17,7 +17,7 @@
 #include "LegacyExe.h"
 #include "LegacyLuaSupport.h"
 #include "LegacyLuaHost.h"
-#include "VpCore.h"
+#include "LegacyCore.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
