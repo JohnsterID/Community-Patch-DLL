@@ -43,7 +43,9 @@ public:
 	CvBitfield& operator=(const CvBitfield& rhs)
 	{
 		resizeBytes(rhs.m_uiByteSize);
-		memcpy(m_pBits, rhs.m_pBits, m_uiByteSize);
+		// Both are NULL when empty, and memcpy must not be given NULL
+		if (m_uiByteSize != 0)
+			memcpy(m_pBits, rhs.m_pBits, m_uiByteSize);
 		return *this;
 	}
 
