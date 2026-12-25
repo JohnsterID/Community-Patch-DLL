@@ -11,6 +11,9 @@
   * It is possible to use a recent IDE like Visual Studio 2022 Community as your development environment
 * If prompted on loading the solution file whether you want to retarget projects, select "No Upgrade" for both options and continue
 * If you encounter an "unexpected precompiler header error", install [this hotfix](http://thehotfixshare.net/board/index.php?autocom=downloads&showfile=11640)
+* The build makes two DLLs, and the game needs both in the folder of the mod "(1) Community Patch":
+  * `CvGameCore_Expansion2.dll` (project `LegacyBridge`) is what the game loads. It needs the game's own libraries.
+  * `VpGamecore32.dll` (project `VoxPopuli`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
 * A tutorial with visual aids has been posted [here](https://forums.civfanatics.com/threads/how-to-compile-the-vox-populi-dll.665916/), courtesy of ASCII Guy
 * To build the 43 Civ version of the DLL:
   * Open the file `GamecoreInterface\!VpConstants.h`
@@ -58,7 +61,7 @@
 
 ### To debug the GameCoreDLL
 * Use Visual Studio to build the `DEBUG` configuration of the project (as opposed to the `RELEASE` config)
-* Place the generated `.dll` and `.pdb` file (from the `BuildOutput` folder) in the mods folder (Community Patch Core), replacing the dll there.
+* Place both generated `.dll` files and their `.pdb` files (from the `BuildOutput` folder) in the mods folder (Community Patch Core), replacing the dlls there.
 * Start Civ V and load the mod
 * Make sure Visual Studio is open with the solution file loaded
 * In the Visual Studio debugger menu select "Attach to process" and pick `Civilization5.exe`
@@ -122,7 +125,7 @@ do the following:
   selected (you can find its' id under the "Continue" button in main toolbar).
 - Under the "Settings" uncheck "Show Just My Code", leave only "Show Native Code".
 - Click on "Open details ..." text and select "Modules" as current view.
-- Now you can expand `cvgamecore_expansion2` and there you will notice all the data you 
+- Now you can expand `vpgamecore32` and there you will notice all the data you 
   need. There you can navigate between functions, switch between different views and so 
   on.
 
