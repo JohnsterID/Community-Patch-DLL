@@ -40,9 +40,6 @@ HANDLE CvDllGameContext::s_hHeap = INVALID_HANDLE_VALUE;
 // The gamecore has its game and map objects from Init to Uninit. Outside of that the exe gets NULL for them.
 static bool s_bGameExists = false;
 
-// TEMPORARY, until the two dlls are separate: IGamecore has no counterpart yet (VpInterfaceGlobals.cpp).
-void uninitGamecore();
-
 //------------------------------------------------------------------------------
 // Constructor
 CvDllGameContext::CvDllGameContext() :
@@ -695,7 +692,7 @@ void CvDllGameContext::Init()
 //------------------------------------------------------------------------------
 void CvDllGameContext::Uninit()
 {
-	uninitGamecore();
+	getGamecore()->uninit();
 	s_bGameExists = false;
 	if (Legacy::exe() != NULL)
 		Legacy::exe()->UninitGlobals();	// free globals allocated outside the dll

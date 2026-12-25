@@ -58,6 +58,10 @@ struct IGamecore {
 	virtual bool isUpdating() = 0;
 	//! Is the game being updated on the calling thread?
 	virtual bool isUpdateThread() = 0;
+
+	//! Frees the game data and objects. Call it once, last, before the dll is unloaded, when no other thread uses the
+	//! gamecore. The engine's services must still work: this fires script events. Afterwards nothing of it may be used.
+	virtual void uninit() = 0;
 };
 
 #ifdef FXS_IS_DLL
