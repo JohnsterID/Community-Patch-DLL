@@ -1,0 +1,405 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="CvDll">
+      <UniqueIdentifier>{f989a6a0-750a-454d-9466-74d5a50f266e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Exe">
+      <UniqueIdentifier>{22ce5289-f880-44d1-8c06-024bbb7529dd}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="LegacyAssert.cpp" />
+    <ClCompile Include="LegacyBinaryPatches.cpp" />
+    <ClCompile Include="LegacyBridge.cpp" />
+    <ClCompile Include="LegacyCore.cpp" />
+    <ClCompile Include="LegacyDatabase.cpp" />
+    <ClCompile Include="LegacyDllMain.cpp" />
+    <ClCompile Include="LegacyEngineUtility.cpp" />
+    <ClCompile Include="LegacyExe.cpp" />
+    <ClCompile Include="LegacyFiles.cpp" />
+    <ClCompile Include="LegacyGameplayEvents.cpp" />
+    <ClCompile Include="LegacyInfoData.cpp" />
+    <ClCompile Include="LegacyIniReader.cpp" />
+    <ClCompile Include="LegacyLocalization.cpp" />
+    <ClCompile Include="LegacyLogging.cpp" />
+    <ClCompile Include="LegacyLuaScriptCall.cpp" />
+    <ClCompile Include="LegacyLuaSupport.cpp" />
+    <ClCompile Include="LegacyModpackMaker.cpp" />
+    <ClCompile Include="LegacyNetwork.cpp" />
+    <ClCompile Include="LegacyObjects.cpp" />
+    <ClCompile Include="LegacyPCH.cpp" />
+    <ClCompile Include="LegacyRandom.cpp" />
+    <ClCompile Include="LegacySaveReader.cpp" />
+    <ClCompile Include="LegacyScripting.cpp" />
+    <ClCompile Include="LegacySession.cpp" />
+    <ClCompile Include="LegacyStream.cpp" />
+    <ClCompile Include="LegacySyncArchive.cpp" />
+    <ClCompile Include="LegacyUserInterface.cpp" />
+    <ClCompile Include="LegacyWorldBuilder.cpp" />
+    <ClCompile Include="CvDll\CvDllBuildInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllBuildingInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllCity.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllCivilizationInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllColorInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllCombatInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllContext.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllDatabaseUtility.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllDeal.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllDealAI.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllDiplomacyAI.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllDlcPackageInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllEraInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllFeatureInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllGame.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllGameAsynch.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllGameDeals.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllGameOptionInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllGameSpeedInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllHandicapInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllImprovementInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllInterfaceModeInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllLeaderheadInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllMap.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllMinorCivInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllMissionData.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllMissionInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllNetInitInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllNetLoadGameInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllNetMessageHandler.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllNetworkSyncronization.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPathFinderUpdate.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPlayer.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPlayerColorInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPlayerOptionInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPlot.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPolicyInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPreGame.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllPromotionInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllRandom.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllResourceInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllScriptSystemUtility.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllTeam.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllTechInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllTerrainInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllUnit.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllUnitCombatClassInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllUnitInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllVictoryInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllWorldBuilderMapLoader.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="CvDll\CvDllWorldInfo.cpp">
+      <Filter>CvDll</Filter>
+    </ClCompile>
+    <ClCompile Include="Exe\CvExe.cpp">
+      <Filter>Exe</Filter>
+    </ClCompile>
+    <ClCompile Include="Exe\CvExeApi.cpp">
+      <Filter>Exe</Filter>
+    </ClCompile>
+    <ClCompile Include="Exe\CvExeBuild.cpp">
+      <Filter>Exe</Filter>
+    </ClCompile>
+    <ClCompile Include="Exe\CvExeSymbols.cpp">
+      <Filter>Exe</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="LegacyCore.h" />
+    <ClInclude Include="LegacyDatabase.h" />
+    <ClInclude Include="LegacyExe.h" />
+    <ClInclude Include="LegacyFiles.h" />
+    <ClInclude Include="LegacyInfoData.h" />
+    <ClInclude Include="LegacyInfoTypes.h" />
+    <ClInclude Include="LegacyLocalization.h" />
+    <ClInclude Include="LegacyLogging.h" />
+    <ClInclude Include="LegacyLuaHost.h" />
+    <ClInclude Include="LegacyLuaSupport.h" />
+    <ClInclude Include="LegacyModpackMaker.h" />
+    <ClInclude Include="LegacyObjects.h" />
+    <ClInclude Include="LegacyPCH.h" />
+    <ClInclude Include="LegacyRandom.h" />
+    <ClInclude Include="LegacySaveReader.h" />
+    <ClInclude Include="LegacyScripting.h" />
+    <ClInclude Include="LegacyServices.h" />
+    <ClInclude Include="LegacyStream.h" />
+    <ClInclude Include="LegacySyncArchive.h" />
+    <ClInclude Include="LegacyWorldBuilder.h" />
+    <ClInclude Include="CvDll\CvDllBuildInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllBuildingInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllCity.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllCivilizationInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllColorInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllCombatInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllContext.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllDatabaseUtility.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllDeal.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllDealAI.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllDiplomacyAI.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllDlcPackageInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllEraInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllFeatureInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllGame.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllGameAsynch.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllGameDeals.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllGameOptionInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllGameSpeedInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllHandicapInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllImprovementInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllInterfaceModeInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllLeaderheadInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllMap.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllMinorCivInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllMissionData.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllMissionInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllNetInitInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllNetLoadGameInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllNetMessageHandler.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllNetworkSyncronization.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPathFinderUpdate.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPlayer.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPlayerColorInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPlayerOptionInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPlot.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPolicyInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPreGame.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllPromotionInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllRandom.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllResourceInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllScriptSystemUtility.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllTeam.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllTechInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllTerrainInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllUnit.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllUnitCombatClassInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllUnitInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllVersion.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllVictoryInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllWorldBuilderMapLoader.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="CvDll\CvDllWorldInfo.h">
+      <Filter>CvDll</Filter>
+    </ClInclude>
+    <ClInclude Include="Exe\CvExe.h">
+      <Filter>Exe</Filter>
+    </ClInclude>
+    <ClInclude Include="Exe\CvExeAddresses.h">
+      <Filter>Exe</Filter>
+    </ClInclude>
+    <ClInclude Include="Exe\CvExeApi.h">
+      <Filter>Exe</Filter>
+    </ClInclude>
+    <ClInclude Include="Exe\CvExeBuild.h">
+      <Filter>Exe</Filter>
+    </ClInclude>
+    <ClInclude Include="Exe\CvExeSymbols.h">
+      <Filter>Exe</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\CvGameCoreDLL.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\CvGameCoreDLL.rc" />
+  </ItemGroup>
+</Project>
