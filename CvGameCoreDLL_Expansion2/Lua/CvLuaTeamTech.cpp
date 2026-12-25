@@ -18,6 +18,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 
 //------------------------------------------------------------------------------
 void CvLuaTeamTech::Register(IScriptApiTable& kType)
@@ -26,10 +28,10 @@ void CvLuaTeamTech::Register(IScriptApiTable& kType)
 	Method(SetHasTech);
 	Method(HasTech);
 
-	Method(GetNumTechsKnown);
-	Method(HasResearchedAllTechs);
+	ReadOnlyMethod(GetNumTechsKnown);
+	ReadOnlyMethod(HasResearchedAllTechs);
 
-	Method(GetLastTechAcquired);
+	ReadOnlyMethod(GetLastTechAcquired);
 
 	Method(SetNoTradeTech);
 	Method(IsNoTradeTech);
@@ -37,7 +39,7 @@ void CvLuaTeamTech::Register(IScriptApiTable& kType)
 	Method(GetTechCount);
 	Method(SetResearchProgress);
 	Method(SetResearchProgressTimes100);
-	Method(GetResearchProgress);
+	ReadOnlyMethod(GetResearchProgress);
 	Method(GetResearchProgressTimes100);
 	Method(ChangeResearchProgress);
 	Method(ChangeResearchProgressTimes100);

@@ -22,6 +22,8 @@
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
 
 #define Method(func) kType.addFunction(#func, &l##func);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(func) kType.addFunction(#func, &l##func, ScriptFunctionInfo::ReadOnly);
 //Registers an iterator; its Aux function is stored once as upvalue 1 of the main function
 #define MethodWithAux(Name) kType.addFunctionWithAux(#Name, &l##Name, &l##Name##Aux);
 
@@ -33,33 +35,33 @@ void CvLuaMap::Register(IScriptApiTable& kType)
 	
 	MethodWithAux(Areas);
 	Method(FindBiggestArea);
-	Method(FindBiggestLandmassID);
+	ReadOnlyMethod(FindBiggestLandmassID);
 	Method(FindWater);
-	Method(GetClimate);
-	Method(GetFractalFlags);
-	Method(GetGridSize);
-	Method(GetNumPlots);
-	Method(GetNumResources);
-	Method(GetNumResourcesOnLand);
+	ReadOnlyMethod(GetClimate);
+	ReadOnlyMethod(GetFractalFlags);
+	ReadOnlyMethod(GetGridSize);
+	ReadOnlyMethod(GetNumPlots);
+	ReadOnlyMethod(GetNumResources);
+	ReadOnlyMethod(GetNumResourcesOnLand);
 	Method(GetPlot);
 	Method(GetPlotByIndex);
 	Method(GetPlotXY);
 	Method(GetArea);
-	Method(GetIndexAfterLastArea);
-	Method(GetLandPlots);
-	Method(GetNumAreas);
-	Method(GetNumLandAreas);
+	ReadOnlyMethod(GetIndexAfterLastArea);
+	ReadOnlyMethod(GetLandPlots);
+	ReadOnlyMethod(GetNumAreas);
+	ReadOnlyMethod(GetNumLandAreas);
 	Method(GetRandomResourceQuantity);
-	Method(GetSeaLevel);
-	Method(GetWorldSize);
-	Method(IsPlot);
-	Method(IsWrapX);
-	Method(IsWrapY);
-	Method(MaxPlotDistance);
+	ReadOnlyMethod(GetSeaLevel);
+	ReadOnlyMethod(GetWorldSize);
+	ReadOnlyMethod(IsPlot);
+	ReadOnlyMethod(IsWrapX);
+	ReadOnlyMethod(IsWrapY);
+	ReadOnlyMethod(MaxPlotDistance);
 	Method(Rand);
 	Method(CalculateAreas);
 	Method(RecalculateAreas);
-	Method(PlotDistance);
+	ReadOnlyMethod(PlotDistance);
 	Method(PlotXYWithRangeCheck);
 	Method(PlotDirection);
 	Method(DefaultContinentStamper);
@@ -67,8 +69,8 @@ void CvLuaMap::Register(IScriptApiTable& kType)
 	Method(GetCustomOption);
 	Method(UpdateDeferredFog);
 	Method(ChangeAIMapHint);
-	Method(GetAIMapHint);
-	Method(GetNumTilesOfLandmass);
+	ReadOnlyMethod(GetAIMapHint);
+	ReadOnlyMethod(GetNumTilesOfLandmass);
 }
 //------------------------------------------------------------------------------
 int CvLuaMap::lAreas(lua_State* L)

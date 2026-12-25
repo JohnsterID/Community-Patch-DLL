@@ -22,6 +22,8 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 
 //safety measure against illegal pointers passed from lua
 #define CHECK_PLOT_VALID(p) if (!p || !GC.getMap().isPlot(p->getX(), p->getY()) || (p < GC.getMap().plotByIndexUnchecked(0)) || (p > GC.getMap().plotByIndexUnchecked(GC.getMap().numPlots() - 1))) return 0;
@@ -30,19 +32,19 @@
 void CvLuaPlot::Register(IScriptApiTable& kType)
 {
 	
-	Method(CanHaveFeature);
-	Method(GetFeatureType);
-	Method(GetTerrainType);
-	Method(GetTurnDamage);
-	Method(IsRiver);
-	Method(IsWater);
+	ReadOnlyMethod(CanHaveFeature);
+	ReadOnlyMethod(GetFeatureType);
+	ReadOnlyMethod(GetTerrainType);
+	ReadOnlyMethod(GetTurnDamage);
+	ReadOnlyMethod(IsRiver);
+	ReadOnlyMethod(IsWater);
 	Method(IsBlockaded);
 	Method(SetFeatureType);
 	Method(SetTerrainType);
 
-	Method(IsNone);
+	ReadOnlyMethod(IsNone);
 	Method(Erase);
-	Method(GetTeam);
+	ReadOnlyMethod(GetTeam);
 
 	Method(NukeExplosion);
 
@@ -52,10 +54,10 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(UpdateVisibility);
 	Method(IsAdjacentToArea);
 	Method(IsAdjacentToLandmass);
-	Method(ShareAdjacentArea);
+	ReadOnlyMethod(ShareAdjacentArea);
 	Method(IsAdjacentToLand);
-	Method(IsAdjacentToShallowWater);
-	Method(IsAdjacentToIce);
+	ReadOnlyMethod(IsAdjacentToShallowWater);
+	ReadOnlyMethod(IsAdjacentToIce);
 	Method(IsCoastalLand);
 
 	Method(IsWithinTeamCityRadius);
@@ -63,15 +65,15 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(IsLake);
 	Method(IsFreshWater);
 
-	Method(IsRiverSide);
+	ReadOnlyMethod(IsRiverSide);
 	Method(IsRiverConnection);
-	Method(IsRiverCrossingFlowClockwise);
+	ReadOnlyMethod(IsRiverCrossingFlowClockwise);
 	Method(GetRiverID);
 
-	Method(GetNearestLandArea);
+	ReadOnlyMethod(GetNearestLandArea);
 	Method(SeeFromLevel);
 	Method(GetNearestLandPlot);
-	Method(SeeThroughLevel);
+	ReadOnlyMethod(SeeThroughLevel);
 	Method(CanHaveResource);
 	Method(CanHaveImprovement);
 	Method(CanBuild);
@@ -88,23 +90,23 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(DefenseModifier);
 	Method(MovementCost);
 
-	Method(GetExtraMovePathCost);
+	ReadOnlyMethod(GetExtraMovePathCost);
 	Method(ChangeExtraMovePathCost);
 
-	Method(IsAdjacentOwned);
+	ReadOnlyMethod(IsAdjacentOwned);
 	Method(IsAdjacentPlayer);
 	Method(IsAdjacentTeam);
 
-	Method(IsOwned);
-	Method(IsBarbarian);
-	Method(IsRevealedBarbarian);
-	Method(HasBarbarianCamp);
-	Method(HasDig);
+	ReadOnlyMethod(IsOwned);
+	ReadOnlyMethod(IsBarbarian);
+	ReadOnlyMethod(IsRevealedBarbarian);
+	ReadOnlyMethod(HasBarbarianCamp);
+	ReadOnlyMethod(HasDig);
 
-	Method(IsVisible);
+	ReadOnlyMethod(IsVisible);
 	Method(IsActiveVisible);
 	Method(IsVisibleToWatchingHuman);
-	Method(IsAdjacentVisible);
+	ReadOnlyMethod(IsAdjacentVisible);
 	Method(IsAdjacentNonvisible);
 	Method(IsAdjacentRevealed);
 	Method(IsAdjacentNonrevealed);
@@ -113,131 +115,131 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(IsGoody);
 	Method(IsRevealedGoody);
 
-	Method(IsFriendlyTerritory);
-	Method(IsInternationalBorder);
+	ReadOnlyMethod(IsFriendlyTerritory);
+	ReadOnlyMethod(IsInternationalBorder);
 
-	Method(IsCity);
+	ReadOnlyMethod(IsCity);
 	Method(IsFriendlyCity);
 	Method(isFriendlyCityOrPassableImprovement);
 	Method(IsEnemyCity);
-	Method(IsBeingWorked);
+	ReadOnlyMethod(IsBeingWorked);
 
-	Method(IsUnit);
+	ReadOnlyMethod(IsUnit);
 	Method(IsVisibleEnemyDefender);
 	Method(GetNumDefenders);
-	Method(GetNumVisibleEnemyDefenders);
-	Method(GetNumVisiblePotentialEnemyDefenders);
-	Method(IsVisibleEnemyUnit);
+	ReadOnlyMethod(GetNumVisibleEnemyDefenders);
+	ReadOnlyMethod(GetNumVisiblePotentialEnemyDefenders);
+	ReadOnlyMethod(IsVisibleEnemyUnit);
 	Method(IsVisibleOtherUnit);
 
 	Method(GetNumFriendlyUnitsOfType);
 	Method(getNumFriendlyUnitsOfType);
-	Method(IsFighting);
+	ReadOnlyMethod(IsFighting);
 
 #if defined(MOD_GLOBAL_STACKING_RULES)
-	Method(GetUnitLimit);
+	ReadOnlyMethod(GetUnitLimit);
 #endif
 
-	Method(IsRoute);
-	Method(IsTradeRoute);
-	Method(IsCityConnection);
-	Method(IsImpassable);
+	ReadOnlyMethod(IsRoute);
+	ReadOnlyMethod(IsTradeRoute);
+	ReadOnlyMethod(IsCityConnection);
+	ReadOnlyMethod(IsImpassable);
 
-	Method(GetX);
-	Method(GetY);
-	Method(GetIndex);
+	ReadOnlyMethod(GetX);
+	ReadOnlyMethod(GetY);
+	ReadOnlyMethod(GetIndex);
 	Method(At);
-	Method(GetPlotIndex);
-	Method(GetLatitude);
+	ReadOnlyMethod(GetPlotIndex);
+	ReadOnlyMethod(GetLatitude);
 	Method(Area);
 	Method(WaterArea);
-	Method(GetArea);
+	ReadOnlyMethod(GetArea);
 	Method(SetArea);
-	Method(GetLandmass);
-	Method(GetContinent);
-	Method(GetFeatureVariety);
+	ReadOnlyMethod(GetLandmass);
+	ReadOnlyMethod(GetContinent);
+	ReadOnlyMethod(GetFeatureVariety);
 
-	Method(GetOwnershipDuration);
-	Method(IsOwnershipScore);
+	ReadOnlyMethod(GetOwnershipDuration);
+	ReadOnlyMethod(IsOwnershipScore);
 	Method(SetOwnershipDuration);
 	Method(ChangeOwnershipDuration);
 
-	Method(GetImprovementDuration);
+	ReadOnlyMethod(GetImprovementDuration);
 	Method(SetImprovementDuration);
 	Method(ChangeImprovementDuration);
 
-	Method(GetUpgradeProgress);
+	ReadOnlyMethod(GetUpgradeProgress);
 	Method(GetUpgradeTimeLeft);
 
 	Method(SetUpgradeProgress);
 	Method(ChangeUpgradeProgress);
 
-	Method(GetCityRadiusCount);
-	Method(IsCityRadius);
+	ReadOnlyMethod(GetCityRadiusCount);
+	ReadOnlyMethod(IsCityRadius);
 
-	Method(IsStartingPlot);
+	ReadOnlyMethod(IsStartingPlot);
 	Method(SetStartingPlot);
-	Method(IsNEOfRiver);
+	ReadOnlyMethod(IsNEOfRiver);
 	Method(SetNEOfRiver);
-	Method(IsWOfRiver);
+	ReadOnlyMethod(IsWOfRiver);
 	Method(SetWOfRiver);
-	Method(IsNWOfRiver);
+	ReadOnlyMethod(IsNWOfRiver);
 	Method(SetNWOfRiver);
-	Method(GetRiverEFlowDirection);
-	Method(GetRiverSEFlowDirection);
-	Method(GetRiverSWFlowDirection);
+	ReadOnlyMethod(GetRiverEFlowDirection);
+	ReadOnlyMethod(GetRiverSEFlowDirection);
+	ReadOnlyMethod(GetRiverSWFlowDirection);
 
-	Method(IsPotentialCityWork);
-	Method(IsPotentialCityWorkForArea);
+	ReadOnlyMethod(IsPotentialCityWork);
+	ReadOnlyMethod(IsPotentialCityWorkForArea);
 
-	Method(GetOwner);
+	ReadOnlyMethod(GetOwner);
 	Method(SetOwner);
-	Method(GetPlotType);
-	Method(IsFlatlands);
-	Method(IsHills);
-	Method(IsOpenGround);
-	Method(IsRoughGround);
-	Method(IsMountain);
+	ReadOnlyMethod(GetPlotType);
+	ReadOnlyMethod(IsFlatlands);
+	ReadOnlyMethod(IsHills);
+	ReadOnlyMethod(IsOpenGround);
+	ReadOnlyMethod(IsRoughGround);
+	ReadOnlyMethod(IsMountain);
 
 	Method(SetPlotType);
-	Method(GetResourceType);
+	ReadOnlyMethod(GetResourceType);
 	Method(GetNonObsoleteResourceType);
 	Method(SetResourceType);
-	Method(GetNumResource);
+	ReadOnlyMethod(GetNumResource);
 	Method(SetNumResource);
 	Method(ChangeNumResource);
-	Method(GetNumResourcePostModifiers);
+	ReadOnlyMethod(GetNumResourcePostModifiers);
 
-	Method(GetImprovementType);
+	ReadOnlyMethod(GetImprovementType);
 	Method(SetImprovementType);
 	Method(SetImprovementPillaged);
-	Method(GetRouteType);
+	ReadOnlyMethod(GetRouteType);
 	Method(SetRouteType);
-	Method(IsRoutePillaged);
+	ReadOnlyMethod(IsRoutePillaged);
 	Method(SetRoutePillaged);
 
-	Method(GetPlayerThatBuiltImprovement);
+	ReadOnlyMethod(GetPlayerThatBuiltImprovement);
 	Method(SetPlayerThatBuiltImprovement);
-	Method(GetPlayerResponsibleForImprovement);
+	ReadOnlyMethod(GetPlayerResponsibleForImprovement);
 	Method(SetPlayerResponsibleForImprovement);
-	Method(GetPlayerResponsibleForRoute);
+	ReadOnlyMethod(GetPlayerResponsibleForRoute);
 	Method(SetPlayerResponsibleForRoute);
-	Method(GetPlayerThatClearedBarbCampHere);
+	ReadOnlyMethod(GetPlayerThatClearedBarbCampHere);
 	Method(SetPlayerThatClearedBarbCampHere);
 
 	Method(GetPlotCity);
 	Method(GetWorkingCity);
 	Method(GetWorkingCityOverride);
-	Method(GetReconCount);
-	Method(GetRiverCrossingCount);
-	Method(GetYield);
+	ReadOnlyMethod(GetReconCount);
+	ReadOnlyMethod(GetRiverCrossingCount);
+	ReadOnlyMethod(GetYield);
 	Method(ChangeYield);
 	Method(CalculateNatureYield);
 	Method(CalculateBestNatureYield);
 	Method(CalculateTotalBestNatureYield);
-	Method(CalculateImprovementYieldChange);
+	ReadOnlyMethod(CalculateImprovementYieldChange);
 	Method(CalculateYield);
-	Method(HasYield);
+	ReadOnlyMethod(HasYield);
 	Method(GetYieldWithBuild);
 
 	Method(CountNumAirUnits);
@@ -251,16 +253,16 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(GetVisibilityCount);
 	Method(ChangeVisibilityCount);
 
-	Method(GetRevealedOwner);
-	Method(GetRevealedTeam);
+	ReadOnlyMethod(GetRevealedOwner);
+	ReadOnlyMethod(GetRevealedTeam);
 
 	Method(IsRiverCrossing);
-	Method(IsRiverCrossingToPlot);
+	ReadOnlyMethod(IsRiverCrossingToPlot);
 
-	Method(IsRevealed);
+	ReadOnlyMethod(IsRevealed);
 	Method(SetRevealed);
-	Method(GetRevealedImprovementType);
-	Method(GetRevealedRouteType);
+	ReadOnlyMethod(GetRevealedImprovementType);
+	ReadOnlyMethod(GetRevealedRouteType);
 	Method(GetBuildProgress);
 	Method(ChangeBuildProgress);
 
@@ -268,59 +270,59 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(IsInvisibleVisible);
 	Method(ChangeInvisibleVisibilityCount);
 
-	Method(GetNumUnits);
+	ReadOnlyMethod(GetNumUnits);
 	Method(GetUnit);
 
-	Method(GetNumLayerUnits);
+	ReadOnlyMethod(GetNumLayerUnits);
 	Method(GetLayerUnit);
 
 	Method(GetScriptData);
 	Method(SetScriptData);
 
-	Method(GetActiveFogOfWarMode);
+	ReadOnlyMethod(GetActiveFogOfWarMode);
 
-	Method(IsImprovementPillaged);
-	Method(IsImprovementEmbassy);
+	ReadOnlyMethod(IsImprovementPillaged);
+	ReadOnlyMethod(IsImprovementEmbassy);
 
-	Method(CanSeePlot);
+	ReadOnlyMethod(CanSeePlot);
 
-	Method(GetContinentArtType);
+	ReadOnlyMethod(GetContinentArtType);
 	Method(SetContinentArtType);
 
-	Method(IsResourceConnectedByImprovement);
+	ReadOnlyMethod(IsResourceConnectedByImprovement);
 
-	Method(IsBuildRemovesFeature);
+	ReadOnlyMethod(IsBuildRemovesFeature);
 
 	Method(SetArchaeologicalRecord);
 	Method(AddArchaeologicalRecord);
-	Method(GetArchaeologyArtifactType);
-	Method(GetArchaeologyArtifactEra);
-	Method(GetArchaeologyArtifactPlayer1);
-	Method(GetArchaeologyArtifactPlayer2);
-	Method(GetArchaeologyArtifactWork);
-	Method(HasWrittenArtifact);
+	ReadOnlyMethod(GetArchaeologyArtifactType);
+	ReadOnlyMethod(GetArchaeologyArtifactEra);
+	ReadOnlyMethod(GetArchaeologyArtifactPlayer1);
+	ReadOnlyMethod(GetArchaeologyArtifactPlayer2);
+	ReadOnlyMethod(GetArchaeologyArtifactWork);
+	ReadOnlyMethod(HasWrittenArtifact);
 
 	Method(IsEligibleForNormalDigSite);
 	Method(IsEligibleForHiddenDigSite);
 
-	Method(GetCityPurchaseID);
+	ReadOnlyMethod(GetCityPurchaseID);
 	Method(SetCityPurchaseID);
 	Method(GetAirUnitsTooltip);
 
 	Method(GetPlannedRouteState);
 	Method(SetPlannedRouteState);
 
-	Method(IsMainRoutePlan);
-	Method(IsShortcutRoutePlan);
-	Method(IsStrategicRoutePlan);
+	ReadOnlyMethod(IsMainRoutePlan);
+	ReadOnlyMethod(IsShortcutRoutePlan);
+	ReadOnlyMethod(IsStrategicRoutePlan);
 
 	Method(AddMessage);
 	Method(AddPopupMessage);
 
 	Method(IsCivilization);
 	Method(HasFeature);
-	Method(IsNaturalWonder);
-	Method(HasAnyNaturalWonder);
+	ReadOnlyMethod(IsNaturalWonder);
+	ReadOnlyMethod(HasAnyNaturalWonder);
 	Method(HasNaturalWonder);
 	Method(IsFeatureIce);
 	Method(IsFeatureJungle);
@@ -330,32 +332,32 @@ void CvLuaPlot::Register(IScriptApiTable& kType)
 	Method(IsFeatureForest);
 	Method(IsFeatureFallout);
 	Method(IsFeatureAtoll);
-	Method(IsFeatureLake);
-	Method(IsFeatureRiver);
+	ReadOnlyMethod(IsFeatureLake);
+	ReadOnlyMethod(IsFeatureRiver);
 	Method(HasImprovement);
 	Method(HasPlotType);
-	Method(IsPlotMountain);
-	Method(IsPlotMountains);
-	Method(IsPlotHill);
-	Method(IsPlotHills);
-	Method(IsPlotLand);
-	Method(IsPlotOcean);
+	ReadOnlyMethod(IsPlotMountain);
+	ReadOnlyMethod(IsPlotMountains);
+	ReadOnlyMethod(IsPlotHill);
+	ReadOnlyMethod(IsPlotHills);
+	ReadOnlyMethod(IsPlotLand);
+	ReadOnlyMethod(IsPlotOcean);
 	Method(HasResource);
 	Method(HasRoute);
-	Method(IsRouteRoad);
-	Method(IsRouteRailroad);
+	ReadOnlyMethod(IsRouteRoad);
+	ReadOnlyMethod(IsRouteRailroad);
 	Method(HasTerrain);
-	Method(IsTerrainGrass);
-	Method(IsTerrainPlains);
-	Method(IsTerrainDesert);
-	Method(IsTerrainTundra);
-	Method(IsTerrainSnow);
-	Method(IsTerrainCoast);
-	Method(IsTerrainOcean);
-	Method(IsTerrainMountain);
-	Method(IsTerrainMountains);
-	Method(IsTerrainHill);
-	Method(IsTerrainHills);
+	ReadOnlyMethod(IsTerrainGrass);
+	ReadOnlyMethod(IsTerrainPlains);
+	ReadOnlyMethod(IsTerrainDesert);
+	ReadOnlyMethod(IsTerrainTundra);
+	ReadOnlyMethod(IsTerrainSnow);
+	ReadOnlyMethod(IsTerrainCoast);
+	ReadOnlyMethod(IsTerrainOcean);
+	ReadOnlyMethod(IsTerrainMountain);
+	ReadOnlyMethod(IsTerrainMountains);
+	ReadOnlyMethod(IsTerrainHill);
+	ReadOnlyMethod(IsTerrainHills);
 	Method(IsAdjacentToFeature);
 	Method(IsWithinDistanceOfFeature);
 	Method(IsAdjacentToImprovement);

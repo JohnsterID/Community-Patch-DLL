@@ -13,40 +13,42 @@
 
 //Utility macro for registering methods
 #define Method(Name) kType.addFunction(#Name, &l##Name);
+//! For a function that changes no gamecore state on any path (ScriptFunctionInfo::ReadOnly). If in doubt use Method.
+#define ReadOnlyMethod(Name) kType.addFunction(#Name, &l##Name, ScriptFunctionInfo::ReadOnly);
 
 void CvLuaArea::Register(IScriptApiTable& kType)
 {
-	Method(IsNone);
+	ReadOnlyMethod(IsNone);
 
 	Method(CalculateTotalBestNatureYield);
 	Method(CountCoastalLand);
-	Method(CountNumUniqueResourceTypes);
-	Method(GetID);
-	Method(GetNumTiles);
+	ReadOnlyMethod(CountNumUniqueResourceTypes);
+	ReadOnlyMethod(GetID);
+	ReadOnlyMethod(GetNumTiles);
 	//Method(IsLake);
-	Method(GetNumOwnedTiles);
-	Method(GetNumUnownedTiles);
-	Method(GetNumRiverEdges);
-	Method(GetNumCities);
-	Method(GetNumUnits);
-	Method(GetTotalPopulation);
-	Method(GetNumStartingPlots);
-	Method(IsWater);
+	ReadOnlyMethod(GetNumOwnedTiles);
+	ReadOnlyMethod(GetNumUnownedTiles);
+	ReadOnlyMethod(GetNumRiverEdges);
+	ReadOnlyMethod(GetNumCities);
+	ReadOnlyMethod(GetNumUnits);
+	ReadOnlyMethod(GetTotalPopulation);
+	ReadOnlyMethod(GetNumStartingPlots);
+	ReadOnlyMethod(IsWater);
 
-	Method(GetUnitsPerPlayer);
-	Method(GetCitiesPerPlayer);
-	Method(GetPopulationPerPlayer);
-	Method(GetFreeSpecialist);
+	ReadOnlyMethod(GetUnitsPerPlayer);
+	ReadOnlyMethod(GetCitiesPerPlayer);
+	ReadOnlyMethod(GetPopulationPerPlayer);
+	ReadOnlyMethod(GetFreeSpecialist);
 
-	Method(GetNumRevealedTiles);
-	Method(GetNumUnrevealedTiles);
+	ReadOnlyMethod(GetNumRevealedTiles);
+	ReadOnlyMethod(GetNumUnrevealedTiles);
 
 	Method(GetTargetCity);
-	Method(GetYieldRateModifier);
+	ReadOnlyMethod(GetYieldRateModifier);
 
-	Method(GetNumResources);
-	Method(GetNumTotalResources);
-	Method(GetNumImprovements);
+	ReadOnlyMethod(GetNumResources);
+	ReadOnlyMethod(GetNumTotalResources);
+	ReadOnlyMethod(GetNumImprovements);
 }
 //------------------------------------------------------------------------------
 
