@@ -104,6 +104,7 @@
     <ClCompile Include="LegacyBinaryPatches.cpp" />
     <ClCompile Include="LegacyBridge.cpp" />
     <ClCompile Include="LegacyCore.cpp" />
+    <ClCompile Include="LegacyContentPackages.cpp" />
     <ClCompile Include="LegacyDatabase.cpp" />
     <ClCompile Include="LegacyDllMain.cpp" />
     <ClCompile Include="LegacyEngineUtility.cpp" />
@@ -189,6 +190,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="LegacyCore.h" />
+    <ClInclude Include="LegacyContentPackages.h" />
     <ClInclude Include="LegacyDatabase.h" />
     <ClInclude Include="LegacyExe.h" />
     <ClInclude Include="LegacyFiles.h" />

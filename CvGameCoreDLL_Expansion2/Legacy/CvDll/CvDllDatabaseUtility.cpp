@@ -11,6 +11,7 @@
 #include "CvDllContext.h"
 #include "LegacyLuaSupport.h"
 #include "LegacyCore.h"
+#include "LegacyContentPackages.h"
 
 CvDllDatabaseUtility::CvDllDatabaseUtility()
 	: m_bGameDatabaseNeedsCaching(true)
@@ -105,6 +106,7 @@ bool CvDllDatabaseUtility::LoadIfNeeded()
 {
 	if(m_bGameDatabaseNeedsCaching)
 	{
+		Legacy::logContentPackages();
 		m_bGameDatabaseNeedsCaching = !getGamecore()->cacheGameData();
 		Legacy::cacheInfoData();
 	}

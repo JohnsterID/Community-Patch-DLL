@@ -130,6 +130,11 @@ struct IEngine {
 	//! Shows an error message with a title (both UTF-8) above the game and waits for the answer. It does not look at the
 	//! user's setting for error popups: the caller has to. Any thread may call it.
 	virtual ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) = 0;
+
+	// Content packages
+	//! For the message when the game database does not fit this gamecore: the installed packages that can replace its
+	//! tables whatever mods are active, as one readable text (UTF-8). Empty: none, or not known. Stays valid.
+	virtual const char* getSuspectContentPackages() = 0;
 };
 
 #endif

@@ -1,5 +1,6 @@
 #include "LegacyPCH.h"
 #include "LegacyCore.h"
+#include "LegacyContentPackages.h"
 #include "LegacyLocalization.h"
 #include "LegacyDatabase.h"
 #include "LegacyWorldBuilder.h"
@@ -57,6 +58,9 @@ static struct LegacyBridgeImplementation : IEngine {
 	void showError(const char* message) { Legacy::showError(message); }
 	void exitGame(const char* message) { Legacy::exitGame(message); }
 	ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) { return Legacy::showErrorBox(title, message, buttons); }
+
+	// Content packages
+	const char* getSuspectContentPackages() { return legacyGetSuspectContentPackages(); }
 } LegacyEngine;
 
 IEngine* legacyEngine() { return &LegacyEngine; }
