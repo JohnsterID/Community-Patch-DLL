@@ -3187,7 +3187,18 @@ static const char* GetOnlyFilename( const char* in )
 //    Repeats of a recent value are counted, not listed, so a stale flood
 //    (deep recursion leftovers) cannot crowd the real outer frames out.
 //
-// 32-bit only: 64-bit code has no frame-pointer chain and other call encodings; it would need an unwinder.
+// 64-bit code has no frame-pointer chain, but unwind data: see AppendStackWalk.
+
+// Committed, non-guard readable range check via VirtualQuery (no allocation).
+static bool IsRangeReadable(const void* p, SIZE_T n)
+{
+	MEMORY_BASIC_INFORMATION mi = {};
+	if (!VirtualQuery(p, &mi, sizeof(mi))) return false;
+	if (mi.State != MEM_COMMIT) return false;
+	if (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return false;
+	return ((const unsigned char*)p + n) <= ((const unsigned char*)mi.BaseAddress + mi.RegionSize);
+}
+
 #ifndef _WIN64
 
 // return the operand length, or zero if the SIB byte would be outside the candidate.
@@ -3236,16 +3247,6 @@ static bool IsPrecededByCall(const unsigned char* addr, HMODULE hMod)
 			return true; // call r/m32
 	}
 	return false;
-}
-
-// Committed, non-guard readable range check via VirtualQuery (no allocation).
-static bool IsRangeReadable(const void* p, SIZE_T n)
-{
-	MEMORY_BASIC_INFORMATION mi = {};
-	if (!VirtualQuery(p, &mi, sizeof(mi))) return false;
-	if (mi.State != MEM_COMMIT) return false;
-	if (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) return false;
-	return ((const unsigned char*)p + n) <= ((const unsigned char*)mi.BaseAddress + mi.RegionSize);
 }
 
 // Is dwVal a return address: inside a loaded module's code, directly after
@@ -3414,7 +3415,69 @@ static int AppendStackScan(char* szOut, size_t cchOut, const CONTEXT* pCtx, int 
 	return nFound;
 }
 
-#endif // !_WIN64
+#else // _WIN64
+
+// One step to the caller. False when the unwind data or the stack cannot be read.
+static bool UnwindFrame(CONTEXT* pCtx)
+{
+	__try
+	{
+		DWORD64 uImageBase = 0;
+		PRUNTIME_FUNCTION pFunction = RtlLookupFunctionEntry(pCtx->Rip, &uImageBase, NULL);
+		if (!pFunction)
+			return false;
+		void* pHandlerData = NULL;
+		DWORD64 uFrame = 0;
+		RtlVirtualUnwind(UNW_FLAG_NHANDLER, uImageBase, pCtx->Rip, pFunction, pCtx, &pHandlerData, &uFrame, NULL);
+		return true;
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER)
+	{
+		return false;
+	}
+}
+
+// Appends up to nMax return addresses from the crash-time stack, innermost
+// first, as "module+0xRVA" lines. Exact: every 64-bit function which calls
+// another one or moves the stack pointer has unwind data. Allocates nothing
+// and needs no PDBs. Returns the number of frames appended.
+static int AppendStackWalk(char* szOut, size_t cchOut, const CONTEXT* pCrashContext, int nMax)
+{
+	CONTEXT kContext = *pCrashContext; // unwinding changes it
+	const DWORD64 uCrashRsp = kContext.Rsp;
+	size_t used = strlen(szOut);
+	int nFound = 0;
+	while (nFound < nMax)
+	{
+		const DWORD64 uRsp = kContext.Rsp;
+		if (!UnwindFrame(&kContext))
+		{
+			// Only the innermost frame may have no unwind data: a function which
+			// calls nothing, or a call through a NULL or wrong pointer. Its
+			// return address is at [rsp].
+			if (nFound > 0 || !IsRangeReadable((const void*)uRsp, sizeof(DWORD64)))
+				break;
+			kContext.Rip = *(const DWORD64*)uRsp;
+			kContext.Rsp = uRsp + sizeof(DWORD64);
+		}
+		HMODULE hModule = NULL;
+		if (kContext.Rsp <= uRsp ||
+		    !GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+		                        (LPCSTR)kContext.Rip, &hModule))
+			break; // the end of the thread, or a damaged stack
+		char szModule[MAX_PATH] = "???";
+		GetModuleFileNameA(hModule, szModule, MAX_PATH);
+		const int n = _snprintf_s(szOut + used, cchOut - used, _TRUNCATE, "  %s+0x%08Ix  (rsp+0x%Ix)\n", GetOnlyFilename(szModule),
+		                          (UINT_PTR)(kContext.Rip - (UINT_PTR)hModule), (UINT_PTR)(kContext.Rsp - sizeof(DWORD64) - uCrashRsp));
+		if (n < 0)
+			break; // output buffer full
+		used += n;
+		++nFound;
+	}
+	return nFound;
+}
+
+#endif // _WIN64
 
 LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 {
@@ -3422,9 +3485,10 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 
 	DWORD exceptionCode = ExceptionInfo ? ExceptionInfo->ExceptionRecord->ExceptionCode : 0;
 	void* exceptionAddress = ExceptionInfo ? ExceptionInfo->ExceptionRecord->ExceptionAddress : NULL;
-	DWORD exceptionAddressAdjusted = (DWORD)(UINT_PTR)exceptionAddress ;
+	UINT_PTR exceptionAddressAdjusted = (UINT_PTR)exceptionAddress ;
 
 	char szCrashModule[MAX_PATH] = "???" ;
+	bool bFromThisDLL = false;
 	if( exceptionAddress != NULL )
 	{
 		HMODULE hModule= NULL;
@@ -3433,7 +3497,10 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 			if (!GetModuleFileNameA(hModule, szCrashModule, MAX_PATH))
 				_snprintf_s(szCrashModule, MAX_PATH, _TRUNCATE, "???") ;
 
-			exceptionAddressAdjusted = (DWORD)((UINT_PTR)exceptionAddress - (UINT_PTR)hModule) ;
+			exceptionAddressAdjusted = (UINT_PTR)exceptionAddress - (UINT_PTR)hModule ;
+
+			HMODULE hThisModule = NULL;
+			bFromThisDLL = GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCSTR)&CustomFilter, &hThisModule) && hThisModule == hModule;
 		}
 	}
 
@@ -3551,9 +3618,9 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	//below 0xC00, where the unsigned subtraction would wrap to a bogus offset.
 	char szLocationFile[MAX_PATH + 32];
 	if (exceptionAddressAdjusted >= 0xC00)
-		_snprintf_s(szLocationFile, _countof(szLocationFile), _TRUNCATE, "%s+0x%08x", GetOnlyFilename(szCrashModule), exceptionAddressAdjusted - 0xC00);
+		_snprintf_s(szLocationFile, _countof(szLocationFile), _TRUNCATE, "%s+0x%08Ix", GetOnlyFilename(szCrashModule), exceptionAddressAdjusted - 0xC00);
 	else
-		_snprintf_s(szLocationFile, _countof(szLocationFile), _TRUNCATE, "n/a (address 0x%08x is not a module code offset)", exceptionAddressAdjusted);
+		_snprintf_s(szLocationFile, _countof(szLocationFile), _TRUNCATE, "n/a (address 0x%08Ix is not a module code offset)", exceptionAddressAdjusted);
 
 	// Automated first-pass classification so the log itself answers the most
 	// common triage questions. Access violations carry the access kind and
@@ -3580,12 +3647,12 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 				bAddressSpaceLow ? " - likely 32-bit address space exhaustion (see largest free block below)" : "");
 		else if (uTargetAddr < 0x10000)
 			_snprintf_s(szCrashClass, _countof(szCrashClass), _TRUNCATE,
-				"Access violation: %s 0x%08x (NULL or near-NULL object%s)",
-				szKind, (DWORD)uTargetAddr,
+				"Access violation: %s 0x%08Ix (NULL or near-NULL object%s)",
+				szKind, uTargetAddr,
 				bAddressSpaceLow ? "; low address space may have failed an allocation" : "");
 		else
 			_snprintf_s(szCrashClass, _countof(szCrashClass), _TRUNCATE,
-				"Access violation: %s 0x%08x", szKind, (DWORD)uTargetAddr);
+				"Access violation: %s 0x%08Ix", szKind, uTargetAddr);
 	}
 	else if (exceptionCode == 0xE06D7363)
 	{
@@ -3618,7 +3685,12 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 			"Stack (return-address candidates): none found\n");
 #else
 	_snprintf_s(szStackTrace, _countof(szStackTrace), _TRUNCATE,
-		"Stack: not available in 64-bit builds, see the minidump\n");
+		"Stack (return addresses, module+RVA, innermost first):\n");
+	if (ExceptionInfo && ExceptionInfo->ContextRecord)
+		iStackFrames = AppendStackWalk(szStackTrace, _countof(szStackTrace), ExceptionInfo->ContextRecord, 24);
+	if (iStackFrames == 0)
+		_snprintf_s(szStackTrace, _countof(szStackTrace), _TRUNCATE,
+			"Stack (return addresses): none found\n");
 #endif
 
 	// Only when CrashLogPath / VP_CRASHLOG_PATH is set: where the output went,
@@ -3634,20 +3706,20 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 		"Exception: 0x%08x (%s)\n"
 		"Crash class: %s\n"
 		"Location (in file): %s\n"
-		"Location (live memory): 0x%08x+0x%08x\n"
+		"Location (live memory): 0x%08Ix+0x%08Ix\n"
 		"Time: %s\n"
 		"Minidump: %s\n"
 		"%s"
 		"OS Info: %s\n"
 		"Memory markers\n"
 		"minAddress / maxAddress / maxMemory(k)\n"
-		"0x%p / 0x%p / %u\n"
+		"0x%p / 0x%p / %Iu\n"
 		"committed(k) / reserved(k) / free(k)\n"
-		"Sub2G: %u / %u / %u\n"
-		"Total: %u / %u / %u\n"
+		"Sub2G: %Iu / %Iu / %Iu\n"
+		"Total: %Iu / %Iu / %Iu\n"
 		"Largest free block: base / size(k)\n"
-		"Sub2G: 0x%p / %u\n"
-		"Total: 0x%p / %u\n"
+		"Sub2G: 0x%p / %Iu\n"
+		"Total: 0x%p / %Iu\n"
 		"DLL-Version: %s\n"
 #ifdef VPDEBUG
 		"Configuration: DEBUG\n"
@@ -3659,7 +3731,7 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 		exceptionCode, GetExceptionDescription(exceptionCode),
 		szCrashClass,
 		szLocationFile,
-		exceptionAddress,exceptionAddressAdjusted,
+		(UINT_PTR)exceptionAddress, exceptionAddressAdjusted,
 		szTimestamp,
 #if defined(MOD_DEBUG_MINIDUMP)
 		szMiniDumpStatus,
@@ -3730,7 +3802,7 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	const char* szBaseMsg  = NULL;
 
 	// This dll, or the bridge between it and the exe
-	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "vpcore32.dll") == 0 ||
+	bool bFromDLL = (bFromThisDLL ||
 	                 _stricmp(GetOnlyFilename(szCrashModule), "CvGameCore_Expansion2.dll") == 0);
 	if (bFromDLL)
 	{
