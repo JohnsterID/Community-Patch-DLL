@@ -18,6 +18,7 @@
 // A save holds these parts, without a mark or a size in between. The same order for writing and reading:
 //   1. the pregame settings   IPregame::write                        IPregame::read
 //   2. the game               IGameUnsafe::writeGame                 IGameSetup::readGame
+//      then data of the engine, which the gamecore does not see: the size (uint32, may be 0), then the bytes
 //   3. the map                IMap::write                            IGameSetup::readMap
 //   4. all teams, by id       ITeam::write, all MAX_TEAMS            IGameSetup::readTeam
 //   5. all players, by id     IPlayer::write, all MAX_PLAYERS        IGameSetup::readPlayer

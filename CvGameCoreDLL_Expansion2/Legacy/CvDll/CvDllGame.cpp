@@ -19,6 +19,7 @@
 #include "LegacyExe.h"
 #include "LegacyObjects.h"
 #include "LegacyStream.h"
+#include "LegacySaveDatabase.h"
 #include "LegacySaveReader.h"
 
 CvDllGame::CvDllGame()
@@ -298,6 +299,7 @@ void CvDllGame::Init(HandicapTypes eHandicap)
 {
 	// Before the engine builds this game's map
 	Exe::TryReleaseTerrainReserve();
+	Legacy::resetSaveDatabase();
 	Legacy::gameSetup()->initGame(eHandicap);
 }
 //------------------------------------------------------------------------------
@@ -499,7 +501,9 @@ void CvDllGame::Read(FDataStream& legacyStream)
 	Legacy::StreamScope kStream(legacyStream, Legacy::SaveReader::get(legacyStream));
 	// Before the load allocates the game's data and the engine builds its map
 	Exe::TryReleaseTerrainReserve();
+	Legacy::resetSaveDatabase();
 	Legacy::gameSetup()->readGame(kStream.base());
+	Legacy::readSaveDatabase(kStream.base());
 	Exe::OnGameLoaded();
 }
 //------------------------------------------------------------------------------
@@ -507,6 +511,7 @@ void CvDllGame::Write(FDataStream& legacyStream) const
 {
 	Legacy::StreamScope kStream(legacyStream);
 	Legacy::gameUnsafe()->writeGame(kStream.base());
+	Legacy::writeSaveDatabase(kStream.base());
 }
 //------------------------------------------------------------------------------
 void CvDllGame::ReadSupportingClassData(FDataStream& legacyStream)

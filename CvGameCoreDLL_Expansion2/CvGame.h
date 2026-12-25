@@ -596,8 +596,6 @@ public:
 	static void Serialize(Game& game, Visitor& visitor);
 	void Read(FDataStream& kStream);
 	void Write(FDataStream& kStream) const;
-	void readSaveGameDB(FDataStream& kStream);
-	void writeSaveGameDB(FDataStream& kStream) const;
 	void ReadSupportingClassData(FDataStream& kStream);
 	void WriteSupportingClassData(FDataStream& kStream) const;
 

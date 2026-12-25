@@ -1258,49 +1258,6 @@ void CvGame::reset(HandicapTypes eHandicap, bool bConstructorCall)
 
 	m_fCurrentTurnTimerPauseDelta = 0.f;
 
-	CvString strUTF8DatabasePath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
-	strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
-
-	std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
-
-	if(DeleteFileW(wstrDatabasePath.c_str()) == FALSE)
-	{
-		DWORD dwDeleteError = GetLastError();
-		if(dwDeleteError != ERROR_FILE_NOT_FOUND)
-		{
-			const char* szReason = NULL;
-			switch(dwDeleteError)
-			{
-			case ERROR_SHARING_VIOLATION:
-			case ERROR_LOCK_VIOLATION:
-				szReason = "the file is currently open in another process (another game instance, antivirus, or a backup/sync tool)";
-				break;
-			case ERROR_ACCESS_DENIED:
-				szReason = "access was denied (the file may be read-only or the cache folder permissions are restrictive)";
-				break;
-			case ERROR_PATH_NOT_FOUND:
-				szReason = "the containing cache folder does not exist";
-				break;
-			default:
-				szReason = "of an unrecognized error";
-				break;
-			}
-
-			ASSERT(false, CvString::format("Warning! Cannot delete existing Civ5SavedGameDatabase at '%s' because %s (Win32 error %lu).", strUTF8DatabasePath.c_str(), szReason, dwDeleteError).c_str());
-		}
-	}
-
-	Database::Connection db;
-	if(db.Open(strUTF8DatabasePath.c_str(), Database::OPEN_CREATE | Database::OPEN_READWRITE | Database::OPEN_FULLMUTEX))
-	{
-		db.Execute("CREATE TABLE SimpleValues(Name TEXT Primary Key, Value VARIANT)");
-	}
-	else
-	{
-		ASSERT(false, CvString::format("Warning! Cannot create new Civ5SavedGameDatabase at '%s'.", strUTF8DatabasePath.c_str()).c_str());
-	}
-
-
 	m_eHandicap = eHandicap;
 
 	if(!bConstructorCall)
@@ -10920,9 +10877,6 @@ void CvGame::Read(FDataStream& kStream)
 	// m_intGameId is not serialized; recompute it from the loaded string id for this machine's stats.db.
 	resolveGameDatabaseId();
 
-	// Save game database comes last
-	readSaveGameDB(kStream);
-
 	if(!isNetworkMultiPlayer())
 	{
 		++m_iNumSessions;
@@ -10979,7 +10933,7 @@ void CvGame::Read(FDataStream& kStream)
 //	--------------------------------------------------------------------------------
 void CvGame::Write(FDataStream& kStream) const
 {
-#ifdef EA_EVENT_GAME_SAVE // Paz - This will fire before Civ5SavedGameDatabase.db serialization into the gamesave file
+#ifdef EA_EVENT_GAME_SAVE // Paz - This will fire before the engine adds Civ5SavedGameDatabase.db to the save
 	if (m_bSavedOnce && EA_EVENT_GAME_SAVE) // But... running gDLL->GetScriptSystem on initial save causes a game hang, so skip first save
 	{
 		ScriptingEvents.GameSave.Hook();
@@ -10996,103 +10950,6 @@ void CvGame::Write(FDataStream& kStream) const
 
 	CvStreamSaveVisitor serialVisitor(kStream);
 	Serialize(*this, serialVisitor);
-
-	// Save game database comes last
-	writeSaveGameDB(kStream);
-}
-
-//	--------------------------------------------------------------------------------
-void CvGame::readSaveGameDB(FDataStream& kStream)
-{
-	unsigned int lSize = 0;
-	kStream >> lSize;
-	if (lSize > 0)
-	{
-		//Deserialize the embedded SQLite database file.
-		CvString strUTF8DatabasePath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
-		strUTF8DatabasePath += "Civ5SavedGameDatabase.db";
-
-		// Need to Convert the UTF-8 string into a wide character string.
-		std::wstring wstrDatabasePath = Utf8ToUtf16(strUTF8DatabasePath);
-
-		HANDLE hFile = CreateFileW(wstrDatabasePath.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-		ASSERT(hFile != INVALID_HANDLE_VALUE, "Cannot open Civ5SavedGameDatabase.db for write! Does something have this opened?");
-
-		// Without the file the bytes still have to be read: the rest of the save comes after them
-		const unsigned int CHUNK = 1024u * 1024u;
-		byte* szBuffer = new byte[CHUNK];
-		unsigned int uRemaining = lSize;
-		while (uRemaining > 0)
-		{
-			unsigned int uToRead = (uRemaining < CHUNK) ? uRemaining : CHUNK;
-			kStream.ReadIt(uToRead, szBuffer);
-			if (hFile != INVALID_HANDLE_VALUE)
-			{
-				DWORD dwWritten = 0;
-				WriteFile(hFile, szBuffer, uToRead, &dwWritten, NULL);
-			}
-			uRemaining -= uToRead;
-		}
-		if (hFile != INVALID_HANDLE_VALUE)
-			CloseHandle(hFile);
-		delete[] szBuffer;
-	}
-}
-
-//	--------------------------------------------------------------------------------
-void CvGame::writeSaveGameDB(FDataStream& kStream) const
-{
-	CvString strPath = gEngineSafe->getPath(ENGINE_PATH_CACHE_FOLDER);
-	strPath += "Civ5SavedGameDatabase.db";
-
-	//Need to Convert the UTF-8 string into a wide character string so windows can open this file.
-	wchar_t savePath[MAX_PATH] = { 0 };
-	MultiByteToWideChar(CP_UTF8, 0, strPath.c_str(), -1, savePath, MAX_PATH);
-
-	HANDLE hFile = CreateFileW(savePath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
-	if (hFile != INVALID_HANDLE_VALUE)
-	{
-		DWORD dwSize = GetFileSize(hFile, NULL);
-		if (dwSize != INVALID_FILE_SIZE)
-		{
-			//Serialize out the file size first.
-			kStream << dwSize;
-
-			const DWORD CHUNK = 1024u * 1024u;
-			byte* szBuffer = new byte[CHUNK];
-			DWORD dwRemaining = dwSize;
-			while (dwRemaining > 0)
-			{
-				DWORD dwToRead = (dwRemaining < CHUNK) ? dwRemaining : CHUNK;
-				DWORD dwBytesRead = 0;
-				if (ReadFile(hFile, szBuffer, dwToRead, &dwBytesRead, NULL) != TRUE || dwBytesRead == 0)
-					break;
-				kStream.WriteIt(dwBytesRead, szBuffer);
-				dwRemaining -= dwBytesRead;
-			}
-			delete[] szBuffer;
-		}
-		else
-		{
-			ASSERT(false, "Saved game database exists, but could not get file size???");
-		}
-
-		if (CloseHandle(hFile) == FALSE)
-		{
-			ASSERT(false, "Could not close file handle to saved game database!");
-		}
-	}
-	else
-	{
-		WIN32_FILE_ATTRIBUTE_DATA fileAttributes;
-		if (GetFileAttributesExW(savePath, GetFileExInfoStandard, &fileAttributes) != static_cast<BOOL>(INVALID_FILE_ATTRIBUTES))
-		{
-			ASSERT(false, "Saved game database exists, but could not open it!");
-		}
-
-		DWORD nilSize = 0;
-		kStream << nilSize;
-	}
 }
 
 //	---------------------------------------------------------------------------

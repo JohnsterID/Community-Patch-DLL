@@ -32,6 +32,7 @@
 #include "LegacyLogging.h"
 #include "LegacyObjects.h"
 #include "LegacyRandom.h"
+#include "LegacySaveDatabase.h"
 #include "VpCoreCity.h"
 
 CvDllGameContext* CvDllGameContext::s_pSingleton = NULL;
@@ -696,6 +697,7 @@ void CvDllGameContext::Init()
 	// Uninit.
 	Legacy::exe()->InitGlobals();	// some globals need to be allocated outside the dll
 	Legacy::loadGamecore();
+	Legacy::resetSaveDatabase();
 	getGamecore()->oneTimeInit(legacyEngine());
 	s_bGameExists = true;
 }

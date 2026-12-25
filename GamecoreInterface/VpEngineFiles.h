@@ -7,7 +7,7 @@
 
 //! The folders and files IEngine::getPath knows.
 enum EnginePath {
-	//! The engine's cache folder (also holds the saved game database and stats.db).
+	//! The engine's cache folder (also holds stats.db).
 	ENGINE_PATH_CACHE_FOLDER = 0,
 	//! The user's config.ini.
 	ENGINE_PATH_USER_CONFIG_INI = 1,

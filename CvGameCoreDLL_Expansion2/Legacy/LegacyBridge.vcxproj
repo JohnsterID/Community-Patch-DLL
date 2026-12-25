@@ -123,6 +123,7 @@
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="LegacyRandom.cpp" />
+    <ClCompile Include="LegacySaveDatabase.cpp" />
     <ClCompile Include="LegacySaveReader.cpp" />
     <ClCompile Include="LegacyScripting.cpp" />
     <ClCompile Include="LegacySession.cpp" />
@@ -201,6 +202,7 @@
     <ClInclude Include="LegacyObjects.h" />
     <ClInclude Include="LegacyPCH.h" />
     <ClInclude Include="LegacyRandom.h" />
+    <ClInclude Include="LegacySaveDatabase.h" />
     <ClInclude Include="LegacySaveReader.h" />
     <ClInclude Include="LegacyScripting.h" />
     <ClInclude Include="LegacyServices.h" />
