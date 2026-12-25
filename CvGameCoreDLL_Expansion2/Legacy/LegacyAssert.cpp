@@ -11,6 +11,7 @@
 
 // Not in the reduced windows.h of the PCH
 extern "C" __declspec(dllimport) int __stdcall MessageBoxA(void* hWnd, const char* lpText, const char* lpCaption, unsigned int uType);
+extern "C" __declspec(dllimport) int __stdcall MessageBoxW(void* hWnd, const wchar_t* lpText, const wchar_t* lpCaption, unsigned int uType);
 enum { BOX_OK = 0x0, BOX_OKCANCEL = 0x1, BOX_YESNOCANCEL = 0x3, BOX_ICONERROR = 0x10, BOX_TASKMODAL = 0x2000 };
 enum { ANSWER_OK = 1, ANSWER_YES = 6, ANSWER_NO = 7 };
 
@@ -108,7 +109,7 @@ namespace
 void Legacy::exitGame(const char* message)
 {
 	if (!arePopupsDisabled())
-		MessageBoxA(NULL, message, "Community Patch", BOX_OK | BOX_ICONERROR | BOX_TASKMODAL);
+		MessageBoxW(NULL, legacyToWide(message).c_str(), L"Community Patch", BOX_OK | BOX_ICONERROR | BOX_TASKMODAL);
 	TerminateProcess(GetCurrentProcess(), 1);
 }
 

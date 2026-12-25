@@ -1,5 +1,6 @@
 #include "LegacyPCH.h"
 #include "LegacyCore.h"
+#include "LegacyFiles.h"
 #include "LegacyLogging.h"
 #include "!VpVersion.h"
 
@@ -30,8 +31,8 @@ namespace
 	void failToLoad(const std::wstring& path, const char* reason, DWORD error)
 	{
 		std::string text;
-		CvString::format(text, "%s (error %u):\n%ls\n\nThe installation of the Community Patch is incomplete or damaged. "
-			"Please reinstall it.", reason, (unsigned int)error, path.c_str());
+		CvString::format(text, "%s (error %u):\n%s\n\nThe installation of the Community Patch is incomplete or damaged. "
+			"Please reinstall it.", reason, (unsigned int)error, legacyToUtf8(path.c_str()).c_str());
 		CUSTOMLOG("%s", text.c_str());
 		Legacy::exitGame(text.c_str());
 	}

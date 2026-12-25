@@ -25,7 +25,7 @@ namespace Legacy
 	void loadGamecore();
 	//! Unloads the gamecore dll. Call IGamecore::uninit before.
 	void unloadGamecore();
-	//! Shows the message, unless the user has turned off error popups, and ends the game (LegacyAssert.cpp).
+	//! Shows the message (UTF-8), unless the user has turned off error popups, and ends the game (LegacyAssert.cpp).
 	void exitGame(const char* message);
 
 	inline IPregame* pregame() { return getGamecore()->getPregame(); }

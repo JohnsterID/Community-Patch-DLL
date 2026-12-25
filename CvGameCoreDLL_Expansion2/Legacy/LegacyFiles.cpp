@@ -61,16 +61,6 @@ namespace
 		return bFound;
 	}
 
-	std::string toUtf8(const wchar_t* wsz)
-	{
-		const int iLen = WideCharToMultiByte(CP_UTF8, 0, wsz, -1, NULL, 0, NULL, NULL);
-		if (iLen <= 1)
-			return std::string();
-		std::string str(iLen - 1, '\0');
-		WideCharToMultiByte(CP_UTF8, 0, wsz, -1, &str[0], iLen, NULL, NULL);
-		return str;
-	}
-
 	std::string findPath(EnginePath path)
 	{
 		switch (path)
@@ -83,12 +73,32 @@ namespace
 		case ENGINE_PATH_USER_CONFIG_INI:
 		{
 			wchar_t wszPath[MAX_PATH];
-			return getUserConfigIniPath(wszPath, _countof(wszPath)) ? toUtf8(wszPath) : std::string();
+			return getUserConfigIniPath(wszPath, _countof(wszPath)) ? legacyToUtf8(wszPath) : std::string();
 		}
 		default:
 			return std::string();
 		}
 	}
+}
+
+std::string legacyToUtf8(const wchar_t* text)
+{
+	const int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
+	if (length <= 1)
+		return std::string();
+	std::string result(length - 1, '\0');
+	WideCharToMultiByte(CP_UTF8, 0, text, -1, &result[0], length, NULL, NULL);
+	return result;
+}
+
+std::wstring legacyToWide(const char* text)
+{
+	const int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
+	if (length <= 1)
+		return std::wstring();
+	std::wstring result(length - 1, L'\0');
+	MultiByteToWideChar(CP_UTF8, 0, text, -1, &result[0], length);
+	return result;
 }
 
 const char* legacyGetPath(EnginePath path)
