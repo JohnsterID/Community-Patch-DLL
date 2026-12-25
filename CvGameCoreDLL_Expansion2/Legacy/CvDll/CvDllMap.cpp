@@ -79,8 +79,9 @@ void* CvDllMap::operator new(size_t bytes)
 //------------------------------------------------------------------------------
 void CvDllMap::Init(CvMapInitData* pInitData)
 {
-	ASSERT(pInitData != NULL);
-	if(pInitData != NULL)
+	if(pInitData == NULL)
+		Legacy::gameSetup()->initMapFromPregame();
+	else
 		Legacy::gameSetup()->initMap(pInitData->m_iGridW, pInitData->m_iGridH, pInitData->m_iTopLatitude,
 			pInitData->m_iBottomLatitude, pInitData->m_bWrapX, pInitData->m_bWrapY);
 }

@@ -244,7 +244,7 @@ int CvDllWorldBuilderMapLoader::GetMapPlayerCount()
 //------------------------------------------------------------------------------
 void CvDllWorldBuilderMapLoader::GenerateRandomMap(const char* szMapScript)
 {
-	LEGACY_UNUSED_FUNCTION();
+	Legacy::worldBuilderMaps()->generateRandomMap(szMapScript);
 }
 //------------------------------------------------------------------------------
 WorldSizeTypes CvDllWorldBuilderMapLoader::GetWorldSizeType() const
