@@ -10056,6 +10056,16 @@ int CvGame::randRangeInclusive(int min, int max, const CvSeeder& extraSeed) cons
 	return static_cast<int>(urandLimitInclusive(static_cast<uint>(max) - static_cast<uint>(min), extraSeed) + static_cast<uint>(min));
 }
 
+uint GetRandomChoice(uint uiLimit, const CvSeeder& seed)
+{
+	return GC.getGame().urandLimitExclusive(uiLimit, seed);
+}
+
+int GetRandomWeight(int iLimit, const CvSeeder& seed)
+{
+	return GC.getGame().randRangeExclusive(0, iLimit, seed);
+}
+
 
 //	--------------------------------------------------------------------------------
 int CvGame::calculateSyncChecksum()

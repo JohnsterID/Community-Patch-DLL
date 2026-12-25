@@ -7,6 +7,10 @@
 #include <algorithm>
 #include "CvRandom.h"
 
+// From the random numbers of the game: 0 up to, but not including, the limit. In CvGame.cpp, because CvGame.h includes this file.
+uint GetRandomChoice(uint uiLimit, const CvSeeder& seed);
+int GetRandomWeight(int iLimit, const CvSeeder& seed);
+
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //  CLASS:     CvWeightedVector
 //!  \brief	   Container holding objects with associated weighting
@@ -156,7 +160,7 @@ public:
 	/// Return a random entry by weight, but avoid unlikely candidates (by only looking at candidates with a certain percentage of the top score)
 	T ChooseAbovePercentThreshold(int iPercent, CvSeeder seed)
 	{
-		iPercent = range(iPercent, 0, 100);
+		iPercent = std::max(0, std::min(iPercent, 100));
 
 		// First, calculate the highest weight
 		int iHighestWeight = 0;
@@ -202,7 +206,7 @@ public:
 	T ChooseAtRandom(CvSeeder seed)
 	{
 		// Based on the number of elements we have, pick one at random
-		uint uChoice = GC.getGame().urandLimitExclusive(m_items.size(), seed);
+		uint uChoice = GetRandomChoice(static_cast<uint>(m_items.size()), seed);
 		return m_items[uChoice].m_Element;
 	};
 
@@ -215,7 +219,7 @@ public:
 			return ChooseAtRandom(seed);
 
 		// Random roll up to total weight
-		int iChoice = GC.getGame().randRangeExclusive(0, iTotalWeight, seed);
+		int iChoice = GetRandomWeight(iTotalWeight, seed);
 
 		// Loop through until we find the item that is in the range for this roll
 		for (unsigned int i = 0; i < m_items.size(); i++)
@@ -254,7 +258,7 @@ public:
 		if (iTotalTopChoicesWeight == 0)
 			return ChooseAtRandom(seed);
 
-		int iChoice = GC.getGame().randRangeExclusive(0, iTotalTopChoicesWeight, seed);
+		int iChoice = GetRandomWeight(iTotalTopChoicesWeight, seed);
 
 		// Find out which element was chosen
 		for (int i = 0; i < iNumChoices; i++)
