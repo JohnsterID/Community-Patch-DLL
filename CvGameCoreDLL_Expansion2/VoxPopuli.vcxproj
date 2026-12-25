@@ -123,12 +123,12 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Clang-Debug|Win32'">
     <PreBuildEvent>
-      <Command>cd "$(SolutionDir)" &amp; python build_vp_clang.py --config debug &amp; type clang-output\Debug\build.log</Command>
+      <Command>cd "$(SolutionDir)" &amp;&amp; python build_vp_clang.py --config debug &amp;&amp; type clang-output\Debug\build.log || (type clang-output\Debug\build.log &amp; exit 1)</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Clang-Release|Win32'">
     <PreBuildEvent>
-      <Command>cd "$(SolutionDir)" &amp; python build_vp_clang.py --config release &amp; type clang-output\Release\build.log</Command>
+      <Command>cd "$(SolutionDir)" &amp;&amp; python build_vp_clang.py --config release &amp;&amp; type clang-output\Release\build.log || (type clang-output\Release\build.log &amp; exit 1)</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
