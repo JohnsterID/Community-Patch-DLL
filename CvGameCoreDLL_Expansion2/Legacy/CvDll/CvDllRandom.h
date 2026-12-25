@@ -9,11 +9,13 @@
 #include "CvDllInterfaces.h"
 #include "VpCoreNetwork.h"
 
+namespace Legacy { class Random; }
+
 class CvDllRandom : public ICvRandom1
 {
 public:
 	//! pRandom: NULL for the generator of the game
-	explicit CvDllRandom(CvRandom* pRandom);
+	explicit CvDllRandom(Legacy::Random* pRandom);
 	virtual ~CvDllRandom();
 
 	void* DLLCALL QueryInterface(GUID guidInterface);
@@ -44,5 +46,5 @@ private:
 	void DLLCALL Destroy();
 
 	unsigned int m_uiRefCount;
-	CvRandom* m_pRandom;
+	Legacy::Random* m_pRandom;
 };

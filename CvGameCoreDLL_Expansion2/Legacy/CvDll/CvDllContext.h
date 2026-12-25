@@ -9,6 +9,7 @@
 #include "CvDllInterfaces.h"
 #include "CvDllVersion.h"
 
+namespace Legacy { class Random; }
 class CvDllNetworkSyncronization;
 class CvDllNetInitInfo;
 class CvDllNetLoadGameInfo;
@@ -221,7 +222,7 @@ private:
 	//Rather than use the common idiom of using the index of the object in an array as the public
 	//identifier to the object, I chose to use a system where the index will always be unique even
 	//after objects are destroyed.  This technique is prone to fewer bugs w/ heavily threaded apps.
-	std::vector<std::pair<uint, CvRandom*> > m_RandomNumberGenerators;
+	std::vector<std::pair<uint, Legacy::Random*> > m_RandomNumberGenerators;
 	unsigned int m_uiRngCounter;
 
 	std::vector<std::pair<uint, CvDllNetInitInfo*> > m_NetInitInfos;

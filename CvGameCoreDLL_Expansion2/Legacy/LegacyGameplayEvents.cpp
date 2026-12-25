@@ -5,6 +5,8 @@
 #include <FireWorks/FFastVector.h>
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
+#include "LegacyCore.h"
+#include "VpCorePlot.h"
 #include "Legacy/CvDll/CvDllCombatInfo.h"
 
 using VpInterface::int32;
@@ -145,12 +147,11 @@ namespace
 		// Trade route overlay (the exe's TradeVisuals, which take the path as coordinates)
 		void tradeRouteOverlayAdd(int32 route, int32 player, int32 connectionType, const ConstArray<int32>& plots)
 		{
-			const CvMap& kMap = GC.getMap();
 			std::vector<int> x(plots.count + 1), y(plots.count + 1); // + 1: never empty, so &x[0] is valid
 			int nPlots = 0;
 			for (uint32 i = 0; i < plots.count; ++i)
 			{
-				if (const CvPlot* pPlot = kMap.plotByIndex(plots[i]))
+				if (const IPlot* pPlot = Legacy::map()->getPlot(plots[i]))
 				{
 					x[nPlots] = pPlot->getX();
 					y[nPlots] = pPlot->getY();

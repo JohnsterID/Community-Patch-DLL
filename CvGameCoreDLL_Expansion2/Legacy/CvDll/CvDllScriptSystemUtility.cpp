@@ -21,7 +21,20 @@
 #include "CvReplayInfo.h"
 #include "CvReplayMessage.h"
 #include "Legacy/LegacyStream.h"
+#include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
+#include "VpCoreCity.h"
+#include "VpCorePlot.h"
+#include "VpCoreUnit.h"
+
+namespace
+{
+	//! Pushes a gamecore object, nil if it is gone (or NULL)
+	template<class T> void pushObject(lua_State* L, const T* pObject)
+	{
+		LuaSupport::PushObject(L, pObject ? pObject->getUID() : 0);
+	}
+}
 //////////////////////////////////////////////////////////////////////////
 CvDllScriptSystemUtility::CvDllScriptSystemUtility()
 {
@@ -66,7 +79,7 @@ void CvDllScriptSystemUtility::PushCvCityInstance(lua_State* L, ICvCity1* pkCity
 {
 	if(NULL != L && NULL != pkCity)
 	{
-		LuaSupport::PushInstance(L, Legacy::city(Legacy::unwrap(pkCity)));
+		pushObject(L, Legacy::game()->resolveCity(Legacy::unwrap(pkCity)));
 	}
 	else
 	{
@@ -76,15 +89,17 @@ void CvDllScriptSystemUtility::PushCvCityInstance(lua_State* L, ICvCity1* pkCity
 //------------------------------------------------------------------------------
 ICvCity1* CvDllScriptSystemUtility::GetCvCityInstance(lua_State* L, int index, bool bErrorOnFail)
 {
-	CvCity* pkCity = LuaSupport::ToInstance<CvCity>(L, index, bErrorOnFail);
-	return Legacy::newWrapper(Legacy::interfaceOf(pkCity));
+	ICity* pkCity = Legacy::game()->resolveCity(CityHandle::fromUID(LuaSupport::ToUID(L, index)));
+	if(pkCity == NULL && bErrorOnFail)
+		LuaSupport::RaiseObjectError(L, index, "City");
+	return Legacy::newWrapper(pkCity);
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvDealInstance(lua_State* L, ICvDeal1* pkDeal)
 {
 	if(NULL != L && NULL != pkDeal)
 	{
-		LuaSupport::PushInstance(L, Legacy::deal(Legacy::unwrap(pkDeal)));
+		pushObject(L, Legacy::game()->resolveDeal(Legacy::unwrap(pkDeal)));
 	}
 	else
 	{
@@ -94,15 +109,17 @@ void CvDllScriptSystemUtility::PushCvDealInstance(lua_State* L, ICvDeal1* pkDeal
 //------------------------------------------------------------------------------
 ICvDeal1* CvDllScriptSystemUtility::GetCvDealInstance(lua_State* L, int index, bool bErrorOnFail)
 {
-	CvDeal* pkDeal = LuaSupport::ToInstance<CvDeal>(L, index, bErrorOnFail);
-	return Legacy::newWrapper(Legacy::interfaceOf(pkDeal));
+	IDeal* pkDeal = Legacy::game()->resolveDeal(DealHandle::fromUID(LuaSupport::ToUID(L, index)));
+	if(pkDeal == NULL && bErrorOnFail)
+		LuaSupport::RaiseObjectError(L, index, "Deal");
+	return Legacy::newWrapper(pkDeal);
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvPlotInstance(lua_State* L, ICvPlot1* pkPlot)
 {
 	if(NULL != L && NULL != pkPlot)
 	{
-		LuaSupport::PushInstance(L, Legacy::plot(Legacy::unwrapPlot(pkPlot)));
+		pushObject(L, Legacy::map()->getPlot(Legacy::unwrapPlot(pkPlot)));
 	}
 	else
 	{
@@ -112,15 +129,17 @@ void CvDllScriptSystemUtility::PushCvPlotInstance(lua_State* L, ICvPlot1* pkPlot
 //------------------------------------------------------------------------------
 ICvPlot1* CvDllScriptSystemUtility::GetCvPlotInstance(lua_State* L, int index, bool bErrorOnFail)
 {
-	CvPlot* pkPlot = LuaSupport::ToInstance<CvPlot>(L, index, bErrorOnFail);
-	return Legacy::newWrapper(Legacy::interfaceOf(pkPlot));
+	IPlot* pkPlot = Legacy::map()->resolvePlot(LuaSupport::ToUID(L, index));
+	if(pkPlot == NULL && bErrorOnFail)
+		LuaSupport::RaiseObjectError(L, index, "Plot");
+	return Legacy::newWrapper(pkPlot);
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushCvUnitInstance(lua_State* L, ICvUnit1* pkUnit)
 {
 	if(NULL != L && NULL != pkUnit)
 	{
-		LuaSupport::PushInstance(L, Legacy::unit(Legacy::unwrap(pkUnit)));
+		pushObject(L, Legacy::game()->resolveUnit(Legacy::unwrap(pkUnit)));
 	}
 	else
 	{
@@ -130,8 +149,10 @@ void CvDllScriptSystemUtility::PushCvUnitInstance(lua_State* L, ICvUnit1* pkUnit
 //------------------------------------------------------------------------------
 ICvUnit1* CvDllScriptSystemUtility::GetCvUnitInstance(lua_State* L, int index, bool bErrorOnFail)
 {
-	CvUnit* pkUnit = LuaSupport::ToInstance<CvUnit>(L, index, bErrorOnFail);
-	return Legacy::newWrapper(Legacy::interfaceOf(pkUnit));
+	IUnit* pkUnit = Legacy::game()->resolveUnit(UnitHandle::fromUID(LuaSupport::ToUID(L, index)));
+	if(pkUnit == NULL && bErrorOnFail)
+		LuaSupport::RaiseObjectError(L, index, "Unit");
+	return Legacy::newWrapper(pkUnit);
 }
 //------------------------------------------------------------------------------
 void CvDllScriptSystemUtility::PushReplayFromStream(lua_State* L, FStream_Type& legacyStream)

@@ -7,7 +7,7 @@
 // IPlot: a plot of the map, read-only. Rules for all game objects (lifetime, locks): !VpGameObjects.h.
 //
 // Plots have no handle: the plot index does that job. Functions take and return plots as an index;
-// IMap::getPlot gives the object.
+// IMap::getPlot gives the object. Only scripts know a plot by its UID (getUID, IMap::resolvePlot).
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
@@ -16,6 +16,8 @@
 struct IPlot {
 	// Position
 	virtual VpInterface::int32 getPlotIndex() const = 0;
+	//! The UID scripts know the plot by (ScriptType::UID).
+	virtual VpInterface::uint64 getUID() const = 0;
 	virtual VpInterface::int32 getX() const = 0;
 	virtual VpInterface::int32 getY() const = 0;
 	virtual VpInterface::int32 getContinentType() const = 0;

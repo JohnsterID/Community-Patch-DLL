@@ -6,7 +6,6 @@
 #include <FireWorks/FIGameIniParser.h>
 #include "VpEngineIniReader.h"
 #include "Legacy/CvDll/CvDllPreGame.h"
-#include "CvPreGame.h"
 
 namespace
 {

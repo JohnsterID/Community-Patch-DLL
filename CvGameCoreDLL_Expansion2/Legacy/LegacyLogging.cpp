@@ -8,6 +8,9 @@
 #include <FireWorks/FILogFile.h>
 #include "LegacyLogging.h"
 #include <set>
+#include <stdarg.h>
+#include <string>
+#include <vector>
 
 // The exe's log manager keeps one FILogFile per name. The bridge never keeps one across calls: each call fetches it
 // by name, so no call can reach an FILogFile that was deleted. The modifier's flags become the FILogFile flags; they
@@ -21,11 +24,52 @@
 //
 // LOG_CLOSE: Close + DeleteLog, so the next message gets a new object, which starts the file anew.
 //
-// Thread safety: the gamecore serializes its calls (VpLogging.cpp); whether the exe's log manager is safe against its
-// own threads is unknown.
+// Thread safety: legacyLog runs under a lock of its own, because the gamecore and the bridge itself call it from any
+// thread. Whether the exe's log manager is safe against the exe's own threads is unknown.
 
 namespace
 {
+	// A spin lock on a zero-initialized LONG, so it works before static constructors have run and while the DLL
+	// unloads. Not recursive.
+	volatile LONG s_lLogLock = 0;
+
+	class LogLock
+	{
+	public:
+		LogLock()
+		{
+			while(InterlockedCompareExchange(&s_lLogLock, 1, 0) != 0)
+				Sleep(0);
+		}
+		~LogLock() { InterlockedExchange(&s_lLogLock, 0); }
+	};
+
+	std::string formatV(const char* format, va_list args)
+	{
+		const int iLength = _vscprintf(format, args);
+		if(iLength <= 0)
+			return std::string();
+		std::vector<char> buffer(iLength + 1);
+		_vsnprintf(&buffer[0], buffer.size(), format, args);
+		return std::string(&buffer[0], iLength);
+	}
+
+	std::string formatText(const char* format, ...)
+	{
+		va_list args;
+		va_start(args, format);
+		const std::string text = formatV(format, args);
+		va_end(args);
+		return text;
+	}
+
+	//! A source path without what comes before Legacy, the folder of the bridge
+	const char* shortPath(const char* file)
+	{
+		const char* found = strstr(file, "Legacy");
+		return found ? found : file;
+	}
+
 	// Channels of the exe: never closed from here (DeleteLog would destroy an object the exe still uses). Every
 	// file in the Logs folder of a game run that the gamecore does not create, plus the three both write
 	// (net_message_debug.log, stopwatch.log, xml.log).
@@ -90,6 +134,7 @@ void legacyLog(const char* channel, const char* text, int modifier)
 {
 	if(channel == NULL)
 		return;
+	LogLock lock;
 	// Like the exe's netMessageDebugLog: its network log is only written while its logs are enabled
 	if(_stricmp(channel, "net_message_debug.log") == 0 && !FILogFileMgr::GetInstance().IsLoggingEnabled())
 		return;
@@ -114,4 +159,15 @@ void legacyLog(const char* channel, const char* text, int modifier)
 
 	if((modifier & Logging::LOG_CLOSE) && !isEngineChannel(channel))
 		closeChannel(channel, modifier);
+}
+
+void Legacy::logLine(const char* file, int line, const char* function, const char* format, ...)
+{
+	va_list args;
+	va_start(args, format);
+	const std::string message = formatV(format, args);
+	va_end(args);
+	const std::string text = formatText("%s[%i]: %s - %s", shortPath(file), line, function, message.c_str());
+	legacyLog("CustomMods.log", text.c_str(), 0);
+	OutputDebugStringA((text + '\n').c_str());
 }

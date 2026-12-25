@@ -17,6 +17,7 @@ namespace
 		virtual int32 getPlotIndex(int32 x, int32 y) const { return GC.getMap().plotNum(x, y); }
 		virtual IPlot* getPlot(int32 index) const { return ObjectHandles::interfaceOf(GC.getMap().plotByIndex(index)); }
 		virtual IPlot* getPlotAt(int32 x, int32 y) const { return ObjectHandles::interfaceOf(GC.getMap().plot(x, y)); }
+		virtual IPlot* resolvePlot(VpInterface::uint64 uid) const { return ObjectHandles::interfaceOf(static_cast<CvPlot*>(ScriptingUID::fromRaw(uid).validObject(CvPlot::getTypeTag()))); }
 		virtual void write(VpStreamBase* stream) const { VpStream saveTo(stream); GC.getMap().Write(saveTo); }
 	};
 }

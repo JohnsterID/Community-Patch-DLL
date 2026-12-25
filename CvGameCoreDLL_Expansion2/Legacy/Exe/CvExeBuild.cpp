@@ -1,6 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #include "CvExeBuild.h"
+#include "Legacy/LegacyLogging.h"
 
 namespace
 {

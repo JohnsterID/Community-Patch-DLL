@@ -91,7 +91,7 @@ void CvDllNetMessageHandler::ResponseCityPopOrder(PlayerTypes ePlayer, int iCity
 //------------------------------------------------------------------------------
 void CvDllNetMessageHandler::ResponseCityPurchase(PlayerTypes ePlayer, int iCityID, UnitTypes eUnitType, BuildingTypes eBuildingType, ProjectTypes eProjectType)
 {
-	Legacy::networkResponses()->responsePurchase(ePlayer, iCityID, eUnitType, eBuildingType, eProjectType, NO_YIELD);
+	Legacy::networkResponses()->responsePurchase(ePlayer, iCityID, eUnitType, eBuildingType, eProjectType, /*NO_YIELD*/ -1);
 }
 //------------------------------------------------------------------------------
 void CvDllNetMessageHandler::ResponseCityPurchase(PlayerTypes ePlayer, int iCityID, UnitTypes eUnitType, BuildingTypes eBuildingType, ProjectTypes eProjectType, int ePurchaseYield)

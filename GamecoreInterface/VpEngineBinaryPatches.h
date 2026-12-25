@@ -75,8 +75,9 @@ struct IEngineBinaryPatches {
 	// Graphics
 	//! Cheap enough for every frame; a refusal is not logged. stats is only written with REASON_OK.
 	virtual VpInterface::int32 tryReadEventStreamStats(EventStreamStats* stats) = 0;
-	//! Removes a Palace model the engine kept in a city that no longer has the building. REASON_OK: nothing (more) to
-	//! do. REASON_BUSY: the engine is not taking changes now, try again later.
+	//! Removes a Palace model the engine kept in a city that no longer has the building. Only for a city without any
+	//! building at the Palace's display position (32): the engine does not check that. REASON_OK: nothing (more) to do.
+	//! REASON_BUSY: the engine is not taking changes now, try again later.
 	virtual VpInterface::int32 canRepairCityArt() = 0;
 	virtual VpInterface::int32 tryRepairCityArt(CityHandle city) = 0;
 };

@@ -57,6 +57,7 @@ bool CvGameDataLoader::CacheGameData()
 
 	// Load up the CustomModOptions configuration
 	gCustomMods.preloadCache();
+	gSettings.binaryPatches = MOD_BIN_HOOKS;
 
 	// Packages that can replace this mod's tables, for the database error report
 	CvDatabaseUtility::LogContentPackages();

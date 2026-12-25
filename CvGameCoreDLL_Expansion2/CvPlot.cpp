@@ -14030,14 +14030,34 @@ void CvPlot::SetCityArtRepairNeeded()
 }
 
 //	--------------------------------------------------------------------------------
+/// Whether the city has a building that the engine shows at the Palace position
+static bool HasBuildingAtPalacePosition(const CvCity& kCity)
+{
+	const int PALACE_DISPLAY_POSITION = 32;
+
+	for (int i = 0; i < GC.getNumBuildingInfos(); ++i)
+	{
+		const BuildingTypes eBuilding = static_cast<BuildingTypes>(i);
+		const CvBuildingEntry* pkBuilding = GC.getBuildingInfo(eBuilding);
+
+		if (pkBuilding != NULL && pkBuilding->GetPreferredDisplayPosition() == PALACE_DISPLAY_POSITION
+			&& kCity.GetCityBuildings()->GetNumBuilding(eBuilding) > 0)
+			return true;
+	}
+
+	return false;
+}
+
+//	--------------------------------------------------------------------------------
 /// Run the repair asked for by SetCityArtRepairNeeded. Returns true if it has to be tried again later.
 bool CvPlot::RepairCityArt()
 {
 	if (!m_bCityArtRepairNeeded)
 		return false;
 
-	CvCity* pCity = getPlotCity();
-	if (pCity != NULL && gBinaryPatches->tryRepairCityArt(ObjectHandles::handle(pCity)) == BinaryPatch::REASON_BUSY)
+	// A building the city has belongs there; the engine replaces its model itself when the building's art changes
+	const CvCity* pCity = getPlotCity();
+	if (pCity != NULL && !HasBuildingAtPalacePosition(*pCity) && gBinaryPatches->tryRepairCityArt(ObjectHandles::handle(pCity)) == BinaryPatch::REASON_BUSY)
 		return true;
 
 	m_bCityArtRepairNeeded = false;

@@ -14,6 +14,13 @@
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
 
+namespace
+{
+	// Rows of the Yields table (YieldTypes in the gamecore)
+	const int FOOD = 0;
+	const int CULTURE = 4;
+}
+
 CvDllCity::CvDllCity(ICity* pCity)
 	: m_uiRefCount(1)
 	, m_pCity(pCity)
@@ -156,7 +163,7 @@ int CvDllCity::GetStrengthValue(bool bForRangeStrike) const
 //------------------------------------------------------------------------------
 int CvDllCity::FoodDifference(bool) const
 {
-	return m_pCity->getYieldRate(YIELD_FOOD);
+	return m_pCity->getYieldRate(FOOD);
 }
 //------------------------------------------------------------------------------
 int CvDllCity::GetFoodTurnsLeft() const
@@ -171,7 +178,7 @@ int CvDllCity::GetYieldRate(int eIndex) const
 //------------------------------------------------------------------------------
 int CvDllCity::GetJONSCulturePerTurn() const
 {
-	return m_pCity->getYieldRate(YIELD_CULTURE);
+	return m_pCity->getYieldRate(CULTURE);
 }
 //------------------------------------------------------------------------------
 IDInfo CvDllCity::GetIDInfo() const

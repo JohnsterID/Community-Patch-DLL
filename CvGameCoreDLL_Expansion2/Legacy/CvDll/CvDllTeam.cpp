@@ -9,7 +9,6 @@
 #include "Legacy/LegacyInterfaces.h"
 #include "CvDllTeam.h"
 #include "CvDllContext.h"
-#include "CvGameCoreUtils.h"
 #include "Legacy/LegacyCore.h"
 #include "Legacy/LegacyObjects.h"
 #include "Legacy/LegacyStream.h"

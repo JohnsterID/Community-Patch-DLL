@@ -15,13 +15,10 @@
 #include "CvGameCoreDLLPCH.h"
 #include "Legacy/LegacyInterfaces.h"
 #define I_NEED_LEGACY_ACCESS
-#include "CustomMods.h"
 #include "ICvDLLScriptSystem.h"
 #include "LegacyExe.h"
 #include "LegacyLuaSupport.h"
 #include "LegacyLuaHost.h"
-#include "Lua/!CvScriptingUID.h"
-#include "Lua/!VpScriptingSupport.h"
 #include "VpCore.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
@@ -32,7 +29,7 @@ using namespace LuaSupport::LuaVp;
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,int v) { lua_pushvalue(L,table); lua_pushinteger(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,bool v) { lua_pushvalue(L,table); lua_pushboolean(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,const char* v) { lua_pushvalue(L,table); lua_pushstring(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
-static inline void luaEx_pushtag(lua_State* L,uid_ttag_t tag) { lua_pushlightuserdata(L,(void*)(size_t)tag); }
+static inline void luaEx_pushtag(lua_State* L,VpInterface::int32 tag) { lua_pushlightuserdata(L,(void*)(size_t)tag); }
 
 
 //---------------------------//
@@ -58,7 +55,7 @@ namespace LuaSupport { namespace LuaVp {
 			return;
 		}
 		
-		void pushCreateInternalTypeTable(lua_State* L,uid_ttag_t typeTag,const char* hint) {
+		void pushCreateInternalTypeTable(lua_State* L,VpInterface::int32 typeTag,const char* hint) {
 			pushInternalsTable(L);
 			lua_newtable(L);
 			luaEx_pushtag(L,typeTag);
@@ -68,7 +65,7 @@ namespace LuaSupport { namespace LuaVp {
 			if(hint) { luaEx_quickset(L,-1,"__hint",hint); }
 		}
 		
-		void pushInternalTypeTable(lua_State* L,uid_ttag_t typeTag) {
+		void pushInternalTypeTable(lua_State* L,VpInterface::int32 typeTag) {
 			pushInternalsTable(L);
 			luaEx_pushtag(L,typeTag);
 			lua_rawget(L,-2);
@@ -110,7 +107,7 @@ namespace LuaSupport { namespace LuaVp {
 		return code ;
 	}
 
-	void luaVp_registerMetatable(lua_State* L, uid_ttag_t typeTag, const char* hint) {
+	void luaVp_registerMetatable(lua_State* L, VpInterface::int32 typeTag, const char* hint) {
 		// [functable]
 		pushCreateInternalTypeTable(L,typeTag,hint);
 		lua_createtable(L,0,2);
@@ -122,7 +119,7 @@ namespace LuaSupport { namespace LuaVp {
 		lua_pop(L,2);
 	}
 
-	void luaVp_applyMetatable(lua_State* L, int idx, uid_ttag_t typeTag) {
+	void luaVp_applyMetatable(lua_State* L, int idx, VpInterface::int32 typeTag) {
 		lua_pushvalue(L,idx);
 		pushInternalTypeTable(L,typeTag);
 		lua_getfield(L,-1,"__meta");
@@ -130,7 +127,20 @@ namespace LuaSupport { namespace LuaVp {
 		lua_pop(L,2);
 	}
 
-	void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, uid_index_t index, uid_ttag_t opt_metatable_hint) {
+	bool luaVp_hasHint(lua_State* L, VpInterface::int32 typeTag, const char* hint) {
+		const int top = lua_gettop(L);
+		pushInternalTypeTable(L,typeTag);
+		bool ret = false;
+		if( lua_istable(L,-1) ) {
+			lua_getfield(L,-1,"__hint");
+			const char* name = lua_tostring(L,-1);
+			ret = name && strcmp(name,hint)==0;
+		}
+		lua_settop(L,top);
+		return ret;
+	}
+
+	void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, VpInterface::uint32 index, VpInterface::int32 opt_metatable_hint) {
 		pushUIDTable(L);
 		void* ret = lua_newuserdata(L,size);
 		luaVp_applyMetatable(L,-1,opt_metatable_hint);
@@ -140,7 +150,7 @@ namespace LuaSupport { namespace LuaVp {
 		return ret;
 	}
 
-	void* luaVp_tryPushUIDObject(lua_State* L, uid_index_t index) {
+	void* luaVp_tryPushUIDObject(lua_State* L, VpInterface::uint32 index) {
 		pushUIDTable(L);
 		lua_rawgeti(L,-1,index);
 		if( void* ret = lua_touserdata(L,-1) ) { lua_replace(L,-2); return ret; }
@@ -158,18 +168,6 @@ namespace LuaSupport {
 
 	// Anyonymous namespace for helper functions 
 	namespace {
-		struct LuaScriptingContext : ScriptingContext {
-				virtual void notifyDatabaseCached() {
-					LuaSupport::NotifyDatabaseCached();
-				}
-				virtual void notifyGamecoreDllUnload(bool processExit) {
-					LuaSupport::NotifyDllUnload(processExit);
-				}
-		};
-		LuaScriptingContext LUACONTEXT;
-		//ScriptingContextHandle* LUACONTEXT_HANDLE = ScriptingSupport::registerContext(&LUACONTEXT);
-		
-		
 		// Writes the API straight into L's globals while it is registered. Every object's table stays on L's stack
 		// (Object::tableid) until the collection is destroyed, which restores L's stack.
 		struct LuaScriptingCollection : IScriptApiCollector {
@@ -248,7 +246,7 @@ namespace LuaSupport {
 				lua_pop(L,1);
 				
 				lua_pushvalue(L,gctype.tableid);
-				luaVp_registerMetatable(L,(uid_ttag_t)type_tag,name);
+				luaVp_registerMetatable(L,type_tag,name);
 				
 				return &gctype;
 			}

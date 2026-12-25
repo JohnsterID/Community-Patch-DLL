@@ -24,7 +24,8 @@ CoreSettings gSettings = {
 	false, // postTurnAutosaves
 	false, // persistSettings
 	true,  // multiplayerAIEnabled
-	false  // graphicsInitialized
+	false, // graphicsInitialized
+	false  // binaryPatches
 };
 
 static IEngine* globalEnginePtr;

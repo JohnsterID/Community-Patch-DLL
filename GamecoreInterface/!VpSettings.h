@@ -32,6 +32,9 @@ struct CoreSettings {
 	//! From true on, the gamecore sends gameplay events (IEngineGameplayEvents). Set it once the engine has built the
 	//! map, and back to false before it takes the map down.
 	bool graphicsInitialized;
+	//! The engine may use its binary patches (IEngineBinaryPatches; CustomModOptions BIN_HOOKS). Set by
+	//! IGamecore::cacheGameData; false before.
+	bool binaryPatches;
 };
 VP_ASSERT_SIZE(CoreSettings, 20, 20);
 
