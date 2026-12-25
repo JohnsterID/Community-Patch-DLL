@@ -114,7 +114,9 @@
 #include <assert.h>
 #include <map>
 #define _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS
+#ifndef VP_NEWER_STD_LIBRARY
 #include <hash_map>
+#endif
 #include <limits>
 #include <unordered_set>
 
@@ -163,7 +165,9 @@ typedef wchar_t          wchar;
 #include <list>
 #include <string>
 #include <unordered_map>
+#ifndef VP_NEWER_STD_LIBRARY
 #include <hash_map>
+#endif
 #include "Interface/VpDatabase.h"
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>

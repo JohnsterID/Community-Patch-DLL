@@ -6,7 +6,9 @@
 #include <deque>
 #include <exception>
 #include <guiddef.h>
+#ifndef VP_NEWER_STD_LIBRARY
 #include <hash_map>
+#endif
 #include <list>
 #include <map>
 #include <set>
@@ -351,6 +353,7 @@ VpStream& operator>>(VpStream& loadFrom, std::map<KeyType, ElementType>& writeTo
 	return loadFrom;
 }
 
+#ifndef VP_NEWER_STD_LIBRARY // there it is the same type as unordered_map
 template<typename KeyType, typename ElementType>
 VpStream& operator<<(VpStream& saveTo, const stdext::hash_map<KeyType, ElementType>& readFrom)
 {
@@ -363,6 +366,7 @@ VpStream& operator>>(VpStream& loadFrom, stdext::hash_map<KeyType, ElementType>&
 	VpStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
 	return loadFrom;
 }
+#endif
 
 template<typename KeyType, typename ElementType>
 VpStream& operator<<(VpStream& saveTo, const std::tr1::unordered_map<KeyType, ElementType>& readFrom)

@@ -606,6 +606,8 @@ struct SUnitIDValueContainer
 	}
 };
 
+// Since C++11 std::swap moves the vector by itself, and its declaration is another one
+#ifndef VP_NEWER_STD_LIBRARY
 namespace std {
 	template<>
 	inline void swap(SUnitIDValueContainer& a, SUnitIDValueContainer& b)
@@ -613,6 +615,7 @@ namespace std {
 		a.swap(b);
 	}
 }
+#endif
 
 enum AreaEffectType
 {
