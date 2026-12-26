@@ -79,7 +79,6 @@ namespace INTERFACE_MIGRATION_HELPER {
 		inline String Lookup(const char* textKey) { return String(locService->lookupLocString(textKey), String::AdoptTag()); }
 	}
 }
-using namespace INTERFACE_MIGRATION_HELPER;
 
 #undef locService
 

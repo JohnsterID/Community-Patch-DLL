@@ -23,9 +23,7 @@ using namespace Logging;
 // TEMPORARY (interface migration): the legacy log API (FirePlace FILogFile.h) on top of Logging::Log, so the call sites stay
 // unchanged. A log is a channel name and its flags.
 //
-// The legacy names reach the gamecore through macros: the bridge includes FirePlace's FILogFile.h, whose global
-// FILogFile and FILogFileMgr must keep their names (the exe's log manager is reached through the FireWorks library's
-// FILogFileMgr::GetInstance). The bridge #undefs the three macros.
+// The gamecore spells the classes FILogFile and FILogFileMgr, through typedefs in MigrationWorkarounds.h.
 class MigrationLogFile {
 public:
 	enum EFlags {
@@ -67,8 +65,6 @@ private:
 	LogMap m_logs;
 };
 
-#define FILogFile MigrationLogFile
-#define FILogFileMgr MigrationLogFileMgr
 #define LOGFILEMGR MigrationLogFileMgr::GetInstance()
 
 #endif

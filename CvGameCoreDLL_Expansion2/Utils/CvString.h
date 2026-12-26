@@ -14,7 +14,6 @@
 #include <cstdarg>
 
 #include "Utils/CvAssert.h"
-class FDataStream;
 
 //
 // simple string classes, based on stl, but with a few helpers

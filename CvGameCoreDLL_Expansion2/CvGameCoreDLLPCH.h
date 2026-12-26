@@ -155,6 +155,7 @@ typedef wchar_t          wchar;
 
 #include "Interface/VpLogging.h"
 #include "Interface/VpStream.h"
+#include "Interface/MigrationWorkarounds.h"
 
 #include "TContainer.h"
 #include "CustomMods.h"
@@ -168,15 +169,12 @@ typedef wchar_t          wchar;
 #ifndef VP_NEWER_STD_LIBRARY
 #include <hash_map>
 #endif
-#include "Interface/VpDatabase.h"
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>
 #include "!VpConstants.h"
 #include "!VpEnums.h"
 #include "Utils/CvAssert.h"
 #include "Utils/CvString.h"
-#include "Interface/!LegacyStructShims.h"
-#include "Interface/MigrationWorkarounds.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
 #include "Utils/CvEnumSerialization.h"

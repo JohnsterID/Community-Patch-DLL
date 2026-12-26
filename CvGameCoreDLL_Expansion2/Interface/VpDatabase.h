@@ -157,7 +157,6 @@ namespace INTERFACE_MIGRATION_HELPER {
 		};
 	}
 }
-using namespace INTERFACE_MIGRATION_HELPER;
 
 #undef dbService
 

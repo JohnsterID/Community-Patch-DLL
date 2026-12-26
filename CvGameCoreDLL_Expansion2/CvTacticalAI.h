@@ -12,8 +12,6 @@
 
 #include "CvAStar.h"
 
-class FDataStream;
-
 //for tactical combat
 enum eAggressionLevel { AL_NONE, AL_LOW, AL_MEDIUM, AL_HIGH, AL_BRAVEHEART };
 extern const unsigned char TACTICAL_COMBAT_MAX_TARGET_DISTANCE;

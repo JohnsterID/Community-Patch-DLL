@@ -26,9 +26,7 @@
 // in-memory bytes in the order of the calls (little-endian, no padding, no type tags). FirePlace's endianness setting
 // is dropped; it never swapped on x86.
 //
-// The gamecore still spells it FDataStream: the PCH defines FDataStream as VpStream (end of this file), so that the
-// rename across the gamecore can be done later in one go. The bridge does not see this header: there FDataStream is
-// FirePlace's own.
+// The gamecore still spells it FDataStream, through a typedef in MigrationWorkarounds.h.
 //
 // Overload resolution must stay exactly that of FDataStream, or values would change their size in the stream. So the
 // member operators are the same catch-all templates that call the same set of protected Write/Read overloads, and the
@@ -150,7 +148,7 @@ VpStream& operator>>(VpStream& loadFrom, ValueType (&writeTo)[count])
 	return loadFrom;
 }
 
-//! FirePlace's ArrayWrapper (spelled ArrayWrapper in the gamecore, like FDataStream): an array given by pointer and
+//! FirePlace's ArrayWrapper: an array given by pointer and
 //! count, streamed as its elements without the count.
 template<typename ValueType>
 class VpArrayWrapper
@@ -408,11 +406,5 @@ VpStream& operator>>(VpStream& loadFrom, std::tr1::unordered_map<KeyType, Elemen
 	VpStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
 	return loadFrom;
 }
-
-//------------------------------------------------------------------------------
-// The legacy spelling (TEMPORARY, interface migration)
-//------------------------------------------------------------------------------
-#define FDataStream VpStream
-#define ArrayWrapper VpArrayWrapper
 
 #endif

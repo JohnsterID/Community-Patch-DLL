@@ -3,8 +3,11 @@
 #define INCLUDED_LEGACY_STRUCT_SHIMS
 
 // TEMPORARY (interface migration): the gamecore's own versions of structs from the legacy CvStructs.h, which it no longer
-// includes. The defines keep the legacy names working, so the gamecore's code stays unchanged. The bridge uses the
+// includes. The gamecore still uses the legacy names, through typedefs in MigrationWorkarounds.h. The bridge uses the
 // originals and does not see this header.
+
+#include "!VpEnums.h"
+#include "VpStream.h"
 
 //! A unit or city, by its owner and id.
 struct OwnedID
@@ -35,8 +38,8 @@ struct OwnedID
 	}
 };
 
-FDataStream& operator<<(FDataStream& saveTo, const OwnedID& readFrom);
-FDataStream& operator>>(FDataStream& loadFrom, OwnedID& writeTo);
+VpStream& operator<<(VpStream& saveTo, const OwnedID& readFrom);
+VpStream& operator>>(VpStream& loadFrom, OwnedID& writeTo);
 
 //! A popup to show. Holds its text, unlike the interface's PopupInfo, which LegacyUserInterfaceShim::AddPopup turns it
 //! into.
@@ -68,8 +71,5 @@ public:
 
 #define POPUP_PARAM_INT_ARRAY(x)	sizeof(x)/sizeof(int), &x[0]
 #define POPUP_PARAM_BOOL_ARRAY(x)	sizeof(x)/sizeof(bool), &x[0]
-
-#define IDInfo OwnedID
-#define CvPopupInfo PopupRequest
 
 #endif
