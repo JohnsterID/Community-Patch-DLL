@@ -6,10 +6,10 @@
 #include "!CvScriptingUID.h"
 #include "!VpScriptingSupport.h"
 
-// The UID layout promised by the scripting interface (ScriptUID)
-VP_STATIC_ASSERT(UIDSystem::INDEX_BITS == ScriptUID::IndexBits, uid_index_bits);
-VP_STATIC_ASSERT(UIDSystem::TYPEID_OFFSET == ScriptUID::TagShift && UIDSystem::TYPEID_BITS == ScriptUID::TagBits, uid_tag_bits);
-VP_STATIC_ASSERT(UIDSystem::SERIAL_OFFSET == ScriptUID::SerialShift, uid_serial_offset);
+// The UID layout promised by the interface (ObjectUID)
+VP_STATIC_ASSERT(UIDSystem::INDEX_BITS == ObjectUID::IndexBits, uid_index_bits);
+VP_STATIC_ASSERT(UIDSystem::TYPEID_OFFSET == ObjectUID::TagShift && UIDSystem::TYPEID_BITS == ObjectUID::TagBits, uid_tag_bits);
+VP_STATIC_ASSERT(UIDSystem::SERIAL_OFFSET == ObjectUID::SerialShift, uid_serial_offset);
 
 // Bindings of gamecore classes to script object types. They work on the ScriptCall directly, not through the Lua API
 // mirror. idx is a Lua-style stack index into the arguments: 1-based, negative from the last one.

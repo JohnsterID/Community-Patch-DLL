@@ -27,7 +27,7 @@ CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 {
 	m_info.damageMembers = ConstArray<CombatMember>::empty();
 
-	for(VpInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < CombatInfo::MAX_DAMAGE_MEMBERS; ++i)
+	for(VpInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < MAX_DAMAGE_MEMBER_COUNT; ++i)
 	{
 		const CombatMember& member = info.damageMembers[i];
 		CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];
@@ -158,7 +158,7 @@ void* CvDllCombatInfo::TEMPGetRawCombatInfo() const
 //------------------------------------------------------------------------------
 const CvCombatMemberEntry* CvDllCombatInfo::GetDamageMember(int iIndex) const
 {
-	if(iIndex >= 0 && iIndex < CombatInfo::MAX_DAMAGE_MEMBERS)
+	if(iIndex >= 0 && iIndex < MAX_DAMAGE_MEMBER_COUNT)
 		return &m_kDamageMembers[iIndex];
 	return NULL;
 }
@@ -170,7 +170,7 @@ int CvDllCombatInfo::GetDamageMemberCount() const
 //------------------------------------------------------------------------------
 int CvDllCombatInfo::GetMaxDamageMemberCount() const
 {
-	return CombatInfo::MAX_DAMAGE_MEMBERS;
+	return MAX_DAMAGE_MEMBER_COUNT;
 }
 //------------------------------------------------------------------------------
 bool CvDllCombatInfo::GetDefenderRetaliates() const

@@ -2,15 +2,12 @@
 #ifndef INCLUDED_VP_CORE_WORLD_BUILDER
 #define INCLUDED_VP_CORE_WORLD_BUILDER
 
-// DRAFT for review.
-//
 // IWorldBuilderMaps: maps made with the World Builder. Reads a map file and sets up the pregame settings from it. The
 // map itself is built by IGameSetup::initPlayersAndMap, if the pregame map script is a World Builder map.
 //
 // The functions change the pregame settings or the loaded map: call them only while no game is running, one thread at a
-// time. Reading the file: IEngine::loadWbMap (VpEngineWorldBuilder.h).
+// time. Reading the file: IEngine::loadWbMap (!VpWorldBuilderMap.h).
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 
 //! The size of the loaded map and what it holds.

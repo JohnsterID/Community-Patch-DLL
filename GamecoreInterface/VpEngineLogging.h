@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_LOGGING
 #define INCLUDED_VP_ENGINE_LOGGING
 
-// DRAFT for review: names are placeholders.
-//
 // Logging: IEngine::log. A channel is a file name (not a path) in the engine's log folder. The modifier is a level in
 // the low byte combined with flags in the higher bits; 0 is a plain message.
 //

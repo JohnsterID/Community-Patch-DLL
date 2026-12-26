@@ -18,6 +18,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	IDbConnection* getGameDatabase() { return legacyGetGameDatabase(); }
 	IDbConnection* newDbConnection() { return legacyNewDbConnection(); }
 	IDbResults* newDbResults(const char* columns, bool single) { return legacyNewDbResults(columns, single); }
+	bool shouldValidateGameDatabase() { return legacyShouldValidateGameDatabase(); }
 
 	// World Builder maps
 	bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacyLoadWbMap(map, filename, typeDesc, scenario); }
@@ -29,7 +30,8 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Files
 	const char* getPath(EnginePath path) { return legacyGetPath(path); }
-	bool TEMP_fileExists(const char* name) { return legacyFileExists(name); }
+	bool fileExists(const char* name) { return legacyFileExists(name); }
+	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
 
 	// Scripting
 	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
@@ -45,11 +47,8 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Mods and DLC
 	bool isModActivated(const char* modId) { return legacyIsModActivated(modId); }
+	bool isScenarioActive(VpInterface::int32 scenario) { return legacyIsScenarioActive(scenario); }
 	bool isDLCValid(VpInterface::int32 package) { return legacyIsDLCValid(package); }
-
-	// Database and map scripts
-	bool shouldValidateGameDatabase() { return legacyShouldValidateGameDatabase(); }
-	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
 
 	// Application state
 	bool getPlayerOption(VpInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }

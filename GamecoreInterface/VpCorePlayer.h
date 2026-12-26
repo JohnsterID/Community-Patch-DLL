@@ -2,14 +2,12 @@
 #ifndef INCLUDED_VP_CORE_PLAYER
 #define INCLUDED_VP_CORE_PLAYER
 
-// DRAFT for review.
-//
 // IPlayer: a player, read-only. Rules for all game objects (lifetime, locks): !VpGameObjects.h.
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
-#include "VpCoreSyncArchive.h"
+
+struct ISyncArchive; // VpCoreNetwork.h
 
 struct IPlayer {
 	// Identity

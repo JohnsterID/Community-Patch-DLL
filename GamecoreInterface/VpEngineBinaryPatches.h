@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_BINARY_PATCHES
 #define INCLUDED_VP_ENGINE_BINARY_PATCHES
 
-// DRAFT for review.
-//
 // IEngineBinaryPatches: fixes and queries that reach into the engine past its own interfaces.
 // Optional: the engine may provide none (the IEngine getter returns NULL). The gamecore then uses a stand-in of its own
 // whose isPresent() is false and which refuses everything with REASON_UNSUPPORTED_EXE. An engine that is present may

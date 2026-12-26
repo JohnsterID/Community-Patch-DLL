@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_CORE_GAME_SETUP
 #define INCLUDED_VP_CORE_GAME_SETUP
 
-// DRAFT for review.
-//
 // IGameSetup: brings a game into being, from the pregame settings (IPregame) or from a save, and ends it.
 //
 // No other thread may use the game, not even to read it, from the first of these functions until doGameStarted has
@@ -28,13 +26,12 @@
 // player: 0 <= player < MAX_PLAYERS. team: 0 <= team < MAX_TEAMS.
 
 #include "!VpBasicTypes.h"
-#include "!VpStreamBase.h"
 
 struct IGameSetup {
 	// New game
 	//! Resets the game and its random generators. handicap: HandicapTypes.
 	virtual void initGame(VpInterface::int32 handicap) = 0;
-	//! Legacy: Init2. Creates the players, runs the map script, then diplomacy, initial units, scores. Slow (seconds).
+	//! Creates the players, runs the map script, then diplomacy, initial units, scores. Slow (seconds).
 	//! false: there is no map, the game cannot be played.
 	virtual bool initPlayersAndMap() = 0;
 	virtual void laterInitPlayer(VpInterface::int32 player) = 0;

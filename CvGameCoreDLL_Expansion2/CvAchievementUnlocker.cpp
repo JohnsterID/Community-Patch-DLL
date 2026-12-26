@@ -368,7 +368,7 @@ void CvPlayerAchievements::KilledUnitWithUnit(CvUnit* pKillingUnit, CvUnit* pKil
 		}
 	}
 
-	bool bUsingXP1Scenario3 = gDLL->IsModActivated(CIV5_XP1_SCENARIO3_MODID);
+	bool bUsingXP1Scenario3 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_3);
 	if(bUsingXP1Scenario3)
 	{
 		if(m_eSkyFortress == UNDEFINED_TYPE)

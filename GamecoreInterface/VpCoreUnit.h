@@ -2,14 +2,12 @@
 #ifndef INCLUDED_VP_CORE_UNIT
 #define INCLUDED_VP_CORE_UNIT
 
-// DRAFT for review.
-//
 // IUnit: a unit, read-only. Rules for all game objects (lifetime, locks, handles): !VpGameObjects.h.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "VpCoreSyncArchive.h"
+
+struct ISyncArchive; // VpCoreNetwork.h
 
 //! The mission at the head of a unit's queue.
 struct UnitMission {

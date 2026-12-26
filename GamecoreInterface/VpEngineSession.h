@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_SESSION
 #define INCLUDED_VP_ENGINE_SESSION
 
-// DRAFT for review.
-//
 // IEngineSession: turn scheduling and saving, the part of the engine that drives the game session. Kept apart from
 // IEngineNetwork so that the planned redesign of turn processing replaces this interface alone.
 // Reached through IEngine::get*(), queried in oneTimeInit. Valid from then until the dll is unloaded; gamecore
@@ -25,7 +23,7 @@ struct IEngineSession {
 
 	// Turn completion of the local player and of the others
 	virtual void sendTurnComplete() = 0;
-	//! Reopens the local player's turn. The gamecore acts only on true (meaning not documented in the legacy API).
+	//! Reopens the local player's turn. The gamecore acts only on true.
 	virtual bool sendTurnUnready() = 0;
 	virtual void sendAutoMoves() = 0;
 	virtual bool hasSentTurnComplete() = 0;

@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_ACHIEVEMENTS
 #define INCLUDED_VP_ENGINE_ACHIEVEMENTS
 
-// DRAFT for review.
-//
 // IEngineAchievements: achievements, Steam stats and leaderboards.
 // Optional: the engine may provide none (the IEngine getter returns NULL). The gamecore then uses a stand-in of its own
 // whose isPresent() is false, whose methods do nothing and whose getters return the neutral value given (nothing

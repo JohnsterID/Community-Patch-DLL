@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_USER_INTERFACE
 #define INCLUDED_VP_ENGINE_USER_INTERFACE
 
-// DRAFT for review.
-//
 // IEngineUserInterface: the local user's interface. Two halves, kept in this order so that a later split costs
 // nothing:
 //  - Output: what the gamecore tells the interface (dirty bits, messages, popups, notifications, camera, selection).
@@ -16,11 +14,10 @@
 // thread.
 // Objects: !VpGameObjects.h. Texts: UTF-8, valid for the duration of the call; NULL where noted.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
 
-//! A popup (the legacy CvPopupInfo).
+//! A popup.
 struct PopupInfo {
 	VpInterface::int32 type; //!< ButtonPopupTypes
 	VpInterface::int32 data1;

@@ -2,14 +2,10 @@
 #ifndef INCLUDED_VP_CORE_TEAM
 #define INCLUDED_VP_CORE_TEAM
 
-// DRAFT for review.
-//
 // ITeam: a team, read-only. Rules for all game objects (lifetime, locks): !VpGameObjects.h.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
 
 struct ITeam {
 	virtual VpInterface::int32 getId() const = 0;       //!< TeamTypes

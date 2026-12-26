@@ -469,9 +469,6 @@
     <ClInclude Include="Utils\LinkedList.h" />
     <ClInclude Include="Utils\VpArrayList.h" />
     <ClInclude Include="Utils\VpObjectPool.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpArray.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
     <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
@@ -484,22 +481,16 @@
     <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpKeyboardCodes.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpScriptEvents.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
     <ClInclude Include="..\GamecoreInterface\!VpScripting.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
     <ClInclude Include="..\GamecoreInterface\!VpSettings.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpStreamBase.h">
+    <ClInclude Include="..\GamecoreInterface\!VpVersion.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpVersion.h">
+    <ClInclude Include="..\GamecoreInterface\!VpWorldBuilderMap.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
     <ClInclude Include="..\GamecoreInterface\VpCore.h">
@@ -535,9 +526,6 @@
     <ClInclude Include="..\GamecoreInterface\VpCorePregame.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpCoreSyncArchive.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
     <ClInclude Include="..\GamecoreInterface\VpCoreTeam.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
@@ -565,9 +553,6 @@
     <ClInclude Include="..\GamecoreInterface\VpEngineGameplayEvents.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineIniReader.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
     <ClInclude Include="..\GamecoreInterface\VpEngineLocalization.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
@@ -577,16 +562,10 @@
     <ClInclude Include="..\GamecoreInterface\VpEngineNetwork.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineScripting.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
     <ClInclude Include="..\GamecoreInterface\VpEngineSession.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
     <ClInclude Include="..\GamecoreInterface\VpEngineUserInterface.h">
-      <Filter>GamecoreInterface</Filter>
-    </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\VpEngineWorldBuilder.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
   </ItemGroup>

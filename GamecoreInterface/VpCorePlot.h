@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_CORE_PLOT
 #define INCLUDED_VP_CORE_PLOT
 
-// DRAFT for review.
-//
 // IPlot: a plot of the map, read-only. Rules for all game objects (lifetime, locks): !VpGameObjects.h.
 //
 // Plots have no handle: the plot index does that job. Functions take and return plots as an index;
@@ -11,7 +9,8 @@
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "VpCoreSyncArchive.h"
+
+struct ISyncArchive; // VpCoreNetwork.h
 
 struct IPlot {
 	// Position

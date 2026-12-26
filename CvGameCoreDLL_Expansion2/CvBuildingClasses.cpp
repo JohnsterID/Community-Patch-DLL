@@ -6145,7 +6145,7 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 							{
 								// If the builder is met, and the city is revealed
 								// Special case for DLC_06 Scenario: Always show the more informative notification
-								if((m_pCity->plot()->isRevealed(thisPlayer.getTeam()) && GET_TEAM(thisPlayer.getTeam()).isHasMet(m_pCity->getTeam())) || gDLL->IsModActivated(CIV5_DLC_06_SCENARIO_MODID) || thisPlayer.isObserver())
+								if((m_pCity->plot()->isRevealed(thisPlayer.getTeam()) && GET_TEAM(thisPlayer.getTeam()).isHasMet(m_pCity->getTeam())) || gEngine->isScenarioActive(FiraxisScenario::DLC_06) || thisPlayer.isObserver())
 								{
 									CvNotifications* pNotifications = thisPlayer.GetNotifications();
 									if(pNotifications)
@@ -7147,10 +7147,7 @@ bool CvCityBuildings::CheckForAllWondersBuilt()
 
 bool CvCityBuildings::CheckForSevenAncientWondersBuilt()
 {
-	GUID guid;
-	ExtractGUID(CIV5_DLC_06_PACKAGEID, guid);
-
-	if(gDLL->IsDLCValid(guid))
+	if(gEngine->isDLCValid(FiraxisPackage::DLC_06))
 	{
 		ESteamStat arrWonderStats[7] =
 		{

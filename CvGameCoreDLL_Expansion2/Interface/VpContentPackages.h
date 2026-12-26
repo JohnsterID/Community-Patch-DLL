@@ -2,11 +2,12 @@
 #ifndef INCLUDED_VP_CONTENT_PACKAGES
 #define INCLUDED_VP_CONTENT_PACKAGES
 
-// Content packages have a GUID in the gamecore (and in saves) and a number, FiraxisPackage (VpEngine.h), in the
+// Content packages have a GUID in the gamecore (and in saves) and a number, FiraxisPackage (!VpEnums.h), in the
 // interfaces.
 
 #include <guiddef.h>
-#include "VpEngine.h"
+#include "!VpBasicTypes.h"
+#include "!VpEnums.h"
 
 namespace ContentPackages
 {

@@ -13899,7 +13899,7 @@ void CvMinorCivAI::DoBuyout(PlayerTypes eMajor)
 			//Nigerian Prince Achievement
 			MinorCivTypes eBornu =(MinorCivTypes) GC.getInfoTypeForString("MINOR_CIV_BORNU", /*bHideAssert*/ true);
 			MinorCivTypes  eSokoto =(MinorCivTypes) GC.getInfoTypeForString("MINOR_CIV_SOKOTO", /*bHideAssert*/ true);
-			bool bUsingXP2Scenario2 = gDLL->IsModActivated(CIV5_XP2_SCENARIO2_MODID);
+			bool bUsingXP2Scenario2 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_2_2);
 
 			if (kMajorPlayer.isHuman(ISHUMAN_ACHIEVEMENTS) && bUsingXP2Scenario2 && (GetPlayer()->GetMinorCivAI()->GetMinorCivType() == eBornu || GetPlayer()->GetMinorCivAI()->GetMinorCivType() == eSokoto))
 				gDLL->UnlockAchievement(ACHIEVEMENT_XP2_54);

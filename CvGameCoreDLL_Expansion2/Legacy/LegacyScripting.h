@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_SCRIPTING
 #define INCLUDED_LEGACY_SCRIPTING
 
-#include "VpEngineScripting.h"
+#include "!VpScripting.h"
 
 typedef struct lua_State lua_State;
 

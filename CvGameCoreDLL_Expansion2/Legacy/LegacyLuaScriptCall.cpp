@@ -591,13 +591,13 @@ namespace LuaSupport {
 	}
 
 	void PushObject(lua_State* L, VpInterface::uint64 uid) {
-		const VpInterface::uint32 index = ScriptUID::index(uid);
+		const VpInterface::uint32 index = ObjectUID::index(uid);
 		if(!index) { lua_pushnil(L); return; }
 		if(void* ud = LuaVp::luaVp_tryPushUIDObject(L, index)) {
 			if(lua_objlen(L, -1) == sizeof(uid) && *static_cast<VpInterface::uint64*>(ud) == uid) return;
 			lua_pop(L, 1);
 		}
-		void* ud = LuaVp::luaVp_pushCreateUIDObject(L, sizeof(uid), index, ScriptUID::tag(uid));
+		void* ud = LuaVp::luaVp_pushCreateUIDObject(L, sizeof(uid), index, ObjectUID::tag(uid));
 		*static_cast<VpInterface::uint64*>(ud) = uid;
 	}
 
@@ -610,7 +610,7 @@ namespace LuaSupport {
 		const VpInterface::uint64 uid = ToUID(L, idx);
 		if(lua_type(L, idx) != LUA_TUSERDATA) luaL_error(L, "Invalid type!(lua)");
 		else if(!uid) luaL_error(L, "Invalid userdata!");
-		else if(!LuaVp::luaVp_hasHint(L, ScriptUID::tag(uid), typeName)) luaL_error(L, "Wrong object type!(dll)");
+		else if(!LuaVp::luaVp_hasHint(L, ObjectUID::tag(uid), typeName)) luaL_error(L, "Wrong object type!(dll)");
 		else luaL_error(L, "Object deleted!");
 	}
 }

@@ -20523,7 +20523,7 @@ void CvUnit::setXY(int iX, int iY, bool bGroup, bool bUpdate, bool bShow, bool b
 							}
 						}
 
-						bool bUsingXP1Scenario2 = gDLL->IsModActivated(CIV5_XP1_SCENARIO2_MODID);
+						bool bUsingXP1Scenario2 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_2);
 						if(bUsingXP1Scenario2)
 						{
 							if(strcmp(getCivilizationInfo().GetType(), "CIVILIZATION_SONGHAI") == 0)

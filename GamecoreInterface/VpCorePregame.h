@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_CORE_PREGAME
 #define INCLUDED_VP_CORE_PREGAME
 
-// DRAFT for review.
-//
 // IPregame: the settings a game is made from. They exist without a game, and stay when the game has been made.
 //
 // Setters and actions: only while no game is running, that is not from IGameSetup::doGameStarted until the engine has
@@ -20,10 +18,9 @@
 //
 // player: 0 <= player < MAX_PLAYERS. Enums (!VpEnums.h) cross as int32, -1: none; the name says which one.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
-#include "VpEngineIniReader.h"
-#include "!VpStreamBase.h"
+
+struct IIniReader; // VpEngineFiles.h
 
 //! A copy of a part of the settings, taken when the object is made. The host of a multiplayer game writes it into a
 //! network message; the other clients read it from there and apply it. Made by IPregame::new*Snapshot.
@@ -249,7 +246,7 @@ struct IPregame {
 	virtual void resetPlayers() = 0;
 
 	//==================================================================================================================
-	// Content packages: FiraxisPackage (VpEngine.h). Packages by others (UI mods, modpacks) are not known here.
+	// Content packages: FiraxisPackage (!VpEnums.h). Packages by others (UI mods, modpacks) are not known here.
 
 	virtual bool isDLCAllowed(VpInterface::int32 package) const = 0;
 	virtual void setDLCAllowed(VpInterface::int32 package, bool allowed) = 0;

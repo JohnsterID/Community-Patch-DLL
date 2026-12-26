@@ -15,7 +15,7 @@ struct ILocString {
 
 	//! Takes over the text and arguments of other, which must come from the same engine.
 	virtual void assign(const ILocString* other) = 0;
-	//! Makes text (not looked up) the new base text, like assigning a C string to a legacy Localization::String.
+	//! Makes text (not looked up) the new base text.
 	virtual void assignCString(const char* text) = 0;
 
 	virtual bool isEmpty() const = 0;

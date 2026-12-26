@@ -11,6 +11,27 @@ bool legacyIsModActivated(const char* modId)
 	return Legacy::exe()->IsModActivated(modId);
 }
 
+bool legacyIsScenarioActive(int32 scenario)
+{
+	// The mod ids, indexed by FiraxisScenario::Type
+	static const char* const s_modIds[] = {
+		"d565342c-f7b5-495e-9c1d-c05c2d55c8a3", // DLC_01
+		"02453135-2694-47f8-9690-29cca6cce199", // DLC_02
+		"a028d675-1f4d-45b5-bd6e-869b77079405", // DLC_03
+		"daf6f887-3614-4169-a0e5-3ac9bd4ef82b", // DLC_04
+		"24081928-4703-4845-8b9c-c1468a8cacf2", // DLC_05
+		"2968ab37-29a3-4de7-8b84-ece688231e40", // DLC_06
+		"8f9d820d-e336-4208-891d-50fdd968cc40", // EXPANSION_1_1
+		"76d702e9-8b28-429b-a97d-f84388f548c5", // EXPANSION_1_2
+		"b103d2e0-3aab-40d7-a2f3-375d2eabfcaf", // EXPANSION_1_3
+		"55fd836a-72e5-4aba-bbcf-3395b05a0e70", // EXPANSION_2_1
+		"f2eb1642-3334-4d2c-8db1-08e6aede3532", // EXPANSION_2_2
+		"34fb6c19-10dd-4b65-b143-fd00b2c0826f", // COMPLETE_1
+	};
+	VP_STATIC_ASSERT(sizeof(s_modIds) / sizeof(s_modIds[0]) == FiraxisScenario::COUNT, one_mod_id_per_scenario);
+	return scenario >= 0 && scenario < FiraxisScenario::COUNT && legacyIsModActivated(s_modIds[scenario]);
+}
+
 namespace
 {
 	// The package GUIDs, indexed by FiraxisPackage::Type

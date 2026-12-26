@@ -3565,9 +3565,9 @@ CvCity* CvPlayer::acquireCity(CvCity* pCity, bool bConquest, bool bGift, bool bO
 				}
 			}
 
-			bool bUsingXP2Scenario1 = gDLL->IsModActivated(CIV5_XP2_SCENARIO1_MODID);
-			bool bUsingXP1Scenario1 = gDLL->IsModActivated(CIV5_XP1_SCENARIO1_MODID);
-			bool bUsingXP1Scenario2 = gDLL->IsModActivated(CIV5_XP1_SCENARIO2_MODID);
+			bool bUsingXP2Scenario1 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_2_1);
+			bool bUsingXP1Scenario1 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_1);
+			bool bUsingXP1Scenario2 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_2);
 
 			if (bUsingXP2Scenario1 && strcmp(szCivKey, "CIVILIZATION_ENGLAND") == 0 && strcmp(szNameKey, "TXT_KEY_CIVIL_WAR_SCENARIO_CITY_NAME_GETTYSBURG") == 0)
 			{

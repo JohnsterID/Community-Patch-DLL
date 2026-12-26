@@ -14,9 +14,9 @@
 #include "!VpBasicTypes.h"
 #include "!VpConstants.h"
 #include "!VpGameObjects.h"
-#include "!VpScriptEvents.h"
 #include "!VpScripting.h"
 #include "!VpSettings.h"
+#include "!VpWorldBuilderMap.h"
 #include "VpCoreGame.h"
 #include "VpCoreNetwork.h"
 #include "VpCoreUnit.h"
@@ -24,7 +24,6 @@
 #include "VpEngineBinaryPatches.h"
 #include "VpEngineGameplayEvents.h"
 #include "VpEngineUserInterface.h"
-#include "VpEngineWorldBuilder.h"
 
 static const VpInterface::uint32 VP_INTERFACE_VERSION = 1;
 

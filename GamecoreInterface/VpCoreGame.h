@@ -2,17 +2,13 @@
 #ifndef INCLUDED_VP_CORE_GAME
 #define INCLUDED_VP_CORE_GAME
 
-// DRAFT for review.
-//
 // IGame: the game, read-only, and the way to all other game objects. Everything that changes the game: IGameUnsafe.
 // Rules for all game objects (lifetime, locks, handles): !VpGameObjects.h.
 //
 // Not here: the pregame settings (IPregame); setup and loading (IGameSetup).
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
 
 //! One step of a path (IGame::getPathPreview).
 struct PathPreviewStep {

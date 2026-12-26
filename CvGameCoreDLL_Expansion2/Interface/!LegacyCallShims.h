@@ -129,7 +129,6 @@ public:
 	bool RecordLeaderboardScore(int score);
 
 	// Engine (IEngine)
-	bool IsModActivated(const char* szModID);
 	//! Only the Firaxis packages (FiraxisPackage); false for any other GUID
 	bool IsDLCValid(const GUID& kID);
 	bool ShouldValidateGameDatabase();

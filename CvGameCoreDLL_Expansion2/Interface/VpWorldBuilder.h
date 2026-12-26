@@ -5,7 +5,7 @@
 #include <list>
 #include <string>
 #include <vector>
-#include "VpEngineWorldBuilder.h"
+#include "!VpWorldBuilderMap.h"
 
 // The gamecore's World Builder map. Shaped like the part of the legacy API (CvWorldBuilderMap.h,
 // CvWorldBuilderMapTypeDesc.h) that the loader uses, but with names of its own: the legacy object file still defines the

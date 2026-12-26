@@ -5686,7 +5686,7 @@ void CvPlayerPolicies::SetPolicyBranchFinished(PolicyBranchTypes eBranchType, bo
 
 			if (MOD_ENABLE_ACHIEVEMENTS)
 			{
-				bool bUsingXP1Scenario3 = gDLL->IsModActivated(CIV5_XP1_SCENARIO3_MODID);
+				bool bUsingXP1Scenario3 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_3);
 
 				//Achievements for fulfilling branches
 				if (!GC.getGame().isGameMultiPlayer() && GET_PLAYER(GC.getGame().getActivePlayer()).isHuman(ISHUMAN_ACHIEVEMENTS))

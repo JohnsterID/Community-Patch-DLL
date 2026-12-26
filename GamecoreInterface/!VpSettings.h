@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_SETTINGS
 #define INCLUDED_VP_SETTINGS
 
-// DRAFT for review.
-//
 // CoreSettings: the plain settings and switches the engine and the gamecore share. The gamecore has one static instance
 // (IGamecore::getSettings); both sides read and write its fields directly, at any time and without a lock.
 //

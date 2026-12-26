@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_STREAM
 #define INCLUDED_LEGACY_STREAM
 
-#include "!VpStreamBase.h"
+#include "!VpBasicTypes.h"
 
 // TEMPORARY (interface migration): the inbound calls that save, load or send over the network (the Read and Write
 // functions of the ICv* classes) receive the exe's stream, FirePlace's FDataStream. The

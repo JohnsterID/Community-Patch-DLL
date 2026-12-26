@@ -2,10 +2,12 @@
 #ifndef INCLUDED_VP_CONSTANTS
 #define INCLUDED_VP_CONSTANTS
 
-// DRAFT for review.
+// Limits and other constants. Copied from the legacy CvDLLUtilDefines.h, which stays for old build setups and must not
+// be included together with this header.
 //
-// Limits and other constants. Copied from the legacy CvDLLUtilDefines.h and CustomModsGlobal.h, which stay for old build
-// setups and must not be included together with this header. Not everything here crosses the boundary: sort later.
+// They are Firaxis' own, from the header of the definitions the exe and the dll share: the exe was compiled with these
+// values. So they are part of the contract, also where neither the interface nor the bridge uses the name. A different
+// value still compiles, but then the two sides disagree. MAX_MAJOR_CIVS is the one exception (see there).
 
 #ifdef MAX_PLAYERS
 #error "The legacy CvDLLUtilDefines.h was included before !VpConstants.h."
@@ -13,7 +15,7 @@
 
 #include <limits.h>
 
-// ---- Build settings (formerly CustomModsGlobal.h). scripts/release.py switches the 43 civ line on and off.
+// ---- Build setting. scripts/release.py switches the 43 civ line on and off.
 
 // Edit this to change the number of available major civs
 // Valid values are 2 to 62, 34 seems to be the accepted "improved" value
@@ -22,20 +24,20 @@
 // #define MOD_GLOBAL_MAX_MAJOR_CIVS (43)
 // #define MOD_GLOBAL_MAX_MAJOR_CIVS (62)
 
-// Edit this if you would like to use more than one kind of INVISIBLE_TYPE
-// #define MOD_GLOBAL_EXTRA_INVISIBLE_TYPE
-
 // ---- Players and teams
 
-// do not change this or have MAX_PLAYERS exceed it - this will require the engine to be rebuilt
+// Fixed by the exe. Firaxis: "do not change this or have MAX_PLAYERS exceed it - this will require the engine to be
+// rebuilt"
 #define REALLY_MAX_PLAYERS (80)
 #define REALLY_MAX_TEAMS (80)
 
+// Fixed by the exe: 63 slots for major and minor civs, and the barbarians in the slot after them.
 #define MAX_CIV_PLAYERS (63)
 #define MAX_CIV_TEAMS (MAX_CIV_PLAYERS)
 
+// Not fixed: how the slots are divided between major and minor civs. The exe was compiled with 22; more is a mod
+// feature (the 43 civ version), at the expense of the minor civs.
 #if defined(MOD_GLOBAL_MAX_MAJOR_CIVS)
-#define MAX_PREGAME_MAJOR_CIVS (22)
 #define MAX_MAJOR_CIVS MOD_GLOBAL_MAX_MAJOR_CIVS
 #else
 #define MAX_MAJOR_CIVS (22)
@@ -45,51 +47,24 @@
 #define MAX_PLAYERS (MAX_CIV_PLAYERS + 1)
 #define MAX_TEAMS (MAX_PLAYERS)
 
-// These need PlayerTypes and TeamTypes where they are used.
+// The barbarians: fixed by the exe. These need PlayerTypes and TeamTypes where they are used.
 #define BARBARIAN_PLAYER ((PlayerTypes)MAX_CIV_PLAYERS)
 #define BARBARIAN_TEAM ((TeamTypes)MAX_CIV_TEAMS)
-// This only works because observer mode is multiplayer/debug only and multiplayer only supports 12 max players (due to
-// map player restrictions)
+// The team of observers, by Firaxis' convention the last slot of a major civ. This only works because observer mode is
+// multiplayer/debug only and multiplayer only supports 12 max players (due to map player restrictions).
 #define OBSERVER_TEAM ((TeamTypes)(MAX_MAJOR_CIVS-1))
 
 // ---- Plots
 
-#define RANDPLOT_LAND (0x00000001)
-#define RANDPLOT_UNOWNED (0x00000002)
-#define RANDPLOT_ADJACENT_UNOWNED (0x00000004)
-#define RANDPLOT_ADJACENT_LAND (0x00000008)
-#define RANDPLOT_PASSIBLE (0x00000010)
-#define RANDPLOT_NOT_VISIBLE_TO_CIV (0x00000020)
-#define RANDPLOT_NOT_CITY (0x00000040)
-
-// don't use -1 since that is a valid wrap coordinate
+// A coordinate that is none, in x or y. Shared with the exe. Not -1, since that is a valid wrap coordinate.
 #define INVALID_PLOT_COORD (-(INT_MAX))
 
 // ---- Other
 
+// Fixed by the exe: the most units and cities it shows as damaged by one area attack (CombatInfo::damageMembers).
 #define MAX_DAMAGE_MEMBER_COUNT 32
-#define CVHEADER_VERSIONING_STARTED 7 //!< The version of CvSavedGameHeader where we added versions to CvPreGame data.
-
-// ---- DLC and mod ids
-
-const char* const CIV5_TUTORIAL_MODID = "df3333a4-44be-4fc3-9143-21706ff451d5";
-const char* const CIV5_DLC_01_SCENARIO_MODID = "d565342c-f7b5-495e-9c1d-c05c2d55c8a3";
-const char* const CIV5_DLC_02_SCENARIO_MODID = "02453135-2694-47f8-9690-29cca6cce199";
-const char* const CIV5_DLC_03_SCENARIO_MODID = "a028d675-1f4d-45b5-bd6e-869b77079405";
-const char* const CIV5_DLC_04_SCENARIO_MODID = "daf6f887-3614-4169-a0e5-3ac9bd4ef82b";
-const char* const CIV5_DLC_05_SCENARIO_MODID = "24081928-4703-4845-8b9c-c1468a8cacf2";
-const char* const CIV5_DLC_06_SCENARIO_MODID = "2968ab37-29a3-4de7-8b84-ece688231e40";
-
-const char* const CIV5_XP1_SCENARIO1_MODID = "8f9d820d-e336-4208-891d-50fdd968cc40"; // Into the Renaissance
-const char* const CIV5_XP1_SCENARIO2_MODID = "76d702e9-8b28-429b-a97d-f84388f548c5"; // Fall of Rome
-const char* const CIV5_XP1_SCENARIO3_MODID = "b103d2e0-3aab-40d7-a2f3-375d2eabfcaf"; // Empires of the Smoky Skies
-
-const char* const CIV5_DLC_06_PACKAGEID = "BBB0D085-A0B1-4475-B007-3E549CF3ADC3";
-
-const char* const CIV5_XP2_SCENARIO1_MODID = "55fd836a-72e5-4aba-bbcf-3395b05a0e70"; // American Civil War
-const char* const CIV5_XP2_SCENARIO2_MODID = "f2eb1642-3334-4d2c-8db1-08e6aede3532"; // Scramble for Africa
-
-// Deluxe Conquest of the New World
-const char* const CIV5_COMPLETE_SCENARIO1_MODID = "34fb6c19-10dd-4b65-b143-fd00b2c0826f";
+// The version of the exe's save header (CvSavedGameHeader) from which on the pregame data has a version of its own. Not
+// used at present.
+#define CVHEADER_VERSIONING_STARTED 7
 
 #endif

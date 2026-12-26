@@ -17,7 +17,7 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
-#include "!VpStreamBase.h"
+#include "!VpBasicTypes.h"
 
 // The gamecore's serialization stream: the save game and the network messages are written through it. It only turns
 // values into bytes; the bytes go to and come from a VpStreamBase, which the engine provides.

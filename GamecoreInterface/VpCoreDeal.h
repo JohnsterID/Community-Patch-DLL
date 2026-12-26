@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_CORE_DEAL
 #define INCLUDED_VP_CORE_DEAL
 
-// DRAFT for review.
-//
 // IDeal: a deal between two players. IGameDeals: the deals of the game. Both read-only.
 // Rules for all game objects (lifetime, locks, handles): !VpGameObjects.h.
 //
@@ -12,7 +10,6 @@
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
 
 struct IDeal {
 	//! The raw value of the deal's handle.

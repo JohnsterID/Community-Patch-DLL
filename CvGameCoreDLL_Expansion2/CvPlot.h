@@ -46,6 +46,9 @@ class CvRoute;
 typedef bool (*ConstPlotUnitFunc)(const CvUnit* pUnit, int iData1, int iData2);
 typedef bool (*PlotUnitFunc)(CvUnit* pUnit, int iData1, int iData2);
 
+// Edit this if you would like to use more than one kind of INVISIBLE_TYPE
+// #define MOD_GLOBAL_EXTRA_INVISIBLE_TYPE
+
 // please don't change this
 #if defined(MOD_GLOBAL_EXTRA_INVISIBLE_TYPE)
 // we'll change it if we wish

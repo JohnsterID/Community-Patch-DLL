@@ -8814,7 +8814,7 @@ void CvPlot::setImprovementType(ImprovementTypes eNewValue, PlayerTypes eBuilder
 					if (owningPlayerID == GC.getGame().getActivePlayer() && strncmp(newImprovementEntry.GetType(), "IMPROVEMENT_MOTTE_BAILEY", 64) == 0)
 					{
 						//string compares are faster than testing if the mod is activated, so perform this after the compare test.
-						if(gDLL->IsModActivated(CIV5_DLC_04_SCENARIO_MODID))
+						if(gEngine->isScenarioActive(FiraxisScenario::DLC_04))
 						{
 							gDLL->UnlockAchievement(ACHIEVEMENT_SCENARIO_04_BUILD_MOTTE);
 						}

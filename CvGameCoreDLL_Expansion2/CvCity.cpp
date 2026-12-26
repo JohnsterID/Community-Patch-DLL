@@ -19509,7 +19509,7 @@ void CvCity::DoAnnex(bool bRaze)
 
 	if (MOD_ENABLE_ACHIEVEMENTS)
 	{
-		bool bUsingXP1Scenario1 = gDLL->IsModActivated(CIV5_XP1_SCENARIO1_MODID);
+		bool bUsingXP1Scenario1 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_1);
 		if (!bRaze && !bUsingXP1Scenario1 && GET_PLAYER(getOwner()).isHuman(ISHUMAN_ACHIEVEMENTS) && getOriginalOwner() != GetID() && GET_PLAYER(getOriginalOwner()).isMinorCiv() && !GC.getGame().isGameMultiPlayer())
 		{
 			gDLL->UnlockAchievement(ACHIEVEMENT_CITYSTATE_ANNEX);

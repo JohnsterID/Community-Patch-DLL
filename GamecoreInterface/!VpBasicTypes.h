@@ -2,7 +2,7 @@
 #ifndef INCLUDED_VP_BASIC_TYPES
 #define INCLUDED_VP_BASIC_TYPES
 
-// DRAFT for review: names (file, namespace, macros) are placeholders.
+// What every other header builds on: the basic types, and the arrays and byte streams made of them.
 //
 // Pins down the basic types that interface signatures may use. Windows is LLP64, so every type below has the same size
 // in the 32-bit and the 64-bit build; with these checks in place, a signature made of these plain types is compatible
@@ -100,5 +100,51 @@ VP_STATIC_ASSERT(sizeof(void*) == 4, pointer_is_not_4_bytes);
 #endif
 VP_STATIC_ASSERT(sizeof(size_t) == sizeof(void*) && sizeof(ptrdiff_t) == sizeof(void*), size_t_is_not_pointer_sized);
 VP_STATIC_ASSERT(sizeof(void (*)()) == sizeof(void*), function_pointer_size_differs);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Arrays
+
+//! A read-only run of count elements, valid for the call it is passed to. Passed by const reference.
+template<class T>
+struct ConstArray {
+	const T* data;            //!< NULL if count is 0
+	VpInterface::uint32 count;
+
+	static ConstArray make(const T* data, VpInterface::uint32 count) { ConstArray a; a.data = data; a.count = count; return a; }
+	static ConstArray empty() { return make(0, 0); }
+	const T& operator[](VpInterface::uint32 i) const { return data[i]; }
+};
+
+//! A caller's buffer of count elements that the callee fills, valid for the call it is passed to. Passed by const
+//! reference (the elements are writable, the wrapper is not).
+template<class T>
+struct Array {
+	T* data;                  //!< NULL if count is 0
+	VpInterface::uint32 count;
+
+	static Array make(T* data, VpInterface::uint32 count) { Array a; a.data = data; a.count = count; return a; }
+	static Array empty() { return make(0, 0); }
+	T& operator[](VpInterface::uint32 i) const { return data[i]; }
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Byte streams
+
+//! A stream of bytes, for saves and network messages. Either side can implement it and pass it to the other, which keeps
+//! the pointer only for the duration of the call. The gamecore puts its serialization on top (its own class VpStream).
+//! Expect many calls of a few bytes each, so an implementation should buffer. One thread at a time.
+struct VpStreamBase {
+	//! Reads byteCount bytes into buffer; returns the number read.
+	virtual VpInterface::uint32 readBytes(VpInterface::uint32 byteCount, void* buffer) = 0;
+	//! Writes byteCount bytes from buffer; returns the number written.
+	virtual VpInterface::uint32 writeBytes(VpInterface::uint32 byteCount, const void* buffer) = 0;
+	//! True when nothing is left to read.
+	virtual bool atEnd() const = 0;
+	//! The number of bytes left to read.
+	virtual VpInterface::uint32 getSizeLeft() const = 0;
+	//! The reader found data that it cannot read (a string longer than the data left). May throw; if it returns, the
+	//! value is left empty and reading goes on.
+	virtual void raiseError(const char* message) const = 0;
+};
 
 #endif // INCLUDED_VP_BASIC_TYPES

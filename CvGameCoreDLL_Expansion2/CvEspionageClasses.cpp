@@ -1067,7 +1067,7 @@ void CvPlayerEspionage::ProcessSpy(uint uiSpyIndex)
 							strcmp(kSpyOwner.getCivilizationTypeKey(), "CIVILIZATION_ENGLAND") == 0)
 						{
 							//Do not trigger achievement if we're in the Smokey Skies scenario.
-							bool bUsingXP1Scenario3 = gDLL->IsModActivated(CIV5_XP1_SCENARIO3_MODID);
+							bool bUsingXP1Scenario3 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_3);
 							if (!bUsingXP1Scenario3 && eCityOwner == GC.getGame().getActivePlayer())
 							{
 								gDLL->UnlockAchievement(ACHIEVEMENT_XP1_25);

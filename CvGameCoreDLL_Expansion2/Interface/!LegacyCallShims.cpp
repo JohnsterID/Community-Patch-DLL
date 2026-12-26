@@ -199,7 +199,6 @@ bool LegacyEngineUtilityShim::RecordVictoryInformation(int score) { return achie
 bool LegacyEngineUtilityShim::RecordLeaderboardScore(int score) { return achievements()->recordLeaderboardScore(score); }
 
 // Engine
-bool LegacyEngineUtilityShim::IsModActivated(const char* szModID) { return gEngine->isModActivated(szModID); }
 bool LegacyEngineUtilityShim::IsDLCValid(const GUID& kID)
 {
 	const int32 package = ContentPackages::fromGUID(kID);

@@ -2,7 +2,7 @@
 #define CV_WORLD_BUILDER_MAP_IN_GAME
 #include <CvWorldBuilderMap.h>
 #include <CvWorldBuilderMapTypeDesc.h>
-#include "VpEngineWorldBuilder.h"
+#include "!VpWorldBuilderMap.h"
 #include "LegacyWorldBuilder.h"
 
 // Every operation runs on a scratch legacy map: the bridge makes it equal to the WbMap, runs the legacy function and

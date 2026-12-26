@@ -2,10 +2,10 @@
 #ifndef VPSYNCARCHIVE_H
 #define VPSYNCARCHIVE_H
 
-#include "VpCoreSyncArchive.h"
+#include "VpCoreNetwork.h"
 
 // Sync vars: the members of players, cities, units and plots that network multiplayer games compare between the clients
-// (see VpCoreSyncArchive.h). Each of the four classes lists them after its declaration:
+// (see VpCoreNetwork.h). Each of the four classes lists them after its declaration:
 //
 //	SYNC_ARCHIVE_BEGIN(CvPlot)
 //	SYNC_ARCHIVE_VAR(char, m_cContinentType)

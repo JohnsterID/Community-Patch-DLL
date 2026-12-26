@@ -776,17 +776,14 @@
     <ClInclude Include="Utils\LinkedList.h" />
     <ClInclude Include="Utils\VpArrayList.h" />
     <ClInclude Include="Utils\VpObjectPool.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpArray.h" />
     <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h" />
     <ClInclude Include="..\GamecoreInterface\!VpConstants.h" />
     <ClInclude Include="..\GamecoreInterface\!VpEnums.h" />
     <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpKeyboardCodes.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpScriptEvents.h" />
     <ClInclude Include="..\GamecoreInterface\!VpScripting.h" />
     <ClInclude Include="..\GamecoreInterface\!VpSettings.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpStreamBase.h" />
     <ClInclude Include="..\GamecoreInterface\!VpVersion.h" />
+    <ClInclude Include="..\GamecoreInterface\!VpWorldBuilderMap.h" />
     <ClInclude Include="..\GamecoreInterface\VpCore.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreCity.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreDeal.h" />
@@ -798,7 +795,6 @@
     <ClInclude Include="..\GamecoreInterface\VpCorePlayer.h" />
     <ClInclude Include="..\GamecoreInterface\VpCorePlot.h" />
     <ClInclude Include="..\GamecoreInterface\VpCorePregame.h" />
-    <ClInclude Include="..\GamecoreInterface\VpCoreSyncArchive.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreTeam.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreUnit.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreWorldBuilder.h" />
@@ -808,14 +804,11 @@
     <ClInclude Include="..\GamecoreInterface\VpEngineDatabase.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineFiles.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineGameplayEvents.h" />
-    <ClInclude Include="..\GamecoreInterface\VpEngineIniReader.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineLocalization.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineLogging.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineNetwork.h" />
-    <ClInclude Include="..\GamecoreInterface\VpEngineScripting.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineSession.h" />
     <ClInclude Include="..\GamecoreInterface\VpEngineUserInterface.h" />
-    <ClInclude Include="..\GamecoreInterface\VpEngineWorldBuilder.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="CvGameCoreDLL.rc" />

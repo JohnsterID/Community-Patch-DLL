@@ -28,6 +28,15 @@
 #include "CvGameCoreUtils.h"
 #include "CvEnumMap.h"
 
+// Flags for CvMap::syncRandPlot
+#define RANDPLOT_LAND (0x00000001)
+#define RANDPLOT_UNOWNED (0x00000002)
+#define RANDPLOT_ADJACENT_UNOWNED (0x00000004)
+#define RANDPLOT_ADJACENT_LAND (0x00000008)
+#define RANDPLOT_PASSIBLE (0x00000010)
+#define RANDPLOT_NOT_VISIBLE_TO_CIV (0x00000020)
+#define RANDPLOT_NOT_CITY (0x00000040)
+
 //////////////////////////////////////////////////////////////////////////
 // CvLandmass is a contiguous set of land (or water) plots
 // CvLandmass can have multiple CvAreas which are separated by isthmuses or mountain ranges

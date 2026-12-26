@@ -3,12 +3,9 @@
 #define INCLUDED_VP_SCRIPTING
 
 #include "!VpBasicTypes.h"
+#include "!VpGameObjects.h"
 #include <string.h> // strlen
 
-struct VpStreamBase;
-
-// DRAFT (prototype for performance measurements).
-//
 // The scripting interface between the gamecore and a script host. The host owns the script language; the gamecore only
 // sees values and frames.
 //
@@ -19,6 +16,9 @@ struct VpStreamBase;
 //  - Primitives (nil, boolean, integer, number, string, UID, aux function) are read and written inline. Everything
 //    else (records, tables, lists, foreign values) is opaque: the payload belongs to the host and the gamecore reaches it
 //    only through the virtual functions of ScriptCall.
+//
+// In this order: values, calls, the scripting API of the gamecore (IScriptApi), script events, and the script states the
+// gamecore drives itself (IRemoteLuaState).
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Values
@@ -30,7 +30,7 @@ namespace ScriptType {
 		Boolean     = 1, // payload i: 0 or 1
 		Integer     = 2, // payload i
 		Number      = 3, // payload n
-		UID         = 4, // payload uid: a gamecore object's UID (see ScriptUID); tag: its type tag (bits 24-31 of uid)
+		UID         = 4, // payload uid: a gamecore object's UID (see ObjectUID); tag: its type tag (bits 24-31 of uid)
 		AuxFunction = 5, // no payload: the aux function of the called function (IScriptApiTable::addFunctionWithAux);
 		                 // output only
 		String      = 6, // payload text: UTF-8, zero-terminated; tag: its length in bytes (without the terminator).
@@ -46,25 +46,6 @@ namespace ScriptType {
 		List        = 20  // a list the gamecore created in this call
 	};
 	inline bool isOpaque(VpInterface::int32 type) { return type >= FirstOpaque; }
-}
-
-//! The layout of a UID (ScriptType::UID). The gamecore identifies its objects by UID, never by pointer.
-//!  - Index (bits 0-23): 1 or more; 0 means no object. No two live objects share an index, and an index is never
-//!    higher than the largest number of UID objects that were alive in the gamecore at the same time (freed indices
-//!    are reused first). A host can keep its script-side handles in a single array indexed by it.
-//!  - Type tag (bits 24-31): nonzero; the same for all objects of a type.
-//!  - Serial (bits 32-63): new for every object, so the full UID tells whether a handle cached at an index still
-//!    belongs to the same object.
-//! A UID may refer to an object that was deleted in the meantime; the gamecore checks the UIDs it receives.
-namespace ScriptUID {
-	enum {
-		IndexBits = 24,
-		TagShift  = 24,
-		TagBits   = 8,
-		SerialShift = 32
-	};
-	inline VpInterface::uint32 index(VpInterface::uint64 uid) { return (VpInterface::uint32)(uid & ((1u << IndexBits) - 1)); }
-	inline VpInterface::int32 tag(VpInterface::uint64 uid) { return (VpInterface::int32)((uid >> TagShift) & ((1u << TagBits) - 1)); }
 }
 
 //! A value on a call's stacks. Plain data: copying, moving or dropping the 16 bytes is always fine. An opaque value is
@@ -85,7 +66,7 @@ struct ScriptValue {
 	static ScriptValue boolean(bool b) { ScriptValue v; v.type = ScriptType::Boolean; v.tag = 0; v.i = b ? 1 : 0; return v; }
 	static ScriptValue integer(VpInterface::int64 i) { ScriptValue v; v.type = ScriptType::Integer; v.tag = 0; v.i = i; return v; }
 	static ScriptValue number(double n) { ScriptValue v; v.type = ScriptType::Number; v.tag = 0; v.n = n; return v; }
-	static ScriptValue fromUID(VpInterface::uint64 uid) { ScriptValue v; v.type = ScriptType::UID; v.tag = ScriptUID::tag(uid); v.uid = uid; return v; }
+	static ScriptValue fromUID(VpInterface::uint64 uid) { ScriptValue v; v.type = ScriptType::UID; v.tag = ObjectUID::tag(uid); v.uid = uid; return v; }
 	//! A string referring to text (not copied: see ScriptType::String). NULL gives nil.
 	static ScriptValue fromString(const char* text, VpInterface::uint32 length) {
 		if(!text) return nil();
@@ -437,6 +418,59 @@ struct IScriptApi {
 	//!     NEOfRiver, WOfRiver, NWOfRiver (0 or 1); ordered by plot and turn
 	//! The columns come in this order. Turns outside of InitialTurn to FinalTurn are left out.
 	virtual VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream) = 0;
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Script events: the gamecore notifies or asks scripts (GameEvents.<Name> in Lua). The gamecore declares every event it
+// fires in a registry; the host gets it through IGamecore::getScriptEvents and fires by id (IEngine::fireScriptEvent).
+//
+// Ids are indices into the registry. They are stable for the lifetime of the dll, but not across versions: hosts and
+// scripts must never store them. The name is the stable key.
+
+//! How the listeners' results are combined.
+namespace ScriptEventKind {
+	enum Kind {
+		Hook       = 0, //!< all listeners run, results are ignored
+		TestAll    = 1, //!< result (Boolean): true if every listener returned true
+		TestAny    = 2, //!< result (Boolean): true if at least one listener returned true
+		Accumulate = 3  //!< result (Integer): the sum of the listeners' results, starting from 0
+	};
+}
+
+//! One registry entry. Plain data, owned by the gamecore and valid until the dll is unloaded.
+struct ScriptEventDesc {
+	const char* name;                 //!< the script-visible name (UTF-8); the variants of an event share it
+	const char* argNames;             //!< the arguments' names, comma-separated, without spaces ("" for none)
+	const VpInterface::int32* argTypes; //!< argCount ScriptType values: Integer, Number, Boolean or String
+	VpInterface::int32 kind;          //!< ScriptEventKind::Kind
+	VpInterface::int32 argCount;
+};
+VP_ASSERT_SIZE(ScriptEventDesc, 20, 32);
+
+// Arguments of an event are ScriptValues of the primitive types Integer, Number, Boolean and String. The text of a
+// String is the gamecore's and stays valid until fireScriptEvent returns.
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Script states the gamecore drives itself (map scripts, the World Builder map loader), as opposed to the script
+// contexts that call into the gamecore. Not meant for frequent calls: every runCommand compiles its code.
+
+//! A Lua state of the engine, created by IEngine::createRemoteLuaState, or one the engine passed in for the duration of
+//! a call. Errors in the scripts are reported by the engine (its script log); the functions return whether they
+//! succeeded. Names and code are UTF-8.
+struct IRemoteLuaState {
+	//! Compiles and runs code as a chunk. false if it does not compile or raises an error.
+	virtual bool runCommand(const char* code) = 0;
+	//! Runs a script file found through the engine's file system (like include). false if it is not found, does not
+	//! compile or raises an error.
+	virtual bool runScript(const char* filename) = 0;
+	//! Sets the global name to a function that calls function through IScriptApi::execute: IScriptApiTable::addFunction
+	//! on the state's global table. To remove it again: runCommand("name = nil").
+	virtual void setGlobalFunction(const char* name, ScriptFunction function, VpInterface::uint32 info = 0) = 0;
+	//! Ends the gamecore's use of the state. The object is invalid afterwards.
+	virtual void release() = 0;
+
+protected:
+	~IRemoteLuaState() {}
 };
 
 #endif

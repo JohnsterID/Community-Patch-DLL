@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_GAME_OBJECTS
 #define INCLUDED_VP_GAME_OBJECTS
 
-// DRAFT for review.
-//
 // How the interfaces refer to game objects, and the rules for the object interfaces: IGame (VpCoreGame.h), IMap, IPlot,
 // IPlayer, ITeam, IUnit, ICity, IDeal and IGameDeals. They only read. IGameUnsafe (VpCoreGameUnsafe.h) and
 // INetworkResponses (VpCoreNetwork.h) change the game; IGameSetup (VpCoreGameSetup.h) creates, loads and ends one.
@@ -15,7 +13,7 @@
 //  - Units, cities and deals, which can die: from the gamecore to the engine as a pointer (return values of the
 //    gamecore's functions, arguments of the engine's functions), from the engine to the gamecore as a handle (the other
 //    way round). So the gamecore never has to trust a pointer that the engine kept.
-//    A handle holds the object's UID (layout: ScriptUID in !VpScripting.h); getHandle() gives it, IGame::resolve*()
+//    A handle holds the object's UID (layout: ObjectUID); getHandle() gives it, IGame::resolve*()
 //    turns it back into a pointer, or NULL if the object is gone. The engine also uses it to remember an object.
 //    Handles are only good for the running session: saves and network commands name a unit or city by its owner and id.
 //    Structs with several objects (CombatInfo) hold handles in either direction.
@@ -48,6 +46,25 @@ struct ITeam;
 struct IUnit;
 struct ICity;
 struct IDeal;
+
+//! The layout of a UID (ObjectHandle::uid, and ScriptType::UID in !VpScripting.h). The gamecore identifies its objects by UID, never by pointer.
+//!  - Index (bits 0-23): 1 or more; 0 means no object. No two live objects share an index, and an index is never
+//!    higher than the largest number of UID objects that were alive in the gamecore at the same time (freed indices
+//!    are reused first). A host can keep its script-side handles in a single array indexed by it.
+//!  - Type tag (bits 24-31): nonzero; the same for all objects of a type.
+//!  - Serial (bits 32-63): new for every object, so the full UID tells whether a handle cached at an index still
+//!    belongs to the same object.
+//! A UID may refer to an object that was deleted in the meantime; the gamecore checks the UIDs it receives.
+namespace ObjectUID {
+	enum {
+		IndexBits = 24,
+		TagShift  = 24,
+		TagBits   = 8,
+		SerialShift = 32
+	};
+	inline VpInterface::uint32 index(VpInterface::uint64 uid) { return (VpInterface::uint32)(uid & ((1u << IndexBits) - 1)); }
+	inline VpInterface::int32 tag(VpInterface::uint64 uid) { return (VpInterface::int32)((uid >> TagShift) & ((1u << TagBits) - 1)); }
+}
 
 //! A game object that may die, by UID.
 //! The one struct the interfaces pass by value: a trivial aggregate of one uint64, which every target passes exactly

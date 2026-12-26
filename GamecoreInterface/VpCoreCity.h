@@ -2,13 +2,12 @@
 #ifndef INCLUDED_VP_CORE_CITY
 #define INCLUDED_VP_CORE_CITY
 
-// DRAFT for review.
-//
 // ICity: a city, read-only. Rules for all game objects (lifetime, locks, handles): !VpGameObjects.h.
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "VpCoreSyncArchive.h"
+
+struct ISyncArchive; // VpCoreNetwork.h
 
 struct ICity {
 	// Identity

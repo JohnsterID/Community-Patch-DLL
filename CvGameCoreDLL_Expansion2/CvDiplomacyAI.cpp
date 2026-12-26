@@ -40312,7 +40312,7 @@ void CvDiplomacyAI::DoFromUIDiploEvent(PlayerTypes eFromPlayer, FromUIDiploEvent
 					if (GET_PLAYER(eFromPlayer).GetEspionage()->HasSharedIntrigueAboutMe(eMyPlayer))
 						gDLL->UnlockAchievement(ACHIEVEMENT_XP1_37);
 
-					bool bUsingXP1Scenario3 = gDLL->IsModActivated(CIV5_XP1_SCENARIO3_MODID);
+					bool bUsingXP1Scenario3 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_3);
 					if (bUsingXP1Scenario3)
 						gDLL->UnlockAchievement(ACHIEVEMENT_XP1_45);
 				}

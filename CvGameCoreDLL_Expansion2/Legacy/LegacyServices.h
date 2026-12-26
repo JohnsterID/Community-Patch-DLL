@@ -21,6 +21,7 @@ IEngineBinaryPatches* legacyBinaryPatches();
 
 // The remaining small services of ICvEngineUtility4 (IEngine)
 bool legacyIsModActivated(const char* modId);
+bool legacyIsScenarioActive(VpInterface::int32 scenario);
 bool legacyIsDLCValid(VpInterface::int32 package);
 //! The GUID the exe uses for a package (FiraxisPackage); empty for -1.
 GUID legacyPackageGUID(VpInterface::int32 package);

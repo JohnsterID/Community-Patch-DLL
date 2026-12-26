@@ -2,13 +2,10 @@
 #ifndef INCLUDED_VP_CORE_MAP
 #define INCLUDED_VP_CORE_MAP
 
-// DRAFT for review.
-//
 // IMap: the map, read-only. Rules for all game objects (lifetime, locks): !VpGameObjects.h.
 
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
 
 struct IMap {
 	//! 0 as long as there is no map.

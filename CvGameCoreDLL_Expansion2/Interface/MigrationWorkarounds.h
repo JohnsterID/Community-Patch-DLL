@@ -11,7 +11,7 @@
 //   the legacy namespaces so that call sites stay unchanged (pulled in with a using-directive).
 
 #include <array>
-#include "!VpKeyboardCodes.h"
+#include "!VpEnums.h"
 
 //------------------------------------------------------------------------------
 // std namespace

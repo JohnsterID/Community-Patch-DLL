@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_GAMEPLAY_EVENTS
 #define INCLUDED_VP_ENGINE_GAMEPLAY_EVENTS
 
-// DRAFT for review.
-//
 // IEngineGameplayEvents: what happened in the game, for the engine's presentation (unit animations, city and plot
 // art, effects, the trade route overlay). The engine only shows these: nothing it does in response may change the game.
 // Optional: the engine may provide none (the IEngine getter returns NULL). The gamecore then uses a stand-in of its own
@@ -13,7 +11,6 @@
 // thread.
 // Objects: !VpGameObjects.h. Every object passed exists for the duration of the call.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
 
@@ -36,7 +33,6 @@ VP_ASSERT_SIZE(CombatMember, 48, 48);
 //! One combat, for its visualization. The engine reads it during the call and keeps nothing.
 struct CombatInfo {
 	enum { SIDE_COUNT = 3 };            //!< indexed by BattleUnitTypes: attacker, defender, interceptor
-	enum { MAX_DAMAGE_MEMBERS = 32 };   //!< the engine shows at most this many damage members
 
 	UnitHandle units[SIDE_COUNT];
 	CityHandle cities[SIDE_COUNT];
@@ -45,6 +41,7 @@ struct CombatInfo {
 	VpInterface::int32 plot;               //!< the target plot
 	VpInterface::int32 nuclearDamageLevel; //!< > 0: a nuclear attack of this level
 	//! Units and cities damaged by an area attack (nuclear), including the primary defenders; empty otherwise.
+	//! At most MAX_DAMAGE_MEMBER_COUNT.
 	ConstArray<CombatMember> damageMembers;
 	bool attackerAdvances;
 	bool visualize;

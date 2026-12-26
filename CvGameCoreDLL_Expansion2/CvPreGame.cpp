@@ -9,7 +9,7 @@
 #include "CvGameCoreUtils.h"
 #include "CvPreGame.h"
 #include "CvInfosSerializationHelper.h"
-#include "VpEngineIniReader.h"
+#include "VpEngineFiles.h"
 
 #include <unordered_map>
 
@@ -3861,7 +3861,7 @@ bool canReadyLocalPlayer()
 	// Also check to see if they have the requested map script
 	if (mapScriptName().GetLength() > 0)
 	{
-		if (!gEngineSafe->TEMP_fileExists(mapScriptName().c_str()))
+		if (!gEngineSafe->fileExists(mapScriptName().c_str()))
 			return false;
 	}
 	return true;

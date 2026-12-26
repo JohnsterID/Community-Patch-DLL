@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_CORE_GAME_UNSAFE
 #define INCLUDED_VP_CORE_GAME_UNSAFE
 
-// DRAFT for review.
-//
 // IGameUnsafe: everything the engine can change in a running game except through the network commands
 // (INetworkResponses). A collection, not a design: sorting the groups into better places comes later.
 //
@@ -14,10 +12,8 @@
 //
 // aiPlayer: the AI player that acts. Players: PlayerTypes. Plots: a plot index.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
-#include "!VpStreamBase.h"
 
 struct IGameUnsafe {
 	//! Advances the game: AI turns, turn changes, missions, ... Call it again and again while a game is running, always

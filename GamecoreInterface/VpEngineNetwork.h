@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENGINE_NETWORK
 #define INCLUDED_VP_ENGINE_NETWORK
 
-// DRAFT for review.
-//
 // IEngineNetwork: connections and the commands a client sends for its local player. A command is not applied when it
 // is sent: every client applies it when it arrives (INetworkResponses). Turn control (turn complete,
 // AI processed, reminders) is in IEngineSession.
@@ -16,7 +14,6 @@
 // Every command the gamecore applies has a send here, also those only the UI sends today (marked [UI]: its Lua calls
 // the engine's Network table directly). With all of them here, the gamecore can offer that scripting table itself.
 
-#include "!VpArray.h"
 #include "!VpBasicTypes.h"
 #include "!VpGameObjects.h"
 
@@ -146,7 +143,7 @@ struct IEngineNetwork {
 	virtual void sendMinorBuyout(VpInterface::int32 major, VpInterface::int32 minor) = 0;
 	//! [UI]
 	virtual void sendMinorNoUnitSpawning(VpInterface::int32 minor, bool value) = 0;
-	//! [UI] Liberates the city for liberatedPlayer (legacy SendLiberateMinor, but any player).
+	//! [UI] Liberates the city for liberatedPlayer (any player, not only a city-state).
 	virtual void sendLiberatePlayer(VpInterface::int32 liberatedPlayer, VpInterface::int32 cityId) = 0;
 
 	// World Congress. league: LeagueTypes. choice: the resolution's choice.

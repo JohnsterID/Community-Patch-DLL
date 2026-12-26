@@ -2,8 +2,6 @@
 #ifndef INCLUDED_VP_ENUMS
 #define INCLUDED_VP_ENUMS
 
-// DRAFT for review.
-//
 // The enums of the game. TEMPORARY: a copy of the whole legacy CvEnums.h, which stays for old build setups and must not
 // be included together with this header. About half of the enums never cross the boundary; sort them once the gamecore
 // moves to modern C++. By then the bridge needs its own copy, if it still exists: it stays C++03.
@@ -3772,7 +3770,6 @@ enum CLOSED_ENUM AITacticalTargetType
 	AI_TACTICAL_TARGET_IMPROVEMENT_RESOURCE,
 	AI_TACTICAL_TARGET_GOODY,
 };
-#endif
 
 enum CLOSED_ENUM MonopolyTypes
 {
@@ -3882,3 +3879,169 @@ enum CLOSED_ENUM ExplorationDomainTypes
 	EXPLORATION_COAST,
 	EXPLORATION_OCEAN
 };
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Not in the legacy CvEnums.h
+
+//! The Firaxis content packages (DLC and expansions). The set is final. The engine maps each to its own package id.
+namespace FiraxisPackage {
+	enum Type {
+		DLC_01,
+		DLC_02,
+		DLC_03,
+		DLC_04,
+		DLC_05,
+		DLC_06,        //!< Wonders of the Ancient World
+		DLC_07,
+		DLC_DELUXE,
+		DLC_SP_MAPS,
+		DLC_SP_MAPS_2,
+		DLC_SP_MAPS_3,
+		EXPANSION_1,   //!< Gods and Kings
+		EXPANSION_2,   //!< Brave New World
+		SHARED,
+		TABLET,
+		COUNT
+	};
+}
+
+//! The Firaxis scenarios that have rules of their own in the gamecore. The engine maps each to its own mod id.
+namespace FiraxisScenario {
+	enum Type {
+		DLC_01,
+		DLC_02,
+		DLC_03,
+		DLC_04,
+		DLC_05,
+		DLC_06,
+		EXPANSION_1_1, //!< Into the Renaissance
+		EXPANSION_1_2, //!< Fall of Rome
+		EXPANSION_1_3, //!< Empires of the Smoky Skies
+		EXPANSION_2_1, //!< American Civil War
+		EXPANSION_2_2, //!< Scramble for Africa
+		COMPLETE_1,    //!< Conquest of the New World Deluxe
+		COUNT
+	};
+}
+
+// Keyboard codes as the engine reports key strokes to the gamecore (hotkey lookup: CvGame::GetAction / IsAction).
+// The values are the engine's (FirePlace FKBInputDevice::InputType), counted from KB_NONE = 0: never reorder or edit
+// the list.
+namespace VpKeyboard
+{
+	enum KeyCode
+	{
+		KB_NONE = 0 /* FInputDevice::INPUT_NONE */  ,
+		KB_ESCAPE     ,
+		KB_0          ,
+		KB_1          ,
+		KB_2          ,
+		KB_3          ,
+		KB_4          ,
+		KB_5          ,
+		KB_6          ,
+		KB_7          ,
+		KB_8          ,
+		KB_9          ,
+		KB_MINUS      ,     /* - on main keyboard */
+		KB_A          ,
+		KB_B         ,
+		KB_C          ,
+		KB_D          ,
+		KB_E          ,
+		KB_F          ,
+		KB_G          ,
+		KB_H          ,
+		KB_I          ,
+		KB_J          ,
+		KB_K          ,
+		KB_L          ,
+		KB_M          ,
+		KB_N          ,
+		KB_O          ,
+		KB_P          ,
+		KB_Q          ,
+		KB_R          ,
+		KB_S          ,
+		KB_T          ,
+		KB_U          ,
+		KB_V          ,
+		KB_W          ,
+		KB_X          ,
+		KB_Y          ,
+		KB_Z          ,
+		KB_EQUALS     ,
+		KB_BACKSPACE  ,
+		KB_TAB        ,
+		KB_LBRACKET   ,
+		KB_RBRACKET   ,
+		KB_RETURN     ,  /* Enter on main keyboard */
+		KB_LCONTROL   ,
+		KB_SEMICOLON  ,
+		KB_APOSTROPHE ,
+		KB_GRAVE      ,  /* accent grave */
+		KB_LSHIFT     ,
+		KB_BACKSLASH  ,
+		KB_COMMA      ,
+		KB_PERIOD     ,
+		KB_SLASH      ,
+		KB_RSHIFT     ,
+		KB_NUMPADSTAR   ,
+		KB_LALT      ,
+		KB_SPACE      ,
+		KB_CAPSLOCK    ,
+		KB_F1         ,
+		KB_F2         ,
+		KB_F3         ,
+		KB_F4         ,
+		KB_F5         ,
+		KB_F6         ,
+		KB_F7         ,
+		KB_F8         ,
+		KB_F9         ,
+		KB_F10        ,
+		KB_F11        ,
+		KB_F12        ,
+		KB_NUMLOCK    ,
+		KB_SCROLL     ,
+		KB_NUMPAD0    ,
+		KB_NUMPAD1    ,
+		KB_NUMPAD2    ,
+		KB_NUMPAD3    ,
+		KB_NUMPAD4    ,
+		KB_NUMPAD5    ,
+		KB_NUMPAD6    ,
+		KB_NUMPAD7    ,
+		KB_NUMPAD8    ,
+		KB_NUMPAD9    ,
+		KB_NUMPADMINUS   ,
+		KB_NUMPADPLUS        ,
+		KB_NUMPADPERIOD    ,
+		KB_NUMPADEQUALS,
+		KB_AT,
+		KB_UNDERLINE,
+		KB_COLON,
+		KB_NUMPADENTER,
+		KB_RCONTROL   ,
+		KB_VOLUMEDOWN ,
+		KB_VOLUMEUP   ,
+		KB_NUMPADCOMMA,
+		KB_NUMPADSLASH     ,
+		KB_SYSRQ      ,
+		KB_RALT      ,
+		KB_PAUSE      ,
+		KB_HOME       ,
+		KB_UP         ,
+		KB_PGUP      ,
+		KB_LEFT       ,
+		KB_RIGHT      ,
+		KB_END        ,
+		KB_DOWN       ,
+		KB_PGDN       ,
+		KB_INSERT     ,
+		KB_DELETE  ,
+		NUM_INPUT_TYPE
+	};
+}
+
+#endif

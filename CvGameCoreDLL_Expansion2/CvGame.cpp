@@ -6636,19 +6636,19 @@ void CvGame::setWinner(TeamTypes eNewWinner, VictoryTypes eNewVictory)
 				//--Don't allow most in multiplayer so friends can't achieve-whore it up together
 				if (MOD_ENABLE_ACHIEVEMENTS && !GC.getGame().isGameMultiPlayer() && kWinningTeamLeader.isHuman(ISHUMAN_ACHIEVEMENTS) && kWinningTeamLeader.isLocalPlayer())
 				{
-					const bool bUsingDLC1Scenario = gDLL->IsModActivated(CIV5_DLC_01_SCENARIO_MODID);
-					const bool bUsingDLC2Scenario = gDLL->IsModActivated(CIV5_DLC_02_SCENARIO_MODID) || gDLL->IsModActivated(CIV5_COMPLETE_SCENARIO1_MODID);
-					const bool bUsingDLC3Scenario = gDLL->IsModActivated(CIV5_DLC_03_SCENARIO_MODID);
-					const bool bUsingDLC4Scenario = gDLL->IsModActivated(CIV5_DLC_04_SCENARIO_MODID);
-					const bool bUsingDLC5Scenario = gDLL->IsModActivated(CIV5_DLC_05_SCENARIO_MODID);
-					const bool bUsingDLC6Scenario = gDLL->IsModActivated(CIV5_DLC_06_SCENARIO_MODID);
+					const bool bUsingDLC1Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_01);
+					const bool bUsingDLC2Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_02) || gEngine->isScenarioActive(FiraxisScenario::COMPLETE_1);
+					const bool bUsingDLC3Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_03);
+					const bool bUsingDLC4Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_04);
+					const bool bUsingDLC5Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_05);
+					const bool bUsingDLC6Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_06);
 
-					const bool bUsingXP1Scenario1 = gDLL->IsModActivated(CIV5_XP1_SCENARIO1_MODID);
-					const bool bUsingXP1Scenario2 = gDLL->IsModActivated(CIV5_XP1_SCENARIO2_MODID);
-					const bool bUsingXP1Scenario3 = gDLL->IsModActivated(CIV5_XP1_SCENARIO3_MODID);
+					const bool bUsingXP1Scenario1 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_1);
+					const bool bUsingXP1Scenario2 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_2);
+					const bool bUsingXP1Scenario3 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_1_3);
 
-					const bool bUsingXP2Scenario1 = gDLL->IsModActivated(CIV5_XP2_SCENARIO1_MODID);
-					const bool bUsingXP2Scenario2 = gDLL->IsModActivated(CIV5_XP2_SCENARIO2_MODID);
+					const bool bUsingXP2Scenario1 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_2_1);
+					const bool bUsingXP2Scenario2 = gEngine->isScenarioActive(FiraxisScenario::EXPANSION_2_2);
 
 					const VictoryTypes eVictorySpaceRace = static_cast<VictoryTypes>(1);
 					const VictoryTypes eVictoryDomination = static_cast<VictoryTypes>(2);
@@ -7739,14 +7739,14 @@ void CvGame::setGameState(GameStateTypes eNewValue)
 					//Handle any local losing achievements here.
 
 					//Are we playing DLC_01 - Mongol Scenario??
-					bool bUsingDLC1MongolScenario = gDLL->IsModActivated(CIV5_DLC_01_SCENARIO_MODID);
+					bool bUsingDLC1MongolScenario = gEngine->isScenarioActive(FiraxisScenario::DLC_01);
 					if(bUsingDLC1MongolScenario && getGameTurn() == 100)
 					{
 						gDLL->UnlockAchievement(ACHIEVEMENT_LOSE_SCENARIO_01);
 					}
 
 					//DLC_05 - Achievement for losing Invasion of Korea Scenario as Korea
-					bool bUsingDLC5Scenario = gDLL->IsModActivated(CIV5_DLC_05_SCENARIO_MODID);
+					bool bUsingDLC5Scenario = gEngine->isScenarioActive(FiraxisScenario::DLC_05);
 					if(bUsingDLC5Scenario) // && getGameTurn() == 100)
 					{
 						CvPlayerAI& kLocalPlayer = GET_PLAYER(getActivePlayer());

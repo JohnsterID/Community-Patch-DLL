@@ -53,5 +53,5 @@ private:
 	unsigned int m_uiRefCount;
 	CombatInfo m_info; //!< without the damage members, which belong to the caller
 	int m_iDamageMemberCount;
-	CvCombatMemberEntry m_kDamageMembers[CombatInfo::MAX_DAMAGE_MEMBERS];
+	CvCombatMemberEntry m_kDamageMembers[MAX_DAMAGE_MEMBER_COUNT];
 };

@@ -1,6 +1,6 @@
 #pragma once
-#ifndef INCLUDED_VP_ENGINE_WORLD_BUILDER
-#define INCLUDED_VP_ENGINE_WORLD_BUILDER
+#ifndef INCLUDED_VP_WORLD_BUILDER_MAP
+#define INCLUDED_VP_WORLD_BUILDER_MAP
 
 // World Builder maps (.Civ5Map): the map and scenario data in a map file.
 //

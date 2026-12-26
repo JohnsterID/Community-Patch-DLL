@@ -3,9 +3,8 @@
 #define INCLUDED_VP_ENGINE_DATABASE
 
 // The database part of the engine: SQLite connections and statements (prepared queries and their rows).
-// Mirrors what the gamecore uses of the legacy Database API (CvGameDatabase).
 
-//! Column types, as ColumnType returns them (the legacy values).
+//! Column types, as IDbResults returns them.
 enum DbColumnType {
 	DB_COLTYPE_INT   = 1,
 	DB_COLTYPE_FLOAT = 2,
@@ -14,7 +13,7 @@ enum DbColumnType {
 	DB_COLTYPE_BOOL  = 6
 };
 
-//! Flags for IDbConnection::open (the legacy values, which are SQLite's).
+//! Flags for IDbConnection::open (the values are SQLite's).
 enum DbOpenFlags {
 	DB_OPEN_READONLY  = 0x00000001,
 	DB_OPEN_READWRITE = 0x00000002,
