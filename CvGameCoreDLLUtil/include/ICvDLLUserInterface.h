@@ -13,6 +13,7 @@ static const GUID guidICvUserInterface2 =
 //
 // abstract class containing InterfaceBuddy functions that the DLL needs
 //
+#include "LinkedList.h"
 
 class ICvEnumerator;
 class ICvCity1;

@@ -1,13 +1,9 @@
 #pragma once
-#ifndef INCLUDED_CV_ENUM_SERIALIZATION_H
-#define INCLUDED_CV_ENUM_SERIALIZATION_H
+#ifndef INCLUDED_VP_ENUM_SERIALIZATION_H
+#define INCLUDED_VP_ENUM_SERIALIZATION_H
 
-// The gamecore's copy of the legacy CvEnumSerialization.h (CvGameCoreDLLUtil), whose operators the legacy library
-// implemented. Defines the legacy include guard too, so an include of the legacy header after this one does nothing.
-#ifdef INCLUDED_CvEnumSerialization_H
-#error "The legacy CvEnumSerialization.h was included before the gamecore's copy."
-#endif
-#define INCLUDED_CvEnumSerialization_H
+// The gamecore's version of the legacy CvEnumSerialization.h (CvGameCoreDLLUtil), whose operators the legacy library
+// implemented.
 
 // Stream operators of the engine's enums, with the library's format: the value as int32, except GameTypes, which is
 // one byte (read back sign-extended).

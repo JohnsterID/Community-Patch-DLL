@@ -9,7 +9,7 @@
 // Automatic specialization selection is provided by CvEnumMap<> and
 // should provide no more overhead than normally necessary.
 
-#include "Utils/CvAssert.h"
+#include "Utils/CvAssert_Gamecore.h"
 #include "CvAlignedStorage.h"
 #include "CvEnumsUtil.h"
 

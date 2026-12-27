@@ -1,6 +1,5 @@
 #include "LegacyPCH.h"
 #include "LegacyExe.h"
-#include <FireWorks/FFastVector.h>
 #include "LegacyServices.h"
 #include "LegacyObjects.h"
 #include "LegacyCore.h"
@@ -10,12 +9,6 @@
 using VpInterface::int32;
 using VpInterface::uint32;
 using VpInterface::uint8;
-
-// The exe's plot index list. Declared (incomplete) in ICvDLLUtility.h, defined only here. Derives from the vector
-// without adding anything, so a reference to it is a reference to the FFastVector the exe expects.
-class CvPlotIndexVector : public FFastVector<int, true, c_eMPoolTypeGame>
-{
-};
 
 namespace
 {

@@ -18,7 +18,7 @@
 #pragma		once
 
 #include "FFastVector.h"
-//#include "FArray.h" // VP: Firaxis::Array is no longer used (see MigrationWorkarounds.h)
+#include "FArray.h"
 #include "FEndian.h"
 
 class YouMustImplementASerializeOperatorForThisTypeError;
@@ -529,31 +529,30 @@ FDataStream & operator>>(FDataStream & loadFrom, ArrayWrapperConst<ValueType> & 
 }
 
 
-// VP: Firaxis::Array is no longer used (see MigrationWorkarounds.h)
-////-----------------------------------------------------------------------
-////-----------------------------------------------------------------------
-////Serialization for Firaxis::Array
-////-----------------------------------------------------------------------
-////-----------------------------------------------------------------------
-//template< class T, unsigned int ARRAY_SIZE >
-//FDataStream & operator >> ( FDataStream & kStream, Firaxis::Array<T, ARRAY_SIZE> & kArray )
-//{
-//	for( unsigned int i = 0; i < kArray.size(); ++i )
-//	{
-//		kStream >> kArray[i];
-//	}
-//	return kStream;
-//}
+//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+//Serialization for Firaxis::Array
+//-----------------------------------------------------------------------
+//-----------------------------------------------------------------------
+template< class T, unsigned int ARRAY_SIZE >
+FDataStream & operator >> ( FDataStream & kStream, Firaxis::Array<T, ARRAY_SIZE> & kArray )
+{
+	for( unsigned int i = 0; i < kArray.size(); ++i )
+	{
+		kStream >> kArray[i];
+	}
+	return kStream;
+}
 
-//template< class T, unsigned int ARRAY_SIZE >
-//FDataStream & operator << (FDataStream & kStream, const Firaxis::Array< T, ARRAY_SIZE > & kArray )
-//{
-//	for( unsigned int i = 0; i < kArray.size(); ++i )
-//	{
-//		kStream << kArray[i];
-//	}
-//	return kStream;
-//}
+template< class T, unsigned int ARRAY_SIZE >
+FDataStream & operator << (FDataStream & kStream, const Firaxis::Array< T, ARRAY_SIZE > & kArray )
+{
+	for( unsigned int i = 0; i < kArray.size(); ++i )
+	{
+		kStream << kArray[i];
+	}
+	return kStream;
+}
 
 
 //-----------------------------------------------------------------------

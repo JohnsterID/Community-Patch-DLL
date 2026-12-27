@@ -1,5 +1,5 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//!	 \file		CvAssert.h
+//!	 \file		CvAssert_Gamecore.h
 //!  \brief     Assertions of the gamecore (implemented in CvGameCoreUtils.cpp).
 //!
 //!		This file includes assertion macros used by Civilization.
@@ -9,17 +9,11 @@
 //!  - ASSERT_DEBUG(expr, ...)	- the same, only in _DEBUG builds
 //!  - VALIDATE_OBJECT()			- this is not NULL
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#ifndef INCLUDED_CV_ASSERT_H
-#define INCLUDED_CV_ASSERT_H
+#ifndef INCLUDED_CV_ASSERT_GAMECORE_H
+#define INCLUDED_CV_ASSERT_GAMECORE_H
 #pragma once
 
-// Adopted from the legacy CvGameCoreDLLUtil/include/CvAssert.h, which stays unchanged for old build setups. Defining its
-// include guard as well makes a legacy header that includes "CvAssert.h" later get this one. If the legacy one came
-// first, both would be defined.
-#ifdef _CVASSERT_H
-#error "The legacy CvAssert.h was included before Utils/CvAssert.h."
-#endif
-#define _CVASSERT_H
+// The gamecore's version of the legacy CvAssert.h (CvGameCoreDLLUtil).
 
 // Failure-only formatting stays out of successful checked accessor frames.
 // The per-callsite ignore flag and expression evaluation remain in ASSERT.
@@ -83,4 +77,4 @@ CV_PRECONDITION_NORETURN void CvPreconditionFailedFormat(const char* expr, const
 #endif
 
 
-#endif // INCLUDED_CV_ASSERT_H
+#endif // INCLUDED_CV_ASSERT_GAMECORE_H

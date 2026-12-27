@@ -1,19 +1,13 @@
-#ifndef INCLUDED_CV_STRING_H
-#define INCLUDED_CV_STRING_H
+#ifndef INCLUDED_CV_STRING_GAMECORE_H
+#define INCLUDED_CV_STRING_GAMECORE_H
 #pragma once
 
-// Adopted from the legacy CvGameCoreDLLUtil/include/CvString.h, which stays unchanged for old build setups. Defining its
-// include guard as well makes a legacy header that includes "CvString.h" later get this one. If the legacy one came
-// first, both would be defined.
-#ifdef CvString_h
-#error "The legacy CvString.h was included before Utils/CvString.h."
-#endif
-#define CvString_h
+// CvString: the gamecore's version of the legacy CvString.h (CvGameCoreDLLUtil).
 
 #include <string>
 #include <cstdarg>
 
-#include "Utils/CvAssert.h"
+#include "Utils/CvAssert_Gamecore.h"
 
 //
 // simple string classes, based on stl, but with a few helpers
@@ -166,4 +160,4 @@ inline void CvString::Format( const char* lpszFormat, ... )
 	*this = result;
 }
 
-#endif	// INCLUDED_CV_STRING_H
+#endif	// INCLUDED_CV_STRING_GAMECORE_H

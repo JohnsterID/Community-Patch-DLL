@@ -1,8 +1,5 @@
 #ifndef _FIGAMEINIPARSER_H
 #define _FIGAMEINIPARSER_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FIGameIniParser.h is legacy and no longer used by the gamecore."
-#endif
 
 #include "FFileDefines.h"
 #include "FString.h"

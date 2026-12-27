@@ -69,7 +69,7 @@
 
 
 /// Similar to `ASSERT`, calling PRECONDITION with an expression that is `false` will cause the game to crash.
-// Depending on the project settings (see `CVASSERT_ENABLE` in CvAssert.h) a message dialog may be shown in both debug and release configurations.
+// Depending on the project settings (see `CVASSERT_ENABLE` in Utils/CvAssert_Gamecore.h) a message dialog may be shown in both debug and release configurations.
 
 #define PRECONDITION(expr, ...) if (!(expr)) {CvPreconditionFailedFormat(#expr, __FILE__, __LINE__, ##__VA_ARGS__);}
 /// Indicates that some location is unreachable.
@@ -173,11 +173,11 @@ typedef wchar_t          wchar;
 #include <limits>
 #include "!VpConstants.h"
 #include "!VpEnums.h"
-#include "Utils/CvAssert.h"
-#include "Utils/CvString.h"
+#include "Utils/CvAssert_Gamecore.h"
+#include "Utils/CvString_Gamecore.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
-#include "Utils/CvEnumSerialization.h"
+#include "Utils/VpEnumSerialization.h"
 #include "CvGameCoreStructs.h"
 #include "Interface/!LegacyCallShims.h"
 #include "Interface/VpInterfaceGlobals.h"

@@ -15,10 +15,10 @@
 
 #ifndef		FKBINPUTDEVICE_H
 #define		FKBINPUTDEVICE_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FKBInputDevice.h is legacy and no longer used by the gamecore."
-#endif
 #pragma		once
+#if defined(BUILD_VP_BRIDGE32) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
+#error "FKBInputDevice.h is legacy. The bridge uses GamecoreInterface/!VpEnums.h (VpKeyboard)."
+#endif
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //

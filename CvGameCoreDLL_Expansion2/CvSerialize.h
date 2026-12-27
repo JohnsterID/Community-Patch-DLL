@@ -3,7 +3,7 @@
 #ifndef CVSERIALIZE_H
 #define CVSERIALIZE_H
 
-#include "Utils/CvAssert.h"
+#include "Utils/CvAssert_Gamecore.h"
 
 #include "!VpEnums.h"
 

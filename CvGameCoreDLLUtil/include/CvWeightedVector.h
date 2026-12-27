@@ -5,18 +5,19 @@
 
 #include <vector>
 #include <algorithm>
+#include "EventSystem/FastDelegate.h"
 #include "CvRandom.h"
 
-// From the random numbers of the game: 0 up to, but not including, the limit. In CvGame.cpp, because CvGame.h includes this file.
-uint GetRandomChoice(uint uiLimit, const CvSeeder& seed);
-int GetRandomWeight(int iLimit, const CvSeeder& seed);
+// Functor for random number callback routine
+typedef fastdelegate::FastDelegate2<int, const char*, int> RandomNumberDelegate;
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //  CLASS:     CvWeightedVector
 //!  \brief	   Container holding objects with associated weighting
 //
 //!  Key Attributes:
-//!  - Underlying data structure is std::vector
+//!  - Underlying data structure is FFastVector from Fireworks
+//!  - See documentation on template parameters from FFastVector; same ones used here
 //!  - Main purpose of class is use for weighted AI selection
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 template<class T> class CvWeightedVector
@@ -160,7 +161,7 @@ public:
 	/// Return a random entry by weight, but avoid unlikely candidates (by only looking at candidates with a certain percentage of the top score)
 	T ChooseAbovePercentThreshold(int iPercent, CvSeeder seed)
 	{
-		iPercent = std::max(0, std::min(iPercent, 100));
+		iPercent = range(iPercent, 0, 100);
 
 		// First, calculate the highest weight
 		int iHighestWeight = 0;
@@ -206,7 +207,7 @@ public:
 	T ChooseAtRandom(CvSeeder seed)
 	{
 		// Based on the number of elements we have, pick one at random
-		uint uChoice = GetRandomChoice(static_cast<uint>(m_items.size()), seed);
+		uint uChoice = GC.getGame().urandLimitExclusive(m_items.size(), seed);
 		return m_items[uChoice].m_Element;
 	};
 
@@ -219,7 +220,7 @@ public:
 			return ChooseAtRandom(seed);
 
 		// Random roll up to total weight
-		int iChoice = GetRandomWeight(iTotalWeight, seed);
+		int iChoice = GC.getGame().randRangeExclusive(0, iTotalWeight, seed);
 
 		// Loop through until we find the item that is in the range for this roll
 		for (unsigned int i = 0; i < m_items.size(); i++)
@@ -258,7 +259,7 @@ public:
 		if (iTotalTopChoicesWeight == 0)
 			return ChooseAtRandom(seed);
 
-		int iChoice = GetRandomWeight(iTotalTopChoicesWeight, seed);
+		int iChoice = GC.getGame().randRangeExclusive(0, iTotalTopChoicesWeight, seed);
 
 		// Find out which element was chosen
 		for (int i = 0; i < iNumChoices; i++)
@@ -284,7 +285,7 @@ private:
 template<typename T>
 FDataStream & operator<<(FDataStream & writeTo, const CvWeightedVector<T> & readFrom)
 {
-	writeTo << static_cast<uint>(readFrom.size());
+	writeTo << readFrom.size();
 	for (int i = 0; i < readFrom.size(); i++)
 	{
 		writeTo << readFrom.GetElement(i);

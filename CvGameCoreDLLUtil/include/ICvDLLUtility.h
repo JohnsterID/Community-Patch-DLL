@@ -3,9 +3,10 @@
 #ifndef ICvDLLUtility_h
 #define ICvDLLUtility_h
 
+#include "LinkedList.h"
 #include <string>
-#include <vector>
 #include <FireWorks/FMemoryStream.h>
+#include <FireWorks/FFastList.h>
 
 #include "CvDllInterfaces.h"
 //
@@ -22,7 +23,6 @@ class ICvPlot1;
 class ICvRandom1;
 class ICvUnit1;
 class CvUnit;
-class CvPlot;
 
 class CvReplayInfo;
 
@@ -44,9 +44,7 @@ static const GUID guidICvEngineUtility4 =
 { 0xdd8a29a2, 0xe752, 0x4bf7, { 0x9e, 0xe0, 0x42, 0xb8, 0x15, 0x5f, 0x17, 0x5f } };
 
 
-// The exe's list of plot indices, FFastVector<int, true, c_eMPoolTypeGame>. Only the legacy bridge defines it
-// (Legacy/LegacyGameplayEvents.cpp); the gamecore only sees this declaration and passes it by reference.
-class CvPlotIndexVector;
+typedef FFastVector<int, true, c_eMPoolTypeGame> CvPlotIndexVector;
 
 class ICvEngineUtility1 : public ICvUnknown
 {
@@ -66,7 +64,7 @@ public:
 	virtual bool IsHost() const = 0;
 	virtual bool IsPlayerConnected(PlayerTypes playerId) = 0;
 
-	virtual LegacyDatabaseConnection* GetModsDatabase() = 0;
+	virtual Database::Connection* GetModsDatabase() = 0;
 	virtual bool IsModActivated(_In_z_ const char* szModID) = 0;
 	virtual bool IsModActivated(_In_z_ const char* szModID, int iVersion) = 0;
 
@@ -201,9 +199,7 @@ public:
 	virtual bool shiftKey() = 0;
 	virtual bool ctrlKey() = 0;
 
-	// The exe's file list, FFastList<char*, c_eMPoolTypeGame, 0>. Never used by the gamecore; passed by reference, so
-	// declaring it is enough (the vtable and the calls stay the same).
-	class EnumeratedFilesList;
+	typedef FFastList<char*, c_eMPoolTypeGame, 0> EnumeratedFilesList;
 	virtual void EnumerateFiles(EnumeratedFilesList& files, 
 								const char* szFolder, const size_t lenFolder, 
 								const char* szPattern, const size_t lenPattern, 

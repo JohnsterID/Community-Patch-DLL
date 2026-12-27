@@ -12,7 +12,7 @@
 #ifndef CIV5_CITY_H
 #define CIV5_CITY_H
 
-#include "Utils/LinkedList.h"
+#include "Utils/LinkedList_Gamecore.h"
 #include "CvUnit.h"
 #include "CvAIOperation.h"
 #include "CvPreGame.h"

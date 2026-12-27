@@ -78,6 +78,7 @@
 #include "!VpEnums.h"
 #include "CvString.h"
 #include "CvStructs.h"
+namespace Database { class Connection; } // CvGameDatabase.h; the interfaces only pass pointers to it
 #include "ICvDLLUtility.h"
 #include "ICvDLLUserInterface.h"
 #include "ICvDLLScriptSystem.h"

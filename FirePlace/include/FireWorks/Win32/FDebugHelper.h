@@ -1,8 +1,5 @@
 #ifndef FDEBUGHELPER_H
 #define FDEBUGHELPER_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FDebugHelper.h is legacy and no longer used by the gamecore."
-#endif
 
 #include <dbghelp.h>
 

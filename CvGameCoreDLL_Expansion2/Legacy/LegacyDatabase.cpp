@@ -125,9 +125,8 @@ IDbResults* legacyNewDbResults(const char* columns, bool single) {
 	return new LegacyDbResults(columns, single);
 }
 
-void legacySetGameDatabase(LegacyDatabaseConnection* connection) {
-	// The exe's object is a ::Database::Connection; the ABI headers only name it opaquely.
-	s_gameDatabase.setLegacy(reinterpret_cast< ::Database::Connection*>(connection));
+void legacySetGameDatabase(Database::Connection* connection) {
+	s_gameDatabase.setLegacy(connection);
 }
 
 IDbConnection* legacyGetGameDatabase() {

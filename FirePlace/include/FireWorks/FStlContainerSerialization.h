@@ -14,9 +14,6 @@
 
 #ifndef _INCLUDED_FStlContainerSerialization_H
 #define _INCLUDED_FStlContainerSerialization_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FStlContainerSerialization.h is legacy and no longer used by the gamecore."
-#endif
 
 //---------------------------------------------------------------------
 // Specific container specializations help the compiler associate
@@ -71,7 +68,7 @@ struct SerializeFromSequenceContainer
 	m_saveTo(saveTo)
 	, m_container(container)
 	{
-		m_saveTo << static_cast<uint>(container.size());
+		m_saveTo << container.size();
 	}
 
 	void operator() (ElementType & i)
@@ -86,7 +83,7 @@ template<typename ElementType, typename ContainerType>
 void SerializeToSequenceContainer(FDataStream & loadFrom, ContainerType & container)
 {
 	container.clear();
-	uint count = 0;
+	typename ContainerType::size_type count = 0;
 	loadFrom >> count;
 	
 	//failsafe - may be pointless but let's try
@@ -132,7 +129,7 @@ struct SerializeFromAssociativeContainer
 	m_saveTo(saveTo)
 	, m_container(container)
 	{
-		uint count = static_cast<uint>(container.size());
+		size_t count = container.size();
 		m_saveTo << count;
 	}
 
@@ -149,7 +146,7 @@ template<typename ElementType, typename ContainerType>
 void SerializeToAssociativeContainer(FDataStream & loadFrom, ContainerType & container)
 {
 	container.clear();
-	uint count = 0;
+	size_t count = 0;
 	loadFrom >> count;
 
 	//failsafe - may be pointless but let's try

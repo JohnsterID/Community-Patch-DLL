@@ -6,18 +6,16 @@
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #pragma once
+#if defined(BUILD_VP_BRIDGE32) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
+#error "CvEnums.h is legacy. The bridge uses GamecoreInterface/!VpEnums.h."
+#endif
 #ifndef CVENUMS_H
 #define CVENUMS_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_REALLY_NEED_LEGACY_ACCESS)
-#error "CvEnums.h is legacy. The gamecore and the bridge use GamecoreInterface/!VpEnums.h."
-#endif
 
 // Mem Allocation Tags
 enum CLOSED_ENUM eCiv5GameCoreMPoolType
 {
-	// VP: was c_eMPoolTypeUserStart + 0x100; c_eMPoolTypeUserStart (FirePlace FMemHooks.h) is 41. Hardcoded so that
-	// this header no longer needs FMemHooks.h. FNEW ignores the tag anyway.
-	c_eCiv5GameplayDLL = 41 + 0x100,		// Adding 0x100 because we don't want to collide with the app's IDs
+	c_eCiv5GameplayDLL = c_eMPoolTypeUserStart + 0x100,		// Adding 0x100 because we don't want to collide with the app's IDs
 };
 
 enum CLOSED_ENUM ArmyType

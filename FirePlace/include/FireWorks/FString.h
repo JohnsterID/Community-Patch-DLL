@@ -30,12 +30,9 @@
 
 #ifndef		FSTRING_H
 #define		FSTRING_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FString.h is legacy and no longer used by the gamecore."
-#endif
 #pragma		once
 
-//#include	"FArray.h" // VP: FArray is not used (FStringPtrArray below is unused)
+#include	"FArray.h"
 #include	"FCrc32.h"
 
 #ifdef		_DEBUG
@@ -1144,7 +1141,7 @@ bool operator>=( LPCWSTR s1, const FStringW& s2 );
 
 // Helper types
 typedef FString* 				  FStringPtr;
-//typedef FArray< FStringPtr, c_eMPoolTypeFString > FStringPtrArray; // VP: unused
+typedef FArray< FStringPtr, c_eMPoolTypeFString > FStringPtrArray;
 
 // Global data
 extern const FString g_strEMPTY;	// A global empty string

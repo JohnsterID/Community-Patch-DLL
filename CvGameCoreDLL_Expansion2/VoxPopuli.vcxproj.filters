@@ -462,11 +462,11 @@
     <ClInclude Include="Lua\!CvLuaApiBase.h">
       <Filter>interface</Filter>
     </ClInclude>
-    <ClInclude Include="Utils\CvAssert.h" />
-    <ClInclude Include="Utils\CvEnumSerialization.h" />
-    <ClInclude Include="Utils\CvString.h" />
-    <ClInclude Include="Utils\CvWeightedVector.h" />
-    <ClInclude Include="Utils\LinkedList.h" />
+    <ClInclude Include="Utils\CvAssert_Gamecore.h" />
+    <ClInclude Include="Utils\VpEnumSerialization.h" />
+    <ClInclude Include="Utils\CvString_Gamecore.h" />
+    <ClInclude Include="Utils\CvWeightedVector_Gamecore.h" />
+    <ClInclude Include="Utils\LinkedList_Gamecore.h" />
     <ClInclude Include="Utils\VpArrayList.h" />
     <ClInclude Include="Utils\VpObjectPool.h" />
     <ClInclude Include="..\GamecoreInterface\!VpBasicTypes.h">

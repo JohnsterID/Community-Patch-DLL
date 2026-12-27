@@ -16,9 +16,6 @@
 
 #ifndef FTEMP_HEAP_H
 #define FTEMP_HEAP_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FTempHeap.h is legacy and no longer used by the gamecore."
-#endif
 #include "FAtomic.h"
 #include "FUncopyable.h"
 

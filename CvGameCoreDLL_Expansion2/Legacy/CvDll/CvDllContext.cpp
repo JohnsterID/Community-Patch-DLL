@@ -886,7 +886,7 @@ int* CvDllGameContext::GetCityPlotY()
 	return s_cityPlots.y;
 }
 //------------------------------------------------------------------------------
-void CvDllGameContext::SetGameDatabase(LegacyDatabaseConnection* pGameDatabase)
+void CvDllGameContext::SetGameDatabase(Database::Connection* pGameDatabase)
 {
 	// The gamecore asks for it in oneTimeInit (IEngine::getGameDatabase)
 	legacySetGameDatabase(pGameDatabase);

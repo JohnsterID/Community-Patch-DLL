@@ -14,9 +14,6 @@
 
 #ifndef		FFREELISTARRAYBASE_H
 #define		FFREELISTARRAYBASE_H
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FFreeListArrayBase.h is legacy and no longer used by the gamecore."
-#endif
 #pragma		once
 
 namespace FFreeList

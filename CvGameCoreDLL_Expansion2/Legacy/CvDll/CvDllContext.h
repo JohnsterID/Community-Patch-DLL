@@ -175,7 +175,7 @@ public:
 	int* DLLCALL GetPlotDirectionY();
 	int* DLLCALL GetCityPlotX();
 	int* DLLCALL GetCityPlotY();
-	void DLLCALL SetGameDatabase(LegacyDatabaseConnection* pGameDatabase);
+	void DLLCALL SetGameDatabase(Database::Connection* pGameDatabase);
 	bool DLLCALL SetDLLIFace(ICvEngineUtility1* pDll);
 
 	bool DLLCALL IsGraphicsInitialized() const;

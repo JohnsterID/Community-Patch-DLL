@@ -11,7 +11,7 @@
 #define CV_DEAL_CLASSES_H
 
 #include "CvDiplomacyAIEnums.h"
-#include "Utils/CvWeightedVector.h"
+#include "Utils/CvWeightedVector_Gamecore.h"
 #include "Lua/!CvScriptingUID.h"
 #include "Interface/VpObjectImplementations.h"
 

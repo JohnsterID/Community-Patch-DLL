@@ -14,9 +14,6 @@
 
 #ifndef _FUNCOPYABLE_H_
 #define _FUNCOPYABLE_H_
-#if defined(RESTRICT_LEGACY_INTERFACE) && !defined(I_NEED_LEGACY_ACCESS)
-#error "FUncopyable.h is legacy and no longer used by the gamecore."
-#endif
 #pragma once
 
 class FUncopyableBase
