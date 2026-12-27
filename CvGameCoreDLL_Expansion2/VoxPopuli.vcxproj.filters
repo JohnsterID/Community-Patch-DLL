@@ -487,7 +487,7 @@
     <ClInclude Include="..\GamecoreInterface\!VpSettings.h">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
-    <ClInclude Include="..\GamecoreInterface\!VpVersion.h">
+    <ClInclude Include="..\GamecoreInterface\!!VpInterfaceVersioning.cpp">
       <Filter>GamecoreInterface</Filter>
     </ClInclude>
     <ClInclude Include="..\GamecoreInterface\!VpWorldBuilderMap.h">

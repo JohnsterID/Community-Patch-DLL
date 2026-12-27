@@ -64,13 +64,8 @@ struct IGamecore {
 };
 
 #ifdef BUILD_VP_GAMECORE
-//! The only exports of the new interface. Link using GetProcAddress!
-
-//! Call it first: can an engine use this gamecore that was built with the interface version engineVersion
-//! (VP_INTERFACE_VERSION) and the build number engineBuild (getInterfaceBuildNumber, both in !VpVersion.h)? If not, it
-//! must not call getGamecore. This function never changes. A gamecore without it is older than version 1.
-extern "C" __declspec(dllexport) bool isGamecoreInterfaceCompatible(VpInterface::uint32 engineVersion,
-	VpInterface::uint32 engineBuild);
+//! With getGamecoreInterfaceVersionV1 (!!VpInterfaceVersioning.cpp) the only export of the new interface. Call that one
+//! first, and this one only if the versions fit. Link using GetProcAddress!
 extern "C" __declspec(dllexport) IGamecore* getGamecore();
 #endif
 

@@ -782,7 +782,7 @@
     <ClInclude Include="..\GamecoreInterface\!VpGameObjects.h" />
     <ClInclude Include="..\GamecoreInterface\!VpScripting.h" />
     <ClInclude Include="..\GamecoreInterface\!VpSettings.h" />
-    <ClInclude Include="..\GamecoreInterface\!VpVersion.h" />
+    <ClInclude Include="..\GamecoreInterface\!!VpInterfaceVersioning.cpp" />
     <ClInclude Include="..\GamecoreInterface\!VpWorldBuilderMap.h" />
     <ClInclude Include="..\GamecoreInterface\VpCore.h" />
     <ClInclude Include="..\GamecoreInterface\VpCoreCity.h" />

@@ -41,7 +41,7 @@
 #endif
 
 // Size of a struct whose layout crosses the boundary, in the 32-bit and the 64-bit build. type_SIZE_32 is the first of
-// them in both builds (getInterfaceBuildNumber in !VpVersion.h).
+// them in both builds (getInterfaceHash in !!VpInterfaceVersioning.cpp).
 #if VP_64_BIT
 #define VP_ASSERT_SIZE(type, size32, size64) enum { type##_SIZE_32 = (size32) }; \
 	VP_STATIC_ASSERT(sizeof(type) == (size64), type##_size_changed)

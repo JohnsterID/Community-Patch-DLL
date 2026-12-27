@@ -2,7 +2,11 @@
 #include "LegacyCore.h"
 #include "LegacyFiles.h"
 #include "LegacyLogging.h"
-#include "!VpVersion.h"
+
+// The commit id: the bridge's own git version
+#include "../../commit_id.inc"
+#define VP_INTERFACE_COMMIT CURRENT_GAMECORE_VERSION
+#include "!!VpInterfaceVersioning.cpp"
 
 // Loading and unloading of the gamecore dll
 
@@ -28,11 +32,22 @@ namespace
 		return own.substr(0, own.find_last_of(L"\\/") + 1) + GAMECORE_DLL;
 	}
 
-	void failToLoad(const std::wstring& path, const char* reason, DWORD error)
+	std::string describe(const InterfaceVersionV1& version)
+	{
+		std::string fork;
+		if (version.fork != 0)
+			CvString::format(fork, "fork %016I64x, ", version.fork);
+		std::string text;
+		CvString::format(text, "%sinterface %u.%u, hash %016I64x, git version %s",
+			fork.c_str(), version.version, version.patch64, version.interfaceHash, version.commit);
+		return text;
+	}
+
+	void failToLoad(const std::wstring& path, const std::string& reason)
 	{
 		std::string text;
-		CvString::format(text, "%s (error %u):\n%s\n\nThe installation of the Community Patch is incomplete or damaged. "
-			"Please reinstall it.", reason, (unsigned int)error, legacyToUtf8(path.c_str()).c_str());
+		CvString::format(text, "%s\n\n%s\n\nThe installation of the Community Patch is incomplete or damaged. "
+			"Please reinstall it.", reason.c_str(), legacyToUtf8(path.c_str()).c_str());
 		CUSTOMLOG("%s", text.c_str());
 		Legacy::exitGame(text.c_str());
 	}
@@ -52,22 +67,37 @@ void Legacy::loadGamecore()
 	s_module = LoadLibraryW(path.c_str());
 	if (s_module == NULL)
 	{
-		failToLoad(path, "The gamecore could not be loaded", GetLastError());
+		std::string reason;
+		CvString::format(reason, "The gamecore could not be loaded (error %u).", (unsigned int)GetLastError());
+		failToLoad(path, reason);
 		return;
 	}
-	typedef bool (*IsCompatible)(VpInterface::uint32, VpInterface::uint32);
+	typedef const InterfaceVersionV1* (*GetVersion)();
 	typedef IGamecore* (*GetGamecore)();
-	const IsCompatible isCompatible = reinterpret_cast<IsCompatible>(GetProcAddress(s_module, "isGamecoreInterfaceCompatible"));
+	const GetVersion getVersion = reinterpret_cast<GetVersion>(GetProcAddress(s_module, "getGamecoreInterfaceVersionV1"));
 	const GetGamecore function = reinterpret_cast<GetGamecore>(GetProcAddress(s_module, "getGamecore"));
 	if (function == NULL)
 	{
-		failToLoad(path, "This file is not a gamecore", GetLastError());
+		failToLoad(path, "This file is not a gamecore.");
 		return;
 	}
 	// The two dlls are separate files: one of them can be left over from another version.
-	if (isCompatible == NULL || !isCompatible(VP_INTERFACE_VERSION, getInterfaceBuildNumber()))
+	const InterfaceVersionV1 own;
+	const InterfaceVersionV1* gamecore = getVersion != NULL ? getVersion() : NULL;
+	const std::string ownText = describe(own);
+	const std::string gamecoreText = gamecore != NULL ? describe(*gamecore) : 
+		"unknown, it has no getGamecoreInterfaceVersionV1";
+	CUSTOMLOG("CvGameCore_Expansion2.dll: %s", ownText.c_str());
+	CUSTOMLOG("VpGamecore32.dll: %s", gamecoreText.c_str());
+	if (gamecore == NULL || !areInterfacesCompatible(own, *gamecore))
 	{
-		failToLoad(path, "This gamecore does not belong to this version of CvGameCore_Expansion2.dll", 0);
+		std::string reason = "The two DLLs of the Community Patch do not belong together.\n\nCvGameCore_Expansion2.dll: "
+			+ ownText + "\nVpGamecore32.dll: " + gamecoreText;
+		if (own.mismatchMessage != NULL)
+			reason += std::string("\n\n") + own.mismatchMessage;
+		if (gamecore != NULL && gamecore->mismatchMessage != NULL)
+			reason += std::string("\n\n") + gamecore->mismatchMessage;
+		failToLoad(path, reason);
 		return;
 	}
 	s_gamecore = function();

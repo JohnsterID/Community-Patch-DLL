@@ -6,6 +6,9 @@ MinimumVisualStudioVersion = 10.0.40219.1
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "VoxPopuli", "CvGameCoreDLL_Expansion2\VoxPopuli.vcxproj", "{2D4B6CDC-0887-4EE1-97B9-0865CC82FAF3}"
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "LegacyBridge", "CvGameCoreDLL_Expansion2\Legacy\LegacyBridge.vcxproj", "{B99B18B1-ECFC-4B2D-B818-4CFBAD5D12BA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{2D4B6CDC-0887-4EE1-97B9-0865CC82FAF3} = {2D4B6CDC-0887-4EE1-97B9-0865CC82FAF3}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

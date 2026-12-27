@@ -1,14 +1,15 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpCore.h"
-#include "!VpVersion.h"
 #include "VpInterfaceGlobals.h"
 #include "VpCoreImplementations.h"
 #include "VpEngineStandIns.h"
 #include "Lua/!VpScriptingSupport.h"
 #include "CvGameDataLoader.h"
 
-// The commit id for the startup log lines
+// The commit id for the startup log lines and the interface version
 #include "../../commit_id.inc"
+#define VP_INTERFACE_COMMIT CURRENT_GAMECORE_VERSION
+#include "!!VpInterfaceVersioning.cpp"
 
 // Initialized with constants only, so it is usable before any constructor of the dll has run.
 CoreSettings gSettings = {
@@ -45,10 +46,6 @@ IEngineUserInterface* getEngineUserInterface() { return globalUserInterfacePtr; 
 IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPtr; }
 IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
 IEngineBinaryPatches* getEngineBinaryPatches() { return globalBinaryPatchesPtr; }
-
-bool isGamecoreInterfaceCompatible(VpInterface::uint32 engineVersion, VpInterface::uint32 engineBuild) {
-	return engineVersion == VP_INTERFACE_VERSION && engineBuild == getInterfaceBuildNumber();
-}
 
 IGamecore* getGamecore() {
 	static struct VpGamecoreImplementation : IGamecore {
