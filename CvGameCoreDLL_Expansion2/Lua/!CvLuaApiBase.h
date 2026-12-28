@@ -45,7 +45,7 @@ typedef double lua_Number;
 
 namespace CvLuaApiBase {
 	//! luaL_typerror: "bad argument #narg (tname expected, got <type>)"
-	__declspec(noreturn) int throwTypeError(ScriptCall* L, int narg, int expectedType);
+	__declspec(noreturn) void throwTypeError(ScriptCall* L, int narg, int expectedType);
 
 	extern const ScriptValue NilValue;
 
@@ -156,6 +156,7 @@ inline size_t lua_objlen(lua_State* L, int idx) {
 
 #define luaL_error CvLuaApiBase::throwError_L
 namespace CvLuaApiBase {
+	//! The int is only for "return luaL_error(...)", as in Lua itself.
 	__declspec(noreturn) int throwError_L(ScriptCall* L, const char* fmt, ...);
 }
 

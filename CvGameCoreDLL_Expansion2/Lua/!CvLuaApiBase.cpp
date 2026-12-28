@@ -41,13 +41,16 @@ namespace CvLuaApiBase {
 		}
 	}
 
+#pragma warning(push)
+#pragma warning(disable: 4646) // noreturn function with a return type: luaL_error is declared like that in Lua too
 	int throwError_L(lua_State*, const char* fmt, ...) {
 		va_list args;
 		va_start(args, fmt);
 		throwFormatted(fmt, args);
 	}
+#pragma warning(pop)
 
-	int throwTypeError(lua_State* L, int narg, int expectedType) {
+	void throwTypeError(lua_State* L, int narg, int expectedType) {
 		ScriptingSupport::throwError("bad argument #%d (%s expected, got %s)", narg, typeName(expectedType), typeName(lua_type(L, narg)));
 	}
 
