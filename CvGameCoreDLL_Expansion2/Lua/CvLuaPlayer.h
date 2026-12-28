@@ -1456,7 +1456,7 @@ protected:
 
 	// Vox Deorum: Methods to get/set AI personality values
 	static int lGetPersona(lua_State* L);
-	static int lSetPersonaTrait(lua_State* L); // SetPersona: adapter in GamecorePostProcess.lua
+	static int lSetPersonaTrait(lua_State* L); // SetPersona: adapter in GamecorePostAdapters.lua
 	static int lGetDiplomacyEvaluation(lua_State* L);
 
 	static int lGetResponsibleForRouteCount(lua_State* L);
@@ -1520,15 +1520,15 @@ protected:
 	static int lIsInstantYieldNotificationDisabled(lua_State* L);
 	static int lSetInstantYieldNotificationDisabled(lua_State* L);
 
-	// GetCompetitiveSpawnUnitType: adapter in GamecorePostProcess.lua
+	// GetCompetitiveSpawnUnitType: adapter in GamecorePostAdapters.lua
 	LUAAPIEXTN(GetCompetitiveSpawnUnitTypeForCombats, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, ...iUnitCombatIDs);
 	
 	static int lGetGrandStrategy(lua_State* L);
 	static int lSetGrandStrategy(lua_State* L);
 	static int lGetEconomicStrategiesRows(lua_State* L);
-	static int lSetEconomicStrategyIDs(lua_State* L); // SetEconomicStrategies: adapter in GamecorePostProcess.lua
+	static int lSetEconomicStrategyIDs(lua_State* L); // SetEconomicStrategies: adapter in GamecorePostAdapters.lua
 	static int lGetMilitaryStrategiesRows(lua_State* L);
-	static int lSetMilitaryStrategyIDs(lua_State* L); // SetMilitaryStrategies: adapter in GamecorePostProcess.lua
+	static int lSetMilitaryStrategyIDs(lua_State* L); // SetMilitaryStrategies: adapter in GamecorePostAdapters.lua
 };
 
 /*

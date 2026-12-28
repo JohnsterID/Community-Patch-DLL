@@ -25,7 +25,7 @@ _ENV._eventfunc = wrap(function( msg )
 	end
 end);
 
--- GamecorePostProcess.lua is not run from here: the DLL runs it in every context it registers its API into
+-- GamecorePost.lua is not run from here: the DLL runs it in every context it registers its API into
 -- (LuaSupport::DoPostProcess).
 
 function pushUtils(tab)

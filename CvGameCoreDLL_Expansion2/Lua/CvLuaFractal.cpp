@@ -640,7 +640,7 @@ void CvFractal::ridgeBuilder(CvRandom& random, int iNumVoronoiSeeds, int iRidgeF
 
 	flags is a table whose FRAC_* keys are set (e.g. { FRAC_WRAP_X = true }). The gamecore takes no tables: it
 	registers CreateWithFlagBits, CreateRiftsWithFlagBits and BuildRidgesWithFlagBits, which take the flags as an
-	integer (the sum of the Fractal.FRAC_* bits), and GamecorePostProcess.lua adds the adapters with the names above.
+	integer (the sum of the Fractal.FRAC_* bits), and GamecorePostAdapters.lua adds the adapters with the names above.
 	frac:Destroy()
 	Fractal.DestroyAll()
 
@@ -679,7 +679,7 @@ namespace {
 //------------------------------------------------------------------------------
 void CvLuaFractal::Register(IScriptApiTable& frac)
 {
-	// static (Create, CreateRifts and BuildRidges: adapters in GamecorePostProcess.lua)
+	// static (Create, CreateRifts and BuildRidges: adapters in GamecorePostAdapters.lua)
 	frac.addFunction("CreateWithFlagBits", &lCreate);
 	frac.addFunction("CreateRiftsWithFlagBits", &lCreateRifts);
 	frac.addFunction("DestroyAll", &lDestroyAll);

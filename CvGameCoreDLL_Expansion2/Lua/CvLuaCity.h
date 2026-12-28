@@ -767,7 +767,7 @@ protected:
 	static int lGetYieldFromDevelopment(lua_State* L);
 	static int lSetYieldFromDevelopment(lua_State* L);
 
-	// GetCompetitiveSpawnUnitType: adapter in GamecorePostProcess.lua
+	// GetCompetitiveSpawnUnitType: adapter in GamecorePostAdapters.lua
 	LUAAPIEXTN(GetCompetitiveSpawnUnitTypeForCombats, int, bIncludeRanged, bIncludeShips, bIncludeRecon, bIncludeUUs, bNoResource, bMinorCivGift, bRandom, ...iUnitCombatIDs);
 };
 

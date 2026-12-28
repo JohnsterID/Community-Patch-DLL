@@ -932,7 +932,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	ReadOnlyMethod(GetPowerHistory);
 
 	Method(GetReasonActionDisabled);
-	Method(GetReplayDataRows); // GamecorePostProcess.lua adapts it to GetReplayData
+	Method(GetReplayDataRows); // GamecorePostAdapters.lua adapts it to GetReplayData
 	Method(SetReplayDataValue);
 
 	ReadOnlyMethod(GetScriptData);
@@ -1068,7 +1068,7 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	ReadOnlyMethod(IsWorkerPlanSetting);
 	ReadOnlyMethod(GetWorkerPlanRevision);
 	Method(GetWorkerPlanOverview);
-	Method(GetImprovementOptionsRows); // GamecorePostProcess.lua adapts it to GetImprovementOptions
+	Method(GetImprovementOptionsRows); // GamecorePostAdapters.lua adapts it to GetImprovementOptions
 	Method(GetRecommendedFoundCityPlots);
 	Method(GetUnimprovedAvailableLuxuryResource);
 	ReadOnlyMethod(IsAnyPlotImproved);
@@ -1201,8 +1201,8 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	Method(GetInternationalTradeRoutePlotMouseoverToolTip);
 	ReadOnlyMethod(GetNumInternationalTradeRoutesUsed);
 	ReadOnlyMethod(GetNumInternationalTradeRoutesAvailable);
-	Method(GetPotentialInternationalTradeRouteDestinationsFromRows); // GamecorePostProcess.lua adapts it to GetPotentialInternationalTradeRouteDestinationsFrom
-	Method(GetPotentialInternationalTradeRouteDestinationsRows); // GamecorePostProcess.lua adapts it to GetPotentialInternationalTradeRouteDestinations
+	Method(GetPotentialInternationalTradeRouteDestinationsFromRows); // GamecorePostAdapters.lua adapts it to GetPotentialInternationalTradeRouteDestinationsFrom
+	Method(GetPotentialInternationalTradeRouteDestinationsRows); // GamecorePostAdapters.lua adapts it to GetPotentialInternationalTradeRouteDestinations
 	Method(GetInternationalTradeRouteBaseBonus);
 	Method(GetInternationalTradeRouteGPTBonus);
 	Method(GetInternationalTradeRouteResourceBonus);
@@ -1524,9 +1524,9 @@ void CvLuaPlayer::Register(IScriptApiTable& kType)
 	
 	ReadOnlyMethod(GetGrandStrategy);
 	Method(SetGrandStrategy);
-	Method(GetEconomicStrategiesRows); // GamecorePostProcess.lua adapts it to GetEconomicStrategies
+	Method(GetEconomicStrategiesRows); // GamecorePostAdapters.lua adapts it to GetEconomicStrategies
 	Method(SetEconomicStrategyIDs);
-	Method(GetMilitaryStrategiesRows); // GamecorePostProcess.lua adapts it to GetMilitaryStrategies
+	Method(GetMilitaryStrategiesRows); // GamecorePostAdapters.lua adapts it to GetMilitaryStrategies
 	Method(SetMilitaryStrategyIDs);
 }
 //------------------------------------------------------------------------------
@@ -5384,7 +5384,7 @@ int CvLuaPlayer::lGetPotentialInternationalTradeRouteDestinationsRows(lua_State*
 }
 
 // -> table of destinations {X, Y, TradeConnectionType, ToReligion, ToPressureAmount, FromReligion, FromPressureAmount,
-//    OldTradeRoute}, table of {Destination (row), Mine, Theirs} (one per yield type, in order). GamecorePostProcess.lua
+//    OldTradeRoute}, table of {Destination (row), Mine, Theirs} (one per yield type, in order). GamecorePostAdapters.lua
 //    turns the second into each destination's Yields field.
 int CvLuaPlayer::GetPotentialInternationalTradeRouteDestinationsHelper(lua_State* L, CvPlayerAI* pkPlayer, CvUnit* pkUnit, CvPlot* pkUnitPlot)
 {
@@ -11096,7 +11096,7 @@ int CvLuaPlayer::lGetReasonActionDisabled(lua_State* L)
 }
 //------------------------------------------------------------------------------
 //table[dataSetName][turn] GetReplayData(nil)
-// -> table of {DataSet, Turn, Value} (an empty data set: one row without Turn); GamecorePostProcess.lua turns it
+// -> table of {DataSet, Turn, Value} (an empty data set: one row without Turn); GamecorePostAdapters.lua turns it
 //    into { [dataSet] = { [turn] = value } }.
 int CvLuaPlayer::lGetReplayDataRows(lua_State* L)
 {
@@ -12554,7 +12554,7 @@ int CvLuaPlayer::lGetWorkerPlanOverview(lua_State* L)
 //------------------------------------------------------------------------------
 //table GetImprovementOptions(int iX, int iY);
 // -> table of options, table of {Option (row), Key, Value} (nonzero score parts, in order), table of {Option, Yield, Value}
-//    (nonzero yields). GamecorePostProcess.lua turns them into each option's ScoreParts ({Key, Value} records) and Yields
+//    (nonzero yields). GamecorePostAdapters.lua turns them into each option's ScoreParts ({Key, Value} records) and Yields
 //    ({ [yield] = value }) fields.
 int CvLuaPlayer::lGetImprovementOptionsRows(lua_State* L)
 {
@@ -16697,7 +16697,7 @@ int CvLuaPlayer::lGetPersona(lua_State* L)
 // Vox Deorum: SetPersona - Set personality values for major civs
 //bool SetPersonaTrait(string sTrait, int iValue);
 // Sets one personality value (clamped to 1..10). Returns false for an unknown trait. SetPersona(table) is an adapter in
-// GamecorePostProcess.lua that calls this for every trait in the table.
+// GamecorePostAdapters.lua that calls this for every trait in the table.
 int CvLuaPlayer::lSetPersonaTrait(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
@@ -19334,7 +19334,7 @@ int CvLuaPlayer::lSetGrandStrategy(lua_State* L)
 //------------------------------------------------------------------------------
 //array, array GetEconomicStrategies();
 // Returns two tables: first with strategy IDs, second with corresponding active turns
-// -> table of {ID, Turns}; GamecorePostProcess.lua turns it into two lists (strategy IDs, active turns).
+// -> table of {ID, Turns}; GamecorePostAdapters.lua turns it into two lists (strategy IDs, active turns).
 int CvLuaPlayer::lGetEconomicStrategiesRows(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
@@ -19367,7 +19367,7 @@ int CvLuaPlayer::lGetEconomicStrategiesRows(lua_State* L)
 
 //------------------------------------------------------------------------------
 //void SetEconomicStrategyIDs(...strategyIDs);
-// Enables the given strategy IDs, disables all others. SetEconomicStrategies(array) is an adapter in GamecorePostProcess.lua.
+// Enables the given strategy IDs, disables all others. SetEconomicStrategies(array) is an adapter in GamecorePostAdapters.lua.
 int CvLuaPlayer::lSetEconomicStrategyIDs(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
@@ -19405,7 +19405,7 @@ int CvLuaPlayer::lSetEconomicStrategyIDs(lua_State* L)
 //------------------------------------------------------------------------------
 //array, array GetMilitaryStrategies();
 // Returns two tables: first with strategy IDs, second with corresponding active turns
-// -> table of {ID, Turns}; GamecorePostProcess.lua turns it into two lists (strategy IDs, active turns).
+// -> table of {ID, Turns}; GamecorePostAdapters.lua turns it into two lists (strategy IDs, active turns).
 int CvLuaPlayer::lGetMilitaryStrategiesRows(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);
@@ -19438,7 +19438,7 @@ int CvLuaPlayer::lGetMilitaryStrategiesRows(lua_State* L)
 
 //------------------------------------------------------------------------------
 //void SetMilitaryStrategyIDs(...strategyIDs);
-// Enables the given strategy IDs, disables all others. SetMilitaryStrategies(array) is an adapter in GamecorePostProcess.lua.
+// Enables the given strategy IDs, disables all others. SetMilitaryStrategies(array) is an adapter in GamecorePostAdapters.lua.
 int CvLuaPlayer::lSetMilitaryStrategyIDs(lua_State* L)
 {
 	CvPlayerAI* pkPlayer = GetInstance(L);

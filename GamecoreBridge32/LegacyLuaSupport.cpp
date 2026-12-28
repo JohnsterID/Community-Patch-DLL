@@ -18,6 +18,7 @@
 #include "LegacyLuaSupport.h"
 #include "LegacyLuaHost.h"
 #include "LegacyCore.h"
+#include "LegacyLogging.h"
 #include "LegacyModpackMaker.h"
 
 #pragma warning(disable:4800 ) //forcing value to bool 'true' or 'false'
@@ -276,33 +277,26 @@ namespace LuaSupport {
 		}
 		
 
-		//! Runs GamecorePostProcess.lua in L, the context the API was just registered into: loading it defines
-		//! do_gamecore_post, which is called with (L's globals, vpdllinternals, debug) and removed again.
+		//! Runs GamecorePost.lua in L, the context the API was just registered into. L gets the internals table as the
+		//! global vpdllinternals, with the getmetatable of the debug library in it: most contexts lack the library, but
+		//! Lua itself keeps it in _LOADED.
 		void DoPostProcess(lua_State* L)
 		{
-			if( !lua_checkstack(L,4) ) return;
+			if( !lua_checkstack(L,6) ) return;
 			const int top = lua_gettop(L);
-			RunScript(L,"GamecorePostProcess.lua");
+
+			LuaVp::pushInternalsTable(L);
+			lua_getfield(L,LUA_REGISTRYINDEX,"_LOADED");
+			lua_getfield(L,-1,"debug");
+			lua_getfield(L,-1,"getmetatable");
+			lua_setfield(L,top+1,"getmetatable");
+			lua_pushvalue(L,top+1);
+			lua_setglobal(L,"vpdllinternals");
 			lua_settop(L,top);
-			lua_getglobal(L,"do_gamecore_post");
-			if( lua_isfunction(L,-1) ) {
-				lua_pushvalue(L,LUA_GLOBALSINDEX); // core
-				lua_getfield(L,LUA_REGISTRYINDEX,"vpdllinternals"); // vpreg
-				lua_getfield(L,LUA_REGISTRYINDEX,"_LOADED");
-				lua_getfield(L,-1,"debug");
-				lua_remove(L,-2); // debug (a context may remove it from _G, not from _LOADED)
-				if( lua_pcall(L,3,0,0) != 0 ) {
-					const char* msg = lua_tostring(L,-1);
-					lua_getglobal(L,"print");
-					if( lua_isfunction(L,-1) ) {
-						lua_pushfstring(L,"GamecorePostProcess failed: %s", msg ? msg : "?");
-						lua_pcall(L,1,0,0);
-					}
-				}
-			}
+
+			if( !Legacy::exe()->GetScriptSystem()->LoadFile(L,"GamecorePost.lua") )
+				legacyLog("Lua.log","GamecorePost.lua failed or is missing: parts of the Lua API are missing. The DLL and the mod files may be from different versions.",0);
 			lua_settop(L,top);
-			lua_pushnil(L);
-			lua_setglobal(L,"do_gamecore_post");
 		}
 
 		void DoRegisterScriptData(lua_State* L)

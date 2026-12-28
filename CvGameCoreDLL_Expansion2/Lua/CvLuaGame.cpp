@@ -242,8 +242,8 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	Method(CalculateSyncChecksum);
 	ReadOnlyMethod(CalculateOptionsChecksum);
 
-	Method(GetReplayMessageRows); // GamecorePostProcess.lua adapts it to GetReplayMessage
-	Method(GetReplayMessagesRows); // GamecorePostProcess.lua adapts it to GetReplayMessages
+	Method(GetReplayMessageRows); // GamecorePostAdapters.lua adapts it to GetReplayMessage
+	Method(GetReplayMessagesRows); // GamecorePostAdapters.lua adapts it to GetReplayMessages
 	ReadOnlyMethod(GetNumReplayMessages);
 	Method(GetReplayInfo);
 
@@ -294,7 +294,7 @@ void CvLuaGame::Register(IScriptApiTable& kType)
 	ReadOnlyMethod(IsCombatWarned);
 	Method(SetCombatWarned);
 
-	Method(GetAdvisorCounselRows); // GamecorePostProcess.lua adapts it to GetAdvisorCounsel
+	Method(GetAdvisorCounselRows); // GamecorePostAdapters.lua adapts it to GetAdvisorCounsel
 	Method(SetAdvisorRecommenderCity);
 
 	ReadOnlyMethod(IsUnitRecommended);
@@ -1735,7 +1735,7 @@ namespace
 }
 //------------------------------------------------------------------------------
 // GetReplayMessage(index) -> record {Player, Turn, Type, Text}, plus (if the message has plots) a table of {Message, X, Y}.
-// GamecorePostProcess.lua turns the plots into the message's Plots field ({X, Y} records).
+// GamecorePostAdapters.lua turns the plots into the message's Plots field ({X, Y} records).
 int CvLuaGame::lGetReplayMessageRows(lua_State* L)
 {
 	CvGame& game = GC.getGame();
@@ -1767,7 +1767,7 @@ int CvLuaGame::lGetReplayMessageRows(lua_State* L)
 //------------------------------------------------------------------------------
 //------------------------------------------------------------------------------
 // GetReplayMessages() -> table of {Player, Turn, Type, Text, HasPlots}, table of {Message (row), X, Y}.
-// GamecorePostProcess.lua turns them into the messages with their Plots fields.
+// GamecorePostAdapters.lua turns them into the messages with their Plots fields.
 int CvLuaGame::lGetReplayMessagesRows(lua_State* L)
 {
 	CvGame& game = GC.getGame();
@@ -2109,7 +2109,7 @@ int CvLuaGame::lSetCombatWarned(lua_State* L)
 }
 
 //------------------------------------------------------------------------------
-// GetAdvisorCounsel() -> table of {Advisor, Index, Text}. GamecorePostProcess.lua turns it into
+// GetAdvisorCounsel() -> table of {Advisor, Index, Text}. GamecorePostAdapters.lua turns it into
 // { [advisor] = { [index] = text } } (indices from 0; each run of an advisor starts a new table).
 int CvLuaGame::lGetAdvisorCounselRows(lua_State* L)
 {
