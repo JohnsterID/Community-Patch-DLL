@@ -124,10 +124,6 @@ llvm-readobj --coff-exports clang-output/Release/vpcore32.dll
 
 ## Expected warnings
 
-- `lld-link: warning: Cannot use debug info for '<lib>(<obj>)' [LNK4099]` —
-  benign, ~25 occurrences. The prebuilt Firaxis VC9 objects reference PDBs on
-  Firaxis build machines (`d:\firaxis_oldserver\...`) that do not exist here.
-  Only debug info is lost, not code.
 - `wine-staging ... is a testing version containing experimental patches` — Wine
   banner.
 - `fixme:msvcrt:_set_abort_behavior _WRITE_CALL_REPORTFAULT unhandled` — Wine
