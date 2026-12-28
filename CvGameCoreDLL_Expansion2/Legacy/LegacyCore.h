@@ -31,7 +31,7 @@ namespace Legacy
 	//! The same, then ends the game.
 	void exitGame(const char* message);
 	//! IEngine::showErrorBox (LegacyAssert.cpp).
-	ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons);
+	VpInterface::int32 showErrorBox(const char* title, const char* message, VpInterface::int32 buttons);
 
 	inline IPregame* pregame() { return getGamecore()->getPregame(); }
 	inline IWorldBuilderMaps* worldBuilderMaps() { return getGamecore()->getWorldBuilderMaps(); }

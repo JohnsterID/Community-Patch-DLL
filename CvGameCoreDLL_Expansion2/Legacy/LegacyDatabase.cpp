@@ -28,7 +28,7 @@ namespace {
 
 		int columnCount() { return m_pResults->ColumnCount(); }
 		const char* columnName(int column) { return m_pResults->ColumnName(column); }
-		DbColumnType columnType(int column) { return static_cast<DbColumnType>(m_pResults->ColumnType(column)); }
+		int columnType(int column) { return m_pResults->ColumnType(column); }
 		bool hasColumn(const char* columnName) { return m_pResults->HasColumn(columnName); }
 		int columnPosition(const char* columnName) { return m_pResults->ColumnPosition(columnName); }
 

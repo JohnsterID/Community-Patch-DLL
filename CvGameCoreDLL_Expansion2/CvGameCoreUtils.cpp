@@ -210,7 +210,7 @@ static bool TrySendErrorChat(const char* szKind, const char* expr, const char* s
 static ErrorBoxAnswer ShowErrorBox(const char* szTitle, const char* szText, ErrorBoxButtons eButtons, ErrorBoxAnswer eNoEngine)
 {
 	IEngine* pEngine = gEngine;
-	return pEngine ? pEngine->showErrorBox(szTitle, szText, eButtons) : eNoEngine;
+	return pEngine ? static_cast<ErrorBoxAnswer>(pEngine->showErrorBox(szTitle, szText, eButtons)) : eNoEngine;
 }
 
 // Called by CvAssertFailedFormat only. Formerly CvAssertDlg, a public name that clashed with an unused function of the

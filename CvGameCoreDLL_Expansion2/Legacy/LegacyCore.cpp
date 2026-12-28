@@ -85,7 +85,7 @@ void Legacy::loadGamecore()
 	const InterfaceVersionV1 own;
 	const InterfaceVersionV1* gamecore = getVersion != NULL ? getVersion() : NULL;
 	const std::string ownText = describe(own);
-	const std::string gamecoreText = gamecore != NULL ? describe(*gamecore) : 
+	const std::string gamecoreText = gamecore != NULL ? describe(*gamecore) :
 		"unknown, it has no getGamecoreInterfaceVersionV1";
 	CUSTOMLOG("CvGameCore_Expansion2.dll: %s", ownText.c_str());
 	CUSTOMLOG("VpGamecore32.dll: %s", gamecoreText.c_str());

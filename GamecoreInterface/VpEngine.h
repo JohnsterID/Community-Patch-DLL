@@ -72,9 +72,9 @@ struct IEngine {
 	virtual void log(const char* channel, const char* text, int modifier = 0) = 0;
 
 	// Files (VpEngineFiles.h)
-	//! The absolute path (UTF-8) of a folder or file the engine knows; a folder ends with a separator. An empty string
-	//! if the engine has none. The text stays valid as long as the engine.
-	virtual const char* getPath(EnginePath path) = 0;
+	//! The absolute path (UTF-8) of a folder or file the engine knows (EnginePath); a folder ends with a separator. An
+	//! empty string if the engine has none. The text stays valid as long as the engine.
+	virtual const char* getPath(VpInterface::int32 path) = 0;
 	//! Whether the engine's virtual file system has a file of this name (UTF-8, relative to its roots, e.g. a map
 	//! script).
 	virtual bool fileExists(const char* name) = 0;
@@ -127,9 +127,10 @@ struct IEngine {
 	virtual void showError(const char* message) = 0;
 	//! Shows the message like showError and ends the application. Never returns.
 	virtual void exitGame(const char* message) = 0;
-	//! Shows an error message with a title (both UTF-8) above the game and waits for the answer. It does not look at the
-	//! user's setting for error popups: the caller has to. Any thread may call it.
-	virtual ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) = 0;
+	//! Shows an error message with a title (both UTF-8) above the game and waits for the answer (ErrorBoxAnswer).
+	//! buttons: ErrorBoxButtons. It does not look at the user's setting for error popups: the caller has to. Any thread
+	//! may call it.
+	virtual VpInterface::int32 showErrorBox(const char* title, const char* message, VpInterface::int32 buttons) = 0;
 
 	// Content packages
 	//! For the message when the game database does not fit this gamecore: the installed packages that can replace its

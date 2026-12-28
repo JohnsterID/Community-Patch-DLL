@@ -30,7 +30,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	void log(const char* channel, const char* text, int modifier) { legacyLog(channel, text, modifier); }
 
 	// Files
-	const char* getPath(EnginePath path) { return legacyGetPath(path); }
+	const char* getPath(VpInterface::int32 path) { return legacyGetPath(static_cast<EnginePath>(path)); }
 	bool fileExists(const char* name) { return legacyFileExists(name); }
 	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
 
@@ -57,7 +57,7 @@ static struct LegacyBridgeImplementation : IEngine {
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 	void showError(const char* message) { Legacy::showError(message); }
 	void exitGame(const char* message) { Legacy::exitGame(message); }
-	ErrorBoxAnswer showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons) { return Legacy::showErrorBox(title, message, buttons); }
+	VpInterface::int32 showErrorBox(const char* title, const char* message, VpInterface::int32 buttons) { return Legacy::showErrorBox(title, message, buttons); }
 
 	// Content packages
 	const char* getSuspectContentPackages() { return legacyGetSuspectContentPackages(); }

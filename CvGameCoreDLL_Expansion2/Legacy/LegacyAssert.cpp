@@ -120,7 +120,7 @@ void Legacy::exitGame(const char* message)
 	TerminateProcess(GetCurrentProcess(), 1);
 }
 
-ErrorBoxAnswer Legacy::showErrorBox(const char* title, const char* message, ErrorBoxButtons buttons)
+VpInterface::int32 Legacy::showErrorBox(const char* title, const char* message, VpInterface::int32 buttons)
 {
 #if defined(VPRELEASE_ERRORMSG)
 	unsigned int uiType = BOX_ICONERROR | BOX_SYSTEMMODAL | BOX_SETFOREGROUND; // above the game's window

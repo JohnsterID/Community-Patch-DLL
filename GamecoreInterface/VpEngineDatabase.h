@@ -49,7 +49,8 @@ struct IDbResults {
 	// Columns of the current row (index from 0)
 	virtual int columnCount() = 0;
 	virtual const char* columnName(int column) = 0;
-	virtual DbColumnType columnType(int column) = 0;
+	//! DbColumnType
+	virtual int columnType(int column) = 0;
 	virtual bool hasColumn(const char* columnName) = 0;
 	virtual int columnPosition(const char* columnName) = 0;
 
