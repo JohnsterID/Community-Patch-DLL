@@ -60,7 +60,7 @@ MODS = {
 }
 
 # What the exe loads, and the gamecore which that DLL loads from its own folder
-DLLS = ("CvGameCore_Expansion2", "VpGamecore32")
+DLLS = ("CvGameCore_Expansion2", "vpcore32")
 
 # Files to update
 CUSTOM_MODS_H = PROJECT_DIR / "CvGameCoreDLL_Expansion2" / "CustomMods.h"

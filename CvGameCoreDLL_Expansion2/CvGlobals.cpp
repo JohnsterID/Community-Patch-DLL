@@ -3730,7 +3730,7 @@ LONG WINAPI CustomFilter(EXCEPTION_POINTERS* ExceptionInfo)
 	const char* szBaseMsg  = NULL;
 
 	// This dll, or the bridge between it and the exe
-	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "VpGamecore32.dll") == 0 ||
+	bool bFromDLL = (_stricmp(GetOnlyFilename(szCrashModule), "vpcore32.dll") == 0 ||
 	                 _stricmp(GetOnlyFilename(szCrashModule), "CvGameCore_Expansion2.dll") == 0);
 	if (bFromDLL)
 	{

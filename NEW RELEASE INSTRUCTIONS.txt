@@ -97,7 +97,7 @@ This ensures every minidump is traceable to an exact commit, even for official r
 
 
 [STEP 6]
-A. Build the CvGameCore_Expansion2.dll and VpGamecore32.dll files using the Release config (one build makes both, and they only work together; instructions are on the main repository page).
+A. Build the CvGameCore_Expansion2.dll and vpcore32.dll files using the Release config (one build makes both, and they only work together; instructions are on the main repository page).
 
 
 B. Place both compiled DLLs (not the PDBs) in the "(1) Community Patch" folder, replacing the existing files there.

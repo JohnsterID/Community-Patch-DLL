@@ -126,7 +126,7 @@ BRIDGE = Dll(
 )
 GAMECORE_PCH_CPP = 'CvGameCoreDLL_Expansion2/_precompile.cpp'
 GAMECORE = Dll(
-    name='VpGamecore32',
+    name='vpcore32',
     cpps=[cpp for cpp in find_cpps(SOURCE_DIR, GAMECORE_PCH_CPP) if Path(LEGACY_DIR) not in Path(cpp).parents],
     pch_cpp=GAMECORE_PCH_CPP,
     pch_h='CvGameCoreDLLPCH.h',

@@ -13,7 +13,7 @@
 * If you encounter an "unexpected precompiler header error", install [this hotfix](http://thehotfixshare.net/board/index.php?autocom=downloads&showfile=11640)
 * The build makes two DLLs, and the game needs both in the folder of the mod "(1) Community Patch":
   * `CvGameCore_Expansion2.dll` (project `LegacyBridge`) is what the game loads. It needs the game's own libraries.
-  * `VpGamecore32.dll` (project `VoxPopuli`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
+  * `vpcore32.dll` (project `VoxPopuli`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
 * A tutorial with visual aids has been posted [here](https://forums.civfanatics.com/threads/how-to-compile-the-vox-populi-dll.665916/), courtesy of ASCII Guy
 * To build the 43 Civ version of the DLL:
   * Open the file `GamecoreInterface\!VpConstants.h`
@@ -125,7 +125,7 @@ do the following:
   selected (you can find its' id under the "Continue" button in main toolbar).
 - Under the "Settings" uncheck "Show Just My Code", leave only "Show Native Code".
 - Click on "Open details ..." text and select "Modules" as current view.
-- Now you can expand `vpgamecore32` and there you will notice all the data you 
+- Now you can expand `vpcore32` and there you will notice all the data you 
   need. There you can navigate between functions, switch between different views and so 
   on.
 

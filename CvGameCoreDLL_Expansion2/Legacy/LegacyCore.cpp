@@ -12,7 +12,7 @@
 
 namespace
 {
-	const wchar_t* const GAMECORE_DLL = L"VpGamecore32.dll";
+	const wchar_t* const GAMECORE_DLL = L"vpcore32.dll";
 
 	HMODULE s_module = NULL;
 	IGamecore* s_gamecore = NULL;
@@ -88,11 +88,11 @@ void Legacy::loadGamecore()
 	const std::string gamecoreText = gamecore != NULL ? describe(*gamecore) :
 		"unknown, it has no getGamecoreInterfaceVersionV1";
 	CUSTOMLOG("CvGameCore_Expansion2.dll: %s", ownText.c_str());
-	CUSTOMLOG("VpGamecore32.dll: %s", gamecoreText.c_str());
+	CUSTOMLOG("vpcore32.dll: %s", gamecoreText.c_str());
 	if (gamecore == NULL || !areInterfacesCompatible(own, *gamecore))
 	{
 		std::string reason = "The two DLLs of the Community Patch do not belong together.\n\nCvGameCore_Expansion2.dll: "
-			+ ownText + "\nVpGamecore32.dll: " + gamecoreText;
+			+ ownText + "\nvpcore32.dll: " + gamecoreText;
 		if (own.mismatchMessage != NULL)
 			reason += std::string("\n\n") + own.mismatchMessage;
 		if (gamecore != NULL && gamecore->mismatchMessage != NULL)
