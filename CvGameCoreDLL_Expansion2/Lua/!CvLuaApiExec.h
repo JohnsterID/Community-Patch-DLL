@@ -8,53 +8,6 @@
 template<class FUNCTYPE> 
 int BasicLuaMethod(lua_State* L,FUNCTYPE func) { return luaEx_exec(L,func); }
 
-// HELPERS FOR BULK INLINE DEFINING AND PUSHING OF LUA API FUNCTIONS //
-
-struct lua_StateEx {
-	operator lua_State*() { return L; }
-	lua_StateEx(lua_State* in) : L(in) {}
-private:
-	lua_State* L;
-};
-
-template<class T>
-void operator<<(lua_StateEx L,const T& val) { luaEx_push(L,val); }
-
-// THE MSVC GODS DEMAND ((VOID)0) SACRIFICES! //
-
-#define luafsq_start_impl(luastate,target,unsafe) {\
-lua_State* mcL = luastate; int mcI = target; bool mcUnsafe = unsafe; { const char* mcN = NULL; struct mcS{\
-static int mcF(lua_State*){return 0;} static int nullfunc(lua_State* L, int top){((void)0);{((void)0)
-
-#define luafsq_func_impl(name,...) } return lua_gettop(L)-top; }}; luaEx_putfunc(mcL,mcI,mcN,&mcS::mcF); }{\
-	const char* mcN = #name;\
-	struct mcS {\
-		static int mcF(lua_State* L) { return luaEx_macroexec(L,f_##name); }\
-		static int f_##name(lua_State* mcL_##__VA_ARGS__) { lua_StateEx L(mcL_##name); int top = lua_gettop(L); if(true){((void)0);
-
-#define luafsq_wrap(name,func,...) } return lua_gettop(L)-top; }}; luaEx_putfunc(mcL,mcI,mcN,&mcS::mcF); }{ const char* mcN = #name;\
-	struct mcS { static int mcF(lua_State* L) { return luaEx_exec<__VA_ARGS__>(L,&func); } static int nullfunc(lua_State* L, int top){((void)0);{((void)0)
-
-#define luafsq_end() } return lua_gettop(L)-top; }}; luaEx_putfunc(mcL,mcI,mcN,&mcS::mcF,mcUnsafe); } }
-
-#define luafsq_start(N,T) luafsq_start_impl(N,T,false)
-#define luafsq_func(name,...) luafsq_func_impl(name,name,__VA_ARGS__)
-
-inline int luaEx_macroexec(lua_State* L,int(*func)(lua_State*)) { return func(L); }
-
-template<class A>
-inline int luaEx_macroexec(lua_State* L,int(*func)(lua_State*,A)) { return func(L,luaEx_to<A>(L,1)); }
-
-template<class A,class B>
-inline int luaEx_macroexec(lua_State* L,int(*func)(lua_State*,A,B)) { return func(L,luaEx_to<A>(L,1),luaEx_to<B>(L,2)); }
-
-template<class A,class B,class C>
-inline int luaEx_macroexec(lua_State* L,int(*func)(lua_State*,A,B,C)) { return func(L,luaEx_to<A>(L,1),luaEx_to<B>(L,2),luaEx_to<C>(L,3)); }
-
-template<class A,class B,class C,class D>
-inline int luaEx_macroexec(lua_State* L,int(*func)(lua_State*,A,B,C,D)) { return func(L,luaEx_to<A>(L,1),luaEx_to<B>(L,2),luaEx_to<C>(L,3),luaEx_to<D>(L,4)); }
-
-
 // SCRIPT GENERATED EXECUTION TEMPLATES //
 
 template<class R>

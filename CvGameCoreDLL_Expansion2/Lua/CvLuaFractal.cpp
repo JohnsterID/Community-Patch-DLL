@@ -649,7 +649,7 @@ void CvFractal::ridgeBuilder(CvRandom& random, int iNumVoronoiSeeds, int iRidgeF
 
 	Fractals are owned by the DLL, not by Lua: there is no __gc. Scripts should call Destroy() when done;
 	references to a destroyed fractal raise "Object deleted!". Fractal.DestroyAll() frees whatever is left;
-	GamecorePostProcess.lua calls it, since fractals are only created during map generation.
+	CvMapGenerator calls it when the map script is done, since fractals are only created during map generation.
 */
 
 class CvLuaFractal : public CvLuaDynamicInstance<CvLuaFractal, CvFractal>

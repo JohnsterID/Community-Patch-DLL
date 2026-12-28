@@ -23,19 +23,7 @@ using namespace ScriptingSupport;
 
 #define REGISTER_SCRIPTING_LIBRARY(NAME,ENTRYPOINT) static ScriptingRegistryEntryCookie SCRIPT_LIB_ENTRY_##NAME(#NAME,&ENTRYPOINT)
 
-class ScriptingContextHandle;
-
-class ScriptingContext {
-public:
-	virtual void notifyDatabaseCached() = 0; // Gamecore scripting api might have changed!
-	virtual void notifyGamecoreDllUnload(bool processExit) = 0;
-protected:
-	~ScriptingContext() {} // contexts are never deleted through this interface
-};
-
 namespace ScriptingSupport {
-	ScriptingContextHandle* registerContext( ScriptingContext* context );
-	void unregisterContext( ScriptingContextHandle* handle );
 	void registerApi( IScriptApiCollector* collector );
 
 	//! The gamecore's implementation of IScriptApi (ScriptingSupport.cpp)
@@ -47,25 +35,5 @@ namespace ScriptingSupport {
 	const char* debugFunctionName(ScriptFunction function);
 #endif
 }
-
-
-/*
-class VirtualLuaState {
-	virtual bool runScript( const char* file ) ;
-	virtual bool callGlobal( const char* obj ) ;
-	
-	void push
-}
-
-namespace Client {
-	VirtualLuaState* newClientsideLuaState( const char* name ) ;
-	void releaseClientsideLuaState( VirtualLuaState* state ) ;
-	bool runScriptFromVFS( lua_State* L, const char* name ) ;
-}
-
-
-
-
-*/
 
 #endif

@@ -73,7 +73,7 @@ namespace CvLuaApiBase {
 		}
 
 		VpInterface::int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
-			// TODO: with bWriting, take or check the writing lock (once the locks exist)
+			// TODO: with bWriting, take or check the writing lock (!VpThreading.h)
 			(void)bWriting;
 			try {
 				const int n = function(c);

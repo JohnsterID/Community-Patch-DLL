@@ -88,7 +88,11 @@ CvMapGenerator::CvMapGenerator(const char* szMapScriptName)
 CvMapGenerator::~CvMapGenerator()
 {
 	if(m_pkLuaState != NULL)
+	{
+		// The script is done: free the fractals it did not destroy itself
+		m_pkLuaState->runCommand("if Fractal and Fractal.DestroyAll then Fractal.DestroyAll() end");
 		m_pkLuaState->release();
+	}
 }
 //------------------------------------------------------------------------------
 bool CvMapGenerator::GetMapInitData(MapInitData& kData, WorldSizeTypes eWorldSize)

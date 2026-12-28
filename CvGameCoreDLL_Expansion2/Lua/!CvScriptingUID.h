@@ -30,8 +30,6 @@ namespace UIDSystem {
 	typedef size_t index_t;
 	typedef unsigned char ttag_t;
 	
-	template<class T> struct TYPES;
-
 	struct UID_RECORD {
 		UID_RECORD() : obj(NULL), uid(0) {}
 		bool operator==(const uid_t& uid_cmp) const { return uid_cmp==uid; }
@@ -121,24 +119,5 @@ typedef UIDSystem::index_t uid_index_t;
 typedef UIDSystem::uid_t uid_uid_t;
 
 #define SCRIPTING_UID_INVALIDATE_NOW() releaseScriptingUID()
-
-//#define SCRIPTING_UID_MEMBER(CLASS) friend GlobalUIDSystem::UID_MEMBER<CLASS>; friend GlobalUIDSystem::UID; GlobalUIDSystem::UID_MEMBER<CLASS> m_GlobalUID
-
-// #define DeclareType(TAG,NAME,CLASS) class CLASS; template<> struct GlobalUIDSystem::TYPES<CLASS> { static const ttag_t ID = TAG; };
-
-// DeclareType(0x41524541 /*AREA*/, Area, CvArea);
-// DeclareType(0x43495459 /*CITY*/, City, CvCity);
-// DeclareType(0x4445414C /*DEAL*/, Deal, CvDeal);
-// DeclareType(0x4C454147 /*LEAG*/, League, CvLeague);
-
-// DeclareType(0x504C5952 /*PLYR*/, PlayerBase, CvPlayer);
-// DeclareType(0x504C5952 /*PLYR*/, Player, CvPlayerAI);
-
-// DeclareType(0x504C4F54 /*PLOT*/, Plot, CvPlot);
-// DeclareType(0x5445414D /*TEAM*/, Team, CvTeam);
-// DeclareType(0x54455445 /*TETE*/, TeamTechs, CvTeamTechs);
-// DeclareType(0x554E4954 /*UNIT*/, Unit, CvUnit);
-
-// #undef DeclareType
 
 #endif

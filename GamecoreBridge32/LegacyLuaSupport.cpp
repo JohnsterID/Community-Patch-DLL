@@ -76,34 +76,6 @@ namespace LuaSupport { namespace LuaVp {
 			lua_rawgeti(L,-1,1);
 			lua_replace(L,-2);
 		}
-		
-		int fCFunctionExec(lua_State* L) {
-			lua_CFunction f = (lua_CFunction)lua_touserdata(L,1);
-			if(f) { lua_pop(L,1); f(L); return 0; }
-			luaL_error(L,"??? - LuaSupport::LuaPCall");
-		}
-		
-		int fCVoidFuncExec(lua_State* L) {
-			lua_CVoidFunc f = (lua_CVoidFunc)lua_touserdata(L,1);
-			if(f) { lua_pop(L,1); f(L); return 0; }
-			luaL_error(L,"??? - LuaSupport::LuaPCall");
-		}
-		
-		void handleCPCallError(lua_State*) { //TODO: ???
-			ASSERT(true,"lua function failed!");
-		}
-	}
-
-	int luaVp_pcall(lua_State* L, lua_CFunction f) {
-		int code = lua_cpcall(L,fCFunctionExec,(void*)f) ;
-		if( code!=0 ) handleCPCallError(L);
-		return code ;
-	}
-
-	int luaVp_pcall(lua_State* L,lua_CVoidFunc f) {
-		int code = lua_cpcall(L,fCVoidFuncExec,(void*)f) ;
-		if( code!=0 ) handleCPCallError(L);
-		return code ;
 	}
 
 	void luaVp_registerMetatable(lua_State* L, VpInterface::int32 typeTag, const char* hint) {
@@ -262,8 +234,6 @@ namespace LuaSupport {
 		
 		//-------------------------------------------------------------------------------------------------//
 		
-		void RegisterSupportStuff(lua_State* L) {}
-		
 		bool skipGamecoreCreation = false ;
 		lua_State* supportState = NULL ;
 
@@ -350,7 +320,6 @@ namespace LuaSupport {
 			supportState = sys->CreateLuaThread("!VPDLL");
 			skipGamecoreCreation = false;
 			armCloseWatch(supportState);
-			RegisterSupportStuff(supportState); 
 			RunScript(supportState,"GamecoreInit.lua");
 		}
 		executeSupportEvent("gc_reset");
@@ -362,9 +331,6 @@ namespace LuaSupport {
 		disarmCloseWatch(supportState);
 		executeSupportEvent("shutdown"); // engine's FreeLuaThread seems to not work at this point. Tell our lua context to manually clean up!
 	}
-
-	void LuaPCall(lua_State* L,lua_CFunction f) { luaVp_pcall(L,f); }
-	void LuaPCall(lua_State* L,lua_CVoidFunc f) { luaVp_pcall(L,f); }
 
 	void RegisterScriptData( lua_State* L ) { if( !skipGamecoreCreation ) DoRegisterScriptData(L); }
 	void RunScript(lua_State* L, const char* script) { Legacy::exe()->GetScriptSystem()->LoadFile(L,script); }

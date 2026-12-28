@@ -7,10 +7,10 @@
 // against the scripting interface and can be moved to the ScriptCall functions one call at a time. Must not be
 // combined with the real Lua headers in one translation unit.
 //
-// Stack model: indices 1..argCount address the (immutable) arguments, the indices above them the output stack, which
-// doubles as the working stack. Negative indices count from the top. "return n" returns the top n values. There is no
-// lua_settop/lua_pop: the output stack only grows, and values that go into records, tables or lists never touch it
-// (objects via luaEx_value<Type>).
+// Stack model: only the arguments can be read, as indices 1..argCount or negative from the last argument. Everything pushed
+// is a result, in push order, and is never read back or popped: there is no lua_settop/lua_pop. The number a function
+// returns has no meaning any more (debug builds log it if it differs from the number of pushed values). Values that go into
+// records, tables or lists are not pushed (objects via luaEx_value<Type>).
 // Errors (luaL_error, failed luaL_check*) throw; the executor catches them and fails the call.
 // There are no table functions: functions that return structured data use the ScriptCall builders directly (L is the
 // ScriptCall): L->pushCreateRecord(), L->pushCreateTable(columns), L->pushCreateList().

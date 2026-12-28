@@ -10,18 +10,12 @@
 #define INCLUDED_LEGACY_LUA_SUPPORT
 
 typedef struct lua_State lua_State;
-typedef int(*lua_CFunction)(lua_State*);
-typedef void(*lua_CVoidFunc)(lua_State*);
 
 namespace LuaSupport {
 	
 	void NotifyDatabaseCached();
 	void NotifyDllUnload(bool bProcessExit);
 	
-	// Can be used to invoke lua functions without actually including lua headers
-	void LuaPCall(lua_State* L,lua_CFunction f);
-	void LuaPCall(lua_State* L,lua_CVoidFunc f);
-
 	// Called to register all game script data into Lua.
 	void RegisterScriptData(lua_State* L);
 	
