@@ -3417,6 +3417,10 @@ static int AppendStackScan(char* szOut, size_t cchOut, const CONTEXT* pCtx, int 
 
 #else // _WIN64
 
+#ifndef UNW_FLAG_NHANDLER // not in the headers of the Windows SDK 7.0
+#define UNW_FLAG_NHANDLER 0x0
+#endif
+
 // One step to the caller. False when the unwind data or the stack cannot be read.
 static bool UnwindFrame(CONTEXT* pCtx)
 {
