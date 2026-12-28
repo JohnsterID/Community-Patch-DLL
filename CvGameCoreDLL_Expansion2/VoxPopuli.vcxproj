@@ -605,7 +605,6 @@
     <ClCompile Include="Lua\ScriptingSupport.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="CvGameCoreDLL.def" />
     <None Include="NatvisFile.natvis" />
     <None Include="GAMECORE_OVERVIEW.md" />
   </ItemGroup>

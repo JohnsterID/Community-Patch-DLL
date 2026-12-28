@@ -4,7 +4,7 @@
 #include "LegacyLogging.h"
 
 // The commit id: the bridge's own git version
-#include "../../commit_id.inc"
+#include "../commit_id.inc"
 #define VP_INTERFACE_COMMIT CURRENT_GAMECORE_VERSION
 #include "!!VpInterfaceVersioning.cpp"
 

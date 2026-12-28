@@ -2,7 +2,7 @@
 #ifndef INCLUDED_LEGACY_CORE
 #define INCLUDED_LEGACY_CORE
 
-// How the wrappers of the exe's ICv* interfaces (Legacy/CvDll) reach the gamecore: through the parts of IGamecore.
+// How the wrappers of the exe's ICv* interfaces (GamecoreBridge32/CvDll) reach the gamecore: through the parts of IGamecore.
 // For the bridge sources only.
 
 #include "VpCore.h"

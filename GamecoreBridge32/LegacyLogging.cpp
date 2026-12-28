@@ -150,7 +150,7 @@ void legacyLog(const char* channel, const char* text, int modifier)
 
 const char* Legacy::shortPath(const char* file)
 {
-	const char* found = strstr(file, "Legacy");
+	const char* found = strstr(file, "GamecoreBridge32");
 	return found ? found : file;
 }
 

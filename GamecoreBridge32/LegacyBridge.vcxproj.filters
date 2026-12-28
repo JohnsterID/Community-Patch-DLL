@@ -401,9 +401,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\CvGameCoreDLL.def" />
+    <None Include="CvGameCoreDLL.def" />
   </ItemGroup>
   <ItemGroup>
-    <ResourceCompile Include="..\CvGameCoreDLL.rc" />
+    <ResourceCompile Include="..\CvGameCoreDLL_Expansion2\CvGameCoreDLL.rc" />
   </ItemGroup>
 </Project>

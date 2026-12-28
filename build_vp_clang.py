@@ -82,7 +82,7 @@ CL_SUPPRESS = [
     'enum-constexpr-conversion', # TODO: #9786
 ]
 SOURCE_DIR = 'CvGameCoreDLL_Expansion2'
-LEGACY_DIR = 'CvGameCoreDLL_Expansion2\\Legacy'
+BRIDGE_DIR = 'GamecoreBridge32'
 INTERFACE_DIR = 'GamecoreInterface'
 
 def find_cpps(folder: str, pch_cpp: str) -> list[str]:
@@ -104,21 +104,21 @@ class Dll:
         self.link_args = link_args
 
 # What the exe loads. It loads the gamecore, and only it needs the legacy libraries.
-BRIDGE_PCH_CPP = 'CvGameCoreDLL_Expansion2\\Legacy\\LegacyPCH.cpp'
+BRIDGE_PCH_CPP = 'GamecoreBridge32\\LegacyPCH.cpp'
 BRIDGE = Dll(
     name='CvGameCore_Expansion2',
-    cpps=find_cpps(LEGACY_DIR, BRIDGE_PCH_CPP),
+    cpps=find_cpps(BRIDGE_DIR, BRIDGE_PCH_CPP),
     pch_cpp=BRIDGE_PCH_CPP,
     pch_h='LegacyPCH.h',
     predefs=['BUILD_VP_BRIDGE32', 'FXS_IS_DLL'],
-    include_dirs=[LEGACY_DIR, 'CvGameCoreDLL_Expansion2\\Legacy\\CvDll', 'CvGameCoreDLL_Expansion2\\Legacy\\Exe', INTERFACE_DIR] + LEGACY_INCLUDE_DIRS,
+    include_dirs=[BRIDGE_DIR, 'GamecoreBridge32\\CvDll', 'GamecoreBridge32\\Exe', INTERFACE_DIR] + LEGACY_INCLUDE_DIRS,
     libs=LEGACY_LIBS,
-    link_args=['/FORCE:MULTIPLE', f'/DEF:"{PROJECT_DIR.joinpath(SOURCE_DIR, "CvGameCoreDLL.def")}"'],
+    link_args=['/FORCE:MULTIPLE', f'/DEF:"{PROJECT_DIR.joinpath(BRIDGE_DIR, "CvGameCoreDLL.def")}"'],
 )
 GAMECORE_PCH_CPP = 'CvGameCoreDLL_Expansion2\\_precompile.cpp'
 GAMECORE = Dll(
     name='vpcore32',
-    cpps=[cpp for cpp in find_cpps(SOURCE_DIR, GAMECORE_PCH_CPP) if Path(LEGACY_DIR) not in Path(cpp).parents],
+    cpps=find_cpps(SOURCE_DIR, GAMECORE_PCH_CPP),
     pch_cpp=GAMECORE_PCH_CPP,
     pch_h='CvGameCoreDLLPCH.h',
     predefs=['BUILD_VP_GAMECORE'],

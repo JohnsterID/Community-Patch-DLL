@@ -573,7 +573,6 @@
     <ResourceCompile Include="CvGameCoreDLL.rc" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="CvGameCoreDLL.def" />
     <None Include="NatvisFile.natvis" />
     <None Include="GAMECORE_OVERVIEW.md" />
   </ItemGroup>
