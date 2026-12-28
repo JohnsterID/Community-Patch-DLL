@@ -72,16 +72,20 @@ end;};
 
 local aliveMajorsItFilter = filters:get(true,false,false,false);
 local aliveMajorsIt = function() return getSingleValueIterator(aliveMajorsItFilter) end ;
-Players.Majors = aliveMajorsIt ;
 
 local aliveMinorsItFilter = filters:get(false,true,false,false);
-Players.Minors = function() return getSingleValueIterator(aliveMinorsItFilter) end ;
 
-Players.Filtered = function(includeMajor,includeMinors,includeBarbarians,includeDead)
-	return getSingleValueIterator( filters:get(includeMajor,includeMinors,includeBarbarians,includeDead) );
-end;
-
-setmetatable(Players,{ __call = function(_,includeMinors,includeDead)
-	if not includeMinors and not includeDead then return aliveMajorsIt(); end
-	return getSingleValueIterator( filters:get(true,includeMinors,false,includeDead) ) ;
-end;});
+-- The iterators are in the metatable, not in Players itself: scripts use pairs(Players) and expect only players.
+setmetatable(Players,{
+	__index = {
+		Majors = aliveMajorsIt ;
+		Minors = function() return getSingleValueIterator(aliveMinorsItFilter) end ;
+		Filtered = function(includeMajor,includeMinors,includeBarbarians,includeDead)
+			return getSingleValueIterator( filters:get(includeMajor,includeMinors,includeBarbarians,includeDead) );
+		end ;
+	} ;
+	__call = function(_,includeMinors,includeDead)
+		if not includeMinors and not includeDead then return aliveMajorsIt(); end
+		return getSingleValueIterator( filters:get(true,includeMinors,false,includeDead) ) ;
+	end ;
+});
