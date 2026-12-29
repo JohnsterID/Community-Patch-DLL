@@ -340,6 +340,16 @@ static bool ShowAssertFailure(const char* expr, const char* szFile, unsigned int
 #endif // VPRELEASE_ERRORMSG
 }
 
+#else // WIN32
+
+// Without Windows there is no box and no log of its own: each failed place is named once in the error output.
+static bool ShowAssertFailure(const char* expr, const char* file, unsigned int line, bool& ignoreAlways, const char* msg)
+{
+	fprintf(stderr, "Assertion failed: %s (%s:%u) %s\n", expr, file, line, msg ? msg : "");
+	ignoreAlways = true;
+	return false;
+}
+
 #endif // WIN32
 #endif // CVASSERT_ENABLE
 
@@ -408,6 +418,8 @@ void CvPreconditionDlg(const char* expr, const char* szFile, unsigned int uiLine
 
 	ShowErrorBox("Precondition Failed", szBuffer, ERROR_BOX_OK, ERROR_BOX_ANSWER_OK);
 #endif // VPRELEASE_ERRORMSG
+#else // WIN32
+	fprintf(stderr, "Precondition failed: %s (%s:%u) %s\n", expr, szFile, uiLine, msg ? msg : "");
 #endif // WIN32
 #endif // CVASSERT_ENABLE
 }

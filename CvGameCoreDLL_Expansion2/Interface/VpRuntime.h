@@ -30,7 +30,8 @@
 
 // For the newer libraries of Visual C++ (_CPPLIB_VER: 503 in 2008 SP1, 650 in 2022). As C++17 and later they have the parts of
 // std::tr1 in std only, and their <hash_map> does not compile as C++20. The gamecore uses the old names in about 80 lines.
-#if defined(_CPPLIB_VER) && _CPPLIB_VER >= 650
+// Other libraries never had these names.
+#if !defined(_CPPLIB_VER) || _CPPLIB_VER >= 650
 #define VP_NEWER_STD_LIBRARY
 #include <array>
 #include <functional>
@@ -77,9 +78,14 @@ typedef wchar_t wchar;
 
 // Windows' names, used widely by the gamecore. Defined here so that the gamecore needs no windows.h for them; the
 // types are windows.h's own (it may still be included: repeating a typedef with the same type is allowed). DWORD is
-// therefore unsigned long, the one long in this list: 4 bytes on Win32 and Win64, like windows.h's.
+// therefore unsigned long, the one long in this list: 4 bytes on Win32 and Win64, like windows.h's. On Linux long has 8
+// bytes in a 64-bit build, so it is unsigned int there.
 typedef unsigned short WORD;
+#if defined(_WIN32)
 typedef unsigned long DWORD;
+#else
+typedef unsigned int DWORD;
+#endif
 typedef uint64 QWORD;
 
 // Limits of the basic types

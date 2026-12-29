@@ -38,6 +38,8 @@ extern unsigned long g_ulTContainerCacheThread;
 //GetCurrentThreadId() without the call: the thread id in the thread environment block
 #ifdef _WIN64
 inline unsigned long TContainerThreadID() { return __readgsdword(0x48); }
+#elif !defined(_WIN32)
+inline unsigned long TContainerThreadID() { return GetCurrentThreadId(); }
 #else
 inline unsigned long TContainerThreadID() { return __readfsdword(0x24); }
 #endif

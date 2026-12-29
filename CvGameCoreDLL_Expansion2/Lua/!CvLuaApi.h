@@ -5,8 +5,6 @@
 #include "!CvLuaApiBase.h" // the Lua API on top of the scripting interface; no real Lua here
 #include "!CvScriptingUID.h"
 
-typedef unsigned long DWORD;
-
 inline bool luaL_optbool(lua_State* L, int idx, bool bdefault) { return lua_isnone(L,idx) ? bdefault : (lua_toboolean(L,idx)==1) ; }
 
 // Pushes the Aux function of a function registered with addFunctionWithAux
