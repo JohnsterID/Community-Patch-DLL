@@ -607,6 +607,13 @@ void CvGame::InitPlayers()
 	bool bNoReligion = GC.getGame().isOption(GAMEOPTION_NO_RELIGION);
 	bool bNoPolicies = GC.getGame().isOption(GAMEOPTION_NO_POLICIES);
 
+	// The players of the last game may still be here. They are initialized one after the other below, and the first one only
+	// gets the turn if nobody else has it.
+	for (int iI = 0; iI < MAX_PLAYERS; iI++)
+	{
+		GET_PLAYER(static_cast<PlayerTypes>(iI)).uninit();
+	}
+
 	// Init teams
 	for (int iI = 0; iI < MAX_TEAMS; iI++)
 	{

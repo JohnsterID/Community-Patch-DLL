@@ -1556,6 +1556,7 @@ void CvPlayer::uninit()
 	m_bDisableAutomaticFaithPurchase = false;
 	m_iLastSliceMoved = 0;
 	m_viCoreCitiesForSpaceshipProduction.clear();
+	m_ReplayData.clear();
 
 	m_bNoNewWars = false;
 	m_bTerribleShapeForWar = false;
