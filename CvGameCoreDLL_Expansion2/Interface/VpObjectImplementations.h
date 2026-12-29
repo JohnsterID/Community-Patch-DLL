@@ -129,6 +129,7 @@ public:
 	virtual VpInterface::int32 getNumResource() const;
 	virtual VpInterface::int32 getImprovementType() const;
 	virtual VpInterface::int32 getRouteType() const;
+	virtual bool isImprovementPillaged() const;
 	virtual bool isRoutePillaged() const;
 	virtual bool isCityConnection(VpInterface::int32 player) const;
 	virtual VpInterface::int32 getWorldAnchor() const;
@@ -139,6 +140,9 @@ public:
 	virtual VpInterface::int32 getTeam() const;
 	virtual bool isVisible(VpInterface::int32 team, bool debug) const;
 	virtual bool isRevealed(VpInterface::int32 team, bool debug) const;
+	virtual VpInterface::int32 getRevealedOwner(VpInterface::int32 team) const;
+	virtual VpInterface::int32 getRevealedImprovementType(VpInterface::int32 team) const;
+	virtual VpInterface::int32 getRevealedRouteType(VpInterface::int32 team) const;
 	virtual VpInterface::int32 getActiveFogOfWarMode() const;
 	virtual bool isCity() const;
 	virtual ICity* getCity() const;
@@ -214,6 +218,7 @@ public:
 	virtual VpInterface::int32 getCitySizeType() const;
 	virtual bool isPuppet() const;
 	virtual VpInterface::int32 getMaxHitPoints() const;
+	virtual VpInterface::int32 getDamage() const;
 	virtual VpInterface::int32 getStrengthValue(bool forRangeStrike) const;
 	virtual const char* getCityBombardEffectTag() const;
 	virtual VpInterface::int32 getYieldRate(VpInterface::int32 yield) const;

@@ -48,6 +48,7 @@ struct IPlot {
 	virtual VpInterface::int32 getNumResource() const = 0;
 	virtual VpInterface::int32 getImprovementType() const = 0;      //!< ImprovementTypes
 	virtual VpInterface::int32 getRouteType() const = 0;            //!< RouteTypes
+	virtual bool isImprovementPillaged() const = 0;
 	virtual bool isRoutePillaged() const = 0;
 	//! Part of a city connection of player; NO_PLAYER (-1): of anyone.
 	virtual bool isCityConnection(VpInterface::int32 player = -1) const = 0;
@@ -62,6 +63,10 @@ struct IPlot {
 	virtual VpInterface::int32 getTeam() const = 0;  //!< TeamTypes
 	virtual bool isVisible(VpInterface::int32 team, bool debug) const = 0;
 	virtual bool isRevealed(VpInterface::int32 team, bool debug) const = 0;
+	//! What team saw here last; it may have changed since. NO_PLAYER, NO_IMPROVEMENT, NO_ROUTE (-1): nothing.
+	virtual VpInterface::int32 getRevealedOwner(VpInterface::int32 team) const = 0;           //!< PlayerTypes
+	virtual VpInterface::int32 getRevealedImprovementType(VpInterface::int32 team) const = 0; //!< ImprovementTypes
+	virtual VpInterface::int32 getRevealedRouteType(VpInterface::int32 team) const = 0;       //!< RouteTypes
 	//! FogOfWarModeTypes, for the active team.
 	virtual VpInterface::int32 getActiveFogOfWarMode() const = 0;
 

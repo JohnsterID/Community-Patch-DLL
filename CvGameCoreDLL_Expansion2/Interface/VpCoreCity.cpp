@@ -42,6 +42,7 @@ int32 CityImplementation::getPopulation() const { return m_object->getPopulation
 int32 CityImplementation::getCitySizeType() const { return m_object->getCitySizeType(); }
 bool CityImplementation::isPuppet() const { return m_object->IsPuppet(); }
 int32 CityImplementation::getMaxHitPoints() const { return m_object->GetMaxHitPoints(); }
+int32 CityImplementation::getDamage() const { return m_object->getDamage(); }
 int32 CityImplementation::getStrengthValue(bool forRangeStrike) const
 {
 	return m_object->getStrengthValue(forRangeStrike);

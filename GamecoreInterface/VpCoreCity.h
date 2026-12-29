@@ -39,6 +39,7 @@ struct ICity {
 	virtual VpInterface::int32 getCitySizeType() const = 0;  //!< CitySizeTypes
 	virtual bool isPuppet() const = 0;
 	virtual VpInterface::int32 getMaxHitPoints() const = 0;
+	virtual VpInterface::int32 getDamage() const = 0;
 	virtual VpInterface::int32 getStrengthValue(bool forRangeStrike = false) const = 0;
 	//! The effect of the city's ranged attack.
 	virtual const char* getCityBombardEffectTag() const = 0;

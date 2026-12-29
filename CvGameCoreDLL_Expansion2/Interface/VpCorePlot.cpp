@@ -35,6 +35,7 @@ int32 PlotImplementation::getResourceType(int32 team) const { return m_object->g
 int32 PlotImplementation::getNumResource() const { return m_object->getNumResource(); }
 int32 PlotImplementation::getImprovementType() const { return m_object->getImprovementType(); }
 int32 PlotImplementation::getRouteType() const { return m_object->getRouteType(); }
+bool PlotImplementation::isImprovementPillaged() const { return m_object->IsImprovementPillaged(); }
 bool PlotImplementation::isRoutePillaged() const { return m_object->IsRoutePillaged(); }
 bool PlotImplementation::isCityConnection(int32 player) const
 {
@@ -56,6 +57,15 @@ bool PlotImplementation::isVisible(int32 team, bool debug) const
 bool PlotImplementation::isRevealed(int32 team, bool debug) const
 {
 	return m_object->isRevealed((TeamTypes)team, debug);
+}
+int32 PlotImplementation::getRevealedOwner(int32 team) const { return m_object->getRevealedOwner((TeamTypes)team); }
+int32 PlotImplementation::getRevealedImprovementType(int32 team) const
+{
+	return m_object->getRevealedImprovementType((TeamTypes)team);
+}
+int32 PlotImplementation::getRevealedRouteType(int32 team) const
+{
+	return m_object->getRevealedRouteType((TeamTypes)team);
 }
 int32 PlotImplementation::getActiveFogOfWarMode() const { return m_object->GetActiveFogOfWarMode(); }
 bool PlotImplementation::isCity() const { return m_object->isCity(); }
