@@ -21,3 +21,6 @@ for i = 0, 63 do
 end
 
 load("GamecorePostExtras.lua") ;
+
+-- Only these files need it. It gives access to the metatables, which the DLL hides from the scripts.
+vpdllinternals = nil ;
