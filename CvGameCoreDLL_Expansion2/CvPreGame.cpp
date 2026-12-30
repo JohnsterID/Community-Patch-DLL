@@ -9,7 +9,7 @@
 #include "CvGameCoreUtils.h"
 #include "CvPreGame.h"
 #include "CvInfosSerializationHelper.h"
-#include "VpEngineFiles.h"
+#include "VPEngineFiles.h"
 
 #include <unordered_map>
 

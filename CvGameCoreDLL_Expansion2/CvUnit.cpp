@@ -34,7 +34,7 @@
 
 #include "CvGameQueries.h"
 #include "CvBarbarians.h"
-#include "VpSyncTable.h"
+#include "VPSyncTable.h"
 
 #if !defined(FINAL_RELEASE) || defined(VPDEBUG)
 #include <sstream>

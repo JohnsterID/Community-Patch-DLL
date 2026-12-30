@@ -10,7 +10,7 @@
 #ifndef CIV5_BUILDING_PRODUCTION_AI_H
 #define CIV5_BUILDING_PRODUCTION_AI_H
 
-#include "Utils/CvWeightedVector_Gamecore.h"
+#include "Utils/CvWeightedVector_GameCore.h"
 
 class CvCity;
 class CvCityBuildings;

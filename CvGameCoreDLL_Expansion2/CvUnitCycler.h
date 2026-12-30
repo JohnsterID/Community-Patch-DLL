@@ -9,7 +9,7 @@
 #ifndef CVUNITCYCLER_H
 #define CVUNITCYCLER_H
 #pragma once
-#include "Utils/LinkedList_Gamecore.h"
+#include "Utils/LinkedList_GameCore.h"
 class CvPlayer;
 class CvUnit;
 

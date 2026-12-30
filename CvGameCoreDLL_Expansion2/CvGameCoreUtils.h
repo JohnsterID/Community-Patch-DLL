@@ -10,7 +10,7 @@
 #define CIV5_GAMECORE_UTILS_H
 
 #include "CvGlobals.h"
-#include "Interface/VpLocalization.h"
+#include "Interface/VPLocalization.h"
 
 #undef min
 

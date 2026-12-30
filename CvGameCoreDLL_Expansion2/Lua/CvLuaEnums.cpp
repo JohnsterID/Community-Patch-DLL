@@ -16,8 +16,8 @@
 #include "../CvGameCoreDLLPCH.h"
 #include "../CustomMods.h"
 #include "!CvLuaApi.h"
-#include "!VpScriptingSupport.h"
-#include "!VpEnums.h"
+#include "!VPScriptingSupport.h"
+#include "!VPEnums.h"
 #include "../CvDiplomacyAI.h"
 #include "../CvMinorCivAI.h"
 

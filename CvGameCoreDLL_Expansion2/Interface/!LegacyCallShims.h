@@ -4,7 +4,7 @@
 
 // TEMPORARY (interface migration): the legacy call surface of gDLL (ICvEngineUtility4) and of the user interface
 // (ICvUserInterface2, GC.GetEngineUserInterface() and DLLUI), with the exe's names and signatures, so that the
-// gamecore's call sites compile unchanged. Each method forwards to the new engine services (VpEngine.h), converting
+// gamecore's call sites compile unchanged. Each method forwards to the new engine services (VPEngine.h), converting
 // the legacy arguments where they differ. Only the methods the gamecore calls are here.
 //
 // Migrating a call site means calling the engine service instead; a method goes once nothing calls it any more.

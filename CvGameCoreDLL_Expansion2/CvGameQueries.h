@@ -10,7 +10,7 @@
 
 #pragma once
 
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 /// A utility class that contains some useful but not often used queries about data at 
 /// the game level.  That is, not for a specific player or unit.
 class CvGameQueries

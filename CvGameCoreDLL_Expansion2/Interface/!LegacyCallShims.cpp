@@ -1,6 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "!LegacyCallShims.h"
-#include "VpContentPackages.h"
+#include "VPContentPackages.h"
 
 namespace
 {

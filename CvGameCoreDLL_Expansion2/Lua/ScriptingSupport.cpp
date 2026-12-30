@@ -1,14 +1,14 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //!	 \file		ScriptingSupport.cpp
-//!  \brief     The gamecore side of the scripting interface (!VpScripting.h).
+//!  \brief     The gamecore side of the scripting interface (!VPScripting.h).
 //!
 //!		Collects the scripting libraries (REGISTER_SCRIPTING_LIBRARY) and hands them to a
 //!		host's IScriptApiCollector. Knows nothing about the host's script language.
 //!
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
-#include "!VpScriptingSupport.h"
-#include "Interface/VpCoreImplementations.h"
+#include "!VPScriptingSupport.h"
+#include "Interface/VPCoreImplementations.h"
 
 namespace ScriptingSupport {
 

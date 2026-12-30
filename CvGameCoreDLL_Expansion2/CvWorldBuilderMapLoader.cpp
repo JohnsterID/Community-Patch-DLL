@@ -12,8 +12,8 @@
 #include "CvDiplomacyAI.h"
 #include "CvTypes.h"
 
-#include "Interface/VpWorldBuilder.h"
-#include "!VpScripting.h"
+#include "Interface/VPWorldBuilder.h"
+#include "!VPScripting.h"
 
 //! The file name without directory and extension, in UTF-8 (was FStringW::ExtractFileTitle + CopyToUTF8)
 static std::string GetFileTitleUTF8(const wchar_t* wszFilename)

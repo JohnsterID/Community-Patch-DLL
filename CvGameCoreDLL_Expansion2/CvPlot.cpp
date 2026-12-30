@@ -29,7 +29,7 @@
 #include "CvDiplomacyAI.h"
 #include "CvUnitMovement.h"
 #include "CvTargeting.h"
-#include "VpSyncTable.h"
+#include "VPSyncTable.h"
 #include "CvTypes.h"
 
 // Public Functions...

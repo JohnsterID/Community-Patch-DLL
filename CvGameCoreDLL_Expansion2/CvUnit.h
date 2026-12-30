@@ -16,10 +16,10 @@
 #include "CvPromotionClasses.h"
 #include "CvAStarNode.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
-#include "Utils/VpArrayList.h"
+#include "VPSyncArchive.h"
+#include "Utils/VPArrayList.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 #define DEFAULT_UNIT_MAP_LAYER 0
 #define TRADE_UNIT_MAP_LAYER 1

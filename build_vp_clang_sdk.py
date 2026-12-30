@@ -102,8 +102,8 @@ CL_SUPPRESS = [
     'c++11-narrowing',
 ]
 SOURCE_DIR = 'CvGameCoreDLL_Expansion2'
-BRIDGE_DIR = 'GamecoreBridge32'
-INTERFACE_DIR = 'GamecoreInterface'
+BRIDGE_DIR = 'GameCoreBridge32'
+INTERFACE_DIR = 'GameCoreInterface'
 
 def find_cpps(folder: str, pch_cpp: str) -> list[str]:
     """Every .cpp under the folder, except the one of the precompiled header, which is built separately: there is no list to keep up to date."""
@@ -124,14 +124,14 @@ class Dll:
         self.link_args = link_args
 
 # What the exe loads. It loads the gamecore, and only it needs the legacy libraries.
-BRIDGE_PCH_CPP = 'GamecoreBridge32\\LegacyPCH.cpp'
+BRIDGE_PCH_CPP = 'GameCoreBridge32\\LegacyPCH.cpp'
 BRIDGE = Dll(
     name='CvGameCore_Expansion2',
     cpps=find_cpps(BRIDGE_DIR, BRIDGE_PCH_CPP),
     pch_cpp=BRIDGE_PCH_CPP,
     pch_h='LegacyPCH.h',
     predefs=['BUILD_VP_BRIDGE32', 'FXS_IS_DLL'],
-    include_dirs=[BRIDGE_DIR, 'GamecoreBridge32\\CvDll', 'GamecoreBridge32\\Exe', INTERFACE_DIR] + LEGACY_INCLUDE_DIRS,
+    include_dirs=[BRIDGE_DIR, 'GameCoreBridge32\\CvDll', 'GameCoreBridge32\\Exe', INTERFACE_DIR] + LEGACY_INCLUDE_DIRS,
     libs=LEGACY_LIBS,
     link_args=['/FORCE:MULTIPLE', f'/DEF:"{PROJECT_DIR.joinpath(BRIDGE_DIR, "CvGameCoreDLL.def")}"'],
 )

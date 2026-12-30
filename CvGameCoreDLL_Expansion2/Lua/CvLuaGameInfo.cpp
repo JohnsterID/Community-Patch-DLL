@@ -14,7 +14,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
 #include "../CvGameCoreDLLPCH.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 
 namespace CvLuaGameInfo {
 

@@ -4,7 +4,7 @@
 
 #include "!CvLuaApiExec.h"
 #include "!CvScriptingUID.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 
 // The UID layout promised by the interface (ObjectUID)
 VP_STATIC_ASSERT(UIDSystem::INDEX_BITS == ObjectUID::IndexBits, uid_index_bits);

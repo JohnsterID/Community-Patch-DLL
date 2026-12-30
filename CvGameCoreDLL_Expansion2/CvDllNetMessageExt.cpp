@@ -24,7 +24,7 @@ namespace NetMessageExt
 			if (iArg6 < 999)
 				return false;
 
-			// Note: Caller (INetworkResponses::responseMoveGreatWorks, Interface/VpCoreNetwork.cpp) already checks
+			// Note: Caller (INetworkResponses::responseMoveGreatWorks, Interface/VPCoreNetwork.cpp) already checks
 			// isFinalInitialized() before calling us. Individual Response functions also
 			// validate their inputs for defense in depth.
 

@@ -27,7 +27,7 @@ return. The gamecore implements them as `CvDll*Info` wrappers, each forwarding t
 object.
 
 The new interface provides **no replacement** for these classes. Whatever serves the engine builds its info
-objects straight from the database: `GamecoreBridge32` for the 32-bit build (`GamecoreBridge32/LegacyInfoData`), the 64-bit layer for
+objects straight from the database: `GameCoreBridge32` for the 32-bit build (`GameCoreBridge32/LegacyInfoData`), the 64-bit layer for
 64-bit. The same goes for the lookups by type name, the defines and the notification types.
 This loses nothing, because the rest of the system already fixes the shape of the infos:
 
@@ -103,7 +103,7 @@ them is visible when it happens.
 - Implementations may cache per id and must drop the cache on reload.
 - Strings returned to the engine stay valid until the next reload.
 - The info objects themselves stay valid until the DLL is unloaded, because the engine can release one after a reload.
-  In `GamecoreBridge32` they are not reference counted: there is one object per row, and a reload only gives it new contents.
+  In `GameCoreBridge32` they are not reference counted: there is one object per row, and a reload only gives it new contents.
 
 ## Conventions
 

@@ -17,7 +17,7 @@
 #define CVGAMECOREDLLPCH_H
 
 // First: it configures the runtime (_SECURE_SCL), which must precede every runtime header
-#include "Interface/VpRuntime.h"
+#include "Interface/VPRuntime.h"
 
 #include <assert.h>
 
@@ -69,7 +69,7 @@
 
 
 /// Similar to `ASSERT`, calling PRECONDITION with an expression that is `false` will cause the game to crash.
-// Depending on the project settings (see `CVASSERT_ENABLE` in Utils/CvAssert_Gamecore.h) a message dialog may be shown in both debug and release configurations.
+// Depending on the project settings (see `CVASSERT_ENABLE` in Utils/CvAssert_GameCore.h) a message dialog may be shown in both debug and release configurations.
 
 #define PRECONDITION(expr, ...) if (!(expr)) {CvPreconditionFailedFormat(#expr, __FILE__, __LINE__, ##__VA_ARGS__);}
 /// Indicates that some location is unreachable.
@@ -103,7 +103,7 @@
 // Similar to UNUSED_VARIABLE, but implies that the variable IS used in debug builds.
 #define DEBUG_VARIABLE(x) UNUSED_VARIABLE(x)
 
-#include "Interface/VpWindows.h"
+#include "Interface/VPWindows.h"
 #include <MMSystem.h>
 
 #include <algorithm>
@@ -153,8 +153,8 @@ typedef wchar_t          wchar;
 #define NULL nullptr
 #endif // __cplusplus >= 201103L
 
-#include "Interface/VpLogging.h"
-#include "Interface/VpStream.h"
+#include "Interface/VPLogging.h"
+#include "Interface/VPStream.h"
 #include "Interface/MigrationWorkarounds.h"
 
 #include "TContainer.h"
@@ -171,19 +171,19 @@ typedef wchar_t          wchar;
 #endif
 // What the legacy CvGameCoreDLLUtil.h provided
 #include <limits>
-#include "!VpConstants.h"
-#include "!VpEnums.h"
-#include "Utils/CvAssert_Gamecore.h"
-#include "Utils/CvString_Gamecore.h"
+#include "!VPConstants.h"
+#include "!VPEnums.h"
+#include "Utils/CvAssert_GameCore.h"
+#include "Utils/CvString_GameCore.h"
 #include "CvDefines.h"
 #include "CvGameCoreEnums.h"
-#include "Utils/VpEnumSerialization.h"
+#include "Utils/VPEnumSerialization.h"
 #include "CvGameCoreStructs.h"
 #include "Interface/!LegacyCallShims.h"
-#include "Interface/VpInterfaceGlobals.h"
-#include "!VpThreading.h"
-#include "Interface/VpObjectHandles.h"
-#include "Interface/VpScriptingEvents.h"
+#include "Interface/VPInterfaceGlobals.h"
+#include "!VPThreading.h"
+#include "Interface/VPObjectHandles.h"
+#include "Interface/VPScriptingEvents.h"
 
 #include "CvPlayerAI.h"
 #include "CvTreasury.h"

@@ -1,7 +1,7 @@
 #include "CvGameCoreDLLPCH.h"
 // Add every function registered here to LuaCATS/Exe.d.lua as well.
 #include "!CvLuaApi.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 
 namespace
 {

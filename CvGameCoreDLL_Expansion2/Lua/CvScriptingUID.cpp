@@ -2,7 +2,7 @@
 #include "!CvScriptingUID.h"
 
 // The UID system behind ScriptingUID (!CvScriptingUID.h): the records that give every UIDObject its id. Not Lua
-// specific: the gamecore and its interfaces (Interface/VpObjectHandles.h) use the ids too.
+// specific: the gamecore and its interfaces (Interface/VPObjectHandles.h) use the ids too.
 
 namespace UIDSystem {
 
@@ -30,7 +30,7 @@ namespace UIDSystem {
 		} page_table;
 		
 		// The records' own lock: ids are also taken and released outside the game state (copies of deals on the UI
-		// thread, static storage), where the gamecore's locks (!VpThreading.h) are not to be had. Held for a few
+		// thread, static storage), where the gamecore's locks (!VPThreading.h) are not to be had. Held for a few
 		// instructions, with nothing else acquired inside. Zero-initialized, so it works before any constructor runs.
 		volatile LONG s_lRecordLock = 0;
 		class RecordLock

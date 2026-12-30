@@ -3,9 +3,9 @@
 #ifndef CVSERIALIZE_H
 #define CVSERIALIZE_H
 
-#include "Utils/CvAssert_Gamecore.h"
+#include "Utils/CvAssert_GameCore.h"
 
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 
 #include "CvGameCoreEnums.h"
 #include "CvGameCoreEnumSerialization.h"
@@ -174,7 +174,7 @@ FDataStream& operator>>(FDataStream& loadFrom, tr1::array<T, N>& writeTo) {
 }
 
 //--------------------------------------------------------------------------------------------------------------------
-// Values as text, for the desync log (VpSyncArchive.h). A type without a specialization is shown as "?".
+// Values as text, for the desync log (VPSyncArchive.h). A type without a specialization is shown as "?".
 
 template<typename T, bool bIsNumber>
 struct VPSyncTextOfNumber

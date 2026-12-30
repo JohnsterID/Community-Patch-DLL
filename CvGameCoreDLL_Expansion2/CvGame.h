@@ -15,7 +15,7 @@
 #include "CvRandom.h"
 #include "CvTimer.h"
 #include "CvPreGame.h"
-#include "Interface/VpLocalization.h"
+#include "Interface/VPLocalization.h"
 #include "CvDistanceMap.h"
 #include "CvDealClasses.h"
 #include "CvEnumMap.h"

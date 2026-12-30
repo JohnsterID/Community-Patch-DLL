@@ -12,18 +12,18 @@
 * If prompted on loading the solution file whether you want to retarget projects, select "No Upgrade" for both options and continue
 * If you encounter an "unexpected precompiler header error", install [this hotfix](http://thehotfixshare.net/board/index.php?autocom=downloads&showfile=11640)
 * The build makes two DLLs, and the game needs both in the folder of the mod "(1) Community Patch":
-  * `CvGameCore_Expansion2.dll` (project `LegacyBridge`, folder `GamecoreBridge32`) is what the game loads. It needs the game's own libraries.
+  * `CvGameCore_Expansion2.dll` (project `LegacyBridge`, folder `GameCoreBridge32`) is what the game loads. It needs the game's own libraries.
   * `vpcore32.dll` (project `VoxPopuli`, folder `CvGameCoreDLL_Expansion2`) is the game core. The first DLL loads it from its own folder. The two must come from the same build.
 * A tutorial with visual aids has been posted [here](https://forums.civfanatics.com/threads/how-to-compile-the-vox-populi-dll.665916/), courtesy of ASCII Guy
 * To build the 43 Civ version of the DLL:
-  * Open the file `GamecoreInterface\!VpConstants.h`
+  * Open the file `GameCoreInterface\!VPConstants.h`
   * Remove everything **before** the `#` in this line: `// #define MOD_GLOBAL_MAX_MAJOR_CIVS (43)`
   * Save the file.
 * Release builds use Whole Program Optimization: after pass 1 the linker generates all the code on one core, which takes several minutes while link.exe grows to about 700 MB. That is normal, so let it finish; there is no need to turn Whole Program Optimization off (the released DLL is built with it).
   * If link.exe instead stays at about 190 MB with no CPU use, see [Build hangs at end of pass 1](docs/build-toolchain.md#build-hangs-at-end-of-pass-1-release-builds)
 * If the compiler stops responding at the end of pass 2, try deleting the hidden .vs folder as well as the BuildOutput/BuildTemp folders in the project directory, then reopening the solution file.
 * There are also clang-based build scripts available (`build_vp_clang.py` for local dev, `build_vp_clang_sdk.py` for CI). See the [Build Toolchain Guide](docs/build-toolchain.md#alternative-clang-build) for details.
-* `build_vp_core64.py` builds the gamecore alone as a 64-bit library (`clang-output/Release-win64/vpcore64.dll` or, on Linux, `clang-output/Release-linux64/libvpcore64.so`), for programs that bring their own engine (`GamecoreInterface`). The game cannot load it. Such a program has to call `IGameCore::uninit` before it ends.
+* `build_vp_core64.py` builds the gamecore alone as a 64-bit library (`clang-output/Release-win64/vpcore64.dll` or, on Linux, `clang-output/Release-linux64/libvpcore64.so`), for programs that bring their own engine (`GameCoreInterface`). The game cannot load it. Such a program has to call `IGameCore::uninit` before it ends.
 
 **Note for contributors:** Please verify your changes compile without new warnings in both MSVC and clang builds before submitting a PR. CI runs both compilers.
 

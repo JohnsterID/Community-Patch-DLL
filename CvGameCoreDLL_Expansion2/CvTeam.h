@@ -12,7 +12,7 @@
 
 #include "CvEnumMap.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 class CvArea;
 class CvTeamTechs;

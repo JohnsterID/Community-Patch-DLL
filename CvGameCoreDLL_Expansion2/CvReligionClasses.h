@@ -7,7 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 
-#include "Utils/CvWeightedVector_Gamecore.h"
+#include "Utils/CvWeightedVector_GameCore.h"
 #include "CvBeliefClasses.h"
 
 #ifndef CIV5_RELIGION_CLASSES_H

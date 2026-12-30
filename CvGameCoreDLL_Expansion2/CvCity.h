@@ -12,14 +12,14 @@
 #ifndef CIV5_CITY_H
 #define CIV5_CITY_H
 
-#include "Utils/LinkedList_Gamecore.h"
+#include "Utils/LinkedList_GameCore.h"
 #include "CvUnit.h"
 #include "CvAIOperation.h"
 #include "CvPreGame.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
+#include "VPSyncArchive.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 // 0 = center of city, 1-6 = the edge of city on points, 7-12 = one tile out
 #define NUM_CITY_BUILDING_DISPLAY_SLOTS (13)

@@ -10,17 +10,17 @@
 // whole gamecore at the end of this file. An old type name is a typedef, so it cannot be forward-declared
 // (class FDataStream;): use the new name there.
 //
-// In the same namespace, but in headers of their own: Database (VpDatabase.h) and Localization (VpLocalization.h),
+// In the same namespace, but in headers of their own: Database (VPDatabase.h) and Localization (VPLocalization.h),
 // which mirror the legacy namespaces.
 // The calls to gDLL and to the user interface are in !LegacyCallShims.h.
 
 #include <array>
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 #include "!LegacyStructShims.h"
-#include "VpDatabase.h"
-#include "VpLocalization.h"
-#include "VpLogging.h"
-#include "VpStream.h"
+#include "VPDatabase.h"
+#include "VPLocalization.h"
+#include "VPLogging.h"
+#include "VPStream.h"
 
 //------------------------------------------------------------------------------
 // std namespace

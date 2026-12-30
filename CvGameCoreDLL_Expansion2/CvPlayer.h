@@ -15,16 +15,16 @@
 #include "CvCityAI.h"
 #include "CvUnit.h"
 #include "CvArmyAI.h"
-#include "Utils/LinkedList_Gamecore.h"
+#include "Utils/LinkedList_GameCore.h"
 #include "CvPreGame.h"
 #include "CvAchievementUnlocker.h"
 #include "CvUnitCycler.h"
 #include "TContainer.h"
 #include "CvMinorCivAI.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
+#include "VPSyncArchive.h"
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 class CvPlayerPolicies;
 class CvEconomicAI;

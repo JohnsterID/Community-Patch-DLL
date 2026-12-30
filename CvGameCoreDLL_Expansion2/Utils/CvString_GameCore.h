@@ -1,0 +1,163 @@
+#ifndef INCLUDED_CV_STRING_GAMECORE_H
+#define INCLUDED_CV_STRING_GAMECORE_H
+#pragma once
+
+// CvString: the gamecore's version of the legacy CvString.h (CvGameCoreDLLUtil).
+
+#include <string>
+#include <cstdarg>
+
+#include "Utils/CvAssert_GameCore.h"
+
+//
+// simple string classes, based on stl, but with a few helpers
+//
+// DON'T add any data members or virtual functions to these classes, so they stay the same size as their stl counterparts
+//
+// Mustafa Thamer
+// Firaxis Games, copyright 2005
+//
+class CvString : public std::string
+{
+public:
+	CvString() {}
+	CvString(int iLen) { reserve(iLen); }
+	CvString(const char* s) : std::string(s ? s : "") {ASSERT(s != NULL, "Passing NULL to std::string; possible heap corruption!");}
+	CvString(const std::string& s): std::string(s) {}
+
+	~CvString() {}
+
+	// implicit conversion
+	operator const char*() const 	{ return c_str(); }												
+
+	// operators
+	char& operator[](int i) { return std::string::operator[](i);	}
+	char& operator[](std::string::size_type i) { return std::string::operator[](i);	}
+	const char operator[](int i) const { return std::string::operator[](i);	}
+	CvString& operator=( const char* s) { if (s) assign(s); else clear();	return *this; }	
+	CvString& operator=( const std::string& s) { if (this != &s) assign(s.c_str());	return *this; }	
+
+	// FString compatibility
+	bool IsEmpty() const { return (empty() || (*this)[0] == '\0');}
+	const char* GetCString() const 	{ return c_str(); }
+	int CompareNoCase( const char* lpsz ) const { return _stricmp(lpsz, c_str()); }
+	int CompareNoCase( const char* lpsz, int iLength ) const { return _strnicmp(lpsz, c_str(), iLength);  }
+	void Format( const char* lpszFormat, ... );
+	int GetLength() const { return (int) size(); }
+	int Replace( char chOld, char chNew );
+
+	// static helpers
+	static bool formatv(std::string& out, const char * fmt, va_list args);
+	static bool format(std::string & out, const char * fmt, ...);
+	static CvString format(const char * fmt, ...);
+	static std::string formatv(const char * fmt, va_list args);
+};
+
+//////////////////////////////////////////////////////////////////////////
+// INLINES
+// Don't move these into a cpp file, since I don't want CvString to be part of the DLL, MT
+//////////////////////////////////////////////////////////////////////////
+
+inline int CvString::Replace( char chOld, char chNew )
+{
+	int i, iCnt = 0;
+	for(i=0;i<(int)size();i++)
+	{
+		if ((*this)[i] == chOld)
+		{
+			replace(i, 1, std::string(1, chNew) );
+			iCnt++;
+		}
+	}
+	return iCnt;
+}
+
+//
+// static
+//
+inline bool CvString::formatv(std::string & out, const char * fmt, va_list args)
+{
+	// Each formatting pass needs its own va_list; VC9 represents it as a pointer.
+#if defined(va_copy)
+	va_list argsCopy;
+	va_copy(argsCopy, args);
+#else
+	va_list argsCopy = args;
+#endif
+	int len = _vscprintf(fmt, argsCopy);
+	va_end(argsCopy);
+	if (len < 0)
+	{
+		out = "";
+		return false;
+	}
+
+	char* pbuf = new char[len + 1];
+#if defined(va_copy)
+	va_copy(argsCopy, args);
+#else
+	argsCopy = args;
+#endif
+	int written = _vsnprintf(pbuf, len + 1, fmt, argsCopy);
+	va_end(argsCopy);
+	pbuf[len] = '\0';
+
+	bool success = (written == len);
+	if (success)
+		out.assign(pbuf, len);
+	else
+		out = "";
+
+	delete [] pbuf;
+	return success;
+}
+
+//
+// static
+//
+inline std::string CvString::formatv(const char * fmt, va_list args)
+{
+	std::string result;
+	formatv( result, fmt, args );
+	return result;
+}
+//
+// static
+//
+inline CvString CvString::format(const char * fmt, ...)
+{
+	std::string result;
+	va_list args;
+	va_start(args,fmt);
+	formatv(result,fmt,args);
+	va_end(args);
+	return CvString(result);
+}
+
+//
+// static
+//
+inline bool CvString::format(std::string & out, const char * fmt, ...)
+{
+	va_list args;
+	va_start(args,fmt);
+	bool r = formatv(out,fmt,args);
+	va_end(args);
+	return r;
+}
+
+
+//
+//
+//
+inline void CvString::Format( const char* lpszFormat, ... )
+{
+	std::string result;
+	va_list args;
+	va_start(args,lpszFormat);
+	formatv(result,lpszFormat,args);
+	va_end(args);
+	*this = result;
+}
+
+#endif	// INCLUDED_CV_STRING_GAMECORE_H

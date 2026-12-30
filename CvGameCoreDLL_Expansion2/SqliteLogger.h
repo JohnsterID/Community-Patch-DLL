@@ -189,7 +189,7 @@
 #include <vector>
 #include <map>
 
-#include "Interface/VpDatabase.h"
+#include "Interface/VPDatabase.h"
 
 //! Convenience accessor for the SqliteLogger singleton (mirrors GET_PLAYER / GET_TEAM).
 #define GET_SQLITE_LOGGER SqliteLogger::getInstance

@@ -5,7 +5,7 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #include "CvGameCoreDLLPCH.h"
 #include "!CvLuaApiBase.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 #include <stdarg.h>
 #include <stdio.h>
 
@@ -73,7 +73,7 @@ namespace CvLuaApiBase {
 		}
 
 		int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
-			// TODO: with bWriting, take or check the writing lock (!VpThreading.h)
+			// TODO: with bWriting, take or check the writing lock (!VPThreading.h)
 			(void)bWriting;
 			try {
 				const int n = function(c);

@@ -6,8 +6,8 @@
 // includes. The gamecore still uses the legacy names, through typedefs in MigrationWorkarounds.h. The bridge uses the
 // originals and does not see this header.
 
-#include "!VpEnums.h"
-#include "VpStream.h"
+#include "!VPEnums.h"
+#include "VPStream.h"
 
 //! A unit or city, by its owner and id.
 struct OwnedID

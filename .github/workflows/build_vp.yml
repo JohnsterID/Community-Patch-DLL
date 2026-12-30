@@ -74,8 +74,8 @@ jobs:
           filters: |
             dll-source:
               - 'CvGameCoreDLL_Expansion2/**'
-              - 'GamecoreInterface/**'
-              - 'GamecoreBridge32/**'
+              - 'GameCoreInterface/**'
+              - 'GameCoreBridge32/**'
               - 'CvGameCoreDLLUtil/**'
               - 'CvGameDatabase/**'
               - 'CvLocalization/**'

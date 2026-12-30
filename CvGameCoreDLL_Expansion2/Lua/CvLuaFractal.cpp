@@ -11,7 +11,7 @@
 #include "../CvRandom.h"
 #include "../CvGameCoreUtils.h"
 #include "!CvLuaApiInstanceTemplates.h"
-#include "!VpScriptingSupport.h"
+#include "!VPScriptingSupport.h"
 
 //==============================================================================
 // CvFractal

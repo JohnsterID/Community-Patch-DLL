@@ -3,7 +3,7 @@
 #ifndef CVSPAN_H
 #define CVSPAN_H
 
-#include "Utils/CvAssert_Gamecore.h"
+#include "Utils/CvAssert_GameCore.h"
 #include "CvMeta.h"
 
 #include <cstddef>

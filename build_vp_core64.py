@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the gamecore alone as a 64-bit library with Clang: vpcore64.dll on Windows, libvpcore64.so on Linux. It is for programs which
-bring their own engine (GamecoreInterface); the game itself is a 32-bit program and cannot load it. Every .cpp of the gamecore is
+bring their own engine (GameCoreInterface); the game itself is a 32-bit program and cannot load it. Every .cpp of the gamecore is
 built, so there is no list to keep up to date. On Windows it needs LLVM in the PATH and the C++ tools of Visual Studio 2022."""
 import argparse
 import os
@@ -16,7 +16,7 @@ SOURCE_DIR = 'CvGameCoreDLL_Expansion2'
 PCH_H = 'CvGameCoreDLLPCH.h'
 PCH_CPP = f'{SOURCE_DIR}/_precompile.cpp'
 PLATFORM_DIR = 'LinuxPlatform'  # what the gamecore uses of Windows
-INCLUDE_DIRS = [SOURCE_DIR, 'GamecoreInterface']
+INCLUDE_DIRS = [SOURCE_DIR, 'GameCoreInterface']
 IS_WINDOWS = os.name == 'nt'
 
 # The same as in build_vp_clang.py

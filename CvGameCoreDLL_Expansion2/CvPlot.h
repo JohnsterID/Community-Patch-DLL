@@ -10,7 +10,7 @@
 #ifndef CIV5_PLOT_H
 #define CIV5_PLOT_H
 
-#include "Utils/LinkedList_Gamecore.h"
+#include "Utils/LinkedList_GameCore.h"
 
 #ifdef _MSC_VER
 #pragma warning ( push )
@@ -26,14 +26,14 @@
 #include "CvCity.h"
 #include "CvGlobals.h"
 #include "CvGame.h"
-#include "!VpEnums.h"
+#include "!VPEnums.h"
 #include "CvSerialize.h"
-#include "VpSyncArchive.h"
+#include "VPSyncArchive.h"
 #include "CvHomelandAI.h"
 #include "CvBitfield.h"
 
 #include "Lua/!CvScriptingUID.h"
-#include "Interface/VpObjectImplementations.h"
+#include "Interface/VPObjectImplementations.h"
 
 #pragma warning( disable: 4251 )		// needs to have dll-interface to be used by clients of class
 
