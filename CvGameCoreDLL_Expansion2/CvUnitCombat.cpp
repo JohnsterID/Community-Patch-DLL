@@ -392,7 +392,7 @@ void CvUnitCombat::ResolveMeleeCombat(const CvCombatInfo& kCombatInfo, uint uiPa
 				kDefenderOwner.GetPlayerAchievements().KilledUnitWithUnit(pkDefender, pkAttacker);
 			}
 
-			gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkAttacker));
+			gEvents->UnitDestroyedInCombat(*pkAttacker);
 
 			if(iActivePlayerID == pkAttacker->getOwner())
 			{
@@ -422,7 +422,7 @@ void CvUnitCombat::ResolveMeleeCombat(const CvCombatInfo& kCombatInfo, uint uiPa
 				kAttackerOwner.GetPlayerAchievements().KilledUnitWithUnit(pkAttacker, pkDefender);
 			}
 
-			gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkDefender));
+			gEvents->UnitDestroyedInCombat(*pkDefender);
 
 			if(iActivePlayerID == pkAttacker->getOwner())
 			{
@@ -572,7 +572,7 @@ void CvUnitCombat::ResolveMeleeCombat(const CvCombatInfo& kCombatInfo, uint uiPa
 						{
 							if(GC.GetEngineUserInterface()->GetLengthSelectionList() > 1)
 							{
-								gUI->removeFromSelectionList(ObjectHandles::handle(pkAttacker));
+								gUI->removeFromSelectionList(*pkAttacker);
 							}
 						}
 					}
@@ -1256,7 +1256,7 @@ void CvUnitCombat::ResolveCityMeleeCombat(const CvCombatInfo& kCombatInfo, uint 
 		// Attacker died
 		else if (pkAttacker->IsDead())
 		{
-			gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkAttacker));
+			gEvents->UnitDestroyedInCombat(*pkAttacker);
 			if(pkAttacker->getOwner() == iActivePlayerID)
 			{
 				strBuffer = GetLocalizedText("TXT_KEY_MISC_YOU_UNIT_DIED_ATTACKING_CITY", pkAttacker->m_strName.IsEmpty() ? pkAttacker->getNameKey() : (const char*) (pkAttacker->getName()).c_str(), pkDefender->getNameKey(), iAttackerDamageInflicted);
@@ -1673,7 +1673,7 @@ void CvUnitCombat::ResolveAirUnitVsCombat(const CvCombatInfo& kCombatInfo, uint 
 				// Attacker died
 				if(pkAttacker->IsDead())
 				{
-					gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkAttacker));
+					gEvents->UnitDestroyedInCombat(*pkAttacker);
 
 					if (MOD_ENABLE_ACHIEVEMENTS)
 					{
@@ -2110,7 +2110,7 @@ void CvUnitCombat::ResolveAirSweep(const CvCombatInfo& kCombatInfo, uint uiParen
 			// Attacker died
 			if(bAttackerDead)
 			{
-				gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkAttacker));
+				gEvents->UnitDestroyedInCombat(*pkAttacker);
 
 				if(iActivePlayerID == pkAttacker->getOwner())
 				{
@@ -2141,7 +2141,7 @@ void CvUnitCombat::ResolveAirSweep(const CvCombatInfo& kCombatInfo, uint uiParen
 			// Defender died
 			else if(bDefenderDead)
 			{
-				gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkDefender));
+				gEvents->UnitDestroyedInCombat(*pkDefender);
 
 				if(iActivePlayerID == pkAttacker->getOwner())
 				{
@@ -2609,8 +2609,8 @@ uint CvUnitCombat::ApplyNuclearExplosionDamage(const CombatMemberEntry* pkDamage
 
 				if(kEntry.GetFinalDamage() >= pkCity->GetMaxHitPoints() && !pkCity->IsOriginalCapital())
 				{
-					gEvents->citySetDamage(ObjectHandles::handle(pkCity), 0, pkCity->getDamage()); // to stop the fires
-					gEvents->cityDestroyed(ObjectHandles::handle(pkCity), NO_PLAYER);
+					gEvents->CitySetDamage(*pkCity, 0, pkCity->getDamage()); // to stop the fires
+					gEvents->CityDestroyed(*pkCity, NO_PLAYER);
 
 					PlayerTypes eOldOwner = pkCity->getOwner();
 					pkCity->kill();
@@ -3134,19 +3134,19 @@ void CvUnitCombat::ResolveCombat(const CvCombatInfo& kInfo, uint uiParentEventID
 	if(pAttacker)
 	{
 		eAttackingPlayer = pAttacker->getOwner();
-		gEvents->unitVisibility(ObjectHandles::handle(pAttacker), !pAttacker->isInvisible(eActiveTeam, false));
+		gEvents->UnitVisibility(*pAttacker, !pAttacker->isInvisible(eActiveTeam, false));
 	}
 
 	CvUnit* pDefender = kInfo.getUnit(BATTLE_UNIT_DEFENDER);
 	if(pDefender)
 	{
-		gEvents->unitVisibility(ObjectHandles::handle(pDefender), !pDefender->isInvisible(eActiveTeam, false));
+		gEvents->UnitVisibility(*pDefender, !pDefender->isInvisible(eActiveTeam, false));
 	}
 
 	CvUnit* pDefenderSupport = kInfo.getUnit(BATTLE_UNIT_INTERCEPTOR);
 	if(pDefenderSupport)
 	{
-		gEvents->unitVisibility(ObjectHandles::handle(pDefenderSupport), !pDefenderSupport->isInvisible(eActiveTeam, false));
+		gEvents->UnitVisibility(*pDefenderSupport, !pDefenderSupport->isInvisible(eActiveTeam, false));
 	}
 
 	bool bCanAttack = true;
@@ -3616,7 +3616,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::Attack(CvUnit& kAttacker, CvPlot& targ
 				}
 				kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-				uiParentEventID = gEvents->unitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+				uiParentEventID = gEvents->UnitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 				// Set the combat units so that other missions do not continue until combat is over.
 				kAttacker.setCombatUnit(pDefender, true);
@@ -3703,7 +3703,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackRanged(CvUnit& kAttacker, int iX
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-			uiParentEventID = gEvents->unitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->UnitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			// Set the combat units so that other missions do not continue until combat is over.
 			kAttacker.setCombatUnit(pDefender, true);
@@ -3737,7 +3737,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackRanged(CvUnit& kAttacker, int iX
 
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-			uiParentEventID = gEvents->cityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->CityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			CvCity* pkDefender = pPlot->getPlotCity();
 			kAttacker.setCombatCity(pkDefender);
@@ -3831,7 +3831,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAir(CvUnit& kAttacker, CvPlot& t
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-			uiParentEventID = gEvents->unitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->UnitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			// Set the combat units so that other missions do not continue until combat is over.
 			kAttacker.setCombatUnit(pDefender, true);
@@ -3867,7 +3867,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAir(CvUnit& kAttacker, CvPlot& t
 			}
 
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
-			uiParentEventID = gEvents->cityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->CityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			CvCity* pkDefender = targetPlot.getPlotCity();
 			kAttacker.setCombatCity(pkDefender);
@@ -3930,7 +3930,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAirSweep(CvUnit& kAttacker, CvPl
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-			uiParentEventID = gEvents->unitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->UnitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			// Set the combat units so that other missions do not continue until combat is over.
 			kAttacker.setCombatUnit(pInterceptor, true);
@@ -4042,7 +4042,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackCity(CvUnit& kAttacker, CvPlot& 
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
-			uiParentEventID = gEvents->cityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->CityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			CvCity* pkDefender = plot.getPlotCity();
 			kAttacker.setCombatCity(pkDefender);
@@ -4177,7 +4177,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackNuclear(CvUnit& kAttacker, int i
 					kAttacker.setAttackPlot(pPlot, false);
 			}
 
-			uiParentEventID = gEvents->unitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+			uiParentEventID = gEvents->UnitCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 			eResult = ATTACK_QUEUED;
 		}
@@ -4396,7 +4396,7 @@ void CvUnitCombat::ApplyExtraUnitDamage(CvUnit* pkAttacker, const CvCombatInfo &
 					CvString strBuffer;
 					int iActivePlayerID = GC.getGame().getActivePlayer();
 
-					gEvents->unitDestroyedInCombat(ObjectHandles::handle(pkUnit));
+					gEvents->UnitDestroyedInCombat(*pkUnit);
 
 					if(iActivePlayerID == pkAttacker->getOwner())
 					{

@@ -24,6 +24,9 @@ namespace Legacy
 	vp_int32 unwrapPlot(ICvPlot1* p);
 
 	// The exe's wrappers. Each holds a reference: keep it for as long as the exe may use the pointer (the call).
+	CvInterfacePtr<ICvUnit1> wrap(IUnit& unit);
+	CvInterfacePtr<ICvCity1> wrap(ICity& city);
+	CvInterfacePtr<ICvPlot1> wrap(IPlot& plot);
 	CvInterfacePtr<ICvUnit1> wrap(UnitHandle h);
 	CvInterfacePtr<ICvCity1> wrap(CityHandle h);
 	CvInterfacePtr<ICvDeal1> wrap(DealHandle h);

@@ -5829,7 +5829,7 @@ void CvCityBuildings::SetBuildingProductionTimes100(BuildingTypes eIndex, int iN
 		}
 
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*m_pCity, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -6029,21 +6029,21 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 			{
 				if(GetBuildingProduction(eIndex))
 				{
-					gUI->addDeferredWonderCommand(WONDER_EDITED, ObjectHandles::handle(m_pCity), eIndex, 1);
+					gUI->addDeferredWonderCommand(WONDER_EDITED, *m_pCity, eIndex, 1);
 				}
 				else
 				{
-					gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(m_pCity), eIndex, 1);
+					gUI->addDeferredWonderCommand(WONDER_CREATED, *m_pCity, eIndex, 1);
 				}
 			}
 			else
 			{
-				gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(m_pCity), eIndex, 1);
+				gUI->addDeferredWonderCommand(WONDER_CREATED, *m_pCity, eIndex, 1);
 			}
 		}
 		else
 		{
-			gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(m_pCity), eIndex, 0);
+			gUI->addDeferredWonderCommand(WONDER_REMOVED, *m_pCity, eIndex, 0);
 		}
 	}
 
@@ -6077,7 +6077,7 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 
 	if(buildingEntry->IsCityWall())
 	{
-		gEvents->wallCreated(ObjectHandles::plotIndex(m_pCity->plot()));
+		gEvents->WallCreated(*m_pCity->plot());
 	}
 
 	// Update the amount of a Resource used up by this Building
@@ -6184,7 +6184,7 @@ void CvCityBuildings::SetNumRealBuildingTimed(BuildingTypes eIndex, int iNewValu
 	m_pCity->updateStrengthValue();
 
 	// Building might affect City Banner stats
-	gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
+	gUI->setSpecificCityInfoDirty(*m_pCity, CITY_UPDATE_TYPE_BANNER);
 
 	//Test for any achievements being unlocked.
 	if (MOD_ENABLE_ACHIEVEMENTS)
@@ -6235,13 +6235,13 @@ void CvCityBuildings::SetNumFreeBuilding(BuildingTypes eIndex, int iNewValue)
 		CvBuildingEntry* buildingEntry = GC.getBuildingInfo(eIndex);
 		if (buildingEntry && buildingEntry->IsCityWall())
 		{
-			gEvents->wallCreated(ObjectHandles::plotIndex(m_pCity->plot()));
+			gEvents->WallCreated(*m_pCity->plot());
 		}
 
 		m_pCity->updateStrengthValue();
 
 		// Building might affect City Banner stats
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(m_pCity), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*m_pCity, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 int CvCityBuildings::IsFirstTimeBuilding(BuildingTypes eBuilding)

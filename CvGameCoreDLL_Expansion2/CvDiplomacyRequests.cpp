@@ -388,7 +388,7 @@ foundRequest:
 		}
 	}
 
-	gUI->setScratchDeal(ObjectHandles::handle(&kDeal));
+	gUI->setScratchDeal(kDeal);
 
 	// Send the request
 	m_bRequestActive = true;

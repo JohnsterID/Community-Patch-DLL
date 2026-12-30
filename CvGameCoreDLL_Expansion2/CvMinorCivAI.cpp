@@ -5412,7 +5412,7 @@ void CvMinorCivAI::DoFirstContactWithMajor(PlayerTypes eMeetingPlayer, bool bSup
 			{
 				if (pLoopCity->plot()->isRevealed(eTeam))
 				{
-					gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pLoopCity), CITY_UPDATE_TYPE_BANNER);
+					gUI->setSpecificCityInfoDirty(*pLoopCity, CITY_UPDATE_TYPE_BANNER);
 				}
 			}
 		}
@@ -15857,7 +15857,7 @@ void CvMinorCivAI::DoTileImprovementGiftFromMajor(PlayerTypes eMajor, int iPlotX
 	}
 
 	// VFX
-	gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+	gEvents->DoFX(pPlot->getInterface());
 
 	const int iCost = GetGiftTileImprovementCost(eMajor);
 	GET_PLAYER(eMajor).GetTreasury()->LogExpenditure(GetPlayer()->GetMinorCivAI()->GetNamesListAsString( CivsList(1,GetPlayer()->GetID()) ), iCost,5);

@@ -154,9 +154,9 @@ bool LegacyEngineUtilityShim::altKey() { return ui()->altKey(); }
 bool LegacyEngineUtilityShim::shiftKey() { return ui()->shiftKey(); }
 
 // Gameplay events: plots, map
-void LegacyEngineUtilityShim::GameplayFOWChanged(int x, int y, int eFOWType, bool bSetAll) { events()->fowChanged(x, y, eFOWType, bSetAll); }
-void LegacyEngineUtilityShim::GameplayWorldAnchor(GenericWorldAnchorTypes eAnchor, bool bAdd, int iX, int iY, int iData1) { events()->worldAnchor(eAnchor, bAdd, iX, iY, iData1); }
-void LegacyEngineUtilityShim::GameplayBridgeChanged(bool bBridge, unsigned char newBridgeStyle) { events()->bridgeChanged(bBridge, newBridgeStyle); }
+void LegacyEngineUtilityShim::GameplayFOWChanged(int x, int y, int eFOWType, bool bSetAll) { events()->FOWChanged(x, y, eFOWType, bSetAll); }
+void LegacyEngineUtilityShim::GameplayWorldAnchor(GenericWorldAnchorTypes eAnchor, bool bAdd, int iX, int iY, int iData1) { events()->WorldAnchor(eAnchor, bAdd, iX, iY, iData1); }
+void LegacyEngineUtilityShim::GameplayBridgeChanged(bool bBridge, unsigned char newBridgeStyle) { events()->BridgeChanged(bBridge, newBridgeStyle); }
 void LegacyEngineUtilityShim::TradeVisuals_NewRoute(int iRoute, int iPlayer, TradeConnectionType type, int nPlots, int x[], int y[])
 {
 	const CvMap& kMap = GC.getMap();
@@ -165,22 +165,22 @@ void LegacyEngineUtilityShim::TradeVisuals_NewRoute(int iRoute, int iPlayer, Tra
 	for (int i = 0; i < nPlots; ++i)
 		if (const CvPlot* pPlot = kMap.plot(x[i], y[i]))
 			plots.push_back(pPlot->GetPlotIndex());
-	events()->tradeRouteOverlayAdd(iRoute, iPlayer, type, plots.empty() ? ConstArray<int32>::empty() : ConstArray<int32>::make(&plots[0], (uint32)plots.size()));
+	events()->TradeRouteOverlayAdd(iRoute, iPlayer, type, plots.empty() ? ConstArray<int32>::empty() : ConstArray<int32>::make(&plots[0], (uint32)plots.size()));
 }
-void LegacyEngineUtilityShim::TradeVisuals_UpdateRouteDirection(int iRoute, bool bForwards) { events()->tradeRouteOverlaySetDirection(iRoute, bForwards); }
-void LegacyEngineUtilityShim::TradeVisuals_DestroyRoute(int iRoute, int iPlayer) { events()->tradeRouteOverlayRemove(iRoute, iPlayer); }
-void LegacyEngineUtilityShim::TradeVisuals_ActivatePopupRoute(int iRoute) { events()->tradeRouteOverlayHighlight(iRoute); }
-void LegacyEngineUtilityShim::TradeVisuals_DeactivatePopupRoute() { events()->tradeRouteOverlayClearHighlight(); }
+void LegacyEngineUtilityShim::TradeVisuals_UpdateRouteDirection(int iRoute, bool bForwards) { events()->TradeRouteOverlaySetDirection(iRoute, bForwards); }
+void LegacyEngineUtilityShim::TradeVisuals_DestroyRoute(int iRoute, int iPlayer) { events()->TradeRouteOverlayRemove(iRoute, iPlayer); }
+void LegacyEngineUtilityShim::TradeVisuals_ActivatePopupRoute(int iRoute) { events()->TradeRouteOverlayHighlight(iRoute); }
+void LegacyEngineUtilityShim::TradeVisuals_DeactivatePopupRoute() { events()->TradeRouteOverlayClearHighlight(); }
 
 // Gameplay events: players, teams, the game
-void LegacyEngineUtilityShim::GameplayEraChanged(PlayerTypes playerID, EraTypes newEra) { events()->eraChanged(playerID, newEra); }
-void LegacyEngineUtilityShim::GameplayTechAcquired(TeamTypes eTeam, TechTypes eTech) { events()->techAcquired(eTeam, eTech); }
-void LegacyEngineUtilityShim::GameplayMetTeam(TeamTypes eMyTeam, TeamTypes eTheirTeam) { events()->metTeam(eMyTeam, eTheirTeam); }
-void LegacyEngineUtilityShim::GameplayWarStateChanged(TeamTypes eTeam1, TeamTypes eTeam2, bool bWar) { events()->warStateChanged(eTeam1, eTeam2, bWar); }
-void LegacyEngineUtilityShim::GameplayGoldenAgeStarted() { events()->goldenAgeStarted(); }
-void LegacyEngineUtilityShim::GameplayGoldenAgeEnded() { events()->goldenAgeEnded(); }
-void LegacyEngineUtilityShim::GameplayTurnChanged(int iNewTurn) { events()->turnChanged(iNewTurn); }
-void LegacyEngineUtilityShim::GameplayActivePlayerChanged(PlayerTypes eNewPlayer) { events()->activePlayerChanged(eNewPlayer); }
+void LegacyEngineUtilityShim::GameplayEraChanged(PlayerTypes playerID, EraTypes newEra) { events()->EraChanged(playerID, newEra); }
+void LegacyEngineUtilityShim::GameplayTechAcquired(TeamTypes eTeam, TechTypes eTech) { events()->TechAcquired(eTeam, eTech); }
+void LegacyEngineUtilityShim::GameplayMetTeam(TeamTypes eMyTeam, TeamTypes eTheirTeam) { events()->MetTeam(eMyTeam, eTheirTeam); }
+void LegacyEngineUtilityShim::GameplayWarStateChanged(TeamTypes eTeam1, TeamTypes eTeam2, bool bWar) { events()->WarStateChanged(eTeam1, eTeam2, bWar); }
+void LegacyEngineUtilityShim::GameplayGoldenAgeStarted() { events()->GoldenAgeStarted(); }
+void LegacyEngineUtilityShim::GameplayGoldenAgeEnded() { events()->GoldenAgeEnded(); }
+void LegacyEngineUtilityShim::GameplayTurnChanged(int iNewTurn) { events()->TurnChanged(iNewTurn); }
+void LegacyEngineUtilityShim::GameplayActivePlayerChanged(PlayerTypes eNewPlayer) { events()->ActivePlayerChanged(eNewPlayer); }
 
 // Achievements
 void LegacyEngineUtilityShim::UnlockAchievement(EAchievement eAchievement) { achievements()->unlockAchievement(eAchievement); }

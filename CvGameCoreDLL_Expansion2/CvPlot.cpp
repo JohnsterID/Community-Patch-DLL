@@ -503,11 +503,11 @@ void CvPlot::updateVisibility()
 				if (eInvisibleType != NO_INVISIBLE)
 				{
 					// This unit has visibility rules, send a message that it needs to update itself.
-					gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
+					gEvents->UnitVisibility(*pLoopUnit, (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
 				}
 				if (pLoopUnit->IsHiddenByNearbyUnit(this))
 				{
-					gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
+					gEvents->UnitVisibility(*pLoopUnit, (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
 				}
 			}
 		}
@@ -527,12 +527,12 @@ void CvPlot::updateVisibility()
 					if (eInvisibleType != NO_INVISIBLE)
 					{
 						// This unit has visibility rules, send a message that it needs to update itself.
-						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
+						gEvents->UnitVisibility(*pLoopUnit, (pLoopUnit->getTeam() == eActiveTeam)?true:isInvisibleVisible(eActiveTeam, eInvisibleType), true, 0.01f);
 					}
 					if (pLoopUnit->IsHiddenByNearbyUnit(this))
 					{
 						// This unit has visibility rules, send a message that it needs to update itself.
-						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
+						gEvents->UnitVisibility(*pLoopUnit, (pLoopUnit->getTeam() == eActiveTeam) ? true : isInvisibleVisibleUnit(eActiveTeam), true, 0.01f);
 					}
 				}
 			}
@@ -543,7 +543,7 @@ void CvPlot::updateVisibility()
 //	--------------------------------------------------------------------------------
 void CvPlot::updateSymbols()
 {
-	gEvents->yieldMightHaveChanged(ObjectHandles::plotIndex(this));
+	gEvents->YieldMightHaveChanged(*this);
 }
 
 
@@ -599,11 +599,11 @@ void CvPlot::updateCenterUnit()
 
 			if(pCenterUnit == pLoopUnit)
 			{
-				gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), true, false, 0.01f);
+				gEvents->UnitVisibility(*pLoopUnit, true, false, 0.01f);
 			}
 			else
 			{
-				gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), false, false, 0.01f);
+				gEvents->UnitVisibility(*pLoopUnit, false, false, 0.01f);
 			}
 		}
 	}
@@ -7616,7 +7616,7 @@ void CvPlot::setFeatureType(FeatureTypes eNewValue)
 			updateSeeFromSight(false,true);
 		}
 
-		gEvents->featureChanged(ObjectHandles::plotIndex(this), eNewValue);
+		gEvents->FeatureChanged(*this, eNewValue);
 
 		if (MOD_EVENTS_TERRAFORMING) {
 			ScriptingEvents.TerraformingPlot.Hook(TERRAFORMINGEVENT_FEATURE, m_iX, m_iY, 0, eNewValue, m_eFeatureType, -1, -1);
@@ -12375,7 +12375,7 @@ bool CvPlot::setRevealed(TeamTypes eTeam, bool bNewValue, CvUnit* pUnit, bool bT
 							}
 						}
 
-						gEvents->naturalWonderRevealed(ObjectHandles::plotIndex(this));
+						gEvents->NaturalWonderRevealed(*this);
 					}
 				}
 			}
@@ -13162,7 +13162,7 @@ void CvPlot::changeInvisibleVisibilityCountUnit(TeamTypes eTeam, int iChange)
 
 					if (NULL != pLoopUnit && pLoopUnit->getTeam() != activeTeam && pLoopUnit->IsHiddenByNearbyUnit(pLoopUnit->plot()))
 					{
-						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), bNewInvisibleVisible, true);
+						gEvents->UnitVisibility(*pLoopUnit, bNewInvisibleVisible, true);
 					}
 				}
 
@@ -13257,7 +13257,7 @@ void CvPlot::changeInvisibleVisibilityCount(TeamTypes eTeam, InvisibleTypes eInv
 
 					if (NULL != pLoopUnit && pLoopUnit->getTeam() != activeTeam && pLoopUnit->getInvisibleType() == eInvisible)
 					{
-						gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), bNewInvisibleVisible, true);
+						gEvents->UnitVisibility(*pLoopUnit, bNewInvisibleVisible, true);
 					}
 				}
 
@@ -14057,7 +14057,7 @@ bool CvPlot::RepairCityArt()
 
 	// A building the city has belongs there; the engine replaces its model itself when the building's art changes
 	const CvCity* pCity = getPlotCity();
-	if (pCity != NULL && !HasBuildingAtPalacePosition(*pCity) && gBinaryPatches->tryRepairCityArt(ObjectHandles::handle(pCity)) == BinaryPatch::REASON_BUSY)
+	if (pCity != NULL && !HasBuildingAtPalacePosition(*pCity) && gBinaryPatches->tryRepairCityArt(*pCity) == BinaryPatch::REASON_BUSY)
 		return true;
 
 	m_bCityArtRepairNeeded = false;
@@ -14201,8 +14201,8 @@ void CvPlot::updateLayout(bool bDebug)
 		}
 	}
 
-	gEvents->plotStateChange(
-	    ObjectHandles::plotIndex(this),
+	gEvents->PlotStateChange(
+	    *this,
 	    eThisResource,
 	    eThisImprovement,
 	    improvementState,

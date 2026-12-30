@@ -8,16 +8,18 @@
 //
 // Referring to objects
 //  - Players and teams: their id (PlayerTypes, TeamTypes).
-//  - Plots: the plot index (y * map width + x); -1 for none. A parameter that is a position rather than a plot (a
-//    message's flash position, a minimap click) stays a pair of coordinates.
+//  - Plots: the plot index (y * map width + x); -1 for none. The events of IEngineGameplayEvents get the plot itself.
+//    A parameter that is a position rather than a plot (a message's flash position, a minimap click) stays a pair of
+//    coordinates.
 //  - Units, cities and deals, which can die: from the gamecore to the engine as a pointer (return values of the
-//    gamecore's functions, arguments of the engine's functions), from the engine to the gamecore as a handle (the other
-//    way round). So the gamecore never has to trust a pointer that the engine kept.
+//    gamecore's functions, arguments of the engine's functions; a reference where there always is an object), from the
+//    engine to the gamecore as a handle (the other way round). So the gamecore never has to trust a pointer that the
+//    engine kept.
 //    A handle holds the object's UID (layout: ObjectUID); getHandle() gives it, IGame::resolve*()
 //    turns it back into a pointer, or NULL if the object is gone. The engine also uses it to remember an object.
 //    Handles are only good for the running session: saves and network commands name a unit or city by its owner and id.
 //    Structs with several objects (CombatInfo) hold handles in either direction.
-//    TODO: the arguments of IEngineUserInterface, IEngineGameplayEvents and IEngineNetwork are still handles.
+//    TODO: the arguments of IEngineUserInterface and IEngineNetwork are still handles.
 //  - Ids inside network commands stay plain ids (unit id, city id): they are packet contents, resolved by the
 //    receiving client.
 //  - Enums of the game (!VPEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.

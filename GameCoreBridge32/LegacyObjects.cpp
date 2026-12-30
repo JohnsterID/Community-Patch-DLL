@@ -20,6 +20,9 @@ namespace Legacy
 	DealHandle unwrap(ICvDeal1* p) { return p ? static_cast<CvDllDeal*>(p)->GetHandle() : DealHandle::none(); }
 	vp_int32 unwrapPlot(ICvPlot1* p) { return p ? static_cast<CvDllPlot*>(p)->GetPlotIndex() : -1; }
 
+	CvInterfacePtr<ICvUnit1> wrap(IUnit& unit) { return CvInterfacePtr<ICvUnit1>(newWrapper(&unit)); }
+	CvInterfacePtr<ICvCity1> wrap(ICity& city) { return CvInterfacePtr<ICvCity1>(newWrapper(&city)); }
+	CvInterfacePtr<ICvPlot1> wrap(IPlot& plot) { return CvInterfacePtr<ICvPlot1>(newWrapper(&plot)); }
 	CvInterfacePtr<ICvUnit1> wrap(UnitHandle h) { return CvInterfacePtr<ICvUnit1>(newWrapper(game()->resolveUnit(h))); }
 	CvInterfacePtr<ICvCity1> wrap(CityHandle h) { return CvInterfacePtr<ICvCity1>(newWrapper(game()->resolveCity(h))); }
 	CvInterfacePtr<ICvDeal1> wrap(DealHandle h) { return CvInterfacePtr<ICvDeal1>(newWrapper(game()->resolveDeal(h))); }

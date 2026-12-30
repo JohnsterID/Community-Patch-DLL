@@ -1780,8 +1780,8 @@ void CvCity::setupGraphical()
 	CvPlayer& player = GET_PLAYER(getOwner());
 	EraTypes eCurrentEra = player.GetCurrentEra();
 
-	gEvents->cityCreated(ObjectHandles::handle(this), eCurrentEra);
-	gEvents->citySetDamage(ObjectHandles::handle(this), getDamage(), 0);
+	gEvents->CityCreated(*this, eCurrentEra);
+	gEvents->CitySetDamage(*this, getDamage(), 0);
 
 	// setup the wonders
 	setupWonderGraphics();
@@ -1817,7 +1817,7 @@ void CvCity::setupWonderGraphics()
 			if (iExists > 0)
 			{
 				// display the wonder
-				gEvents->wonderCreated(ePlayerID, ObjectHandles::plotIndex(plot()), eBuilding, 1);
+				gEvents->WonderCreated(ePlayerID, *plot(), eBuilding, 1);
 			}
 			else
 			{
@@ -1872,7 +1872,7 @@ void CvCity::setupWonderGraphics()
 
 					if (bShowHalfBuilt)
 					{
-						gEvents->wonderCreated(ePlayerID, ObjectHandles::plotIndex(plot()), eBuilding, 0);
+						gEvents->WonderCreated(ePlayerID, *plot(), eBuilding, 0);
 					}
 				}
 			}
@@ -1894,7 +1894,7 @@ void CvCity::setupBuildingGraphics()
 			int iExists = m_pCityBuildings->GetNumBuilding(eBuilding);
 			if (iExists > 0 && buildingInfo->IsCityWall())
 			{
-				gEvents->wallCreated(ObjectHandles::plotIndex(plot()));
+				gEvents->WallCreated(*plot());
 			}
 		}
 	}
@@ -1929,8 +1929,8 @@ void CvCity::setupSpaceshipGraphics()
 			eConstructed = 0x0080,
 		};
 
-		gEvents->spaceshipRemoved(ObjectHandles::plotIndex(plot()));
-		gEvents->spaceshipCreated(ObjectHandles::plotIndex(plot()), eUnderConstruction + eFrame);
+		gEvents->SpaceshipRemoved(*plot());
+		gEvents->SpaceshipCreated(*plot(), eUnderConstruction + eFrame);
 
 		spaceshipState = eFrame;
 
@@ -1964,7 +1964,7 @@ void CvCity::setupSpaceshipGraphics()
 			spaceshipState += eBooster3;
 		}
 
-		gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), spaceshipState);
+		gEvents->SpaceshipEdited(*plot(), spaceshipState);
 	}
 }
 
@@ -2013,7 +2013,7 @@ void CvCity::PreKill()
 		// Only show units that belong to this city's owner - that way we don't show units on EVERY city capture (since the old city is deleted in this case)
 		if (getOwner() == pLoopUnit->getOwner())
 		{
-			gEvents->unitVisibility(ObjectHandles::handle(pLoopUnit), !pLoopUnit->isInvisible(GC.getGame().getActiveTeam(), true) /*bVisible*/);
+			gEvents->UnitVisibility(*pLoopUnit, !pLoopUnit->isInvisible(GC.getGame().getActiveTeam(), true) /*bVisible*/);
 		}
 	}
 
@@ -2638,7 +2638,7 @@ bool CvCity::isCitySelected()
 {
 	VALIDATE_OBJECT();
 
-	return gUI->isCitySelected(ObjectHandles::handle(this));
+	return gUI->isCitySelected(*this);
 }
 
 
@@ -16635,7 +16635,7 @@ void CvCity::setPopulation(int iNewValue, bool bReassignPop /* = true */)
 
 		setLayoutDirty(true);
 		{
-			gEvents->cityPopulationChanged(ObjectHandles::handle(this), iNewValue);
+			gEvents->CityPopulationChanged(*this, iNewValue);
 		}
 
 		plot()->plotAction(PUF_makeInfoBarDirty);
@@ -19154,7 +19154,7 @@ void CvCity::ChangeResistanceTurns(int iChange)
 	{
 		m_iResistanceTurns += iChange;
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -19190,7 +19190,7 @@ void CvCity::ChangeRazingTurns(int iChange)
 	{
 		m_iRazingTurns += iChange;
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -26900,7 +26900,7 @@ void CvCity::setName(const char* szNewValue, bool bFound, bool bForceChange)
 			}
 
 
-			gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
+			gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_BANNER);
 		}
 		if (bFound)
 		{
@@ -27050,7 +27050,7 @@ void CvCity::setProjectProductionTimes100(ProjectTypes eIndex, int iNewValue)
 			DLLUI->setDirty(CityScreen_DIRTY_BIT, true);
 		}
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -27143,7 +27143,7 @@ void CvCity::setUnitProductionTimes100(UnitTypes eIndex, int iNewValue)
 			DLLUI->setDirty(CityScreen_DIRTY_BIT, true);
 		}
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_BANNER);
+		gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_BANNER);
 	}
 }
 
@@ -27741,7 +27741,7 @@ void CvCity::setDamage(int iValue, bool noMessage)
 	if (iValue != getDamage())
 	{
 		int iOldValue = getDamage();
-		gEvents->citySetDamage(ObjectHandles::handle(this), iValue, iOldValue);
+		gEvents->CitySetDamage(*this, iValue, iOldValue);
 
 		// send the popup text if the player can see this plot
 		if (!noMessage && plot()->GetActiveFogOfWarMode() == FOGOFWARMODE_OFF)
@@ -29246,7 +29246,7 @@ void CvCity::pushOrder(OrderTypes eOrder, int iData1, int iData2, bool bSave, bo
 
 	DLLUI->setDirty(CityInfo_DIRTY_BIT, true);
 
-	gUI->setSpecificCityInfoDirty(ObjectHandles::handle(this), CITY_UPDATE_TYPE_PRODUCTION);
+	gUI->setSpecificCityInfoDirty(*this, CITY_UPDATE_TYPE_PRODUCTION);
 }
 
 
@@ -30080,8 +30080,8 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 		CvCity* theCapital = thisPlayer.getCapitalCity();
 		if (theCapital)
 		{
-			gEvents->spaceshipRemoved(ObjectHandles::plotIndex(theCapital->plot()));
-			gEvents->spaceshipCreated(ObjectHandles::plotIndex(theCapital->plot()), eUnderConstruction + eFrame);
+			gEvents->SpaceshipRemoved(*theCapital->plot());
+			gEvents->SpaceshipCreated(*theCapital->plot(), eUnderConstruction + eFrame);
 		}
 	}
 	else if (GC.getProjectInfo(eProjectType)->IsSpaceship())
@@ -30090,7 +30090,7 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 
 		if (NO_VICTORY != eVictory && GET_TEAM(getTeam()).canLaunch(eVictory))
 		{
-			gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), eConstructed);
+			gEvents->SpaceshipEdited(*plot(), eConstructed);
 			gDLL->sendLaunch(getOwner(), eVictory);
 		}
 		else
@@ -30130,7 +30130,7 @@ bool CvCity::CreateProject(ProjectTypes eProjectType)
 				spaceshipState += eBooster3;
 			}
 
-			gEvents->spaceshipEdited(ObjectHandles::plotIndex(plot()), spaceshipState);
+			gEvents->SpaceshipEdited(*plot(), spaceshipState);
 		}
 	}
 
@@ -31312,7 +31312,7 @@ bool CvCity::doCheckProduction()
 					}
 
 					// Remove world map model
-					gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(this), eBuilding, 0);
+					gUI->addDeferredWonderCommand(WONDER_REMOVED, *this, eBuilding, 0);
 
 					// Add "achievement" for sucking it up
 					if (MOD_ENABLE_ACHIEVEMENTS)
@@ -31640,7 +31640,7 @@ void CvCity::doProduction(bool bAllowNoProduction)
 				{
 					if (m_pCityBuildings->GetBuildingProduction(eBuilding) == 0)  // otherwise we are probably already showing this
 					{
-						gUI->addDeferredWonderCommand(WONDER_CREATED, ObjectHandles::handle(this), eBuilding, 0);
+						gUI->addDeferredWonderCommand(WONDER_CREATED, *this, eBuilding, 0);
 					}
 				}
 			}
@@ -32819,7 +32819,7 @@ CityTaskResult CvCity::rangeStrike(int iX, int iY)
 
 		kCombatInfo.setVisualizeCombat(pPlot->isActiveVisible());
 
-		uiParentEventID = gEvents->cityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
+		uiParentEventID = gEvents->CityCombat(ObjectHandles::CombatInfoView(kCombatInfo).get());
 
 		// Set the combat units so that other missions do not continue until combat is over.
 		pDefender->setCombatCity(this);

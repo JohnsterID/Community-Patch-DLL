@@ -3925,7 +3925,7 @@ CvCity* CvPlayer::acquireCity(CvCity* pCity, bool bConquest, bool bGift, bool bO
 
 	// Prepare the city to be destroyed
 	pCity->PreKill();
-	gEvents->cityCaptured(ObjectHandles::handle(pCity), GetID());
+	gEvents->CityCaptured(*pCity, GetID());
 
 	// Get rid of the old city!
 	GET_PLAYER(eOldOwner).deleteCity(pCity->GetID());
@@ -11913,7 +11913,7 @@ void CvPlayer::findNewCapital()
 			if (isAlive())
 			{
 				CUSTOMLOG("Rebuilding launch pad at (%i, %i)", pBestCity->getX(), pBestCity->getY());
-				gEvents->spaceshipEdited(ObjectHandles::plotIndex(pBestCity->plot()), 0x0001); // Display just the launch pad
+				gEvents->SpaceshipEdited(*pBestCity->plot(), 0x0001); // Display just the launch pad
 			}
 		}
 	}
@@ -12088,7 +12088,7 @@ void CvPlayer::disband(CvCity* pCity)
 				if (iExists > 0)
 				{
 					// kill the wonder
-					gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(pCity), (BuildingTypes) eBuildingType, 0);
+					gUI->addDeferredWonderCommand(WONDER_REMOVED, *pCity, (BuildingTypes) eBuildingType, 0);
 				}
 				else
 				{
@@ -12098,7 +12098,7 @@ void CvPlayer::disband(CvCity* pCity)
 						// kill the half built wonder
 						if (isWorldWonderClass(buildingInfo->GetBuildingClassInfo()))
 						{
-							gUI->addDeferredWonderCommand(WONDER_REMOVED, ObjectHandles::handle(pCity), (BuildingTypes) eBuildingType, 0);
+							gUI->addDeferredWonderCommand(WONDER_REMOVED, *pCity, (BuildingTypes) eBuildingType, 0);
 						}
 					}
 				}
@@ -12107,8 +12107,8 @@ void CvPlayer::disband(CvCity* pCity)
 	}
 
 	{
-		gEvents->citySetDamage(ObjectHandles::handle(pCity), 0, pCity->getDamage());
-		gEvents->cityDestroyed(ObjectHandles::handle(pCity), NO_PLAYER);
+		gEvents->CitySetDamage(*pCity, 0, pCity->getDamage());
+		gEvents->CityDestroyed(*pCity, NO_PLAYER);
 	}
 
 	pCity->kill();
@@ -33455,7 +33455,7 @@ void CvPlayer::disassembleSpaceship(CvPlot* pPlot)
 		if (pPlot)
 		{
 			CUSTOMLOG("Removing launch pad at (%i, %i)", pPlot->getX(), pPlot->getY());
-			gEvents->spaceshipEdited(ObjectHandles::plotIndex(pPlot), 0x0000); // Remove the launch pad
+			gEvents->SpaceshipEdited(*pPlot, 0x0000); // Remove the launch pad
 		}
 	}
 }

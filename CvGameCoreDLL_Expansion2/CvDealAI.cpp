@@ -229,7 +229,7 @@ DealOfferResponseTypes CvDealAI::DoHumanOfferDealToThisAI(CvDeal* pDeal)
 				iValueImOffering = 0;
 				iValueTheyreOffering = 0;
 			}
-			gNetwork->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), ObjectHandles::handle(&kDeal), iDealValue, iValueImOffering, iValueTheyreOffering);
+			gNetwork->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), kDeal, iDealValue, iValueImOffering, iValueTheyreOffering);
 		}
 		// Deal between AI players, we can process it immediately
 		else
@@ -417,7 +417,7 @@ DemandResponseTypes CvDealAI::DoHumanDemand(CvDeal* pDeal)
 		//gDLL->sendNetDealAccepted(eFromPlayer, GetPlayer()->GetID(), kDeal, -1, -1, -1);
 		GC.GetEngineUserInterface()->SetDealInTransit(true);
 
-		gNetwork->sendNetDemandAccepted(eFromPlayer, eMyPlayer, ObjectHandles::handle(&kDeal));
+		gNetwork->sendNetDemandAccepted(eFromPlayer, eMyPlayer, kDeal);
 	}
 
 	return eResponse;

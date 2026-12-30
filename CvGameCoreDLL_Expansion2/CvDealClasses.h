@@ -92,6 +92,9 @@ public:
 	static const char* getTypeName() { return "Deal"; }
 	//! The object as the engine sees it.
 	IDeal* getInterface() const { return &m_interface; }
+	//! For the calls to the engine: gUI->...(*pDeal, ...)
+	operator IDeal&() const { return m_interface; }
+	operator DealHandle() const { return m_interface.getHandle(); }
 	enum CLOSED_ENUM DealRenewStatus
 	{
 	    DEAL_RENEWABLE,

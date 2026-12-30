@@ -242,7 +242,7 @@ void CvUnitMission::PopMission(CvUnit* hUnit)
 			}
 		}
 
-		gEvents->unitWork(ObjectHandles::handle(hUnit), -1);
+		gEvents->UnitWork(*hUnit, -1);
 	}
 
 	MissionData* pTailNode = TailMissionData(hUnit->m_missionQueue);
@@ -820,7 +820,7 @@ void CvUnitMission::ContinueMission(CvUnit* hUnit, int iSteps)
 			{
 				if(hUnit->IsWork())
 				{
-					gEvents->unitWork(ObjectHandles::handle(hUnit), -1);
+					gEvents->UnitWork(*hUnit, -1);
 				}
 
 				// update the amount of a Resource used up by cancelled Build
@@ -1494,7 +1494,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 
 				if(pkQueueData->eMissionType == CvTypes::getMISSION_ROUTE_TO())
 				{
-					gEvents->unitWork(ObjectHandles::handle(hUnit), 0);
+					gEvents->UnitWork(*hUnit, 0);
 				}
 			}
 
@@ -1537,7 +1537,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					// The Paradrop needs to have GameplayUnitMissionEnd, so if no mission timer will be started, do it now.
 					if (bAction && (!hUnit->isHuman() || !hUnit->plot()->isVisibleToWatchingHuman() || CalculateMissionTimer(hUnit) == 0))
 					{
-						gEvents->unitMissionEnd(ObjectHandles::handle(hUnit));
+						gEvents->UnitMissionEnd(*hUnit);
 					}
 				}
 			}
@@ -1558,7 +1558,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					// The Rebase needs to have GameplayUnitMissionEnd, so if no mission timer will be started, do it now.
 					if (hUnit->plot()->isActiveVisible() && (!hUnit->isHuman() || !hUnit->plot()->isVisibleToWatchingHuman() || CalculateMissionTimer(hUnit) == 0))
 					{
-						gEvents->unitMissionEnd(ObjectHandles::handle(hUnit));
+						gEvents->UnitMissionEnd(*hUnit);
 					}
 				}
 			}
@@ -1814,7 +1814,7 @@ void CvUnitMission::StartMission(CvUnit* hUnit)
 					}
 				}
 
-				gEvents->unitWork(ObjectHandles::handle(hUnit),currentBuild);
+				gEvents->UnitWork(*hUnit,currentBuild);
 			}
 
 			else if(pkQueueData->eMissionType == CvTypes::getMISSION_LEAD())

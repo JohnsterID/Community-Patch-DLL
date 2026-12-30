@@ -302,11 +302,11 @@ int CvNotifications::Add(NotificationTypes eNotificationType, const char* strMes
 				CvPlot* pPlot = GC.getMap().plot(iX, iY);
 				if(pPlot != NULL)
 				{
-					gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+					gEvents->DoFX(pPlot->getInterface());
 				}
 				else
 				{
-					gEvents->doFX(-1);
+					gEvents->DoFX(NULL);
 				}
 
 
@@ -778,7 +778,7 @@ void CvNotifications::Activate(Notification& notification)
 		if(pPlot)
 		{
 			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-			gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+			gEvents->DoFX(pPlot->getInterface());
 		}
 
 		PlayerTypes ePlayer = (PlayerTypes)notification.m_iGameDataIndex;
@@ -848,7 +848,7 @@ void CvNotifications::Activate(Notification& notification)
 			if (pPlot)
 			{
 				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-				gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+				gEvents->DoFX(pPlot->getInterface());
 			}
 		}
 	}
@@ -863,8 +863,8 @@ void CvNotifications::Activate(Notification& notification)
 			{
 
 				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-				gUI->selectUnit(ObjectHandles::handle(pUnit), false);
-				gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+				gUI->selectUnit(*pUnit, false);
+				gEvents->DoFX(pPlot->getInterface());
 			}
 		}
 	}
@@ -1124,7 +1124,7 @@ void CvNotifications::Activate(Notification& notification)
 		{
 
 			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-			gEvents->doFX(ObjectHandles::plotIndex(pPlot));
+			gEvents->DoFX(pPlot->getInterface());
 		}
 	}
 	break;

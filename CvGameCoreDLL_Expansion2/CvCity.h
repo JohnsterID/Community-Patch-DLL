@@ -78,6 +78,9 @@ public:
 	static const char* getTypeName() { return "City"; }
 	//! The object as the engine sees it.
 	ICity* getInterface() const { return &m_interface; }
+	//! For the calls to the engine: gEvents->...(*pCity, ...)
+	operator ICity&() const { return m_interface; }
+	operator CityHandle() const { return m_interface.getHandle(); }
 	
 
 	enum eUpdateMode {

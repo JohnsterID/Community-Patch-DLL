@@ -3086,7 +3086,7 @@ void CvCityCitizens::DoAddSpecialistToBuilding(BuildingTypes eBuilding, bool bFo
 
 		CvCity* pkCity = GetCity();
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(pkCity), CITY_UPDATE_TYPE_SPECIALISTS);
+		gUI->setSpecificCityInfoDirty(*pkCity, CITY_UPDATE_TYPE_SPECIALISTS);
 	}
 }
 
@@ -3147,7 +3147,7 @@ void CvCityCitizens::DoRemoveSpecialistFromBuilding(BuildingTypes eBuilding, boo
 		GC.GetEngineUserInterface()->setDirty(ColoredPlots_DIRTY_BIT, true);
 
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(GetCity()), CITY_UPDATE_TYPE_SPECIALISTS);
+		gUI->setSpecificCityInfoDirty(*GetCity(), CITY_UPDATE_TYPE_SPECIALISTS);
 	}
 }
 
@@ -3185,7 +3185,7 @@ void CvCityCitizens::DoRemoveAllSpecialistsFromBuilding(BuildingTypes eBuilding,
 		GC.GetEngineUserInterface()->setDirty(CityScreen_DIRTY_BIT, true);
 		GC.GetEngineUserInterface()->setDirty(ColoredPlots_DIRTY_BIT, true);
 
-		gUI->setSpecificCityInfoDirty(ObjectHandles::handle(GetCity()), CITY_UPDATE_TYPE_SPECIALISTS);
+		gUI->setSpecificCityInfoDirty(*GetCity(), CITY_UPDATE_TYPE_SPECIALISTS);
 	}
 
 	//we removed the last specialist, this may have religious effects

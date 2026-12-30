@@ -143,56 +143,56 @@ struct GameplayEventsStandIn : IEngineGameplayEvents
 	}
 
 	bool isPresent() { return false; }
-	void unitCreated(UnitHandle /*unit*/) {}
-	void unitDestroyed(UnitHandle /*unit*/) {}
-	void unitDestroyedInCombat(UnitHandle /*unit*/) {}
-	void unitMoved(UnitHandle /*unit*/, const ConstArray<int32>& /*plots*/) {}
-	void unitTeleported(UnitHandle /*unit*/, int32 /*plot*/) {}
-	void unitRebased(UnitHandle /*unit*/, int32 /*oldPlot*/, int32 /*plot*/) {}
-	void unitParadrop(UnitHandle /*unit*/) {}
-	void unitActivate(UnitHandle /*unit*/) {}
-	void unitMissionEnd(UnitHandle /*unit*/) {}
-	void unitSetDamage(UnitHandle /*unit*/, int32 /*damage*/, int32 /*previousDamage*/) {}
-	void unitFortify(UnitHandle /*unit*/, bool /*fortify*/) {}
-	void unitWork(UnitHandle /*unit*/, int32 /*workType*/) {}
-	void unitEmbark(UnitHandle /*unit*/, bool /*embark*/) {}
-	void unitGarrison(UnitHandle /*unit*/, bool /*garrison*/) {}
-	void unitShouldDimFlag(UnitHandle /*unit*/, bool /*dim*/) {}
-	void unitVisibility(UnitHandle /*unit*/, bool /*visible*/, bool /*changeInvisibility*/, float /*blendTime*/) {}
-	void unitResetAnimationState(UnitHandle /*unit*/) {}
-	uint32 unitCombat(const CombatInfo& /*info*/) { return 0; }
-	uint32 cityCombat(const CombatInfo& /*info*/) { return 0; }
-	void cityCreated(CityHandle /*city*/, int32 /*currentEra*/) {}
-	void cityDestroyed(CityHandle /*city*/, int32 /*newOwner*/) {}
-	void cityCaptured(CityHandle /*city*/, int32 /*newOwner*/) {}
-	void citySetDamage(CityHandle /*city*/, int32 /*damage*/, int32 /*previousDamage*/) {}
-	void cityPopulationChanged(CityHandle /*city*/, int32 /*newPopulation*/) {}
-	void plotStateChange(int32 /*plot*/, int32 /*revealedResource*/, int32 /*revealedImprovement*/, int32 /*revealedImprovementState*/, int32 /*revealedRoute*/, int32 /*routeState*/) {}
-	void featureChanged(int32 /*plot*/, int32 /*newFeature*/) {}
-	void yieldMightHaveChanged(int32 /*plot*/) {}
-	void naturalWonderRevealed(int32 /*plot*/) {}
-	void wallCreated(int32 /*plot*/) {}
-	void doFX(int32 /*plot*/, int32 /*fxType*/) {}
-	void fowChanged(int32 /*x*/, int32 /*y*/, int32 /*fowType*/, bool /*setAll*/) {}
-	void worldAnchor(int32 /*anchor*/, bool /*add*/, int32 /*x*/, int32 /*y*/, int32 /*data1*/) {}
-	void bridgeChanged(bool /*bridge*/, uint8 /*newBridgeStyle*/) {}
-	void wonderCreated(int32 /*player*/, int32 /*plot*/, int32 /*building*/, int32 /*state*/) {}
-	void spaceshipCreated(int32 /*plot*/, int32 /*state*/) {}
-	void spaceshipEdited(int32 /*plot*/, int32 /*state*/) {}
-	void spaceshipRemoved(int32 /*plot*/) {}
-	void tradeRouteOverlayAdd(int32 /*route*/, int32 /*player*/, int32 /*connectionType*/, const ConstArray<int32>& /*plots*/) {}
-	void tradeRouteOverlaySetDirection(int32 /*route*/, bool /*forwards*/) {}
-	void tradeRouteOverlayRemove(int32 /*route*/, int32 /*player*/) {}
-	void tradeRouteOverlayHighlight(int32 /*route*/) {}
-	void tradeRouteOverlayClearHighlight() {}
-	void eraChanged(int32 /*player*/, int32 /*newEra*/) {}
-	void techAcquired(int32 /*team*/, int32 /*tech*/) {}
-	void metTeam(int32 /*myTeam*/, int32 /*theirTeam*/) {}
-	void warStateChanged(int32 /*team1*/, int32 /*team2*/, bool /*war*/) {}
-	void goldenAgeStarted() {}
-	void goldenAgeEnded() {}
-	void turnChanged(int32 /*newTurn*/) {}
-	void activePlayerChanged(int32 /*newPlayer*/) {}
+	void UnitCreated(IUnit& /*unit*/) {}
+	void UnitDestroyed(IUnit& /*unit*/) {}
+	void UnitDestroyedInCombat(IUnit& /*unit*/) {}
+	void UnitMoved(IUnit& /*unit*/, const ConstArray<int32>& /*plots*/) {}
+	void UnitTeleported(IUnit& /*unit*/, IPlot& /*plot*/) {}
+	void UnitRebased(IUnit& /*unit*/, IPlot& /*oldPlot*/, IPlot& /*plot*/) {}
+	void UnitParadrop(IUnit& /*unit*/) {}
+	void UnitActivate(IUnit& /*unit*/) {}
+	void UnitMissionEnd(IUnit& /*unit*/) {}
+	void UnitSetDamage(IUnit& /*unit*/, int32 /*damage*/, int32 /*previousDamage*/) {}
+	void UnitFortify(IUnit& /*unit*/, bool /*fortify*/) {}
+	void UnitWork(IUnit& /*unit*/, int32 /*workType*/) {}
+	void UnitEmbark(IUnit& /*unit*/, bool /*embark*/) {}
+	void UnitGarrison(IUnit& /*unit*/, bool /*garrison*/) {}
+	void UnitShouldDimFlag(IUnit& /*unit*/, bool /*dim*/) {}
+	void UnitVisibility(IUnit& /*unit*/, bool /*visible*/, bool /*changeInvisibility*/, float /*blendTime*/) {}
+	void UnitResetAnimationState(IUnit& /*unit*/) {}
+	uint32 UnitCombat(const CombatInfo& /*info*/) { return 0; }
+	uint32 CityCombat(const CombatInfo& /*info*/) { return 0; }
+	void CityCreated(ICity& /*city*/, int32 /*currentEra*/) {}
+	void CityDestroyed(ICity& /*city*/, int32 /*newOwner*/) {}
+	void CityCaptured(ICity& /*city*/, int32 /*newOwner*/) {}
+	void CitySetDamage(ICity& /*city*/, int32 /*damage*/, int32 /*previousDamage*/) {}
+	void CityPopulationChanged(ICity& /*city*/, int32 /*newPopulation*/) {}
+	void PlotStateChange(IPlot& /*plot*/, int32 /*revealedResource*/, int32 /*revealedImprovement*/, int32 /*revealedImprovementState*/, int32 /*revealedRoute*/, int32 /*routeState*/) {}
+	void FeatureChanged(IPlot& /*plot*/, int32 /*newFeature*/) {}
+	void YieldMightHaveChanged(IPlot& /*plot*/) {}
+	void NaturalWonderRevealed(IPlot& /*plot*/) {}
+	void WallCreated(IPlot& /*plot*/) {}
+	void DoFX(IPlot* /*plot*/, int32 /*fxType*/) {}
+	void FOWChanged(int32 /*x*/, int32 /*y*/, int32 /*fowType*/, bool /*setAll*/) {}
+	void WorldAnchor(int32 /*anchor*/, bool /*add*/, int32 /*x*/, int32 /*y*/, int32 /*data1*/) {}
+	void BridgeChanged(bool /*bridge*/, uint8 /*newBridgeStyle*/) {}
+	void WonderCreated(int32 /*player*/, IPlot& /*plot*/, int32 /*building*/, int32 /*state*/) {}
+	void SpaceshipCreated(IPlot& /*plot*/, int32 /*state*/) {}
+	void SpaceshipEdited(IPlot& /*plot*/, int32 /*state*/) {}
+	void SpaceshipRemoved(IPlot& /*plot*/) {}
+	void TradeRouteOverlayAdd(int32 /*route*/, int32 /*player*/, int32 /*connectionType*/, const ConstArray<int32>& /*plots*/) {}
+	void TradeRouteOverlaySetDirection(int32 /*route*/, bool /*forwards*/) {}
+	void TradeRouteOverlayRemove(int32 /*route*/, int32 /*player*/) {}
+	void TradeRouteOverlayHighlight(int32 /*route*/) {}
+	void TradeRouteOverlayClearHighlight() {}
+	void EraChanged(int32 /*player*/, int32 /*newEra*/) {}
+	void TechAcquired(int32 /*team*/, int32 /*tech*/) {}
+	void MetTeam(int32 /*myTeam*/, int32 /*theirTeam*/) {}
+	void WarStateChanged(int32 /*team1*/, int32 /*team2*/, bool /*war*/) {}
+	void GoldenAgeStarted() {}
+	void GoldenAgeEnded() {}
+	void TurnChanged(int32 /*newTurn*/) {}
+	void ActivePlayerChanged(int32 /*newPlayer*/) {}
 };
 
 struct AchievementsStandIn : IEngineAchievements

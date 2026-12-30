@@ -52,7 +52,7 @@ namespace ObjectHandles
 	//! The local user's selected cities (stale handles left out).
 	void selectedCities(std::vector<CvCity*>& cities);
 
-	//! A combat as the gameplay events' CombatInfo, for gEvents->unitCombat and cityCombat. Holds the damage members.
+	//! A combat as the gameplay events' CombatInfo, for gEvents->UnitCombat and CityCombat. Holds the damage members.
 	class CombatInfoView
 	{
 	public:

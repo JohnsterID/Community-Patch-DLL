@@ -658,6 +658,9 @@ public:
 	static const char* getTypeName() { return "Unit"; }
 	//! The object as the engine sees it.
 	IUnit* getInterface() const { return &m_interface; }
+	//! For the calls to the engine: gEvents->...(*pUnit, ...)
+	operator IUnit&() const { return m_interface; }
+	operator UnitHandle() const { return m_interface.getHandle(); }
 
 	enum
 	{

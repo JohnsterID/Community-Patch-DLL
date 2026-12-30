@@ -2491,11 +2491,11 @@ void CvGame::cycleCities(bool bForward, bool bAdd)
 		if(bAdd)
 		{
 			GC.GetEngineUserInterface()->clearSelectedCities();
-			gUI->addSelectedCity(ObjectHandles::handle(pSelectCity));
+			gUI->addSelectedCity(*pSelectCity);
 		}
 		else
 		{
-			gUI->selectCity(ObjectHandles::handle(pSelectCity));
+			gUI->selectCity(*pSelectCity);
 		}
 	}
 }
@@ -2649,7 +2649,7 @@ bool CvGame::cyclePlotUnits(CvPlot* pPlot, bool bForward, bool bAuto, int iCount
 				}
 				else
 				{
-					gUI->insertIntoSelectionList(ObjectHandles::handle(pLoopUnit), true, false);
+					gUI->insertIntoSelectionList(*pLoopUnit, true, false);
 					return true;
 				}
 			}
@@ -2847,7 +2847,7 @@ void CvGame::selectUnit(CvUnit* pUnit, bool bClear, bool bToggle, bool bSound)
 
 	pUnit->IncrementFirstTimeSelected();
 
-	gUI->insertIntoSelectionList(ObjectHandles::handle(pUnit), true, bToggle, bGroup, bSound);
+	gUI->insertIntoSelectionList(*pUnit, true, bToggle, bGroup, bSound);
 
 	gDLL->GameplayMinimapUnitSelect(pUnit->getX(), pUnit->getY());
 
@@ -2957,7 +2957,7 @@ void CvGame::selectGroup(CvUnit* pUnit, bool bShift, bool bCtrl, bool bAlt) cons
 					{
 						if(bAlt || (pLoopUnit->getUnitType() == pUnit->getUnitType()))
 						{
-							gUI->insertIntoSelectionList(ObjectHandles::handle(pLoopUnit), true, false, bGroup, false, true);
+							gUI->insertIntoSelectionList(*pLoopUnit, true, false, bGroup, false, true);
 						}
 					}
 				}
@@ -2966,7 +2966,7 @@ void CvGame::selectGroup(CvUnit* pUnit, bool bShift, bool bCtrl, bool bAlt) cons
 	}
 	else
 	{
-		gUI->selectUnit(ObjectHandles::handle(pUnit), !bShift, bShift, true);
+		gUI->selectUnit(*pUnit, !bShift, bShift, true);
 	}
 }
 
@@ -2988,7 +2988,7 @@ void CvGame::selectAll(CvPlot* pPlot) const
 
 	if(pSelectUnit != NULL)
 	{
-		gUI->selectGroup(ObjectHandles::handle(pSelectUnit), false, false, true);
+		gUI->selectGroup(*pSelectUnit, false, false, true);
 	}
 }
 
@@ -3162,11 +3162,11 @@ void CvGame::handleAction(int iAction)
 		{
 			if(GC.getInterfaceModeInfo((InterfaceModeTypes)pkActionInfo->getInterfaceModeType())->getSelectAll())
 			{
-				gUI->selectGroup(ObjectHandles::handle(pHeadSelectedUnit), false, false, true);
+				gUI->selectGroup(*pHeadSelectedUnit, false, false, true);
 			}
 			else if(GC.getInterfaceModeInfo((InterfaceModeTypes)pkActionInfo->getInterfaceModeType())->getSelectType())
 			{
-				gUI->selectGroup(ObjectHandles::handle(pHeadSelectedUnit), false, true, false);
+				gUI->selectGroup(*pHeadSelectedUnit, false, true, false);
 			}
 		}
 
@@ -3465,7 +3465,7 @@ void CvGame::doControl(ControlTypes eControl)
 	{
 		if(CvUnit* pHeadSelectedUnit = ObjectHandles::headSelectedUnit())
 		{
-			gUI->selectGroup(ObjectHandles::handle(pHeadSelectedUnit), false, true, false);
+			gUI->selectGroup(*pHeadSelectedUnit, false, true, false);
 		}
 	}
 	break;
@@ -3474,7 +3474,7 @@ void CvGame::doControl(ControlTypes eControl)
 	{
 		if(CvUnit* pHeadSelectedUnit = ObjectHandles::headSelectedUnit())
 		{
-			gUI->selectGroup(ObjectHandles::handle(pHeadSelectedUnit), false, false, true);
+			gUI->selectGroup(*pHeadSelectedUnit, false, false, true);
 		}
 	}
 	break;
@@ -3498,7 +3498,7 @@ void CvGame::doControl(ControlTypes eControl)
 					{
 						if(pUnit->IsHurt())
 						{
-							gUI->insertIntoSelectionList(ObjectHandles::handle(pUnit), true, false, true, true, true);
+							gUI->insertIntoSelectionList(*pUnit, true, false, true, true, true);
 						}
 					}
 				}
@@ -3524,7 +3524,7 @@ void CvGame::doControl(ControlTypes eControl)
 		CvCity* pCapitalCity = GET_PLAYER(getActivePlayer()).getCapitalCity();
 		if(pCapitalCity != NULL)
 		{
-			gUI->selectCity(ObjectHandles::handle(pCapitalCity));
+			gUI->selectCity(*pCapitalCity);
 		}
 		GC.GetEngineUserInterface()->lookAtSelectionPlot();
 	}
@@ -3593,7 +3593,7 @@ void CvGame::doControl(ControlTypes eControl)
 
 		if(pUnit)
 		{
-			gUI->selectUnit(ObjectHandles::handle(pUnit), true);
+			gUI->selectUnit(*pUnit, true);
 			UI->lookAtSelectionPlot();
 		}
 		else

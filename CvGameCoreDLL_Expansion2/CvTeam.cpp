@@ -4122,7 +4122,7 @@ void CvTeam::UpdateEmbarkGraphics()
 					// At sea so its graphic look needs to change too?
 					if(pLoopUnit->isEmbarked())
 					{
-						gEvents->unitEmbark(ObjectHandles::handle(pLoopUnit), true);
+						gEvents->UnitEmbark(*pLoopUnit, true);
 					}
 				}
 			}

@@ -107,6 +107,8 @@ public:
 	static const char* getTypeName() { return "Plot"; }
 	//! The object as the engine sees it.
 	IPlot* getInterface() const { return &m_interface; }
+	//! For the calls to the engine: gEvents->...(*pPlot, ...)
+	operator IPlot&() const { return m_interface; }
 
 	void init(int iX, int iY);
 	void uninit();
