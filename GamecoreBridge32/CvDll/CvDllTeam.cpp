@@ -166,6 +166,6 @@ int CvDllTeam::GetTechCount() const
 //------------------------------------------------------------------------------
 int CvDllTeam::GetTechs(TechTypes* pkTechArray, uint uiArraySize) const
 {
-	return m_pTeam->getTechs(Array<VpInterface::int32>::make((VpInterface::int32*)pkTechArray, uiArraySize));
+	return m_pTeam->getTechs(Array<vp_int32>::make((vp_int32*)pkTechArray, uiArraySize));
 }
 //------------------------------------------------------------------------------

@@ -5,10 +5,10 @@
 #include "VpEngine.h"
 #include "!VpSettings.h"
 
-//! The gamecore's one instance of the settings it shares with the engine (IGamecore::getSettings).
+//! The gamecore's one instance of the settings it shares with the engine (IGameCore::getSettings).
 extern CoreSettings gSettings;
 
-//! The engine the gamecore was handed in IGamecore::oneTimeInit.
+//! The engine the gamecore was handed in IGameCore::oneTimeInit.
 IEngine* getEngine();
 IEngine* getEngineSafe();
 

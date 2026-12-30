@@ -28,7 +28,7 @@ typedef int (*CvLuaApiFunction)(ScriptCall*);
 #define lua_State ScriptCall
 #define lua_CFunction CvLuaApiFunction
 
-typedef VpInterface::int32 lua_Integer; // not ptrdiff_t as in lua.h: same width in 32 and 64 bit builds
+typedef int32 lua_Integer; // not ptrdiff_t as in lua.h: same width in 32 and 64 bit builds
 typedef double lua_Number;
 
 #define LUA_TNONE          (-1)
@@ -74,7 +74,7 @@ inline void lua_pushnil(lua_State* L) { L->push(); }
 inline void lua_pushinteger(lua_State* L, lua_Integer n) { L->pushInteger(n); }
 inline void lua_pushboolean(lua_State* L, int b) { L->pushBoolean(b != 0); }
 inline void lua_pushnumber(lua_State* L, lua_Number n) { L->pushNumber(n); }
-inline void lua_pushlstring(lua_State* L, const char* s, size_t len) { L->newString(L->push(), s, (VpInterface::uint32)len); }
+inline void lua_pushlstring(lua_State* L, const char* s, size_t len) { L->newString(L->push(), s, (uint32)len); }
 inline void lua_pushstring(lua_State* L, const char* s) { if(s) lua_pushlstring(L, s, strlen(s)); else lua_pushnil(L); }
 
 //------------------------------------------------------------------------------
@@ -108,7 +108,7 @@ inline int lua_isnumber(lua_State* L, int idx) {
 	return v.type == ScriptType::String && L->toNumber(v, &d) ? 1 : 0;
 }
 inline int lua_isstring(lua_State* L, int idx) {
-	const VpInterface::int32 t = CvLuaApiBase::at(L, idx).type;
+	const int32 t = CvLuaApiBase::at(L, idx).type;
 	return (t == ScriptType::String || t == ScriptType::Integer || t == ScriptType::Number) ? 1 : 0;
 }
 
@@ -125,7 +125,7 @@ inline lua_Integer lua_tointeger(lua_State* L, int idx) {
 	const ScriptValue& v = CvLuaApiBase::at(L, idx);
 	if(v.type == ScriptType::Integer && v.i == (lua_Integer)v.i) return (lua_Integer)v.i;
 	if(v.type == ScriptType::Nil) return 0;
-	VpInterface::int64 r = 0;
+	int64 r = 0;
 	L->toInteger(v, &r); // other types and integers outside lua_Integer: the language's conversion
 	return (lua_Integer)r;
 }
@@ -138,7 +138,7 @@ inline lua_Number lua_tonumber(lua_State* L, int idx) {
 }
 inline const char* lua_tolstring(lua_State* L, int idx, size_t* len) {
 	const ScriptValue& v = CvLuaApiBase::at(L, idx);
-	VpInterface::uint32 n = 0;
+	uint32 n = 0;
 	const char* s = (v.type == ScriptType::Nil || v.type == ScriptType::Boolean) ? NULL : L->toString(v, &n);
 	if(len) *len = s ? n : 0;
 	return s;

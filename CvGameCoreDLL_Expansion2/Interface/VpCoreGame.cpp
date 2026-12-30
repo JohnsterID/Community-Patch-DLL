@@ -9,8 +9,6 @@
 
 // The read-only side of the game: IGame and IGameDeals.
 
-using VpInterface::int32;
-using VpInterface::uint32;
 using ObjectHandles::interfaceOf;
 
 namespace
@@ -111,9 +109,9 @@ namespace
 		virtual void logGameState(bool logHeaders) const { GC.getGame().LogGameState(logHeaders); }
 
 		// Saving
-		virtual void writeSupportingClassData(VpStreamBase* stream) const
+		virtual void writeSupportingClassData(VPStreamBase* stream) const
 		{
-			VpStream saveTo(stream);
+			VPStream saveTo(stream);
 			GC.getGame().WriteSupportingClassData(saveTo);
 		}
 	};

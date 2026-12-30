@@ -64,14 +64,14 @@ namespace stdext { template<typename KeyType, typename ElementType> using hash_m
 // names the gamecore uses, and a few short names. None is spelled with long, so each has the same size on ILP32, LLP64
 // and LP64.
 #include "!VpBasicTypes.h"
-typedef VpInterface::int8 int8;
-typedef VpInterface::uint8 uint8;
-typedef VpInterface::int16 int16;
-typedef VpInterface::uint16 uint16;
-typedef VpInterface::int32 int32;
-typedef VpInterface::uint32 uint32;
-typedef VpInterface::int64 int64;
-typedef VpInterface::uint64 uint64;
+typedef vp_int8 int8;
+typedef vp_uint8 uint8;
+typedef vp_int16 int16;
+typedef vp_uint16 uint16;
+typedef vp_int32 int32;
+typedef vp_uint32 uint32;
+typedef vp_int64 int64;
+typedef vp_uint64 uint64;
 typedef unsigned int uint;
 typedef unsigned char byte;
 typedef wchar_t wchar;
@@ -124,8 +124,8 @@ template<class T> inline void SAFE_FREE(T** ppMemory)
 // Clock
 //------------------------------------------------------------------------------
 // Monotonic high-resolution clock for measuring durations. Ticks have no fixed epoch; only differences are meaningful.
-long long VpClockTicks();
-double VpClockSecondsPerTick();
+long long VPClockTicks();
+double VPClockSecondsPerTick();
 
 //------------------------------------------------------------------------------
 // Text encoding

@@ -251,7 +251,7 @@ void CvPlot::setupGraphical()
 //	--------------------------------------------------------------------------------
 void CvPlot::erase(bool bEraseUnits)
 {
-	VpArrayList<IDInfo> oldUnits;
+	VPArrayList<IDInfo> oldUnits;
 	IDInfo* pUnitNode = NULL;
 	CvCity* pCity = NULL;
 	CvUnit* pLoopUnit = NULL;

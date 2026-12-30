@@ -2,9 +2,6 @@
 #include "VpObjectHandles.h"
 #include "VpInterfaceGlobals.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace ObjectHandles
 {
 	CvUnit* unit(UnitHandle h) { return (CvUnit*)ScriptingUID::fromRaw(h.uid).validObject(CvUnit::getTypeTag()); }
@@ -91,11 +88,11 @@ namespace ObjectHandles
 			member.era = entry.GetEra();
 			member.weaponType = entry.GetWeaponType();
 			member.weaponOption = entry.GetWeaponOption();
-			member.damage = (VpInterface::int16)entry.GetDamage();
-			member.finalDamage = (VpInterface::int16)entry.GetFinalDamage();
-			member.maxHitPoints = (VpInterface::int16)entry.GetMaxHitPoints();
-			member.x = (VpInterface::int16)entry.GetX();
-			member.y = (VpInterface::int16)entry.GetY();
+			member.damage = (int16)entry.GetDamage();
+			member.finalDamage = (int16)entry.GetFinalDamage();
+			member.maxHitPoints = (int16)entry.GetMaxHitPoints();
+			member.x = (int16)entry.GetX();
+			member.y = (int16)entry.GetY();
 			m_members.push_back(member);
 		}
 		m_info.damageMembers = m_members.empty() ? ConstArray<CombatMember>::empty()

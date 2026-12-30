@@ -9,9 +9,6 @@
 
 // INetworkResponses: applies the network commands.
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	//! Is there a game, and is this a player of it?

@@ -35,7 +35,7 @@ namespace INTERFACE_MIGRATION_HELPER
 	// Old type names
 	//------------------------------------------------------------------------------
 	// FirePlace
-	typedef VpStream FDataStream;
+	typedef VPStream FDataStream;
 	typedef MigrationLogFile FILogFile;
 	typedef MigrationLogFileMgr FILogFileMgr;
 	// CvStructs.h
@@ -46,7 +46,7 @@ namespace INTERFACE_MIGRATION_HELPER
 	// Keyboard codes
 	//------------------------------------------------------------------------------
 	// The legacy spelling FKBInputDevice::KB_* (FirePlace Win32/FKBInputDevice.h) for the interface's keyboard codes.
-	namespace FKBInputDevice = VpKeyboard;
+	namespace FKBInputDevice = VPKeyboard;
 
 	//------------------------------------------------------------------------------
 	// Fixed-size arrays
@@ -55,7 +55,7 @@ namespace INTERFACE_MIGRATION_HELPER
 	// C++11 library). Replace with the standard array across the gamecore, then delete.
 	// - Derived, so it is not an aggregate: no brace initialization.
 	// - Comparisons and other templates on tr1::array deduce through the base class.
-	// - Stream operators of its own: VpStream's catch-all template operator would beat the tr1::array ones (it needs
+	// - Stream operators of its own: VPStream's catch-all template operator would beat the tr1::array ones (it needs
 	//   no derived-to-base conversion). Same format as FirePlace's: the elements in order, no length. They are in the
 	//   namespace of Array, where every caller finds them.
 	namespace Firaxis
@@ -64,7 +64,7 @@ namespace INTERFACE_MIGRATION_HELPER
 		struct Array : std::tr1::array<T, N> {};
 
 		template<class T, unsigned int N>
-		VpStream& operator<<(VpStream& saveTo, const Array<T, N>& readFrom)
+		VPStream& operator<<(VPStream& saveTo, const Array<T, N>& readFrom)
 		{
 			for(unsigned int i = 0; i < N; ++i)
 				saveTo << readFrom[i];
@@ -72,7 +72,7 @@ namespace INTERFACE_MIGRATION_HELPER
 		}
 
 		template<class T, unsigned int N>
-		VpStream& operator>>(VpStream& loadFrom, Array<T, N>& writeTo)
+		VPStream& operator>>(VPStream& loadFrom, Array<T, N>& writeTo)
 		{
 			for(unsigned int i = 0; i < N; ++i)
 				loadFrom >> writeTo[i];

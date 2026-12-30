@@ -23,14 +23,14 @@ namespace ObjectHandles
 	CvCity* city(CityHandle h);
 	CvDeal* deal(DealHandle h);
 	//! The plot of a plot index; NULL for -1 (or any index off the map).
-	CvPlot* plot(VpInterface::int32 index);
+	CvPlot* plot(int32 index);
 
 	//! The handle of an object; none for NULL.
 	UnitHandle handle(const CvUnit* p);
 	CityHandle handle(const CvCity* p);
 	DealHandle handle(const CvDeal* p);
 	//! The index of a plot; -1 for NULL.
-	VpInterface::int32 plotIndex(const CvPlot* p);
+	int32 plotIndex(const CvPlot* p);
 
 	//! The interface of an object; NULL for NULL.
 	IPlayer* interfaceOf(const CvPlayer* p);

@@ -4,13 +4,9 @@
 // Data of a sync check: the table's signature (uint32), the number of members (uint16), then for each its index in the
 // table (uint16) and its value, as in a save.
 
-using VpInterface::uint8;
-using VpInterface::uint16;
-using VpInterface::uint32;
-
 namespace
 {
-	class SyncDataWriter : public VpStreamBase
+	class SyncDataWriter : public VPStreamBase
 	{
 	public:
 		explicit SyncDataWriter(std::vector<uint8>& data) : m_data(data) {}
@@ -32,7 +28,7 @@ namespace
 	};
 
 	//! Reads zeros after the end of the data.
-	class SyncDataReader : public VpStreamBase
+	class SyncDataReader : public VPStreamBase
 	{
 	public:
 		explicit SyncDataReader(const ConstArray<uint8>& data) : m_pData(data.data), m_uiSize(data.count), m_uiPos(0), m_bFailed(false) {}
@@ -73,7 +69,7 @@ namespace
 	}
 
 	//! Reads the signature and the count. false: not readable by this gamecore.
-	bool readHeader(VpStream& stream, const VpSyncTable& kTable, uint16& uiCount)
+	bool readHeader(VPStream& stream, const VPSyncTable& kTable, uint16& uiCount)
 	{
 		uint32 uiSignature = 0;
 		uiCount = 0;
@@ -83,7 +79,7 @@ namespace
 	}
 
 	//! Logs a member that differs and marks the game as desynced. Only the first time per member and turn.
-	void logDesync(const VpSyncTable& kTable, const VpSyncVar& kVar, const void* pObject, const std::string& remoteText)
+	void logDesync(const VPSyncTable& kTable, const VPSyncVar& kVar, const void* pObject, const std::string& remoteText)
 	{
 		static std::map<std::string, int> s_countThisTurn;
 		static std::string s_firstVarThisTurn;
@@ -131,7 +127,7 @@ namespace
 }
 
 //--------------------------------------------------------------------------------------------------------------------
-VpSyncTableBuilder::VpSyncTableBuilder(VpSyncTable& kTable, VpSyncVar* pVars, const void* pObject)
+VPSyncTableBuilder::VPSyncTableBuilder(VPSyncTable& kTable, VPSyncVar* pVars, const void* pObject)
 	: m_kTable(kTable)
 	, m_pVars(pVars)
 	, m_pObject(static_cast<const char*>(pObject))
@@ -141,10 +137,10 @@ VpSyncTableBuilder::VpSyncTableBuilder(VpSyncTable& kTable, VpSyncVar* pVars, co
 	m_kTable.uiSignature = 2166136261u;
 }
 
-void VpSyncTableBuilder::add(size_t uiIndex, const char* szName, const char* szType, const VpSyncTypeOps& kOps, size_t uiOffset, bool bApply)
+void VPSyncTableBuilder::add(size_t uiIndex, const char* szName, const char* szType, const VPSyncTypeOps& kOps, size_t uiOffset, bool bApply)
 {
 	ASSERT(uiIndex <= 0xFFFF, "too many sync vars for their 16 bit index");
-	VpSyncVar& kVar = m_pVars[uiIndex];
+	VPSyncVar& kVar = m_pVars[uiIndex];
 	kVar.szName = szName;
 	kVar.pOps = &kOps;
 	kVar.uiOffset = uiOffset;
@@ -164,71 +160,71 @@ void VpSyncTableBuilder::add(size_t uiIndex, const char* szName, const char* szT
 }
 
 //--------------------------------------------------------------------------------------------------------------------
-VpSyncArchive::VpSyncArchive()
+VPSyncArchive::VPSyncArchive()
 	: m_pObject(NULL)
 	, m_pTable(NULL)
 	, m_pSentValues(NULL)
 {
 }
 
-VpSyncArchive::~VpSyncArchive()
+VPSyncArchive::~VPSyncArchive()
 {
 	stop();
 }
 
-void VpSyncArchive::attach(void* pObject, const VpSyncTable& kTable)
+void VPSyncArchive::attach(void* pObject, const VPSyncTable& kTable)
 {
 	m_pObject = pObject;
 	m_pTable = &kTable;
 }
 
-void VpSyncArchive::startFromDefaults()
+void VPSyncArchive::startFromDefaults()
 {
 	stop();
 	m_pSentValues = new char[m_pTable->uiSentSize];
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	for (size_t i = 0; i < m_pTable->uiNumVars; ++i)
 		vars[i].pOps->create(m_pSentValues + vars[i].uiSentOffset);
 }
 
-void VpSyncArchive::startFromCurrentValues()
+void VPSyncArchive::startFromCurrentValues()
 {
 	startFromDefaults();
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	for (size_t i = 0; i < m_pTable->uiNumVars; ++i)
 		vars[i].pOps->assign(m_pSentValues + vars[i].uiSentOffset, static_cast<const char*>(m_pObject) + vars[i].uiOffset);
 }
 
-void VpSyncArchive::restart()
+void VPSyncArchive::restart()
 {
 	if (m_pSentValues)
 		startFromDefaults();
 }
 
-void VpSyncArchive::stop()
+void VPSyncArchive::stop()
 {
 	if (!m_pSentValues)
 		return;
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	for (size_t i = 0; i < m_pTable->uiNumVars; ++i)
 		vars[i].pOps->destroy(m_pSentValues + vars[i].uiSentOffset);
 	delete[] m_pSentValues;
 	m_pSentValues = NULL;
 }
 
-bool VpSyncArchive::collectChanges(std::vector<uint8>& data)
+bool VPSyncArchive::collectChanges(std::vector<uint8>& data)
 {
 	data.clear();
 	if (!m_pSentValues)
 		return false;
 
 	SyncDataWriter kWriter(data);
-	VpStream stream(&kWriter);
+	VPStream stream(&kWriter);
 	uint16 uiCount = 0;
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	for (size_t i = 0; i < m_pTable->uiNumVars; ++i)
 	{
-		const VpSyncVar& kVar = vars[i];
+		const VPSyncVar& kVar = vars[i];
 		const void* pValue = static_cast<const char*>(m_pObject) + kVar.uiOffset;
 		void* pSent = m_pSentValues + kVar.uiSentOffset;
 		if (kVar.pOps->equal(pSent, pValue))
@@ -251,10 +247,10 @@ bool VpSyncArchive::collectChanges(std::vector<uint8>& data)
 	return true;
 }
 
-bool VpSyncArchive::compare(const ConstArray<uint8>& data) const
+bool VPSyncArchive::compare(const ConstArray<uint8>& data) const
 {
 	SyncDataReader kReader(data);
-	VpStream stream(&kReader);
+	VPStream stream(&kReader);
 	uint16 uiCount = 0;
 	if (!readHeader(stream, *m_pTable, uiCount))
 	{
@@ -262,7 +258,7 @@ bool VpSyncArchive::compare(const ConstArray<uint8>& data) const
 		return true;
 	}
 
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	std::string different;
 	for (uint16 i = 0; i < uiCount; ++i)
 	{
@@ -273,7 +269,7 @@ bool VpSyncArchive::compare(const ConstArray<uint8>& data) const
 			logSync("[SYNC_CHECK_UNREADABLE] The data is damaged. " + m_pTable->debugDump(m_pObject, std::string()));
 			return true;
 		}
-		const VpSyncVar& kVar = vars[uiVar];
+		const VPSyncVar& kVar = vars[uiVar];
 		std::string remoteText;
 		// Place a conditional breakpoint here to help debug sync errors.
 		if (kVar.pOps->compare(stream, static_cast<const char*>(m_pObject) + kVar.uiOffset, remoteText))
@@ -289,27 +285,27 @@ bool VpSyncArchive::compare(const ConstArray<uint8>& data) const
 	return false;
 }
 
-void VpSyncArchive::apply(const ConstArray<uint8>& data)
+void VPSyncArchive::apply(const ConstArray<uint8>& data)
 {
 	m_pTable->apply(m_pObject, *this, data);
 }
 
-void VpSyncArchive::applyValues(const ConstArray<uint8>& data)
+void VPSyncArchive::applyValues(const ConstArray<uint8>& data)
 {
 	SyncDataReader kReader(data);
-	VpStream stream(&kReader);
+	VPStream stream(&kReader);
 	uint16 uiCount = 0;
 	if (!readHeader(stream, *m_pTable, uiCount))
 		return;
 
-	const VpSyncVar* vars = m_pTable->pVars;
+	const VPSyncVar* vars = m_pTable->pVars;
 	for (uint16 i = 0; i < uiCount; ++i)
 	{
 		uint16 uiVar = 0;
 		stream >> uiVar;
 		if (uiVar >= m_pTable->uiNumVars || kReader.failed())
 			return;
-		const VpSyncVar& kVar = vars[uiVar];
+		const VPSyncVar& kVar = vars[uiVar];
 		kVar.pOps->load(stream, kVar.bApply ? static_cast<char*>(m_pObject) + kVar.uiOffset : NULL);
 	}
 }

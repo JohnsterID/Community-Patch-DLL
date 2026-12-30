@@ -47,8 +47,8 @@ IEngineGameplayEvents* getEngineGameplayEvents() { return globalGameplayEventsPt
 IEngineAchievements* getEngineAchievements() { return globalAchievementsPtr; }
 IEngineBinaryPatches* getEngineBinaryPatches() { return globalBinaryPatchesPtr; }
 
-IGamecore* getGamecore() {
-	static struct VpGamecoreImplementation : IGamecore {
+IGameCore* getGameCore() {
+	static struct VPGameCoreImplementation : IGameCore {
 		void oneTimeInit(IEngine* engine) { 
 			PRECONDITION(globalEnginePtr==NULL,"Engine already set!");
 			PRECONDITION(engine!=NULL,"IEngine* is NULL!");
@@ -84,7 +84,7 @@ IGamecore* getGamecore() {
 		IGameUnsafe* getGameUnsafe() { return getGameUnsafeImplementation(); }
 		INetworkResponses* getNetworkResponses() { return getNetworkResponsesImplementation(); }
 		IScriptApi* getScriptApi() { return ScriptingSupport::getScriptApi(); }
-		const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) { return ScriptEventSupport::getRegistry(count); }
+		const ScriptEventDesc* getScriptEvents(uint32* count) { return ScriptEventSupport::getRegistry(count); }
 		void acquireReadLock() { Threading::beginRead(); }
 		void releaseReadLock() { Threading::endRead(); }
 		bool acquireWriteLock() { return Threading::beginWrite(); }
@@ -94,6 +94,6 @@ IGamecore* getGamecore() {
 		bool isUpdating() { return Threading::isBusy(); }
 		bool isUpdateThread() { return Threading::isUpdateThread(); }
 		void uninit() { GC.uninit(); }
-	} VpGamecore;
-	return &VpGamecore;
+	} VPGameCore;
+	return &VPGameCore;
 }

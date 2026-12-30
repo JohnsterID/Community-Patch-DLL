@@ -49,7 +49,7 @@ public:
 	//! Entry point for REGISTER_SCRIPTING_LIBRARY: adds T as a gamecore type and hands its object to
 	//! Impl::Register(IScriptApiTable&), which registers the instance (and legacy static) functions.
 	static void RegisterType(IScriptApiCollector* coll) {
-		Impl::Register(*coll->addGamecoreType(T::getTypeName(), T::getTypeTag()));
+		Impl::Register(*coll->addGameCoreType(T::getTypeName(), T::getTypeTag()));
 	}
 
 	//! p as an object value (nil for NULL).
@@ -87,7 +87,7 @@ public:
 	//! Entry point for REGISTER_SCRIPTING_LIBRARY: adds T as a gamecore utility (a plain function table,
 	//! called with '.') and hands its object to Impl::Register(IScriptApiTable&).
 	static void RegisterType(IScriptApiCollector* coll) {
-		Impl::Register(*coll->addGamecoreUtility(T::getTypeName()));
+		Impl::Register(*coll->addGameCoreUtility(T::getTypeName()));
 	}
 
 	static T* GetInstance(ScriptCall* =NULL,int=0,bool=true) { return Impl::GetStaticInstance(); }

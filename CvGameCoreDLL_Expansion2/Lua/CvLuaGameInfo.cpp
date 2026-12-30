@@ -19,14 +19,14 @@
 namespace CvLuaGameInfo {
 
 	// Picks the IScriptApiArray setter from the value's type
-	static void setVal(IScriptApiArray& a, size_t row, const char* col, int val) { a.setInteger((VpInterface::uint32)row, col, val); }
-	static void setVal(IScriptApiArray& a, size_t row, const char* col, bool val) { a.setBoolean((VpInterface::uint32)row, col, val); }
-	static void setVal(IScriptApiArray& a, size_t row, const char* col, const char* val) { if(val) a.setString((VpInterface::uint32)row, col, val); }
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, int val) { a.setInteger((uint32)row, col, val); }
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, bool val) { a.setBoolean((uint32)row, col, val); }
+	static void setVal(IScriptApiArray& a, size_t row, const char* col, const char* val) { if(val) a.setString((uint32)row, col, val); }
 	
 	static void pRegisterActions(IScriptApiCollector* coll)
 	{	
 		std::vector<CvActionInfo*>& infos = GC.getActionInfo();
-		IScriptApiArray& actions = *coll->addGamecoreArray("GameInfoActions",(VpInterface::int32)infos.size());
+		IScriptApiArray& actions = *coll->addGameCoreArray("GameInfoActions",(int32)infos.size());
 		
 		for(size_t row = 0; row<infos.size(); ++row)
 		{
@@ -71,7 +71,7 @@ namespace CvLuaGameInfo {
 	
 	static void pRegisterTypesInfo(IScriptApiCollector* coll)
 	{
-		IScriptApiTable& map = *coll->addGamecoreUtility("GameInfoTypes");
+		IScriptApiTable& map = *coll->addGameCoreUtility("GameInfoTypes");
 
 		const CvGlobals::InfosMap& kInfosMap = GC.GetInfoTypes();
 		for(CvGlobals::InfosMap::const_iterator it = kInfosMap.begin(); it != kInfosMap.end(); ++it)

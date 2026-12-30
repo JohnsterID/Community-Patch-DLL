@@ -17,20 +17,20 @@ struct IEngineAchievements {
 	virtual bool isPresent() = 0;
 
 	// Achievements (EAchievement)
-	virtual void unlockAchievement(VpInterface::int32 achievement) = 0;
-	virtual bool isAchievementUnlocked(VpInterface::int32 achievement) = 0;
+	virtual void unlockAchievement(vp_int32 achievement) = 0;
+	virtual bool isAchievementUnlocked(vp_int32 achievement) = 0;
 
 	// Stats (ESteamStat). false: the stat is unavailable.
-	virtual bool getSteamStat(VpInterface::int32 stat, VpInterface::int32* value) = 0;
-	virtual bool setSteamStat(VpInterface::int32 stat, VpInterface::int32 value) = 0;
-	virtual bool incrementSteamStat(VpInterface::int32 stat) = 0;
+	virtual bool getSteamStat(vp_int32 stat, vp_int32* value) = 0;
+	virtual bool setSteamStat(vp_int32 stat, vp_int32 value) = 0;
+	virtual bool incrementSteamStat(vp_int32 stat) = 0;
 	//! Increments stat and unlocks achievement once the stat reaches threshold.
-	virtual bool incrementSteamStatAndUnlock(VpInterface::int32 stat, VpInterface::int32 threshold,
-		VpInterface::int32 achievement) = 0;
+	virtual bool incrementSteamStatAndUnlock(vp_int32 stat, vp_int32 threshold,
+		vp_int32 achievement) = 0;
 
 	// End of game
-	virtual bool recordVictoryInformation(VpInterface::int32 score) = 0;
-	virtual bool recordLeaderboardScore(VpInterface::int32 score) = 0;
+	virtual bool recordVictoryInformation(vp_int32 score) = 0;
+	virtual bool recordLeaderboardScore(vp_int32 score) = 0;
 };
 
 #endif

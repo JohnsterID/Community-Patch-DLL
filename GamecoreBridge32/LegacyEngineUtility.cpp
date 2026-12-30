@@ -4,14 +4,12 @@
 
 // The small services of the exe's ICvEngineUtility4 (gDLL) that sit on IEngine itself, and the achievements.
 
-using VpInterface::int32;
-
 bool legacyIsModActivated(const char* modId)
 {
 	return Legacy::exe()->IsModActivated(modId);
 }
 
-bool legacyIsScenarioActive(int32 scenario)
+bool legacyIsScenarioActive(vp_int32 scenario)
 {
 	// The mod ids, indexed by FiraxisScenario::Type
 	static const char* const s_modIds[] = {
@@ -53,7 +51,7 @@ namespace
 		{ 0xCBE91AF6, 0x0683, 0x4326, { 0xBC, 0x77, 0x58, 0xBB, 0x48, 0x9E, 0x50, 0x9F } }, // TABLET
 	};
 
-	bool packageGUID(int32 package, GUID& id)
+	bool packageGUID(vp_int32 package, GUID& id)
 	{
 		if (package < 0 || package >= FiraxisPackage::COUNT)
 			return false;
@@ -62,13 +60,13 @@ namespace
 	}
 }
 
-bool legacyIsDLCValid(int32 package)
+bool legacyIsDLCValid(vp_int32 package)
 {
 	GUID guid;
 	return packageGUID(package, guid) && Legacy::exe()->IsDLCValid(guid);
 }
 
-GUID legacyPackageGUID(int32 package)
+GUID legacyPackageGUID(vp_int32 package)
 {
 	GUID guid;
 	if (!packageGUID(package, guid))
@@ -76,9 +74,9 @@ GUID legacyPackageGUID(int32 package)
 	return guid;
 }
 
-int32 legacyPackageFromGUID(const GUID& id)
+vp_int32 legacyPackageFromGUID(const GUID& id)
 {
-	for (int32 i = 0; i < FiraxisPackage::COUNT; ++i)
+	for (vp_int32 i = 0; i < FiraxisPackage::COUNT; ++i)
 	{
 		GUID guid;
 		if (packageGUID(i, guid) && memcmp(&guid, &id, sizeof(GUID)) == 0)
@@ -100,7 +98,7 @@ bool legacyGetEvaluatedMapScriptPath(const char* path, const Array<char>& buffer
 	return Legacy::exe()->GetEvaluatedMapScriptPath(path, buffer.data, buffer.count);
 }
 
-bool legacyGetPlayerOption(int32 playerOption)
+bool legacyGetPlayerOption(vp_int32 playerOption)
 {
 	return Legacy::exe()->getPlayerOption((PlayerOptionTypes)playerOption);
 }
@@ -122,19 +120,19 @@ namespace
 	{
 		bool isPresent() { return true; }
 
-		void unlockAchievement(int32 achievement) { Legacy::exe()->UnlockAchievement((EAchievement)achievement); }
-		bool isAchievementUnlocked(int32 achievement) { return Legacy::exe()->IsAchievementUnlocked((EAchievement)achievement); }
+		void unlockAchievement(vp_int32 achievement) { Legacy::exe()->UnlockAchievement((EAchievement)achievement); }
+		bool isAchievementUnlocked(vp_int32 achievement) { return Legacy::exe()->IsAchievementUnlocked((EAchievement)achievement); }
 
-		bool getSteamStat(int32 stat, int32* value) { return Legacy::exe()->GetSteamStat((ESteamStat)stat, value); }
-		bool setSteamStat(int32 stat, int32 value) { return Legacy::exe()->SetSteamStat((ESteamStat)stat, value); }
-		bool incrementSteamStat(int32 stat) { return Legacy::exe()->IncrementSteamStat((ESteamStat)stat); }
-		bool incrementSteamStatAndUnlock(int32 stat, int32 threshold, int32 achievement)
+		bool getSteamStat(vp_int32 stat, vp_int32* value) { return Legacy::exe()->GetSteamStat((ESteamStat)stat, value); }
+		bool setSteamStat(vp_int32 stat, vp_int32 value) { return Legacy::exe()->SetSteamStat((ESteamStat)stat, value); }
+		bool incrementSteamStat(vp_int32 stat) { return Legacy::exe()->IncrementSteamStat((ESteamStat)stat); }
+		bool incrementSteamStatAndUnlock(vp_int32 stat, vp_int32 threshold, vp_int32 achievement)
 		{
 			return Legacy::exe()->IncrementSteamStatAndUnlock((ESteamStat)stat, threshold, (EAchievement)achievement);
 		}
 
-		bool recordVictoryInformation(int32 score) { return Legacy::exe()->RecordVictoryInformation(score); }
-		bool recordLeaderboardScore(int32 score) { return Legacy::exe()->RecordLeaderboardScore(score); }
+		bool recordVictoryInformation(vp_int32 score) { return Legacy::exe()->RecordVictoryInformation(score); }
+		bool recordLeaderboardScore(vp_int32 score) { return Legacy::exe()->RecordLeaderboardScore(score); }
 	};
 }
 

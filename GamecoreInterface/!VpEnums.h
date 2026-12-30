@@ -3927,7 +3927,7 @@ namespace FiraxisScenario {
 // Keyboard codes as the engine reports key strokes to the gamecore (hotkey lookup: CvGame::GetAction / IsAction).
 // The values are the engine's (FirePlace FKBInputDevice::InputType), counted from KB_NONE = 0: never reorder or edit
 // the list.
-namespace VpKeyboard
+namespace VPKeyboard
 {
 	enum KeyCode
 	{

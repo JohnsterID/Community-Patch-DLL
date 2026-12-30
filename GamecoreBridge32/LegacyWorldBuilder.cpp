@@ -83,28 +83,28 @@ namespace {
 			kLegacy.Release();
 			return;
 		}
-		std::vector<char> aBuffer(sizeof(VpInterface::int32) + kPool.m_uiSize * sizeof(T));
-		memcpy(&aBuffer[0], &kPool.m_iFreeList, sizeof(VpInterface::int32));
-		memcpy(&aBuffer[sizeof(VpInterface::int32)], kPool.m_aData, kPool.m_uiSize * sizeof(T));
+		std::vector<char> aBuffer(sizeof(vp_int32) + kPool.m_uiSize * sizeof(T));
+		memcpy(&aBuffer[0], &kPool.m_iFreeList, sizeof(vp_int32));
+		memcpy(&aBuffer[sizeof(vp_int32)], kPool.m_aData, kPool.m_uiSize * sizeof(T));
 		kLegacy.Deserialize(&aBuffer[0], (uint)aBuffer.size());
 	}
 
 	template<class T, class TLegacyPool>
-	void poolFromLegacy(const TLegacyPool& kLegacy, WbMap& kMap, WbElementPool<T>& kPool, T* (WbMap::*pResize)(VpInterface::uint32)) {
+	void poolFromLegacy(const TLegacyPool& kLegacy, WbMap& kMap, WbElementPool<T>& kPool, T* (WbMap::*pResize)(vp_uint32)) {
 		const uint uiSize = kLegacy.GetSerializedSize();
-		if(uiSize <= sizeof(VpInterface::int32)) {
+		if(uiSize <= sizeof(vp_int32)) {
 			(kMap.*pResize)(0);
 			kPool.m_iFreeList = -1;
 			return;
 		}
 		std::vector<char> aBuffer(uiSize);
 		kLegacy.Serialize(&aBuffer[0]);
-		const uint uiDataBytes = uiSize - sizeof(VpInterface::int32);
+		const uint uiDataBytes = uiSize - sizeof(vp_int32);
 		ASSERT(uiDataBytes % sizeof(T) == 0, "Legacy pool element size differs");
 		const uint uiCount = uiDataBytes / sizeof(T);
 		T* aData = (kMap.*pResize)(uiCount);
-		memcpy(&kPool.m_iFreeList, &aBuffer[0], sizeof(VpInterface::int32));
-		memcpy(aData, &aBuffer[sizeof(VpInterface::int32)], uiCount * sizeof(T));
+		memcpy(&kPool.m_iFreeList, &aBuffer[0], sizeof(vp_int32));
+		memcpy(aData, &aBuffer[sizeof(vp_int32)], uiCount * sizeof(T));
 	}
 
 	//--------------------------------------------------------------------------
@@ -167,7 +167,7 @@ namespace {
 						aMembers.push_back(pkEnum->GetMember(uiMember));
 				}
 				kField.m_kEnum.m_aszMembers = aMembers.empty() ? NULL : &aMembers[0];
-				kField.m_kEnum.m_uiMemberCount = (VpInterface::uint32)aMembers.size();
+				kField.m_kEnum.m_uiMemberCount = (vp_uint32)aMembers.size();
 				break;
 			}
 			default:
@@ -348,6 +348,6 @@ bool legacySaveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc
 	return kLegacy.Save(filename, kTypeDesc, scenario);
 }
 
-VpInterface::uint32 legacyPreviewWbMapPlayableCivCount(const wchar_t* filename) {
+vp_uint32 legacyPreviewWbMapPlayableCivCount(const wchar_t* filename) {
 	return filename ? ::CvWorldBuilderMap::PreviewPlayableCivCount(filename) : 0;
 }

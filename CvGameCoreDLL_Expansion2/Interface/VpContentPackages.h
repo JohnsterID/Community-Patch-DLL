@@ -12,9 +12,9 @@
 namespace ContentPackages
 {
 	//! The FiraxisPackage of a GUID; -1 for any other, also the empty one of the base game.
-	VpInterface::int32 fromGUID(const GUID& id);
+	int32 fromGUID(const GUID& id);
 	//! false, and an empty id, if package is not a FiraxisPackage.
-	bool toGUID(VpInterface::int32 package, GUID& id);
+	bool toGUID(int32 package, GUID& id);
 }
 
 #endif

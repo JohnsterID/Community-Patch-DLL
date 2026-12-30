@@ -4,9 +4,6 @@
 
 // IUnit: every function forwards to its CvUnit, m_object.
 
-using VpInterface::int32;
-using VpInterface::uint32;
-using VpInterface::uint64;
 using ObjectHandles::handle;
 using ObjectHandles::plotIndex;
 

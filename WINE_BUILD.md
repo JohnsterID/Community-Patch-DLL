@@ -119,7 +119,7 @@ Both DLLs are 32-bit i386 libraries. `CvGameCore_Expansion2.dll` exports exactly
 llvm-readobj --coff-exports clang-output/Release/CvGameCore_Expansion2.dll
 # Expect: Ordinal 1, Name DllGetGameContext
 llvm-readobj --coff-exports clang-output/Release/vpcore32.dll
-# Expect: Names getGamecore and getGamecoreInterfaceVersionV1
+# Expect: Names getGameCore and getGameCoreInterfaceVersionV1
 ```
 
 ## Expected warnings

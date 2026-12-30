@@ -12,8 +12,8 @@ namespace Legacy
 	//! Replaces the file with an empty database, for a game that starts or is about to be loaded.
 	void resetSaveDatabase();
 	//! Replaces the file with the one in the save.
-	void readSaveDatabase(VpStreamBase* stream);
-	void writeSaveDatabase(VpStreamBase* stream);
+	void readSaveDatabase(VPStreamBase* stream);
+	void writeSaveDatabase(VPStreamBase* stream);
 }
 
 #endif

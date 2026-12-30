@@ -6,7 +6,6 @@
 
 // IPlayer: every function forwards to its CvPlayer, m_object.
 
-using VpInterface::int32;
 using ObjectHandles::interfaceOf;
 using ObjectHandles::plotIndex;
 
@@ -66,9 +65,9 @@ bool PlayerImplementation::mayUserDismissNotification(int32 notification) const
 {
 	return m_object->GetNotifications()->MayUserDismiss(notification);
 }
-void PlayerImplementation::write(VpStreamBase* stream) const
+void PlayerImplementation::write(VPStreamBase* stream) const
 {
-	VpStream saveTo(stream);
+	VPStream saveTo(stream);
 	m_object->Write(saveTo);
 }
 ISyncArchive* PlayerImplementation::getSyncArchive() const { return &m_object->getSyncArchive(); }

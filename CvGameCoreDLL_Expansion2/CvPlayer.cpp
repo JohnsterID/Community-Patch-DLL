@@ -2957,7 +2957,7 @@ CvCity* CvPlayer::acquireCity(CvCity* pCity, bool bConquest, bool bGift, bool bO
 	}
 
 	// Kill all immobile units on the city plot that don't belong to the acquirer's team
-	VpArrayList<IDInfo> oldUnits;
+	VPArrayList<IDInfo> oldUnits;
 	IDInfo* pUnitNode = pCityPlot->headUnitNode();
 	while (pUnitNode != NULL)
 	{

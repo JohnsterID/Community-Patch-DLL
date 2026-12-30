@@ -27,7 +27,7 @@ CvDllCombatInfo::CvDllCombatInfo(const CombatInfo& info)
 {
 	m_info.damageMembers = ConstArray<CombatMember>::empty();
 
-	for(VpInterface::uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < MAX_DAMAGE_MEMBER_COUNT; ++i)
+	for(vp_uint32 i = 0; i < info.damageMembers.count && m_iDamageMemberCount < MAX_DAMAGE_MEMBER_COUNT; ++i)
 	{
 		const CombatMember& member = info.damageMembers[i];
 		CvCombatMemberEntry& entry = m_kDamageMembers[m_iDamageMemberCount];

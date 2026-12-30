@@ -38,8 +38,8 @@ struct OwnedID
 	}
 };
 
-VpStream& operator<<(VpStream& saveTo, const OwnedID& readFrom);
-VpStream& operator>>(VpStream& loadFrom, OwnedID& writeTo);
+VPStream& operator<<(VPStream& saveTo, const OwnedID& readFrom);
+VPStream& operator>>(VPStream& loadFrom, OwnedID& writeTo);
 
 //! A popup to show. Holds its text, unlike the interface's PopupInfo, which LegacyUserInterfaceShim::AddPopup turns it
 //! into.

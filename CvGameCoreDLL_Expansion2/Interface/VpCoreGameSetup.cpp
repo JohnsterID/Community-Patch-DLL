@@ -2,8 +2,6 @@
 #include "VpCoreImplementations.h"
 #include "VpCoreGameSetup.h"
 
-using VpInterface::int32;
-
 namespace
 {
 	CvPlayerAI& playerOf(int32 player) { return GET_PLAYER((PlayerTypes)player); }
@@ -17,18 +15,18 @@ namespace
 		virtual void laterInitPlayer(int32 player) { playerOf(player).gameStartInit(); }
 
 		// Loaded game
-		virtual void readGame(VpStreamBase* stream) { VpStream loadFrom(stream); GC.getGame().Read(loadFrom); }
-		virtual void readMap(VpStreamBase* stream) { VpStream loadFrom(stream); GC.getMap().Read(loadFrom); }
-		virtual void readTeam(int32 team, VpStreamBase* stream) { VpStream loadFrom(stream); teamOf(team).Read(loadFrom); }
-		virtual void readPlayer(int32 player, VpStreamBase* stream)
+		virtual void readGame(VPStreamBase* stream) { VPStream loadFrom(stream); GC.getGame().Read(loadFrom); }
+		virtual void readMap(VPStreamBase* stream) { VPStream loadFrom(stream); GC.getMap().Read(loadFrom); }
+		virtual void readTeam(int32 team, VPStreamBase* stream) { VPStream loadFrom(stream); teamOf(team).Read(loadFrom); }
+		virtual void readPlayer(int32 player, VPStreamBase* stream)
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			playerOf(player).Read(loadFrom);
 		}
 		virtual void recalculateLandmasses() { GC.getMap().recalculateLandmasses(); }
-		virtual void readSupportingClassData(VpStreamBase* stream)
+		virtual void readSupportingClassData(VPStreamBase* stream)
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			GC.getGame().ReadSupportingClassData(loadFrom);
 		}
 		virtual int32 validateMap() { return GC.getMap().Validate(); }

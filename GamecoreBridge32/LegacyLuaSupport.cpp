@@ -29,7 +29,7 @@ using namespace LuaSupport::LuaVp;
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,int v) { lua_pushvalue(L,table); lua_pushinteger(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,bool v) { lua_pushvalue(L,table); lua_pushboolean(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
 static inline void luaEx_quickset(lua_State* L,int table,const char* key,const char* v) { lua_pushvalue(L,table); lua_pushstring(L,v); lua_setfield(L,-2,key); lua_pop(L,1); }
-static inline void luaEx_pushtag(lua_State* L,VpInterface::int32 tag) { lua_pushlightuserdata(L,(void*)(size_t)tag); }
+static inline void luaEx_pushtag(lua_State* L,vp_int32 tag) { lua_pushlightuserdata(L,(void*)(size_t)tag); }
 
 
 //---------------------------//
@@ -55,7 +55,7 @@ namespace LuaSupport { namespace LuaVp {
 			return;
 		}
 		
-		void pushCreateInternalTypeTable(lua_State* L,VpInterface::int32 typeTag,const char* hint) {
+		void pushCreateInternalTypeTable(lua_State* L,vp_int32 typeTag,const char* hint) {
 			pushInternalsTable(L);
 			lua_newtable(L);
 			luaEx_pushtag(L,typeTag);
@@ -65,7 +65,7 @@ namespace LuaSupport { namespace LuaVp {
 			if(hint) { luaEx_quickset(L,-1,"__hint",hint); }
 		}
 		
-		void pushInternalTypeTable(lua_State* L,VpInterface::int32 typeTag) {
+		void pushInternalTypeTable(lua_State* L,vp_int32 typeTag) {
 			pushInternalsTable(L);
 			luaEx_pushtag(L,typeTag);
 			lua_rawget(L,-2);
@@ -79,7 +79,7 @@ namespace LuaSupport { namespace LuaVp {
 		}
 	}
 
-	void luaVp_registerMetatable(lua_State* L, VpInterface::int32 typeTag, const char* hint) {
+	void luaVp_registerMetatable(lua_State* L, vp_int32 typeTag, const char* hint) {
 		// [functable]
 		pushCreateInternalTypeTable(L,typeTag,hint);
 		lua_createtable(L,0,2);
@@ -91,7 +91,7 @@ namespace LuaSupport { namespace LuaVp {
 		lua_pop(L,2);
 	}
 
-	void luaVp_applyMetatable(lua_State* L, int idx, VpInterface::int32 typeTag) {
+	void luaVp_applyMetatable(lua_State* L, int idx, vp_int32 typeTag) {
 		lua_pushvalue(L,idx);
 		pushInternalTypeTable(L,typeTag);
 		lua_getfield(L,-1,"__meta");
@@ -99,7 +99,7 @@ namespace LuaSupport { namespace LuaVp {
 		lua_pop(L,2);
 	}
 
-	bool luaVp_hasHint(lua_State* L, VpInterface::int32 typeTag, const char* hint) {
+	bool luaVp_hasHint(lua_State* L, vp_int32 typeTag, const char* hint) {
 		const int top = lua_gettop(L);
 		pushInternalTypeTable(L,typeTag);
 		bool ret = false;
@@ -112,7 +112,7 @@ namespace LuaSupport { namespace LuaVp {
 		return ret;
 	}
 
-	void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, VpInterface::uint32 index, VpInterface::int32 opt_metatable_hint) {
+	void* luaVp_pushCreateUIDObject(lua_State* L, size_t size, vp_uint32 index, vp_int32 opt_metatable_hint) {
 		pushUIDTable(L);
 		void* ret = lua_newuserdata(L,size);
 		luaVp_applyMetatable(L,-1,opt_metatable_hint);
@@ -122,7 +122,7 @@ namespace LuaSupport { namespace LuaVp {
 		return ret;
 	}
 
-	void* luaVp_tryPushUIDObject(lua_State* L, VpInterface::uint32 index) {
+	void* luaVp_tryPushUIDObject(lua_State* L, vp_uint32 index) {
 		pushUIDTable(L);
 		lua_rawgeti(L,-1,index);
 		if( void* ret = lua_touserdata(L,-1) ) { lua_replace(L,-2); return ret; }
@@ -155,20 +155,20 @@ namespace LuaSupport {
 				
 				Object(int tableid, lua_State* L, IScriptApi* api) : tableid(tableid), L(L), api(api) {}
 				
-				virtual void addFunction( const char* name, ScriptFunction function, VpInterface::uint32 info ) {
+				virtual void addFunction( const char* name, ScriptFunction function, vp_uint32 info ) {
 					LuaSupport::PushFunction(L,api,function,info);
 					lua_setfield(L,tableid,name);
 				}
-				virtual void addFunctionWithAux( const char* name, ScriptFunction function, ScriptFunction aux, VpInterface::uint32 info, VpInterface::uint32 auxInfo ) {
+				virtual void addFunctionWithAux( const char* name, ScriptFunction function, ScriptFunction aux, vp_uint32 info, vp_uint32 auxInfo ) {
 					LuaSupport::PushFunctionWithAux(L,api,function,info,aux,auxInfo);
 					lua_setfield(L,tableid,name);
 				}
 				virtual void addString( const char* name, const char* val ) { luaEx_quickset(L,tableid,name,val); }
-				virtual void addInteger( const char* name, VpInterface::int32 val ) { luaEx_quickset(L,tableid,name,(int)val); }
+				virtual void addInteger( const char* name, vp_int32 val ) { luaEx_quickset(L,tableid,name,(int)val); }
 				virtual void addBoolean( const char* name, bool val ) { luaEx_quickset(L,tableid,name,val); }
 				
 				template<class T>
-				void arrset( VpInterface::uint32 row, const char* col, T val ) {
+				void arrset( vp_uint32 row, const char* col, T val ) {
 					lua_rawgeti(L,tableid,row);
 					if(lua_isnil(L,-1))
 					{
@@ -181,9 +181,9 @@ namespace LuaSupport {
 					lua_pop(L,1);
 				}
 				
-				virtual void setString( VpInterface::uint32 row, const char* col, const char* val ) { if(!val) return; arrset(row,col,val); }
-				virtual void setInteger( VpInterface::uint32 row, const char* col, VpInterface::int32 val ) { arrset(row,col,(int)val); }
-				virtual void setBoolean( VpInterface::uint32 row, const char* col, bool val ) { arrset(row,col,val); }
+				virtual void setString( vp_uint32 row, const char* col, const char* val ) { if(!val) return; arrset(row,col,val); }
+				virtual void setInteger( vp_uint32 row, const char* col, vp_int32 val ) { arrset(row,col,(int)val); }
+				virtual void setBoolean( vp_uint32 row, const char* col, bool val ) { arrset(row,col,val); }
 			};
 			
 			std::list<Object> objlist;
@@ -200,10 +200,10 @@ namespace LuaSupport {
 			}
 			
 			virtual IScriptApiTable* addUtility( const char* name ) { return &getobj(name); }
-			virtual IScriptApiTable* addGamecoreUtility( const char* name ) { return &getobj(name); }
+			virtual IScriptApiTable* addGameCoreUtility( const char* name ) { return &getobj(name); }
 			//negative rows are UB
-			virtual IScriptApiArray* addGamecoreArray( const char* name, VpInterface::int32 rows_hint ) { return &getobj(name,rows_hint); }
-			virtual IScriptApiTable* addGamecoreType( const char* name, VpInterface::int32 type_tag ) {
+			virtual IScriptApiArray* addGameCoreArray( const char* name, vp_int32 rows_hint ) { return &getobj(name,rows_hint); }
+			virtual IScriptApiTable* addGameCoreType( const char* name, vp_int32 type_tag ) {
 				Object& gctype = getobj(name);
 				
 				lua_getglobal(L,"LuaTypes");
@@ -228,14 +228,14 @@ namespace LuaSupport {
 		};
 		
 		void DoRegisterScriptDataNew(lua_State* L) {
-			IScriptApi* api = getGamecore()->getScriptApi();
+			IScriptApi* api = getGameCore()->getScriptApi();
 			LuaScriptingCollection coll(L, api);
 			api->registerApi(&coll);
 		}
 		
 		//-------------------------------------------------------------------------------------------------//
 		
-		bool skipGamecoreCreation = false ;
+		bool skipGameCoreCreation = false ;
 		lua_State* supportState = NULL ;
 
 		void executeSupportEvent(const char* event) {
@@ -310,9 +310,9 @@ namespace LuaSupport {
 	void NotifyDatabaseCached() {
 		if( supportState == NULL ) {
 			ICvEngineScriptSystem1* sys = Legacy::exe()->GetScriptSystem();
-			skipGamecoreCreation = true;
+			skipGameCoreCreation = true;
 			supportState = sys->CreateLuaThread("!VPDLL");
-			skipGamecoreCreation = false;
+			skipGameCoreCreation = false;
 			armCloseWatch(supportState);
 			RunScript(supportState,"GamecoreInit.lua");
 		}
@@ -326,6 +326,6 @@ namespace LuaSupport {
 		executeSupportEvent("shutdown"); // engine's FreeLuaThread seems to not work at this point. Tell our lua context to manually clean up!
 	}
 
-	void RegisterScriptData( lua_State* L ) { if( !skipGamecoreCreation ) DoRegisterScriptData(L); }
+	void RegisterScriptData( lua_State* L ) { if( !skipGameCoreCreation ) DoRegisterScriptData(L); }
 	void RunScript(lua_State* L, const char* script) { Legacy::exe()->GetScriptSystem()->LoadFile(L,script); }
 }

@@ -136,12 +136,12 @@ namespace
 	}
 }
 
-VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream)
+int32 readReplay(ScriptCall* call, VPStreamBase* stream)
 {
 	try
 	{
 		CvReplayInfo replay;
-		VpStream loadFrom(stream);
+		VPStream loadFrom(stream);
 		if (!replay.read(loadFrom))
 		{
 			call->setError("The replay could not be read");

@@ -6,8 +6,6 @@
 #include "LegacyLogging.h"
 #include "LegacyServices.h"
 
-using VpInterface::int32;
-
 namespace
 {
 // The EXE registers every *.Civ5Pkg below its Assets folder (cvContentPackageManager::FindPackages
@@ -65,14 +63,14 @@ bool ReadPackageFile(const std::wstring& strPath, std::string& strXml)
 }
 
 // The FiraxisPackage of a GUID as written in a package file (with or without braces and blanks); -1 for any other.
-int32 FindFiraxisPackage(const std::string& strGUID)
+vp_int32 FindFiraxisPackage(const std::string& strGUID)
 {
 	const size_t uiFirst = strGUID.find_first_not_of(" \t\r\n{");
 	const size_t uiLast = strGUID.find_last_not_of(" \t\r\n}");
 	if (uiFirst == std::string::npos || uiLast < uiFirst)
 		return -1;
 	const std::string strID = strGUID.substr(uiFirst, uiLast - uiFirst + 1);
-	for (int32 i = 0; i < FiraxisPackage::COUNT; i++)
+	for (vp_int32 i = 0; i < FiraxisPackage::COUNT; i++)
 	{
 		const GUID kGUID = legacyPackageGUID(i);
 		std::string strFiraxis;
@@ -149,7 +147,7 @@ void FindContentPackages(const std::wstring& strDir, size_t uiGameDirLength, int
 			std::string strXml;
 			if (!ReadPackageFile(strPath, strXml))
 				continue;
-			const int32 iFiraxisPackage = FindFiraxisPackage(GetTagText(strXml, "GUID", 0));
+			const vp_int32 iFiraxisPackage = FindFiraxisPackage(GetTagText(strXml, "GUID", 0));
 			CvContentPackage kPackage;
 			kPackage.bFiraxis = iFiraxisPackage != -1;
 			kPackage.bAccepted = kPackage.bFiraxis && legacyIsDLCValid(iFiraxisPackage);

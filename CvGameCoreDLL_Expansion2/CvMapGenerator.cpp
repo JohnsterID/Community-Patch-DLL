@@ -22,7 +22,7 @@ namespace
 	CvGameInitialItemsOverrides* s_pkOverrides = NULL;
 	bool s_bReceived = false;
 
-	//! VpReceiveMapInitData(Width, Height, WrapX, WrapY, TopLatitude, BottomLatitude): the fields of GetMapInitData's
+	//! VPReceiveMapInitData(Width, Height, WrapX, WrapY, TopLatitude, BottomLatitude): the fields of GetMapInitData's
 	//! table; nil leaves a field alone.
 	int lReceiveMapInitData(ScriptCall* call)
 	{
@@ -39,8 +39,8 @@ namespace
 		return 0;
 	}
 
-	//! VpReceiveInitialItemsOverride(0): GetGameInitialItemsOverrides returned a table.
-	//! VpReceiveInitialItemsOverride(kind, index, value): one entry of one of its subtables (kind 1-5, see below);
+	//! VPReceiveInitialItemsOverride(0): GetGameInitialItemsOverrides returned a table.
+	//! VPReceiveInitialItemsOverride(kind, index, value): one entry of one of its subtables (kind 1-5, see below);
 	//! entries other than number -> boolean are ignored.
 	int lReceiveInitialItemsOverride(ScriptCall* call)
 	{
@@ -123,19 +123,19 @@ bool CvMapGenerator::GetMapInitData(MapInitData& kData, WorldSizeTypes eWorldSiz
 	cvStopWatch stopWatch("CvMapGenerator - GetMapInitData()");
 	s_pkMapInitData = &kData;
 	s_bReceived = false;
-	m_pkLuaState->setGlobalFunction("VpReceiveMapInitData", &lReceiveMapInitData);
+	m_pkLuaState->setGlobalFunction("VPReceiveMapInitData", &lReceiveMapInitData);
 
 	char szCommand[512];
 	sprintf_s(szCommand, sizeof(szCommand),
 		"if type(GetMapInitData) == 'function' then\n"
 		"	local t = GetMapInitData(%d)\n"
 		"	if type(t) == 'table' then\n"
-		"		VpReceiveMapInitData(t.Width, t.Height, t.WrapX, t.WrapY, t.TopLatitude, t.BottomLatitude)\n"
+		"		VPReceiveMapInitData(t.Width, t.Height, t.WrapX, t.WrapY, t.TopLatitude, t.BottomLatitude)\n"
 		"	end\n"
 		"end", kWorldInfo.GetID());
 	m_pkLuaState->runCommand(szCommand);
 
-	m_pkLuaState->runCommand("VpReceiveMapInitData = nil");
+	m_pkLuaState->runCommand("VPReceiveMapInitData = nil");
 	s_pkMapInitData = NULL;
 	return s_bReceived;
 }
@@ -163,26 +163,26 @@ bool CvMapGenerator::GetGameInitialItemsOverrides(CvGameInitialItemsOverrides& k
 	cvStopWatch stopWatch("CvMapGenerator - GetGameInitialItemsOverrides()");
 	s_pkOverrides = &kOverrides;
 	s_bReceived = false;
-	m_pkLuaState->setGlobalFunction("VpReceiveInitialItemsOverride", &lReceiveInitialItemsOverride);
+	m_pkLuaState->setGlobalFunction("VPReceiveInitialItemsOverride", &lReceiveInitialItemsOverride);
 
 	// The kinds are the indices into this list (see lReceiveInitialItemsOverride)
 	m_pkLuaState->runCommand(
 		"if type(GetGameInitialItemsOverrides) == 'function' then\n"
 		"	local t = GetGameInitialItemsOverrides()\n"
 		"	if type(t) == 'table' then\n"
-		"		VpReceiveInitialItemsOverride(0)\n"
+		"		VPReceiveInitialItemsOverride(0)\n"
 		"		local fields = { 'GrantInitialFreeTechsPerTeam', 'GrantInitialGoldPerPlayer', 'GrantInitialCulturePerPlayer',\n"
 		"			'ClearResearchQueuePerPlayer', 'GrantInitialUnitsPerPlayer' }\n"
 		"		for kind, field in ipairs(fields) do\n"
 		"			local m = t[field]\n"
 		"			if type(m) == 'table' then\n"
-		"				for k, v in pairs(m) do VpReceiveInitialItemsOverride(kind, k, v) end\n"
+		"				for k, v in pairs(m) do VPReceiveInitialItemsOverride(kind, k, v) end\n"
 		"			end\n"
 		"		end\n"
 		"	end\n"
 		"end");
 
-	m_pkLuaState->runCommand("VpReceiveInitialItemsOverride = nil");
+	m_pkLuaState->runCommand("VPReceiveInitialItemsOverride = nil");
 	s_pkOverrides = NULL;
 	return s_bReceived;
 }

@@ -250,7 +250,7 @@ public:
 	bool IsLoadedGame();
 };
 
-//! The shims; NULL while there is no engine yet (before IGamecore::oneTimeInit), or while it has no user interface.
+//! The shims; NULL while there is no engine yet (before IGameCore::oneTimeInit), or while it has no user interface.
 LegacyEngineUtilityShim* legacyEngineUtilityShim();
 LegacyUserInterfaceShim* legacyUserInterfaceShim();
 

@@ -20,7 +20,7 @@
 #include "!VpBasicTypes.h"
 
 // The gamecore's serialization stream: the save game and the network messages are written through it. It only turns
-// values into bytes; the bytes go to and come from a VpStreamBase, which the engine provides.
+// values into bytes; the bytes go to and come from a VPStreamBase, which the engine provides.
 //
 // It replaces FirePlace's FDataStream and writes the same bytes, so that saves stay compatible: every value is its
 // in-memory bytes in the order of the calls (little-endian, no padding, no type tags). FirePlace's endianness setting
@@ -33,26 +33,26 @@
 // free operators below are FirePlace's (FDataStream.h, FStlContainerSerialization.h). For instance an enum without an
 // operator of its own is written as int (promotion), a pointer as bool (one byte). A type with neither an operator nor
 // a matching overload does not compile.
-class VpStream
+class VPStream
 {
 public:
 	//! base must outlive this object.
-	explicit VpStream(VpStreamBase* base) : m_pBase(base) {}
+	explicit VPStream(VPStreamBase* base) : m_pBase(base) {}
 
 	template <typename T>
-	VpStream& operator<<(const T& kData)
+	VPStream& operator<<(const T& kData)
 	{
 		Write(kData);
 		return *this;
 	}
 	template <typename T>
-	VpStream& operator>>(T& kData)
+	VPStream& operator>>(T& kData)
 	{
 		Read(kData);
 		return *this;
 	}
 
-	// The raw bytes (see VpStreamBase)
+	// The raw bytes (see VPStreamBase)
 	//! Reads byteCount bytes into buffer; returns the number read.
 	unsigned int ReadIt(unsigned int byteCount, void* buffer) { return m_pBase->readBytes(byteCount, buffer); }
 	//! Writes byteCount bytes from buffer; returns the number written.
@@ -79,7 +79,7 @@ protected:
 		szValue.clear();
 		if (iLength < 0 || iLength > static_cast<int>(GetSizeLeft()))
 		{
-			m_pBase->raiseError("VpStream: string length exceeds the data left");
+			m_pBase->raiseError("VPStream: string length exceeds the data left");
 			return;
 		}
 		if (iLength > 0)
@@ -123,17 +123,17 @@ protected:
 	void Read(GUID& value) { ReadIt(sizeof(value), &value); }
 
 private:
-	VpStream(const VpStream&);
-	VpStream& operator=(const VpStream&);
+	VPStream(const VPStream&);
+	VPStream& operator=(const VPStream&);
 
-	VpStreamBase* m_pBase;
+	VPStreamBase* m_pBase;
 };
 
 //------------------------------------------------------------------------------
 // Fixed-size arrays: the elements, no count
 //------------------------------------------------------------------------------
 template<typename ValueType, size_t count>
-VpStream& operator<<(VpStream& saveTo, const ValueType (&readFrom)[count])
+VPStream& operator<<(VPStream& saveTo, const ValueType (&readFrom)[count])
 {
 	for (size_t i = 0; i < count; ++i)
 		saveTo << readFrom[i];
@@ -141,7 +141,7 @@ VpStream& operator<<(VpStream& saveTo, const ValueType (&readFrom)[count])
 }
 
 template<typename ValueType, size_t count>
-VpStream& operator>>(VpStream& loadFrom, ValueType (&writeTo)[count])
+VPStream& operator>>(VPStream& loadFrom, ValueType (&writeTo)[count])
 {
 	for (size_t i = 0; i < count; ++i)
 		loadFrom >> writeTo[i];
@@ -151,26 +151,26 @@ VpStream& operator>>(VpStream& loadFrom, ValueType (&writeTo)[count])
 //! FirePlace's ArrayWrapper: an array given by pointer and
 //! count, streamed as its elements without the count.
 template<typename ValueType>
-class VpArrayWrapper
+class VPArrayWrapper
 {
 public:
-	VpArrayWrapper(int count, ValueType* values) : m_values(values), m_count(count) {}
+	VPArrayWrapper(int count, ValueType* values) : m_values(values), m_count(count) {}
 
 	ValueType* getArray() { return m_values; }
 	const ValueType* getArray() const { return m_values; }
 	int getCount() const { return m_count; }
 
 private:
-	VpArrayWrapper();
-	VpArrayWrapper(const VpArrayWrapper&);
-	VpArrayWrapper& operator=(const VpArrayWrapper&);
+	VPArrayWrapper();
+	VPArrayWrapper(const VPArrayWrapper&);
+	VPArrayWrapper& operator=(const VPArrayWrapper&);
 
 	ValueType* m_values;
 	int m_count;
 };
 
 template<typename ValueType>
-VpStream& operator<<(VpStream& saveTo, const VpArrayWrapper<ValueType>& v)
+VPStream& operator<<(VPStream& saveTo, const VPArrayWrapper<ValueType>& v)
 {
 	const ValueType* values = v.getArray();
 	for (int i = 0; i < v.getCount(); ++i)
@@ -179,7 +179,7 @@ VpStream& operator<<(VpStream& saveTo, const VpArrayWrapper<ValueType>& v)
 }
 
 template<typename ValueType>
-VpStream& operator>>(VpStream& loadFrom, VpArrayWrapper<ValueType>& v)
+VPStream& operator>>(VPStream& loadFrom, VPArrayWrapper<ValueType>& v)
 {
 	ValueType* values = v.getArray();
 	for (int i = 0; i < v.getCount(); ++i)
@@ -195,7 +195,7 @@ VpStream& operator>>(VpStream& loadFrom, VpArrayWrapper<ValueType>& v)
 
 //! std::string through a free operator, which beats the member template: the same bytes as the member one (length,
 //! characters), but read character by character and without the length check.
-inline VpStream& operator<<(VpStream& saveTo, const std::string& readFrom)
+inline VPStream& operator<<(VPStream& saveTo, const std::string& readFrom)
 {
 	saveTo << static_cast<unsigned int>(readFrom.size());
 	for (std::string::const_iterator it = readFrom.begin(); it != readFrom.end(); ++it)
@@ -203,7 +203,7 @@ inline VpStream& operator<<(VpStream& saveTo, const std::string& readFrom)
 	return saveTo;
 }
 
-inline VpStream& operator>>(VpStream& loadFrom, std::string& writeTo)
+inline VPStream& operator>>(VPStream& loadFrom, std::string& writeTo)
 {
 	unsigned int count = 0;
 	loadFrom >> count;
@@ -218,7 +218,7 @@ inline VpStream& operator>>(VpStream& loadFrom, std::string& writeTo)
 }
 
 template<typename FirstType, typename SecondType>
-VpStream& operator<<(VpStream& saveTo, const std::pair<FirstType, SecondType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::pair<FirstType, SecondType>& readFrom)
 {
 	saveTo << readFrom.first;
 	saveTo << readFrom.second;
@@ -226,7 +226,7 @@ VpStream& operator<<(VpStream& saveTo, const std::pair<FirstType, SecondType>& r
 }
 
 template<typename FirstType, typename SecondType>
-VpStream& operator>>(VpStream& loadFrom, std::pair<FirstType, SecondType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::pair<FirstType, SecondType>& writeTo)
 {
 	loadFrom >> writeTo.first;
 	loadFrom >> writeTo.second;
@@ -234,7 +234,7 @@ VpStream& operator>>(VpStream& loadFrom, std::pair<FirstType, SecondType>& write
 }
 
 template<typename ContainerType>
-void VpStreamWriteContainer(VpStream& saveTo, const ContainerType& readFrom)
+void VPStreamWriteContainer(VPStream& saveTo, const ContainerType& readFrom)
 {
 	saveTo << static_cast<unsigned int>(readFrom.size());
 	for (typename ContainerType::const_iterator it = readFrom.begin(); it != readFrom.end(); ++it)
@@ -243,7 +243,7 @@ void VpStreamWriteContainer(VpStream& saveTo, const ContainerType& readFrom)
 
 // Each standard library keeps the elements of a hash container in its own order. They are written in key order, so that
 // the same game gives the same bytes in every build.
-struct VpStreamLessByKey
+struct VPStreamLessByKey
 {
 	template<typename KeyType, typename ElementType>
 	bool operator()(const std::pair<const KeyType, ElementType>* left, const std::pair<const KeyType, ElementType>* right) const
@@ -255,13 +255,13 @@ struct VpStreamLessByKey
 };
 
 template<typename ContainerType>
-void VpStreamWriteHashContainer(VpStream& saveTo, const ContainerType& readFrom)
+void VPStreamWriteHashContainer(VPStream& saveTo, const ContainerType& readFrom)
 {
 	std::vector<const typename ContainerType::value_type*> sorted;
 	sorted.reserve(readFrom.size());
 	for (typename ContainerType::const_iterator it = readFrom.begin(); it != readFrom.end(); ++it)
 		sorted.push_back(&*it);
-	std::sort(sorted.begin(), sorted.end(), VpStreamLessByKey());
+	std::sort(sorted.begin(), sorted.end(), VPStreamLessByKey());
 
 	saveTo << static_cast<unsigned int>(sorted.size());
 	for (size_t i = 0; i < sorted.size(); ++i)
@@ -269,7 +269,7 @@ void VpStreamWriteHashContainer(VpStream& saveTo, const ContainerType& readFrom)
 }
 
 template<typename ElementType, typename ContainerType>
-void VpStreamReadSequence(VpStream& loadFrom, ContainerType& writeTo)
+void VPStreamReadSequence(VPStream& loadFrom, ContainerType& writeTo)
 {
 	writeTo.clear();
 	unsigned int count = 0;
@@ -285,7 +285,7 @@ void VpStreamReadSequence(VpStream& loadFrom, ContainerType& writeTo)
 }
 
 template<typename ElementType, typename ContainerType>
-void VpStreamReadAssociative(VpStream& loadFrom, ContainerType& writeTo)
+void VPStreamReadAssociative(VPStream& loadFrom, ContainerType& writeTo)
 {
 	writeTo.clear();
 	unsigned int count = 0;
@@ -301,109 +301,109 @@ void VpStreamReadAssociative(VpStream& loadFrom, ContainerType& writeTo)
 }
 
 template<typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::vector<ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::vector<ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VPStreamWriteContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::vector<ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::vector<ElementType>& writeTo)
 {
-	VpStreamReadSequence<ElementType>(loadFrom, writeTo);
+	VPStreamReadSequence<ElementType>(loadFrom, writeTo);
 	return loadFrom;
 }
 
 template<typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::list<ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::list<ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VPStreamWriteContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::list<ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::list<ElementType>& writeTo)
 {
-	VpStreamReadSequence<ElementType>(loadFrom, writeTo);
+	VPStreamReadSequence<ElementType>(loadFrom, writeTo);
 	return loadFrom;
 }
 
 template<typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::deque<ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::deque<ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VPStreamWriteContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::deque<ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::deque<ElementType>& writeTo)
 {
-	VpStreamReadSequence<ElementType>(loadFrom, writeTo);
+	VPStreamReadSequence<ElementType>(loadFrom, writeTo);
 	return loadFrom;
 }
 
 template<typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::set<ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::set<ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VPStreamWriteContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::set<ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::set<ElementType>& writeTo)
 {
-	VpStreamReadAssociative<ElementType>(loadFrom, writeTo);
+	VPStreamReadAssociative<ElementType>(loadFrom, writeTo);
 	return loadFrom;
 }
 
 template<typename KeyType>
-VpStream& operator<<(VpStream& saveTo, const std::tr1::unordered_set<KeyType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::tr1::unordered_set<KeyType>& readFrom)
 {
-	VpStreamWriteHashContainer(saveTo, readFrom);
+	VPStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType>
-VpStream& operator>>(VpStream& loadFrom, std::tr1::unordered_set<KeyType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::tr1::unordered_set<KeyType>& writeTo)
 {
-	VpStreamReadAssociative<KeyType>(loadFrom, writeTo);
+	VPStreamReadAssociative<KeyType>(loadFrom, writeTo);
 	return loadFrom;
 }
 
 // Maps: the elements are (key, value) pairs. Read as pair<Key, Value>, not pair<const Key, Value>.
 template<typename KeyType, typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::map<KeyType, ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::map<KeyType, ElementType>& readFrom)
 {
-	VpStreamWriteContainer(saveTo, readFrom);
+	VPStreamWriteContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType, typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::map<KeyType, ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::map<KeyType, ElementType>& writeTo)
 {
-	VpStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
+	VPStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
 	return loadFrom;
 }
 
 #ifndef VP_NEWER_STD_LIBRARY // there it is the same type as unordered_map
 template<typename KeyType, typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const stdext::hash_map<KeyType, ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const stdext::hash_map<KeyType, ElementType>& readFrom)
 {
-	VpStreamWriteHashContainer(saveTo, readFrom);
+	VPStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType, typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, stdext::hash_map<KeyType, ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, stdext::hash_map<KeyType, ElementType>& writeTo)
 {
-	VpStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
+	VPStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
 	return loadFrom;
 }
 #endif
 
 template<typename KeyType, typename ElementType>
-VpStream& operator<<(VpStream& saveTo, const std::tr1::unordered_map<KeyType, ElementType>& readFrom)
+VPStream& operator<<(VPStream& saveTo, const std::tr1::unordered_map<KeyType, ElementType>& readFrom)
 {
-	VpStreamWriteHashContainer(saveTo, readFrom);
+	VPStreamWriteHashContainer(saveTo, readFrom);
 	return saveTo;
 }
 template<typename KeyType, typename ElementType>
-VpStream& operator>>(VpStream& loadFrom, std::tr1::unordered_map<KeyType, ElementType>& writeTo)
+VPStream& operator>>(VPStream& loadFrom, std::tr1::unordered_map<KeyType, ElementType>& writeTo)
 {
-	VpStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
+	VPStreamReadAssociative<std::pair<KeyType, ElementType> >(loadFrom, writeTo);
 	return loadFrom;
 }
 

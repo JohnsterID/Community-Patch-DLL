@@ -2,9 +2,6 @@
 #include "!LegacyCallShims.h"
 #include "VpContentPackages.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	inline IEngineSession* session() { return getEngineSession(); }

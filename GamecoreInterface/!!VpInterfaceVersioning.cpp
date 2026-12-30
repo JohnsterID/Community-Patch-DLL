@@ -1,7 +1,7 @@
 #pragma once
 
 // The version of the interface: of all headers in this folder together. Both sides are built with it. The engine asks
-// the gamecore for its version (getGamecoreInterfaceVersionV1), and calls getGamecore only if the two fit
+// the gamecore for its version (getGameCoreInterfaceVersionV1), and calls getGameCore only if the two fit
 // (areInterfacesCompatible).
 //
 // This is a .cpp that is included, by exactly one .cpp of each dll; it is not in the list of files to compile. Its
@@ -45,21 +45,21 @@
 #include "VpEngineGameplayEvents.h"
 #include "VpEngineUserInterface.h"
 
-static const VpInterface::uint32 VP_INTERFACE_VERSION = 0;
-static const VpInterface::uint32 VP_INTERFACE_PATCH64 = 0;
-static const VpInterface::uint64 VP_INTERFACE_FORK = 0;
+static const vp_uint32 VP_INTERFACE_VERSION = 0;
+static const vp_uint32 VP_INTERFACE_PATCH64 = 0;
+static const vp_uint64 VP_INTERFACE_FORK = 0;
 //! Shown to the player if the two sides do not fit, e.g. where to get the right files. May be NULL.
 static const char* const VP_INTERFACE_MISMATCH_MESSAGE = NULL;
 
-//! What a side was built with. V1 stands for the whole contract of this struct and of getGamecoreInterfaceVersionV1: it
+//! What a side was built with. V1 stands for the whole contract of this struct and of getGameCoreInterfaceVersionV1: it
 //! never changes, so all fields can be read whatever the other side is. Any change, also a new field at the end, needs
 //! a new struct and a new function, V2. A side that only knows the other one does not find its function and refuses.
 //! This holds for the 64-bit patch and for forks too.
 struct InterfaceVersionV1 {
-	VpInterface::uint32 version;       //!< VP_INTERFACE_VERSION
-	VpInterface::uint32 patch64;       //!< VP_INTERFACE_PATCH64
-	VpInterface::uint64 interfaceHash; //!< getInterfaceHash()
-	VpInterface::uint64 fork;          //!< VP_INTERFACE_FORK
+	vp_uint32 version;       //!< VP_INTERFACE_VERSION
+	vp_uint32 patch64;       //!< VP_INTERFACE_PATCH64
+	vp_uint64 interfaceHash; //!< getInterfaceHash()
+	vp_uint64 fork;          //!< VP_INTERFACE_FORK
 	//! VP_INTERFACE_COMMIT (e.g. "Release-5.5.1-189-g34321e069"), for logs and messages only. Never NULL; static text.
 	const char* commit;
 	const char* mismatchMessage;       //!< VP_INTERFACE_MISMATCH_MESSAGE. May be NULL; static text, UTF-8.
@@ -81,7 +81,7 @@ bool areInterfacesCompatible(const InterfaceVersionV1& a, const InterfaceVersion
 //! version; it does not find fields or values that changed places, or new functions. Add new entries at the end.
 //! It is the same in a 32-bit and a 64-bit build of the same headers: it takes the 32-bit sizes, and the size asserts
 //! make sure that every build has the sizes that belong to them.
-VpInterface::uint64 getInterfaceHash() {
+vp_uint64 getInterfaceHash() {
 	const size_t values[] = {
 		MAX_MAJOR_CIVS, MAX_CIV_PLAYERS,
 		UnitHandle_SIZE_32, CityHandle_SIZE_32, DealHandle_SIZE_32,
@@ -101,9 +101,9 @@ VpInterface::uint64 getInterfaceHash() {
 		NUM_DIPLO_UI_STATES, NUM_ENDTURN_BLOCKING_TYPES, NUM_CITY_AI_FOCUS_TYPES, NUM_ACHIEVEMENTS, NUM_STEAM_STATS,
 		NUM_WORLD_ANCHORS, FiraxisPackage::COUNT, FiraxisScenario::COUNT, BinaryPatch::NUM_REASONS, NUM_ENGINE_PATHS
 	};
-	VpInterface::uint64 result = 14695981039346656037ULL; // FNV-1a, with whole values instead of bytes
+	vp_uint64 result = 14695981039346656037ULL; // FNV-1a, with whole values instead of bytes
 	for(size_t i = 0; i < sizeof(values) / sizeof(values[0]); ++i)
-		result = (result ^ (VpInterface::uint32)values[i]) * 1099511628211ULL;
+		result = (result ^ (vp_uint32)values[i]) * 1099511628211ULL;
 	return result;
 }
 
@@ -113,11 +113,11 @@ InterfaceVersionV1::InterfaceVersionV1()
 }
 
 #ifdef BUILD_VP_GAMECORE
-//! An export of the gamecore, like getGamecore in VpCore.h. Link using GetProcAddress!
+//! An export of the gamecore, like getGameCore in VpCore.h. Link using GetProcAddress!
 //! Call it first: what the gamecore was built with. If it does not fit the engine's own version
-//! (areInterfacesCompatible), or if this function is missing, the engine must not call getGamecore. Never NULL; valid
+//! (areInterfacesCompatible), or if this function is missing, the engine must not call getGameCore. Never NULL; valid
 //! until the dll is unloaded. The function and its struct never change: a change gets a new name, V2.
-extern "C" __declspec(dllexport) const InterfaceVersionV1* getGamecoreInterfaceVersionV1() {
+extern "C" __declspec(dllexport) const InterfaceVersionV1* getGameCoreInterfaceVersionV1() {
 	static const InterfaceVersionV1 version;
 	return &version;
 }

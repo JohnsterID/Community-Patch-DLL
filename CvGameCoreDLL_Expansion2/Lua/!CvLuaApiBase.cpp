@@ -67,12 +67,12 @@ namespace CvLuaApiBase {
 		}
 #endif
 
-		VpInterface::int32 fail(ScriptCall* c, const char* text) {
+		int32 fail(ScriptCall* c, const char* text) {
 			if(text) c->setError(text);
 			return 1;
 		}
 
-		VpInterface::int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
+		int32 execute(ScriptFunction function, ScriptCall* c, bool bWriting) {
 			// TODO: with bWriting, take or check the writing lock (!VpThreading.h)
 			(void)bWriting;
 			try {
@@ -100,6 +100,6 @@ void ScriptingSupport::throwError(const char* fmt, ...) {
 
 void ScriptingSupport::throwAbort() { throw CvLuaApiBase::ScriptAbort(); }
 
-VpInterface::int32 ScriptingSupport::executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting) {
+int32 ScriptingSupport::executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting) {
 	return CvLuaApiBase::execute(function, call, bWriting);
 }

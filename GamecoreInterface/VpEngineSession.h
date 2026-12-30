@@ -15,9 +15,9 @@ struct IEngineSession {
 	virtual void doTurn() = 0;
 	virtual bool canAdvanceTurn() = 0;
 	virtual float getSecsPerTurn() = 0;
-	virtual VpInterface::int32 getTurnsPerMinute() = 0;
-	virtual void publishNewGameTurn(VpInterface::int32 gameTurn) = 0;
-	virtual void publishActivePlayer(VpInterface::int32 player, VpInterface::int32 oldPlayer) = 0;
+	virtual vp_int32 getTurnsPerMinute() = 0;
+	virtual void publishNewGameTurn(vp_int32 gameTurn) = 0;
+	virtual void publishActivePlayer(vp_int32 player, vp_int32 oldPlayer) = 0;
 	//! The session is an autoplay started from the command line: no human takes turns.
 	virtual bool getAutorun() = 0;
 
@@ -27,8 +27,8 @@ struct IEngineSession {
 	virtual bool sendTurnUnready() = 0;
 	virtual void sendAutoMoves() = 0;
 	virtual bool hasSentTurnComplete() = 0;
-	virtual bool hasReceivedTurnComplete(VpInterface::int32 player) = 0;
-	virtual bool hasReceivedTurnAllComplete(VpInterface::int32 player) = 0;
+	virtual bool hasReceivedTurnComplete(vp_int32 player) = 0;
+	virtual bool hasReceivedTurnAllComplete(vp_int32 player) = 0;
 	virtual bool hasReceivedTurnAllCompleteFromAllPlayers() = 0;
 
 	// AI turn processing (simultaneous turns)
@@ -37,18 +37,18 @@ struct IEngineSession {
 	virtual void sendAICivsProcessed() = 0;
 
 	// Reminders (play by email, hotseat)
-	virtual void sendTurnReminder(VpInterface::int32 toPlayer) = 0;
+	virtual void sendTurnReminder(vp_int32 toPlayer) = 0;
 	virtual void flushTurnReminders() = 0;
-	virtual void sendPbemTurn(VpInterface::int32 player) = 0;
+	virtual void sendPbemTurn(vp_int32 player) = 0;
 
 	// Map
 	//! The map has been created or reset (plotCount plots).
-	virtual void doMapSetup(VpInterface::int32 plotCount) = 0;
+	virtual void doMapSetup(vp_int32 plotCount) = 0;
 
 	// Saving and loading
 	//! The game was loaded from a save rather than started new.
 	virtual bool isLoadedGame() = 0;
-	virtual void saveGame(VpInterface::int32 saveGameType) = 0;
+	virtual void saveGame(vp_int32 saveGameType) = 0;
 	virtual void loadGame() = 0;
 	virtual void autoSave(bool initial = false, bool postTurn = false) = 0;
 	virtual void quickSave() = 0;

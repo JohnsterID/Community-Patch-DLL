@@ -6,8 +6,6 @@
 // SyncArchive passes itself to its variable, which only stores it in its constructor
 #pragma warning(disable : 4355)
 
-using VpInterface::uint8;
-
 namespace
 {
 	//! The archive's only variable. It adds itself to the archive when it is constructed.
@@ -25,14 +23,14 @@ namespace
 		// Received sync checks: the exe calls compare, then loadDelta if it returned false. Both read the same message.
 		virtual bool compare(FDataStream& stream) const
 		{
-			std::vector<uint8> data;
-			return !readData(stream, data) || m_pArchive->compare(ConstArray<uint8>::make(&data[0], data.size()));
+			std::vector<vp_uint8> data;
+			return !readData(stream, data) || m_pArchive->compare(ConstArray<vp_uint8>::make(&data[0], data.size()));
 		}
 		virtual void loadDelta(FDataStream& stream)
 		{
-			std::vector<uint8> data;
+			std::vector<vp_uint8> data;
 			if (readData(stream, data))
-				m_pArchive->apply(ConstArray<uint8>::make(&data[0], data.size()));
+				m_pArchive->apply(ConstArray<vp_uint8>::make(&data[0], data.size()));
 		}
 
 		// The exe looks for a unit's position variables by name, to move the unit. The gamecore does that in apply.
@@ -53,7 +51,7 @@ namespace
 		virtual void setStackTraceRemark() {}
 
 	private:
-		bool readData(FDataStream& stream, std::vector<uint8>& data) const
+		bool readData(FDataStream& stream, std::vector<vp_uint8>& data) const
 		{
 			unsigned int uiSize = 0;
 			if (stream.ReadIt(sizeof(uiSize), &uiSize) != sizeof(uiSize) || uiSize == 0 || uiSize > stream.GetSizeLeft())
@@ -97,7 +95,7 @@ FAutoArchive& Legacy::SyncArchiveHolder::get(ISyncArchive* pArchive)
 	return *m_pArchive;
 }
 
-void Legacy::writeSyncCheck(FMemoryStream& stream, const ConstArray<uint8>& data)
+void Legacy::writeSyncCheck(FMemoryStream& stream, const ConstArray<vp_uint8>& data)
 {
 	const unsigned int auiHeader[] = { 1, 0, data.count };
 	stream.WriteIt(sizeof(auiHeader), auiHeader);

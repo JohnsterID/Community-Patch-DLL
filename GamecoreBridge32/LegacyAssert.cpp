@@ -74,7 +74,7 @@ namespace
 	{
 		logFailure("Assert", expr, file, line, message);
 		// In a network game a message box would stall everyone
-		if (arePopupsDisabled() || (getGamecore() != NULL && Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER))
+		if (arePopupsDisabled() || (getGameCore() != NULL && Legacy::pregame()->getGameType() == GAME_NETWORK_MULTIPLAYER))
 		{
 			ignore = true;
 			return;
@@ -120,7 +120,7 @@ void Legacy::exitGame(const char* message)
 	TerminateProcess(GetCurrentProcess(), 1);
 }
 
-VpInterface::int32 Legacy::showErrorBox(const char* title, const char* message, VpInterface::int32 buttons)
+vp_int32 Legacy::showErrorBox(const char* title, const char* message, vp_int32 buttons)
 {
 #if defined(VPRELEASE_ERRORMSG)
 	unsigned int uiType = BOX_ICONERROR | BOX_SYSTEMMODAL | BOX_SETFOREGROUND; // above the game's window

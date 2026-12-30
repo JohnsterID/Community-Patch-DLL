@@ -52,7 +52,7 @@ public:
 	}
 };
 
-typedef VpObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
+typedef VPObjectPool<CvIDInfoFixedVector> CvIDInfoFixedVectorAllocator;
 
 class CvSparseIDInfoGrid
 {

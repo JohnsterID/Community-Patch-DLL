@@ -4,9 +4,6 @@
 #include "CvWorldBuilderMapLoader.h"
 #include "CvMapGenerator.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	struct WorldBuilderMapsImplementation : IWorldBuilderMaps

@@ -14,7 +14,7 @@
 
 //! The type names that type indices in a map refer to (legacy CvWorldBuilderMapTypeDesc). NULL entries are kept as
 //! NULL (invalid types).
-class VpWorldBuilderMapTypeDesc {
+class VPWorldBuilderMapTypeDesc {
 public:
 	class TypeMap {
 	public:
@@ -59,14 +59,14 @@ private:
 };
 
 //! A World Builder map (legacy CvWorldBuilderMap). The fixed-size data and its accessors come from WbMapData.
-class VpWorldBuilderMap : public WbMap {
+class VPWorldBuilderMap : public WbMap {
 public:
-	VpWorldBuilderMap() {}
-	~VpWorldBuilderMap() {}
+	VPWorldBuilderMap() {}
+	~VPWorldBuilderMap() {}
 
 	// Engine functions
-	bool Load(const wchar_t* wszFilename, const VpWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario = true);
-	bool Save(const wchar_t* wszFilename, const VpWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario = true) const;
+	bool Load(const wchar_t* wszFilename, const VPWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario = true);
+	bool Save(const wchar_t* wszFilename, const VPWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario = true) const;
 	static uint PreviewPlayableCivCount(const wchar_t* wszFilename);
 
 	// Editing, with the behavior of the legacy implementations
@@ -83,12 +83,12 @@ public:
 	WbMapString m_sMapDescription;
 
 	// WbMap storage
-	WbUnit* resizeUnits(VpInterface::uint32 count);
-	WbUnitName* resizeUnitNames(VpInterface::uint32 count);
-	WbCity* resizeCities(VpInterface::uint32 count);
-	void setTypeGroup(VpInterface::int32 group, const char* buffer, VpInterface::uint32 size);
+	WbUnit* resizeUnits(uint32 count);
+	WbUnitName* resizeUnitNames(uint32 count);
+	WbCity* resizeCities(uint32 count);
+	void setTypeGroup(int32 group, const char* buffer, uint32 size);
 	void setModData(const WbModType* mapType, const WbModValue* mapFields,
-	                const WbModType* plotType, const WbModValue* plotFields, VpInterface::uint32 plotCount);
+	                const WbModType* plotType, const WbModValue* plotFields, uint32 plotCount);
 	const char* getMapName() const { return m_sMapName.c_str(); }
 	void setMapName(const char* name) { m_sMapName = name; }
 	const char* getMapDescription() const { return m_sMapDescription.c_str(); }

@@ -18,7 +18,7 @@ public:
 
 	virtual bool runCommand(const char* code);
 	virtual bool runScript(const char* filename);
-	virtual void setGlobalFunction(const char* name, ScriptFunction function, VpInterface::uint32 info);
+	virtual void setGlobalFunction(const char* name, ScriptFunction function, vp_uint32 info);
 	virtual void release();
 
 private:
@@ -32,6 +32,6 @@ private:
 IRemoteLuaState* legacyCreateRemoteLuaState(const char* name);
 
 //! IEngine::fireScriptEvent: the exe's GameEvents, called by the event's name.
-bool legacyFireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result);
+bool legacyFireScriptEvent(vp_uint32 eventId, const ScriptValue* args, vp_int32 argCount, ScriptValue* result);
 
 #endif

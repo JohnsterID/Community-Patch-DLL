@@ -9,9 +9,6 @@
 #include "CvNotifications.h"
 #include "CvPreGame.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	CvPlayerAI& playerOf(int32 player) { return GET_PLAYER((PlayerTypes)player); }
@@ -229,17 +226,17 @@ namespace
 		//==============================================================================================================
 		// Saving
 
-		virtual void writeGame(VpStreamBase* stream)
+		virtual void writeGame(VPStreamBase* stream)
 		{
-			VpStream saveTo(stream);
+			VPStream saveTo(stream);
 			GC.getGame().Write(saveTo);
 #ifdef EA_EVENT_GAME_SAVE // Paz - set m_bSavedOnce = true AFTER the first save
 			GC.getGame().SetGameEventsSaveGame(true);
 #endif
 		}
-		virtual void writeReplay(VpStreamBase* stream)
+		virtual void writeReplay(VPStreamBase* stream)
 		{
-			VpStream saveTo(stream);
+			VPStream saveTo(stream);
 			GC.getGame().writeReplay(saveTo);
 		}
 
@@ -260,11 +257,11 @@ namespace
 			if (pTo && pFrom)
 				*pTo = *pFrom;
 		}
-		virtual void readDeal(DealHandle deal, VpStreamBase* stream)
+		virtual void readDeal(DealHandle deal, VPStreamBase* stream)
 		{
 			if (CvDeal* pDeal = ObjectHandles::deal(deal))
 			{
-				VpStream loadFrom(stream);
+				VPStream loadFrom(stream);
 				loadFrom >> *pDeal;
 			}
 		}

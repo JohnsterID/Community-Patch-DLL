@@ -11,7 +11,7 @@ public:
 
 	float Start()
 	{
-		m_iStartTicks = VpClockTicks();
+		m_iStartTicks = VPClockTicks();
 		return (m_fStopped = 0.0f);
 	}
 
@@ -19,13 +19,13 @@ public:
 	float StartWithOffset(float fOffsetSeconds)
 	{
 		Start();
-		m_iStartTicks -= (long long)(fOffsetSeconds / VpClockSecondsPerTick());
+		m_iStartTicks -= (long long)(fOffsetSeconds / VPClockSecondsPerTick());
 		return (m_fStopped = 0.0f);
 	}
 
 	float Peek() const
 	{
-		return (float)((double)(VpClockTicks() - m_iStartTicks) * VpClockSecondsPerTick());
+		return (float)((double)(VPClockTicks() - m_iStartTicks) * VPClockSecondsPerTick());
 	}
 
 	float Stop()

@@ -7,9 +7,6 @@
 
 // IPregame on the CvPreGame functions, which hold the settings.
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	//! The game and map settings (IPregame::newSettingsSnapshot).
@@ -19,8 +16,8 @@ namespace
 		SettingsSnapshot();
 
 		virtual void release() { delete this; }
-		virtual bool write(VpStreamBase* stream);
-		virtual bool read(VpStreamBase* stream);
+		virtual bool write(VPStreamBase* stream);
+		virtual bool read(VPStreamBase* stream);
 		virtual bool apply();
 		virtual const char* getDebugString();
 
@@ -156,9 +153,9 @@ namespace
 		return m_szDebugString;
 	}
 
-	bool SettingsSnapshot::read(VpStreamBase* stream)
+	bool SettingsSnapshot::read(VPStreamBase* stream)
 	{
-		VpStream kStream(stream);
+		VPStream kStream(stream);
 		kStream >> m_szLoadFileName;
 		kStream >> m_eLoadFileStorage;
 		kStream >> m_szMapScriptName;
@@ -199,9 +196,9 @@ namespace
 		return true;
 	}
 
-	bool SettingsSnapshot::write(VpStreamBase* stream)
+	bool SettingsSnapshot::write(VPStreamBase* stream)
 	{
-		VpStream kStream(stream);
+		VPStream kStream(stream);
 		kStream << m_szLoadFileName;
 		kStream << m_eLoadFileStorage;
 		kStream << m_szMapScriptName;
@@ -299,15 +296,15 @@ namespace
 		SlotStatusSnapshot() : m_slotStatus(CvPreGame::GetSlotStatus()) {}
 
 		virtual void release() { delete this; }
-		virtual bool write(VpStreamBase* stream)
+		virtual bool write(VPStreamBase* stream)
 		{
-			VpStream saveTo(stream);
+			VPStream saveTo(stream);
 			saveTo << m_slotStatus;
 			return true;
 		}
-		virtual bool read(VpStreamBase* stream)
+		virtual bool read(VPStreamBase* stream)
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			loadFrom >> m_slotStatus;
 			return true;
 		}
@@ -694,20 +691,20 @@ namespace
 		{
 			CvPreGame::setLoadFileName(fileName, (StorageLocation)storage);
 		}
-		virtual void write(VpStreamBase* stream) const { VpStream saveTo(stream); CvPreGame::write(saveTo); }
-		virtual void read(VpStreamBase* stream, bool readVersion)
+		virtual void write(VPStreamBase* stream) const { VPStream saveTo(stream); CvPreGame::write(saveTo); }
+		virtual void read(VPStreamBase* stream, bool readVersion)
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			CvPreGame::read(loadFrom, readVersion);
 		}
-		virtual bool readPlayerSlotInfo(VpStreamBase* stream, bool readVersion)
+		virtual bool readPlayerSlotInfo(VPStreamBase* stream, bool readVersion)
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			return CvPreGame::readPlayerSlotInfo(loadFrom, readVersion);
 		}
-		virtual int32 readActiveSlotCountFromSaveGame(VpStreamBase* stream, bool readVersion) const
+		virtual int32 readActiveSlotCountFromSaveGame(VPStreamBase* stream, bool readVersion) const
 		{
-			VpStream loadFrom(stream);
+			VPStream loadFrom(stream);
 			return CvPreGame::readActiveSlotCountFromSaveGame(loadFrom, readVersion);
 		}
 		virtual IPregameSnapshot* newSettingsSnapshot() const { return new SettingsSnapshot(); }

@@ -21,7 +21,7 @@
 /// - Only release objects obtained from this pool's GetFreeObject().
 /// - Release each object at most once per GetFreeObject() (a double release corrupts the free list).
 template<class T>
-class VpObjectPool {
+class VPObjectPool {
 	// Derives from T, so that Release() can convert the T* back with a static_cast
 	struct ListElem : T {
 		ListElem* next;     // chain of all elements, for destruction
@@ -30,13 +30,13 @@ class VpObjectPool {
 	};
 	ListElem* freeChain;    // released elements, most recently released first
 	ListElem* chain;        // every element the pool created, most recently created first
-	VpObjectPool(const VpObjectPool&);
-	VpObjectPool& operator=(const VpObjectPool&);
+	VPObjectPool(const VPObjectPool&);
+	VPObjectPool& operator=(const VPObjectPool&);
 public:
-	VpObjectPool() : freeChain(NULL), chain(NULL) {}
+	VPObjectPool() : freeChain(NULL), chain(NULL) {}
 
 	/// Deletes every object the pool created, released or not.
-	~VpObjectPool() {
+	~VPObjectPool() {
 		while(ListElem* tmp = chain) { chain = tmp->next; delete tmp; }
 	}
 

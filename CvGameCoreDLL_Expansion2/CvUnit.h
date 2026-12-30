@@ -36,7 +36,7 @@ typedef std::vector<int> UnitIdContainer; //use a vector as most of the time thi
 typedef std::vector<std::pair<TerrainTypes, int>> TerrainTypeCounter;
 typedef std::vector<std::pair<FeatureTypes, int>> FeatureTypeCounter;
 typedef std::vector<std::pair<UnitClassTypes, int>> UnitClassCounter;
-typedef VpArrayList<MissionData> MissionQueue;
+typedef VPArrayList<MissionData> MissionQueue;
 
 struct CvUnitCaptureDefinition
 {
@@ -2519,7 +2519,7 @@ public:
 	static void dispatchingNetMessage(bool dispatching);
 	static bool dispatchingNetMessage();
 
-	VpSyncArchive& getSyncArchive() { return m_syncArchive; }
+	VPSyncArchive& getSyncArchive() { return m_syncArchive; }
 	// Describes the object for the desync log, with details that may matter for that member (may be empty)
 	std::string debugDump(const std::string& varName) const;
 
@@ -3417,6 +3417,6 @@ SYNC_ARCHIVE_VAR(int, m_iHomelandMoveSetTurn)
 SYNC_ARCHIVE_END()
 
 template<>
-void customApply<CvUnit>(CvUnit& kUnit, VpSyncArchive& archive, const ConstArray<VpInterface::uint8>& data);
+void customApply<CvUnit>(CvUnit& kUnit, VPSyncArchive& archive, const ConstArray<uint8>& data);
 
 #endif

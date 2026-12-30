@@ -5,7 +5,7 @@
 //------------------------------------------------------------------------------
 // Type descriptions
 //------------------------------------------------------------------------------
-void VpWorldBuilderMapTypeDesc::GetDesc(WbTypeDesc& kDesc, std::vector<const char*>& aszStorage) const {
+void VPWorldBuilderMapTypeDesc::GetDesc(WbTypeDesc& kDesc, std::vector<const char*>& aszStorage) const {
 	const TypeMap* apkFrom[] = {
 		&m_kTerrainTypes, &m_kFeatures, &m_kNaturalWonders, &m_kResources, &m_kImprovements,
 		&m_kUnits, &m_kBuildingTypes, &m_kTechs, &m_kPolicies, &m_kUnitPromotions
@@ -36,35 +36,35 @@ void VpWorldBuilderMapTypeDesc::GetDesc(WbTypeDesc& kDesc, std::vector<const cha
 //------------------------------------------------------------------------------
 // Engine functions
 //------------------------------------------------------------------------------
-bool VpWorldBuilderMap::Load(const wchar_t* wszFilename, const VpWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario) {
+bool VPWorldBuilderMap::Load(const wchar_t* wszFilename, const VPWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario) {
 	WbTypeDesc kDesc;
 	std::vector<const char*> aszStorage;
 	kTypeDesc.GetDesc(kDesc, aszStorage);
 	return gEngineSafe->loadWbMap(this, wszFilename, &kDesc, bScenario);
 }
 
-bool VpWorldBuilderMap::Save(const wchar_t* wszFilename, const VpWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario) const {
+bool VPWorldBuilderMap::Save(const wchar_t* wszFilename, const VPWorldBuilderMapTypeDesc& kTypeDesc, bool bScenario) const {
 	WbTypeDesc kDesc;
 	std::vector<const char*> aszStorage;
 	kTypeDesc.GetDesc(kDesc, aszStorage);
 	return gEngineSafe->saveWbMap(this, wszFilename, &kDesc, bScenario);
 }
 
-uint VpWorldBuilderMap::PreviewPlayableCivCount(const wchar_t* wszFilename) {
+uint VPWorldBuilderMap::PreviewPlayableCivCount(const wchar_t* wszFilename) {
 	return gEngineSafe->previewWbMapPlayableCivCount(wszFilename);
 }
 
 //------------------------------------------------------------------------------
 // Editing. These follow the legacy implementations (taken from CvWorldBuilderMapWin32.lib).
 //------------------------------------------------------------------------------
-void VpWorldBuilderMap::Resize(uint uiWidth, uint uiHeight) {
+void VPWorldBuilderMap::Resize(uint uiWidth, uint uiHeight) {
 	if(uiWidth * uiHeight <= MaxMapSize && uiWidth != 0 && uiHeight != 0) {
 		m_kMapDesc.uiWidth = uiWidth;
 		m_kMapDesc.uiHeight = uiHeight;
 	}
 }
 
-void VpWorldBuilderMap::ClearScenarioData(bool bPreserveImprovements) {
+void VPWorldBuilderMap::ClearScenarioData(bool bPreserveImprovements) {
 	PlotScenarioData kDefault;
 	kDefault.Reset();
 	uint uiPlotCount = GetPlotCount();
@@ -107,7 +107,7 @@ static void SwapOwner(byte& byOwner, byte byPlayer1, byte byPlayer2) {
 		byOwner = byPlayer1;
 }
 
-void VpWorldBuilderMap::SwapPlayers(byte byPlayer1, byte byPlayer2) {
+void VPWorldBuilderMap::SwapPlayers(byte byPlayer1, byte byPlayer2) {
 	const byte byPlayerCount = m_kGameDesc.byPlayerCount;
 	if(byPlayer1 >= byPlayerCount || byPlayer2 >= byPlayerCount || byPlayer1 == byPlayer2)
 		return;
@@ -136,7 +136,7 @@ void VpWorldBuilderMap::SwapPlayers(byte byPlayer1, byte byPlayer2) {
 // WbMap storage
 //------------------------------------------------------------------------------
 template<class T>
-static T* ResizePool(std::vector<T>& akStorage, WbElementPool<T>& kPool, VpInterface::uint32 uiCount) {
+static T* ResizePool(std::vector<T>& akStorage, WbElementPool<T>& kPool, uint32 uiCount) {
 	T kZero;
 	memset(&kZero, 0, sizeof(kZero));
 	akStorage.resize(uiCount, kZero);
@@ -145,19 +145,19 @@ static T* ResizePool(std::vector<T>& akStorage, WbElementPool<T>& kPool, VpInter
 	return kPool.m_aData;
 }
 
-WbUnit* VpWorldBuilderMap::resizeUnits(VpInterface::uint32 count) {
+WbUnit* VPWorldBuilderMap::resizeUnits(uint32 count) {
 	return ResizePool(m_akUnits, m_kUnits, count);
 }
 
-WbUnitName* VpWorldBuilderMap::resizeUnitNames(VpInterface::uint32 count) {
+WbUnitName* VPWorldBuilderMap::resizeUnitNames(uint32 count) {
 	return ResizePool(m_akUnitNames, m_kUnitNames, count);
 }
 
-WbCity* VpWorldBuilderMap::resizeCities(VpInterface::uint32 count) {
+WbCity* VPWorldBuilderMap::resizeCities(uint32 count) {
 	return ResizePool(m_akCities, m_kCities, count);
 }
 
-void VpWorldBuilderMap::setTypeGroup(VpInterface::int32 group, const char* buffer, VpInterface::uint32 size) {
+void VPWorldBuilderMap::setTypeGroup(int32 group, const char* buffer, uint32 size) {
 	const bool bGameOptions = group == WB_TYPE_GROUP_GAME_OPTIONS;
 	std::vector<char>& aStorage = bGameOptions ? m_aGameOptions : m_aVictoryTypes;
 	WbTypeGroup& kGroup = bGameOptions ? m_kGameOptions : m_kVictoryTypes;
@@ -166,16 +166,16 @@ void VpWorldBuilderMap::setTypeGroup(VpInterface::int32 group, const char* buffe
 	else
 		aStorage.clear();
 	kGroup.m_szBuffer = aStorage.empty() ? NULL : &aStorage[0];
-	kGroup.m_uiBufferSize = (VpInterface::uint32)aStorage.size();
+	kGroup.m_uiBufferSize = (uint32)aStorage.size();
 }
 
-const char* VpWorldBuilderMap::ModStorage::Store(const char* sz) {
+const char* VPWorldBuilderMap::ModStorage::Store(const char* sz) {
 	if(sz == NULL) return NULL;
 	asStrings.push_back(sz);
 	return asStrings.back().c_str();
 }
 
-void VpWorldBuilderMap::ModStorage::CopyType(const WbModType* pkFrom, std::vector<WbModField>& akTo) {
+void VPWorldBuilderMap::ModStorage::CopyType(const WbModType* pkFrom, std::vector<WbModField>& akTo) {
 	const uint uiCount = pkFrom ? pkFrom->m_uiFieldCount : 0;
 	akTo.resize(uiCount);
 	for(uint i = 0; i < uiCount; ++i) {
@@ -197,7 +197,7 @@ void VpWorldBuilderMap::ModStorage::CopyType(const WbModType* pkFrom, std::vecto
 	}
 }
 
-void VpWorldBuilderMap::ModStorage::CopyValues(const std::vector<WbModField>& akFields, const WbModValue* akFrom, uint uiEntries, std::vector<WbModValue>& akTo) {
+void VPWorldBuilderMap::ModStorage::CopyValues(const std::vector<WbModField>& akFields, const WbModValue* akFrom, uint uiEntries, std::vector<WbModValue>& akTo) {
 	const uint uiFieldCount = (uint)akFields.size();
 	WbModValue kZero;
 	memset(&kZero, 0, sizeof(kZero));
@@ -213,7 +213,7 @@ void VpWorldBuilderMap::ModStorage::CopyValues(const std::vector<WbModField>& ak
 	}
 }
 
-void VpWorldBuilderMap::ModStorage::Swap(ModStorage& kOther) {
+void VPWorldBuilderMap::ModStorage::Swap(ModStorage& kOther) {
 	asStrings.swap(kOther.asStrings);
 	aaszEnumMembers.swap(kOther.aaszEnumMembers);
 	akMapFields.swap(kOther.akMapFields);
@@ -222,8 +222,8 @@ void VpWorldBuilderMap::ModStorage::Swap(ModStorage& kOther) {
 	akPlotValues.swap(kOther.akPlotValues);
 }
 
-void VpWorldBuilderMap::setModData(const WbModType* mapType, const WbModValue* mapFields,
-                                   const WbModType* plotType, const WbModValue* plotFields, VpInterface::uint32 plotCount) {
+void VPWorldBuilderMap::setModData(const WbModType* mapType, const WbModValue* mapFields,
+                                   const WbModType* plotType, const WbModValue* plotFields, uint32 plotCount) {
 	// Build the copy first: the arguments may point into the current storage
 	ModStorage kNew;
 	kNew.CopyType(mapType, kNew.akMapFields);
@@ -233,9 +233,9 @@ void VpWorldBuilderMap::setModData(const WbModType* mapType, const WbModValue* m
 	m_kModStorage.Swap(kNew);
 
 	m_kModData.m_kMapModData.m_akFields = m_kModStorage.akMapFields.empty() ? NULL : &m_kModStorage.akMapFields[0];
-	m_kModData.m_kMapModData.m_uiFieldCount = (VpInterface::uint32)m_kModStorage.akMapFields.size();
+	m_kModData.m_kMapModData.m_uiFieldCount = (uint32)m_kModStorage.akMapFields.size();
 	m_kModData.m_kPlotModData.m_akFields = m_kModStorage.akPlotFields.empty() ? NULL : &m_kModStorage.akPlotFields[0];
-	m_kModData.m_kPlotModData.m_uiFieldCount = (VpInterface::uint32)m_kModStorage.akPlotFields.size();
+	m_kModData.m_kPlotModData.m_uiFieldCount = (uint32)m_kModStorage.akPlotFields.size();
 	m_kModData.m_akMapFields = m_kModStorage.akMapValues.empty() ? NULL : &m_kModStorage.akMapValues[0];
 	m_kModData.m_akPlotFields = m_kModStorage.akPlotValues.empty() ? NULL : &m_kModStorage.akPlotValues[0];
 	m_kModData.m_uiPlotCount = plotCount;

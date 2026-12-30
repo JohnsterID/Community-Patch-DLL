@@ -53,17 +53,14 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // Fixed-width names. They name the plain types, so a signature may use either; the names make intent explicit.
 
-namespace VpInterface
-{
-	typedef signed char        int8;
-	typedef unsigned char      uint8;
-	typedef short              int16;
-	typedef unsigned short     uint16;
-	typedef int                int32;
-	typedef unsigned int       uint32;
-	typedef long long          int64;
-	typedef unsigned long long uint64;
-}
+typedef signed char        vp_int8;
+typedef unsigned char      vp_uint8;
+typedef short              vp_int16;
+typedef unsigned short     vp_uint16;
+typedef int                vp_int32;
+typedef unsigned int       vp_uint32;
+typedef long long          vp_int64;
+typedef unsigned long long vp_uint64;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The checks
@@ -83,14 +80,14 @@ VP_STATIC_ASSERT(sizeof(long long) == 8, long_long_is_not_8_bytes);
 VP_STATIC_ASSERT(sizeof(float) == 4, float_is_not_4_bytes);
 VP_STATIC_ASSERT(sizeof(double) == 8, double_is_not_8_bytes);
 
-VP_STATIC_ASSERT(sizeof(VpInterface::int8) == 1 && sizeof(VpInterface::uint8) == 1, int8_size);
-VP_STATIC_ASSERT(sizeof(VpInterface::int16) == 2 && sizeof(VpInterface::uint16) == 2, int16_size);
-VP_STATIC_ASSERT(sizeof(VpInterface::int32) == 4 && sizeof(VpInterface::uint32) == 4, int32_size);
-VP_STATIC_ASSERT(sizeof(VpInterface::int64) == 8 && sizeof(VpInterface::uint64) == 8, int64_size);
+VP_STATIC_ASSERT(sizeof(vp_int8) == 1 && sizeof(vp_uint8) == 1, int8_size);
+VP_STATIC_ASSERT(sizeof(vp_int16) == 2 && sizeof(vp_uint16) == 2, int16_size);
+VP_STATIC_ASSERT(sizeof(vp_int32) == 4 && sizeof(vp_uint32) == 4, int32_size);
+VP_STATIC_ASSERT(sizeof(vp_int64) == 8 && sizeof(vp_uint64) == 8, int64_size);
 
 // Enums are int-sized, so they can cross as int32
-namespace VpInterface { enum EnumSizeProbe { ENUM_SIZE_PROBE }; }
-VP_STATIC_ASSERT(sizeof(VpInterface::EnumSizeProbe) == 4, enum_is_not_4_bytes);
+enum VPEnumSizeProbe { VP_ENUM_SIZE_PROBE };
+VP_STATIC_ASSERT(sizeof(VPEnumSizeProbe) == 4, enum_is_not_4_bytes);
 
 // The exceptions: pointer-sized
 #if VP_64_BIT
@@ -108,11 +105,11 @@ VP_STATIC_ASSERT(sizeof(void (*)()) == sizeof(void*), function_pointer_size_diff
 template<class T>
 struct ConstArray {
 	const T* data;            //!< NULL if count is 0
-	VpInterface::uint32 count;
+	vp_uint32 count;
 
-	static ConstArray make(const T* data, VpInterface::uint32 count) { ConstArray a; a.data = data; a.count = count; return a; }
+	static ConstArray make(const T* data, vp_uint32 count) { ConstArray a; a.data = data; a.count = count; return a; }
 	static ConstArray empty() { return make(0, 0); }
-	const T& operator[](VpInterface::uint32 i) const { return data[i]; }
+	const T& operator[](vp_uint32 i) const { return data[i]; }
 };
 
 //! A caller's buffer of count elements that the callee fills, valid for the call it is passed to. Passed by const
@@ -120,28 +117,28 @@ struct ConstArray {
 template<class T>
 struct Array {
 	T* data;                  //!< NULL if count is 0
-	VpInterface::uint32 count;
+	vp_uint32 count;
 
-	static Array make(T* data, VpInterface::uint32 count) { Array a; a.data = data; a.count = count; return a; }
+	static Array make(T* data, vp_uint32 count) { Array a; a.data = data; a.count = count; return a; }
 	static Array empty() { return make(0, 0); }
-	T& operator[](VpInterface::uint32 i) const { return data[i]; }
+	T& operator[](vp_uint32 i) const { return data[i]; }
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Byte streams
 
 //! A stream of bytes, for saves and network messages. Either side can implement it and pass it to the other, which keeps
-//! the pointer only for the duration of the call. The gamecore puts its serialization on top (its own class VpStream).
+//! the pointer only for the duration of the call. The gamecore puts its serialization on top (its own class VPStream).
 //! Expect many calls of a few bytes each, so an implementation should buffer. One thread at a time.
-struct VpStreamBase {
+struct VPStreamBase {
 	//! Reads byteCount bytes into buffer; returns the number read.
-	virtual VpInterface::uint32 readBytes(VpInterface::uint32 byteCount, void* buffer) = 0;
+	virtual vp_uint32 readBytes(vp_uint32 byteCount, void* buffer) = 0;
 	//! Writes byteCount bytes from buffer; returns the number written.
-	virtual VpInterface::uint32 writeBytes(VpInterface::uint32 byteCount, const void* buffer) = 0;
+	virtual vp_uint32 writeBytes(vp_uint32 byteCount, const void* buffer) = 0;
 	//! True when nothing is left to read.
 	virtual bool atEnd() const = 0;
 	//! The number of bytes left to read.
-	virtual VpInterface::uint32 getSizeLeft() const = 0;
+	virtual vp_uint32 getSizeLeft() const = 0;
 	//! The reader found data that it cannot read (a string longer than the data left). May throw; if it returns, the
 	//! value is left empty and reading goes on.
 	virtual void raiseError(const char* message) const = 0;

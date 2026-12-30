@@ -11,7 +11,7 @@ struct IPregame;
 struct IWorldBuilderMaps;
 struct INetworkResponses;
 
-struct IGamecore {
+struct IGameCore {
 	//! Sets the gamecore up. Must be called exactly once after the gamecore dll has been loaded, before everything else
 	//! except getSettings. The engine must be ready for use: the gamecore takes its services and the game database from
 	//! it (IEngine::getGameDatabase). cacheGameData comes next.
@@ -38,7 +38,7 @@ struct IGamecore {
 	virtual IScriptApi* getScriptApi() = 0;
 	//! The registry of all script events the gamecore fires (!VpScripting.h): *count entries, indexed by event id.
 	//! Valid from oneTimeInit until the dll is unloaded; it never changes in between.
-	virtual const ScriptEventDesc* getScriptEvents(VpInterface::uint32* count) = 0;
+	virtual const ScriptEventDesc* getScriptEvents(vp_uint32* count) = 0;
 
 	// Threading. The gamecore owns the locks on the game state. Both are recursive and belong to the calling thread.
 	// Release every successful acquire, on the same thread. Never call into scripts while holding one.
@@ -64,9 +64,9 @@ struct IGamecore {
 };
 
 #ifdef BUILD_VP_GAMECORE
-//! With getGamecoreInterfaceVersionV1 (!!VpInterfaceVersioning.cpp) the only export of the new interface. Call that one
+//! With getGameCoreInterfaceVersionV1 (!!VpInterfaceVersioning.cpp) the only export of the new interface. Call that one
 //! first, and this one only if the versions fit. Link using GetProcAddress!
-extern "C" __declspec(dllexport) IGamecore* getGamecore();
+extern "C" __declspec(dllexport) IGameCore* getGameCore();
 #endif
 
 #endif

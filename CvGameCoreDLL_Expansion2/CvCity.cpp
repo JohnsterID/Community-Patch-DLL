@@ -2107,7 +2107,7 @@ void CvCity::kill()
 	CvUnit* pLoopUnit = NULL;
 	pUnitNode = pPlot->headUnitNode();
 
-	VpArrayList<IDInfo> oldUnits;
+	VPArrayList<IDInfo> oldUnits;
 
 	while (pUnitNode != NULL)
 	{

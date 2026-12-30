@@ -1,8 +1,6 @@
 #include "CvGameCoreDLLPCH.h"
 #include "VpContentPackages.h"
 
-using VpInterface::int32;
-
 namespace
 {
 	// Indexed by FiraxisPackage::Type

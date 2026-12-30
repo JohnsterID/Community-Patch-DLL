@@ -9,23 +9,23 @@
 
 struct IMap {
 	//! 0 as long as there is no map.
-	virtual VpInterface::int32 getNumPlots() const = 0;
-	virtual VpInterface::int32 getGridWidth() const = 0;
-	virtual VpInterface::int32 getGridHeight() const = 0;
+	virtual vp_int32 getNumPlots() const = 0;
+	virtual vp_int32 getGridWidth() const = 0;
+	virtual vp_int32 getGridHeight() const = 0;
 	virtual bool isWrapX() const = 0;
 	virtual bool isWrapY() const = 0;
 
 	//! y * width + x, without wrapping or a range check; -1 if x or y is INVALID_PLOT_COORD.
-	virtual VpInterface::int32 getPlotIndex(VpInterface::int32 x, VpInterface::int32 y) const = 0;
+	virtual vp_int32 getPlotIndex(vp_int32 x, vp_int32 y) const = 0;
 	//! NULL if there is no such plot.
-	virtual IPlot* getPlot(VpInterface::int32 plot) const = 0;
+	virtual IPlot* getPlot(vp_int32 plot) const = 0;
 	//! Wraps the coordinates where the map does. NULL if there is no such plot.
-	virtual IPlot* getPlotAt(VpInterface::int32 x, VpInterface::int32 y) const = 0;
+	virtual IPlot* getPlotAt(vp_int32 x, vp_int32 y) const = 0;
 	//! The plot with this UID (IPlot::getUID). NULL if it no longer exists, or if the UID is not one of a plot.
-	virtual IPlot* resolvePlot(VpInterface::uint64 uid) const = 0;
+	virtual IPlot* resolvePlot(vp_uint64 uid) const = 0;
 
 	//! Writes the map with all plots, for a save (order of the parts: VpCoreGameSetup.h).
-	virtual void write(VpStreamBase* stream) const = 0;
+	virtual void write(VPStreamBase* stream) const = 0;
 };
 
 #endif

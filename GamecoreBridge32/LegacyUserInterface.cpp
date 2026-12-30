@@ -7,9 +7,6 @@
 #include "VpCorePlayer.h"
 #include "VpCoreUnit.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	inline ICvUserInterface2* ui() { return Legacy::exeUI(); }
@@ -32,9 +29,9 @@ namespace
 		// Output
 
 		// Dirty bits
-		void setDirty(int32 dirtyBit, bool value) { ui()->setDirty((InterfaceDirtyBits)dirtyBit, value); }
+		void setDirty(vp_int32 dirtyBit, bool value) { ui()->setDirty((InterfaceDirtyBits)dirtyBit, value); }
 		void makeInterfaceDirty() { ui()->makeInterfaceDirty(); }
-		void setSpecificCityInfoDirty(CityHandle city, int32 cityUpdateType)
+		void setSpecificCityInfoDirty(CityHandle city, vp_int32 cityUpdateType)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->SetSpecificCityInfoDirty(pCity.get(), (CityUpdateTypes)cityUpdateType);
@@ -43,32 +40,32 @@ namespace
 		void publishEndTurnDirty() { ui()->PublishEndTurnDirty(); }
 
 		// Messages
-		uint32 addMessage(uint32 parentEvent, int32 player, bool force, int32 length, const char* text, const char* sound,
-			int32 messageType, const char* icon, int32 flashColor, int32 flashX, int32 flashY, bool showOffScreenArrows,
+		vp_uint32 addMessage(vp_uint32 parentEvent, vp_int32 player, bool force, vp_int32 length, const char* text, const char* sound,
+			vp_int32 messageType, const char* icon, vp_int32 flashColor, vp_int32 flashX, vp_int32 flashY, bool showOffScreenArrows,
 			bool showOnScreenArrows)
 		{
 			return ui()->AddMessage(parentEvent, (PlayerTypes)player, force, length, text, sound,
 				(InterfaceMessageTypes)messageType, icon, (ColorTypes)flashColor, flashX, flashY, showOffScreenArrows,
 				showOnScreenArrows);
 		}
-		uint32 addUnitMessage(uint32 parentEvent, UnitHandle unit, int32 player, bool force, int32 length, const char* text,
-			const char* sound, int32 messageType, const char* icon, int32 flashColor, int32 flashX, int32 flashY,
+		vp_uint32 addUnitMessage(vp_uint32 parentEvent, UnitHandle unit, vp_int32 player, bool force, vp_int32 length, const char* text,
+			const char* sound, vp_int32 messageType, const char* icon, vp_int32 flashColor, vp_int32 flashX, vp_int32 flashY,
 			bool showOffScreenArrows, bool showOnScreenArrows)
 		{
 			return ui()->AddUnitMessage(parentEvent, idInfo(unit), (PlayerTypes)player, force, length, text, sound,
 				(InterfaceMessageTypes)messageType, icon, (ColorTypes)flashColor, flashX, flashY, showOffScreenArrows,
 				showOnScreenArrows);
 		}
-		uint32 addPlotMessage(uint32 parentEvent, int32 plot, int32 player, bool force, int32 length, const char* text,
-			const char* sound, int32 messageType, const char* icon, int32 flashColor, int32 flashX, int32 flashY,
+		vp_uint32 addPlotMessage(vp_uint32 parentEvent, vp_int32 plot, vp_int32 player, bool force, vp_int32 length, const char* text,
+			const char* sound, vp_int32 messageType, const char* icon, vp_int32 flashColor, vp_int32 flashX, vp_int32 flashY,
 			bool showOffScreenArrows, bool showOnScreenArrows)
 		{
 			return ui()->AddPlotMessage(parentEvent, plot, (PlayerTypes)player, force, length, text, sound,
 				(InterfaceMessageTypes)messageType, icon, (ColorTypes)flashColor, flashX, flashY, showOffScreenArrows,
 				showOnScreenArrows);
 		}
-		uint32 addCityMessage(uint32 parentEvent, CityHandle city, int32 player, bool force, int32 length, const char* text,
-			const char* sound, int32 messageType, const char* icon, int32 flashColor, int32 flashX, int32 flashY,
+		vp_uint32 addCityMessage(vp_uint32 parentEvent, CityHandle city, vp_int32 player, bool force, vp_int32 length, const char* text,
+			const char* sound, vp_int32 messageType, const char* icon, vp_int32 flashColor, vp_int32 flashX, vp_int32 flashY,
 			bool showOffScreenArrows, bool showOnScreenArrows)
 		{
 			return ui()->AddCityMessage(parentEvent, idInfo(city), (PlayerTypes)player, force, length, text, sound,
@@ -76,7 +73,7 @@ namespace
 				showOnScreenArrows);
 		}
 		void clearEventMessages() { ui()->clearEventMessages(); }
-		void addPopupText(int32 x, int32 y, const char* text, float delay) { ui()->AddPopupText(x, y, text, delay); }
+		void addPopupText(vp_int32 x, vp_int32 y, const char* text, float delay) { ui()->AddPopupText(x, y, text, delay); }
 
 		// Popups
 		void addPopup(const PopupInfo& popup)
@@ -87,42 +84,42 @@ namespace
 				strncpy_s(kPopup.szText, sizeof(kPopup.szText), popup.text, _TRUNCATE);
 			ui()->AddPopup(kPopup);
 		}
-		void addPopupData(int32 popupType, const ConstArray<int32>& ints, const ConstArray<bool>& bools)
+		void addPopupData(vp_int32 popupType, const ConstArray<vp_int32>& ints, const ConstArray<bool>& bools)
 		{
 			ui()->AddPopup(popupType, (int)ints.count, ints.data, (int)bools.count, bools.data);
 		}
 
 		// Notifications
-		void addNotification(int32 id, int32 type, const char* tooltip, const char* summary, int32 gameData,
-			int32 extraGameData, int32 player, int32 x, int32 y)
+		void addNotification(vp_int32 id, vp_int32 type, const char* tooltip, const char* summary, vp_int32 gameData,
+			vp_int32 extraGameData, vp_int32 player, vp_int32 x, vp_int32 y)
 		{
 			ui()->AddNotification(id, (NotificationTypes)type, tooltip, summary, gameData, extraGameData, (PlayerTypes)player, x, y);
 		}
-		void removeNotification(int32 id, int32 player) { ui()->RemoveNotification(id, (PlayerTypes)player); }
-		void activateNotification(int32 id, int32 type, const char* text, int32 x, int32 y, int32 gameData,
-			int32 extraGameData, int32 player)
+		void removeNotification(vp_int32 id, vp_int32 player) { ui()->RemoveNotification(id, (PlayerTypes)player); }
+		void activateNotification(vp_int32 id, vp_int32 type, const char* text, vp_int32 x, vp_int32 y, vp_int32 gameData,
+			vp_int32 extraGameData, vp_int32 player)
 		{
 			ui()->ActivateNotification(id, (NotificationTypes)type, text, x, y, gameData, extraGameData, (PlayerTypes)player);
 		}
 
 		// Camera and map display
-		void lookAt(int32 plot, int32 lookAtType)
+		void lookAt(vp_int32 plot, vp_int32 lookAtType)
 		{
 			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
 			ui()->lookAt(pPlot.get(), (CameraLookAtTypes)lookAtType);
 		}
 		void lookAtSelectionPlot(bool release) { ui()->lookAtSelectionPlot(release); }
-		void updateCountryBorder(int32 plot)
+		void updateCountryBorder(vp_int32 plot)
 		{
 			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
 			ui()->UpdateCountryBorder(pPlot.get());
 		}
-		void addHexToUIRange(int32 plot)
+		void addHexToUIRange(vp_int32 plot)
 		{
 			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
 			ui()->AddHexToUIRange(pPlot.get());
 		}
-		void addDeferredWonderCommand(int32 wonderCommandType, CityHandle city, int32 building, int32 state)
+		void addDeferredWonderCommand(vp_int32 wonderCommandType, CityHandle city, vp_int32 building, vp_int32 state)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->AddDeferredWonderCommand((WonderCommandType)wonderCommandType, pCity.get(), (BuildingTypes)building, state);
@@ -130,8 +127,8 @@ namespace
 		void toggleYieldVisibleMode() { ui()->toggleYieldVisibleMode(); }
 		void toggleResourceVisibleMode() { ui()->toggleResourceVisibleMode(); }
 		void toggleStrategicView() { ui()->ToggleStrategicView(); }
-		void minimapUnitSelect(int32 x, int32 y) { Legacy::exe()->GameplayMinimapUnitSelect(x, y); }
-		void minimapNotification(int32 x, int32 y, int32 id) { Legacy::exe()->GameplayMinimapNotification(x, y, id); }
+		void minimapUnitSelect(vp_int32 x, vp_int32 y) { Legacy::exe()->GameplayMinimapUnitSelect(x, y); }
+		void minimapNotification(vp_int32 x, vp_int32 y, vp_int32 id) { Legacy::exe()->GameplayMinimapNotification(x, y, id); }
 
 		// Unit selection
 		void selectUnit(UnitHandle unit, bool clear, bool toggle, bool sound)
@@ -167,8 +164,8 @@ namespace
 		}
 		bool doAutoUnitCycle() { return ui()->DoAutoUnitCycle(); }
 		void setNoSelectionListCycle(bool value) { ui()->setNoSelectionListCycle(value); }
-		void setCycleSelectionCounter(int32 value) { ui()->setCycleSelectionCounter(value); }
-		void changeCycleSelectionCounter(int32 change) { ui()->changeCycleSelectionCounter(change); }
+		void setCycleSelectionCounter(vp_int32 value) { ui()->setCycleSelectionCounter(value); }
+		void changeCycleSelectionCounter(vp_int32 change) { ui()->changeCycleSelectionCounter(change); }
 		void setSelectedUnitRevealingNewPlots(bool value) { ui()->SetSelectedUnitRevealingNewPlots(value); }
 
 		// City selection
@@ -189,36 +186,36 @@ namespace
 		void publishActivePlayerTurnStart() { ui()->PublishActivePlayerTurnStart(); }
 		void publishActivePlayerTurnEnd() { ui()->PublishActivePlayerTurnEnd(); }
 		void publishRemotePlayerTurnStart() { ui()->PublishRemotePlayerTurnStart(); }
-		void publishPlayerTurnStatus(int32 status, int32 player, const char* tag)
+		void publishPlayerTurnStatus(vp_int32 status, vp_int32 player, const char* tag)
 		{
 			ui()->PublishPlayerTurnStatus((CvDLLInterfaceIFaceBase::TURN_STATUS_TYPE)status, (PlayerTypes)player, tag);
 		}
 		void doTurn() { ui()->doTurn(); }
 		void setCanEndTurn(bool value) { ui()->setCanEndTurn(value); }
 		void updateEndTurn() { ui()->UpdateEndTurn(); }
-		void setEndTurnBlockingChanged(int32 previousBlockingType, int32 newBlockingType)
+		void setEndTurnBlockingChanged(vp_int32 previousBlockingType, vp_int32 newBlockingType)
 		{
 			ui()->SetEndTurnBlockingChanged((EndTurnBlockingTypes)previousBlockingType, (EndTurnBlockingTypes)newBlockingType);
 		}
 		void updateEndTurnTimer(float percentComplete) { ui()->updateEndTurnTimer(percentComplete); }
-		void setEndTurnCounter(int32 value) { ui()->setEndTurnCounter(value); }
-		void changeEndTurnCounter(int32 change) { ui()->changeEndTurnCounter(change); }
+		void setEndTurnCounter(vp_int32 value) { ui()->setEndTurnCounter(value); }
+		void changeEndTurnCounter(vp_int32 change) { ui()->changeEndTurnCounter(change); }
 
 		// Screens and modes
-		void setInterfaceMode(int32 interfaceMode) { ui()->setInterfaceMode((InterfaceModeTypes)interfaceMode); }
-		void openPlayerDealScreen(int32 player) { ui()->OpenPlayerDealScreen((PlayerTypes)player); }
+		void setInterfaceMode(vp_int32 interfaceMode) { ui()->setInterfaceMode((InterfaceModeTypes)interfaceMode); }
+		void openPlayerDealScreen(vp_int32 player) { ui()->OpenPlayerDealScreen((PlayerTypes)player); }
 		void openOptionsScreen() { Legacy::exe()->GameplayOpenOptionsScreen(); }
 		void openEndGameMenu() { ui()->OpenEndGameMenu(); }
 		void exitingToMainMenu(const char* loadFile) { ui()->exitingToMainMenu(loadFile); }
 		void searchForPediaEntry(const char* text) { Legacy::exe()->GameplaySearchForPediaEntry(text); }
 
 		// Diplomacy screen
-		void diplomacyAILeaderMessage(int32 player, int32 diploUIState, const char* message, int32 animation, int32 data1)
+		void diplomacyAILeaderMessage(vp_int32 player, vp_int32 diploUIState, const char* message, vp_int32 animation, vp_int32 data1)
 		{
 			Legacy::exe()->GameplayDiplomacyAILeaderMessage((PlayerTypes)player, (DiploUIStateTypes)diploUIState, message,
 				(LeaderheadAnimationTypes)animation, data1);
 		}
-		void notifySpecificAILeaderInGame(int32 player) { Legacy::exe()->NotifySpecificAILeaderInGame((PlayerTypes)player); }
+		void notifySpecificAILeaderInGame(vp_int32 player) { Legacy::exe()->NotifySpecificAILeaderInGame((PlayerTypes)player); }
 		void clearDiplomacyTradeTable() { Legacy::exe()->DoClearDiplomacyTradeTable(); }
 		void setScratchDeal(DealHandle deal)
 		{
@@ -227,8 +224,8 @@ namespace
 		}
 		void setAIRequestingConcessions(bool value) { ui()->SetAIRequestingConcessions(value); }
 		void setHumanMakingDemand(bool value) { ui()->SetHumanMakingDemand(value); }
-		void setOfferTradeRepeatCount(int32 value) { ui()->SetOfferTradeRepeatCount(value); }
-		void changeOfferTradeRepeatCount(int32 change) { ui()->ChangeOfferTradeRepeatCount(change); }
+		void setOfferTradeRepeatCount(vp_int32 value) { ui()->SetOfferTradeRepeatCount(value); }
+		void changeOfferTradeRepeatCount(vp_int32 change) { ui()->ChangeOfferTradeRepeatCount(change); }
 		void setForceDiscussionModeQuitOnBack(bool value) { ui()->SetForceDiscussionModeQuitOnBack(value); }
 		void setDealInTransit(bool value) { ui()->SetDealInTransit(value); }
 
@@ -252,10 +249,10 @@ namespace
 			const IDInfo id = idInfo(unit);
 			return id.eOwner != NO_PLAYER && ui()->IsUnitSelected(id.eOwner, id.iID);
 		}
-		int32 getLengthSelectionList() { return ui()->GetLengthSelectionList(); }
-		uint32 getSelectedUnits(const Array<UnitHandle>& units)
+		vp_int32 getLengthSelectionList() { return ui()->GetLengthSelectionList(); }
+		vp_uint32 getSelectedUnits(const Array<UnitHandle>& units)
 		{
-			uint32 count = 0;
+			vp_uint32 count = 0;
 			CvEnumerator<ICvUnit1> selectedUnits(ui()->GetSelectedUnits());
 			while (selectedUnits.MoveNext())
 			{
@@ -268,7 +265,7 @@ namespace
 			}
 			return count;
 		}
-		int32 getSelectionPlot()
+		vp_int32 getSelectionPlot()
 		{
 			CvInterfacePtr<ICvPlot1> pPlot(ui()->getSelectionPlot());
 			return Legacy::unwrapPlot(pPlot.get());
@@ -283,9 +280,9 @@ namespace
 			return pCity && ui()->isCitySelected(pCity.get());
 		}
 		bool isCitySelection() { return ui()->isCitySelection(); }
-		uint32 getSelectedCities(const Array<CityHandle>& cities)
+		vp_uint32 getSelectedCities(const Array<CityHandle>& cities)
 		{
-			uint32 count = 0;
+			vp_uint32 count = 0;
 			for (IDInfo* pNode = ui()->headSelectedCitiesNode(); pNode != NULL; pNode = ui()->nextSelectedCitiesNode(pNode))
 			{
 				if (pNode->eOwner < 0 || pNode->eOwner >= MAX_PLAYERS)
@@ -309,25 +306,25 @@ namespace
 		bool isOptionNoRewardPopups() { return ui()->IsOptionNoRewardPopups(); }
 		bool isPolicyNotificationSeen() { return ui()->IsPolicyNotificationSeen(); }
 		void getScratchDeal(DealHandle* deal) { unwrapTo(ui()->GetScratchDeal(), deal); }
-		int32 getStartDiploRepeatCount() { return ui()->GetStartDiploRepeatCount(); }
-		int32 getOfferTradeRepeatCount() { return ui()->GetOfferTradeRepeatCount(); }
+		vp_int32 getStartDiploRepeatCount() { return ui()->GetStartDiploRepeatCount(); }
+		vp_int32 getOfferTradeRepeatCount() { return ui()->GetOfferTradeRepeatCount(); }
 
 		// Screens, modes and turn
 		bool isCityScreenUp() { return ui()->isCityScreenUp(); }
 		bool isFocused() { return ui()->isFocused(); }
 		bool isFocusedWidget() { return ui()->isFocusedWidget(); }
-		bool canDoInterfaceMode(int32 interfaceMode, bool testVisible) { return ui()->CanDoInterfaceMode((InterfaceModeTypes)interfaceMode, testVisible); }
-		int32 getInterfaceModeValue() { return ui()->GetInterfaceModeValue(); }
+		bool canDoInterfaceMode(vp_int32 interfaceMode, bool testVisible) { return ui()->CanDoInterfaceMode((InterfaceModeTypes)interfaceMode, testVisible); }
+		vp_int32 getInterfaceModeValue() { return ui()->GetInterfaceModeValue(); }
 		bool isHasMovedUnit() { return ui()->isHasMovedUnit(); }
 		bool canEndTurn() { return ui()->canEndTurn(); }
-		int32 getEndTurnCounter() { return ui()->getEndTurnCounter(); }
+		vp_int32 getEndTurnCounter() { return ui()->getEndTurnCounter(); }
 		bool waitingForRemotePlayers() { return ui()->waitingForRemotePlayers(); }
 		bool isProcessingMessages() { return Legacy::exe()->IsProcessingGameCoreMessages(); }
 
 		// Settings and input
 		bool isSPAutoEndTurnEnabled() { return ui()->IsSPAutoEndTurnEnabled(); }
 		bool isMPAutoEndTurnEnabled() { return ui()->IsMPAutoEndTurnEnabled(); }
-		int32 getTutorialLevel() { return Legacy::exe()->GetTutorialLevel(); }
+		vp_int32 getTutorialLevel() { return Legacy::exe()->GetTutorialLevel(); }
 		bool getAdvisorBadAttackInterrupt() { return Legacy::exe()->GetAdvisorBadAttackInterrupt(); }
 		bool getAdvisorCityAttackInterrupt() { return Legacy::exe()->GetAdvisorCityAttackInterrupt(); }
 		bool altKey() { return Legacy::exe()->altKey(); }

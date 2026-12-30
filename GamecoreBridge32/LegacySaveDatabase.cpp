@@ -4,11 +4,9 @@
 #include "LegacyFiles.h"
 #include "LegacySaveDatabase.h"
 
-using VpInterface::uint32;
-
 namespace
 {
-	const uint32 CHUNK = 1024 * 1024;
+	const vp_uint32 CHUNK = 1024 * 1024;
 
 	std::string databasePath()
 	{
@@ -53,9 +51,9 @@ void Legacy::resetSaveDatabase()
 	}
 }
 
-void Legacy::readSaveDatabase(VpStreamBase* stream)
+void Legacy::readSaveDatabase(VPStreamBase* stream)
 {
-	uint32 remaining = 0;
+	vp_uint32 remaining = 0;
 	stream->readBytes(sizeof(remaining), &remaining);
 	if (remaining == 0)
 		return;
@@ -68,7 +66,7 @@ void Legacy::readSaveDatabase(VpStreamBase* stream)
 	std::vector<char> buffer(CHUNK);
 	while (remaining > 0)
 	{
-		const uint32 size = remaining < CHUNK ? remaining : CHUNK;
+		const vp_uint32 size = remaining < CHUNK ? remaining : CHUNK;
 		stream->readBytes(size, &buffer[0]);
 		if (file != INVALID_HANDLE_VALUE)
 		{
@@ -81,19 +79,19 @@ void Legacy::readSaveDatabase(VpStreamBase* stream)
 		CloseHandle(file);
 }
 
-void Legacy::writeSaveDatabase(VpStreamBase* stream)
+void Legacy::writeSaveDatabase(VPStreamBase* stream)
 {
 	const HANDLE file = CreateFileW(legacyToWide(databasePath().c_str()).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
 		NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 	if (file == INVALID_HANDLE_VALUE)
 	{
 		ASSERT(false, "Saved game database exists, but could not open it!");
-		const uint32 none = 0;
+		const vp_uint32 none = 0;
 		stream->writeBytes(sizeof(none), &none);
 		return;
 	}
 
-	uint32 remaining = GetFileSize(file, NULL);
+	vp_uint32 remaining = GetFileSize(file, NULL);
 	if (remaining != INVALID_FILE_SIZE)
 	{
 		stream->writeBytes(sizeof(remaining), &remaining);

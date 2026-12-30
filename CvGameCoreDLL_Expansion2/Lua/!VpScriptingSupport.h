@@ -29,7 +29,7 @@ namespace ScriptingSupport {
 	//! The gamecore's implementation of IScriptApi (ScriptingSupport.cpp)
 	IScriptApi* getScriptApi();
 	//! Runs a function written against the Lua API mirror (!CvLuaApiBase.cpp)
-	VpInterface::int32 executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting);
+	int32 executeLuaApi(ScriptFunction function, ScriptCall* call, bool bWriting);
 #if defined(VPDEBUG)
 	//! "Table.Function" of a registered function, for diagnostics; NULL if unknown.
 	const char* debugFunctionName(ScriptFunction function);

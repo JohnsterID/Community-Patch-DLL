@@ -2751,7 +2751,7 @@ protected:
 extern CvGlobals gGlobals;
 #define GC gGlobals
 // TEMPORARY (interface migration): the call shim (Interface/!LegacyCallShims.h); NULL before
-// IGamecore::oneTimeInit.
+// IGameCore::oneTimeInit.
 #define gDLL (legacyEngineUtilityShim())
 #define DB (*GC.GetGameDatabase())
 #define DLLUI (GC.GetEngineUserInterface())

@@ -29661,11 +29661,11 @@ void CvUnit::PublishQueuedVisualizationMoves()
 	VALIDATE_OBJECT();
 	if(HasQueuedVisualizationMoves())
 	{
-		std::vector<VpInterface::int32> plots;
+		std::vector<int32> plots;
 		plots.reserve(m_unitMoveLocs.size());
 		for (std::vector<CvPlot*>::const_iterator it = m_unitMoveLocs.begin(); it != m_unitMoveLocs.end(); ++it)
 			plots.push_back(ObjectHandles::plotIndex(*it));
-		gEvents->unitMoved(ObjectHandles::handle(this), ConstArray<VpInterface::int32>::make(&plots[0], (VpInterface::uint32)plots.size()));
+		gEvents->unitMoved(ObjectHandles::handle(this), ConstArray<int32>::make(&plots[0], (uint32)plots.size()));
 		m_unitMoveLocs.clear();
 	}
 }
@@ -34875,7 +34875,7 @@ void SCombatNeighborhood::build(const CvCombatPlacement& placement, const CvUnit
 //--------------------------------------------------------------------------------------------------------------------
 // A unit whose position changes also has to move to the new plot's unit list
 template<>
-void customApply<CvUnit>(CvUnit& kUnit, VpSyncArchive& archive, const ConstArray<VpInterface::uint8>& data)
+void customApply<CvUnit>(CvUnit& kUnit, VPSyncArchive& archive, const ConstArray<uint8>& data)
 {
 	CvPlot* pOldPlot = kUnit.plot();
 	const int iOldMapLayer = kUnit.GetMapLayer();

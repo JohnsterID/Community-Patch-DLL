@@ -6,10 +6,6 @@
 #include "VpCorePlot.h"
 #include "CvDllCombatInfo.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-using VpInterface::uint8;
-
 namespace
 {
 	struct LegacyGameplayEvents : IEngineGameplayEvents
@@ -20,22 +16,22 @@ namespace
 		void unitCreated(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitCreated(p.get()); }
 		void unitDestroyed(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitDestroyed(p.get()); }
 		void unitDestroyedInCombat(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitDestroyedInCombat(p.get()); }
-		void unitMoved(UnitHandle unit, const ConstArray<int32>& plots)
+		void unitMoved(UnitHandle unit, const ConstArray<vp_int32>& plots)
 		{
 			CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit);
 			CvPlotIndexVector kPlotArray;
 			kPlotArray.reserve(plots.count);
-			for (uint32 i = 0; i < plots.count; ++i)
+			for (vp_uint32 i = 0; i < plots.count; ++i)
 				kPlotArray.push_back(plots[i]);
 			Legacy::exe()->GameplayUnitMoved(p.get(), kPlotArray);
 		}
-		void unitTeleported(UnitHandle unit, int32 plot)
+		void unitTeleported(UnitHandle unit, vp_int32 plot)
 		{
 			CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit);
 			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
 			Legacy::exe()->GameplayUnitTeleported(p.get(), pPlot.get());
 		}
-		void unitRebased(UnitHandle unit, int32 oldPlot, int32 plot)
+		void unitRebased(UnitHandle unit, vp_int32 oldPlot, vp_int32 plot)
 		{
 			CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit);
 			CvInterfacePtr<ICvPlot1> pOldPlot = Legacy::wrapPlot(oldPlot);
@@ -45,13 +41,13 @@ namespace
 		void unitParadrop(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitParadrop(p.get()); }
 		void unitActivate(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitActivate(p.get()); }
 		void unitMissionEnd(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitMissionEnd(p.get()); }
-		void unitSetDamage(UnitHandle unit, int32 damage, int32 previousDamage)
+		void unitSetDamage(UnitHandle unit, vp_int32 damage, vp_int32 previousDamage)
 		{
 			CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit);
 			Legacy::exe()->GameplayUnitSetDamage(p.get(), damage, previousDamage);
 		}
 		void unitFortify(UnitHandle unit, bool fortify) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitFortify(p.get(), fortify); }
-		void unitWork(UnitHandle unit, int32 workType) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitWork(p.get(), workType); }
+		void unitWork(UnitHandle unit, vp_int32 workType) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitWork(p.get(), workType); }
 		void unitEmbark(UnitHandle unit, bool embark) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitEmbark(p.get(), embark); }
 		void unitGarrison(UnitHandle unit, bool garrison) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitGarrison(p.get(), garrison); }
 		void unitShouldDimFlag(UnitHandle unit, bool dim) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitShouldDimFlag(p.get(), dim); }
@@ -63,84 +59,84 @@ namespace
 		void unitResetAnimationState(UnitHandle unit) { CvInterfacePtr<ICvUnit1> p = Legacy::wrap(unit); Legacy::exe()->GameplayUnitResetAnimationState(p.get()); }
 
 		// Combat
-		uint32 unitCombat(const CombatInfo& info)
+		vp_uint32 unitCombat(const CombatInfo& info)
 		{
 			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(info));
 			return Legacy::exe()->GameplayUnitCombat(pDllCombatInfo.get());
 		}
-		uint32 cityCombat(const CombatInfo& info)
+		vp_uint32 cityCombat(const CombatInfo& info)
 		{
 			CvInterfacePtr<ICvCombatInfo1> pDllCombatInfo(new CvDllCombatInfo(info));
 			return Legacy::exe()->GameplayCityCombat(pDllCombatInfo.get());
 		}
 
 		// Cities
-		void cityCreated(CityHandle city, int32 currentEra)
+		void cityCreated(CityHandle city, vp_int32 currentEra)
 		{
 			CvInterfacePtr<ICvCity1> p = Legacy::wrap(city);
 			Legacy::exe()->GameplayCityCreated(p.get(), (EraTypes)currentEra);
 		}
-		void cityDestroyed(CityHandle city, int32 newOwner)
+		void cityDestroyed(CityHandle city, vp_int32 newOwner)
 		{
 			CvInterfacePtr<ICvCity1> p = Legacy::wrap(city);
 			Legacy::exe()->GameplayCityDestroyed(p.get(), (PlayerTypes)newOwner);
 		}
-		void cityCaptured(CityHandle city, int32 newOwner)
+		void cityCaptured(CityHandle city, vp_int32 newOwner)
 		{
 			CvInterfacePtr<ICvCity1> p = Legacy::wrap(city);
 			Legacy::exe()->GameplayCityCaptured(p.get(), (PlayerTypes)newOwner);
 		}
-		void citySetDamage(CityHandle city, int32 damage, int32 previousDamage)
+		void citySetDamage(CityHandle city, vp_int32 damage, vp_int32 previousDamage)
 		{
 			CvInterfacePtr<ICvCity1> p = Legacy::wrap(city);
 			Legacy::exe()->GameplayCitySetDamage(p.get(), damage, previousDamage);
 		}
-		void cityPopulationChanged(CityHandle city, int32 newPopulation)
+		void cityPopulationChanged(CityHandle city, vp_int32 newPopulation)
 		{
 			CvInterfacePtr<ICvCity1> p = Legacy::wrap(city);
 			Legacy::exe()->GameplayCityPopulationChanged(p.get(), newPopulation);
 		}
 
 		// Plots and map
-		void plotStateChange(int32 plot, int32 revealedResource, int32 revealedImprovement, int32 revealedImprovementState,
-			int32 revealedRoute, int32 routeState)
+		void plotStateChange(vp_int32 plot, vp_int32 revealedResource, vp_int32 revealedImprovement, vp_int32 revealedImprovementState,
+			vp_int32 revealedRoute, vp_int32 routeState)
 		{
 			CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot);
 			Legacy::exe()->GameplayPlotStateChange(p.get(), (ResourceTypes)revealedResource, (ImprovementTypes)revealedImprovement,
 				revealedImprovementState, (RouteTypes)revealedRoute, routeState);
 		}
-		void featureChanged(int32 plot, int32 newFeature)
+		void featureChanged(vp_int32 plot, vp_int32 newFeature)
 		{
 			CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot);
 			Legacy::exe()->GameplayFeatureChanged(p.get(), (FeatureTypes)newFeature);
 		}
-		void yieldMightHaveChanged(int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayYieldMightHaveChanged(p.get()); }
-		void naturalWonderRevealed(int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayNaturalWonderRevealed(p.get()); }
-		void wallCreated(int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayWallCreated(p.get()); }
-		void doFX(int32 plot, int32 fxType) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayDoFX(p.get(), fxType); }
-		void fowChanged(int32 x, int32 y, int32 fowType, bool setAll) { Legacy::exe()->GameplayFOWChanged(x, y, fowType, setAll); }
-		void worldAnchor(int32 anchor, bool add, int32 x, int32 y, int32 data1)
+		void yieldMightHaveChanged(vp_int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayYieldMightHaveChanged(p.get()); }
+		void naturalWonderRevealed(vp_int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayNaturalWonderRevealed(p.get()); }
+		void wallCreated(vp_int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayWallCreated(p.get()); }
+		void doFX(vp_int32 plot, vp_int32 fxType) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayDoFX(p.get(), fxType); }
+		void fowChanged(vp_int32 x, vp_int32 y, vp_int32 fowType, bool setAll) { Legacy::exe()->GameplayFOWChanged(x, y, fowType, setAll); }
+		void worldAnchor(vp_int32 anchor, bool add, vp_int32 x, vp_int32 y, vp_int32 data1)
 		{
 			Legacy::exe()->GameplayWorldAnchor((GenericWorldAnchorTypes)anchor, add, x, y, data1);
 		}
-		void bridgeChanged(bool bridge, uint8 newBridgeStyle) { Legacy::exe()->GameplayBridgeChanged(bridge, newBridgeStyle); }
+		void bridgeChanged(bool bridge, vp_uint8 newBridgeStyle) { Legacy::exe()->GameplayBridgeChanged(bridge, newBridgeStyle); }
 
 		// Wonders and spaceship
-		void wonderCreated(int32 player, int32 plot, int32 building, int32 state)
+		void wonderCreated(vp_int32 player, vp_int32 plot, vp_int32 building, vp_int32 state)
 		{
 			CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot);
 			Legacy::exe()->GameplayWonderCreated((PlayerTypes)player, p.get(), (BuildingTypes)building, state);
 		}
-		void spaceshipCreated(int32 plot, int32 state) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipCreated(p.get(), state); }
-		void spaceshipEdited(int32 plot, int32 state) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipEdited(p.get(), state); }
-		void spaceshipRemoved(int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipRemoved(p.get()); }
+		void spaceshipCreated(vp_int32 plot, vp_int32 state) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipCreated(p.get(), state); }
+		void spaceshipEdited(vp_int32 plot, vp_int32 state) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipEdited(p.get(), state); }
+		void spaceshipRemoved(vp_int32 plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplaySpaceshipRemoved(p.get()); }
 
 		// Trade route overlay (the exe's TradeVisuals, which take the path as coordinates)
-		void tradeRouteOverlayAdd(int32 route, int32 player, int32 connectionType, const ConstArray<int32>& plots)
+		void tradeRouteOverlayAdd(vp_int32 route, vp_int32 player, vp_int32 connectionType, const ConstArray<vp_int32>& plots)
 		{
 			std::vector<int> x(plots.count + 1), y(plots.count + 1); // + 1: never empty, so &x[0] is valid
 			int nPlots = 0;
-			for (uint32 i = 0; i < plots.count; ++i)
+			for (vp_uint32 i = 0; i < plots.count; ++i)
 			{
 				if (const IPlot* pPlot = Legacy::map()->getPlot(plots[i]))
 				{
@@ -151,20 +147,20 @@ namespace
 			}
 			Legacy::exe()->TradeVisuals_NewRoute(route, player, (TradeConnectionType)connectionType, nPlots, &x[0], &y[0]);
 		}
-		void tradeRouteOverlaySetDirection(int32 route, bool forwards) { Legacy::exe()->TradeVisuals_UpdateRouteDirection(route, forwards); }
-		void tradeRouteOverlayRemove(int32 route, int32 player) { Legacy::exe()->TradeVisuals_DestroyRoute(route, player); }
-		void tradeRouteOverlayHighlight(int32 route) { Legacy::exe()->TradeVisuals_ActivatePopupRoute(route); }
+		void tradeRouteOverlaySetDirection(vp_int32 route, bool forwards) { Legacy::exe()->TradeVisuals_UpdateRouteDirection(route, forwards); }
+		void tradeRouteOverlayRemove(vp_int32 route, vp_int32 player) { Legacy::exe()->TradeVisuals_DestroyRoute(route, player); }
+		void tradeRouteOverlayHighlight(vp_int32 route) { Legacy::exe()->TradeVisuals_ActivatePopupRoute(route); }
 		void tradeRouteOverlayClearHighlight() { Legacy::exe()->TradeVisuals_DeactivatePopupRoute(); }
 
 		// Players, teams and the game
-		void eraChanged(int32 player, int32 newEra) { Legacy::exe()->GameplayEraChanged((PlayerTypes)player, (EraTypes)newEra); }
-		void techAcquired(int32 team, int32 tech) { Legacy::exe()->GameplayTechAcquired((TeamTypes)team, (TechTypes)tech); }
-		void metTeam(int32 myTeam, int32 theirTeam) { Legacy::exe()->GameplayMetTeam((TeamTypes)myTeam, (TeamTypes)theirTeam); }
-		void warStateChanged(int32 team1, int32 team2, bool war) { Legacy::exe()->GameplayWarStateChanged((TeamTypes)team1, (TeamTypes)team2, war); }
+		void eraChanged(vp_int32 player, vp_int32 newEra) { Legacy::exe()->GameplayEraChanged((PlayerTypes)player, (EraTypes)newEra); }
+		void techAcquired(vp_int32 team, vp_int32 tech) { Legacy::exe()->GameplayTechAcquired((TeamTypes)team, (TechTypes)tech); }
+		void metTeam(vp_int32 myTeam, vp_int32 theirTeam) { Legacy::exe()->GameplayMetTeam((TeamTypes)myTeam, (TeamTypes)theirTeam); }
+		void warStateChanged(vp_int32 team1, vp_int32 team2, bool war) { Legacy::exe()->GameplayWarStateChanged((TeamTypes)team1, (TeamTypes)team2, war); }
 		void goldenAgeStarted() { Legacy::exe()->GameplayGoldenAgeStarted(); }
 		void goldenAgeEnded() { Legacy::exe()->GameplayGoldenAgeEnded(); }
-		void turnChanged(int32 newTurn) { Legacy::exe()->GameplayTurnChanged(newTurn); }
-		void activePlayerChanged(int32 newPlayer) { Legacy::exe()->GameplayActivePlayerChanged((PlayerTypes)newPlayer); }
+		void turnChanged(vp_int32 newTurn) { Legacy::exe()->GameplayTurnChanged(newTurn); }
+		void activePlayerChanged(vp_int32 newPlayer) { Legacy::exe()->GameplayActivePlayerChanged((PlayerTypes)newPlayer); }
 	};
 }
 

@@ -11,9 +11,6 @@
 
 struct UserInterfaceStandIn : IEngineUserInterface
 {
-	typedef VpInterface::int32 int32;
-	typedef VpInterface::uint32 uint32;
-
 	static IEngineUserInterface* getInstance()
 	{
 		static UserInterfaceStandIn s_instance;
@@ -139,10 +136,6 @@ struct UserInterfaceStandIn : IEngineUserInterface
 
 struct GameplayEventsStandIn : IEngineGameplayEvents
 {
-	typedef VpInterface::int32 int32;
-	typedef VpInterface::uint32 uint32;
-	typedef VpInterface::uint8 uint8;
-
 	static IEngineGameplayEvents* getInstance()
 	{
 		static GameplayEventsStandIn s_instance;
@@ -204,8 +197,6 @@ struct GameplayEventsStandIn : IEngineGameplayEvents
 
 struct AchievementsStandIn : IEngineAchievements
 {
-	typedef VpInterface::int32 int32;
-
 	static IEngineAchievements* getInstance()
 	{
 		static AchievementsStandIn s_instance;
@@ -225,9 +216,6 @@ struct AchievementsStandIn : IEngineAchievements
 
 struct BinaryPatchesStandIn : IEngineBinaryPatches
 {
-	typedef VpInterface::int32 int32;
-	typedef VpInterface::uint32 uint32;
-
 	static IEngineBinaryPatches* getInstance()
 	{
 		static BinaryPatchesStandIn s_instance;

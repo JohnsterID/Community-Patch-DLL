@@ -45,7 +45,7 @@ struct IEngine {
 	virtual ILocString* lookupLocString(const char* textKey) = 0;
 
 	// Database
-	//! The game database, open and with all mods applied by the time of IGamecore::cacheGameData. Never NULL. Always the
+	//! The game database, open and with all mods applied by the time of IGameCore::cacheGameData. Never NULL. Always the
 	//! same handle, owned by the engine and valid until the dll is unloaded.
 	virtual IDbConnection* getGameDatabase() = 0;
 	//! A new connection, not open yet (IDbConnection::open).
@@ -64,7 +64,7 @@ struct IEngine {
 	//! Writes map to a map file. scenario: also the scenario data.
 	virtual bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) = 0;
 	//! The number of playable civs in a map file, without loading it.
-	virtual VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) = 0;
+	virtual vp_uint32 previewWbMapPlayableCivCount(const wchar_t* filename) = 0;
 
 	// Logs (VpEngineLogging.h)
 	//! Appends text (UTF-8, one message) to the log channel, created if necessary. modifier: Logging::Level | Logging::Flags.
@@ -74,7 +74,7 @@ struct IEngine {
 	// Files (VpEngineFiles.h)
 	//! The absolute path (UTF-8) of a folder or file the engine knows (EnginePath); a folder ends with a separator. An
 	//! empty string if the engine has none. The text stays valid as long as the engine.
-	virtual const char* getPath(VpInterface::int32 path) = 0;
+	virtual const char* getPath(vp_int32 path) = 0;
 	//! Whether the engine's virtual file system has a file of this name (UTF-8, relative to its roots, e.g. a map
 	//! script).
 	virtual bool fileExists(const char* name) = 0;
@@ -86,11 +86,11 @@ struct IEngine {
 	//! A new Lua state of the engine for the gamecore's own scripts (e.g. a map script), with the gamecore API
 	//! registered; name identifies it in the engine's logs. NULL if the engine has none. Free it with release().
 	virtual IRemoteLuaState* createRemoteLuaState(const char* name) = 0;
-	//! Fires the script event eventId (an index into IGamecore::getScriptEvents) with argCount arguments of the types
+	//! Fires the script event eventId (an index into IGameCore::getScriptEvents) with argCount arguments of the types
 	//! the registry declares. Returns whether at least one listener ran; false if there is none (or no script system).
 	//! result: NULL for a Hook; otherwise it receives the combined result (TestAll/TestAny: Boolean, Accumulate:
 	//! Integer), and is left alone when false is returned.
-	virtual bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount,
+	virtual bool fireScriptEvent(vp_uint32 eventId, const ScriptValue* args, vp_int32 argCount,
 		ScriptValue* result) = 0;
 
 	// Engine services. The gamecore queries them once, in oneTimeInit; each pointer stays valid until the dll is
@@ -112,13 +112,13 @@ struct IEngine {
 	//! Whether the mod (its id, UTF-8) is active, in any version.
 	virtual bool isModActivated(const char* modId) = 0;
 	//! Whether the scenario (FiraxisScenario) is the one being played: isModActivated for its mod.
-	virtual bool isScenarioActive(VpInterface::int32 scenario) = 0;
+	virtual bool isScenarioActive(vp_int32 scenario) = 0;
 	//! Whether the package (FiraxisPackage) is installed and owned by the current user.
-	virtual bool isDLCValid(VpInterface::int32 package) = 0;
+	virtual bool isDLCValid(vp_int32 package) = 0;
 
 	// Application state
 	//! A player option (PlayerOptionTypes) of the local user.
-	virtual bool getPlayerOption(VpInterface::int32 playerOption) = 0;
+	virtual bool getPlayerOption(vp_int32 playerOption) = 0;
 	//! The application is shutting down.
 	virtual bool getDone() = 0;
 	//! FireTuner has been connected at some point in this session.
@@ -130,7 +130,7 @@ struct IEngine {
 	//! Shows an error message with a title (both UTF-8) above the game and waits for the answer (ErrorBoxAnswer).
 	//! buttons: ErrorBoxButtons. It does not look at the user's setting for error popups: the caller has to. Any thread
 	//! may call it.
-	virtual VpInterface::int32 showErrorBox(const char* title, const char* message, VpInterface::int32 buttons) = 0;
+	virtual vp_int32 showErrorBox(const char* title, const char* message, vp_int32 buttons) = 0;
 
 	// Content packages
 	//! For the message when the game database does not fit this gamecore: the installed packages that can replace its

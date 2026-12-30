@@ -24,19 +24,19 @@ static struct LegacyBridgeImplementation : IEngine {
 	// World Builder maps
 	bool loadWbMap(WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacyLoadWbMap(map, filename, typeDesc, scenario); }
 	bool saveWbMap(const WbMap* map, const wchar_t* filename, const WbTypeDesc* typeDesc, bool scenario) { return legacySaveWbMap(map, filename, typeDesc, scenario); }
-	VpInterface::uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
+	vp_uint32 previewWbMapPlayableCivCount(const wchar_t* filename) { return legacyPreviewWbMapPlayableCivCount(filename); }
 
 	// Logs
 	void log(const char* channel, const char* text, int modifier) { legacyLog(channel, text, modifier); }
 
 	// Files
-	const char* getPath(VpInterface::int32 path) { return legacyGetPath(static_cast<EnginePath>(path)); }
+	const char* getPath(vp_int32 path) { return legacyGetPath(static_cast<EnginePath>(path)); }
 	bool fileExists(const char* name) { return legacyFileExists(name); }
 	bool getEvaluatedMapScriptPath(const char* path, const Array<char>& buffer) { return legacyGetEvaluatedMapScriptPath(path, buffer); }
 
 	// Scripting
 	IRemoteLuaState* createRemoteLuaState(const char* name) { return legacyCreateRemoteLuaState(name); }
-	bool fireScriptEvent(VpInterface::uint32 eventId, const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
+	bool fireScriptEvent(vp_uint32 eventId, const ScriptValue* args, vp_int32 argCount, ScriptValue* result) { return legacyFireScriptEvent(eventId, args, argCount, result); }
 
 	// Engine services
 	IEngineSession* getSession() { return legacySession(); }
@@ -48,16 +48,16 @@ static struct LegacyBridgeImplementation : IEngine {
 
 	// Mods and DLC
 	bool isModActivated(const char* modId) { return legacyIsModActivated(modId); }
-	bool isScenarioActive(VpInterface::int32 scenario) { return legacyIsScenarioActive(scenario); }
-	bool isDLCValid(VpInterface::int32 package) { return legacyIsDLCValid(package); }
+	bool isScenarioActive(vp_int32 scenario) { return legacyIsScenarioActive(scenario); }
+	bool isDLCValid(vp_int32 package) { return legacyIsDLCValid(package); }
 
 	// Application state
-	bool getPlayerOption(VpInterface::int32 playerOption) { return legacyGetPlayerOption(playerOption); }
+	bool getPlayerOption(vp_int32 playerOption) { return legacyGetPlayerOption(playerOption); }
 	bool getDone() { return legacyGetDone(); }
 	bool tunerEverConnected() { return legacyTunerEverConnected(); }
 	void showError(const char* message) { Legacy::showError(message); }
 	void exitGame(const char* message) { Legacy::exitGame(message); }
-	VpInterface::int32 showErrorBox(const char* title, const char* message, VpInterface::int32 buttons) { return Legacy::showErrorBox(title, message, buttons); }
+	vp_int32 showErrorBox(const char* title, const char* message, vp_int32 buttons) { return Legacy::showErrorBox(title, message, buttons); }
 
 	// Content packages
 	const char* getSuspectContentPackages() { return legacyGetSuspectContentPackages(); }

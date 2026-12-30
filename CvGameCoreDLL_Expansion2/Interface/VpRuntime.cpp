@@ -13,13 +13,13 @@ static double QueryClockSecondsPerTick() {
 // Initialized when the DLL is loaded, so no thread can observe it unset
 static const double s_dClockSecondsPerTick = QueryClockSecondsPerTick();
 
-long long VpClockTicks() {
+long long VPClockTicks() {
 	LARGE_INTEGER kCounter;
 	QueryPerformanceCounter(&kCounter);
 	return kCounter.QuadPart;
 }
 
-double VpClockSecondsPerTick() {
+double VPClockSecondsPerTick() {
 	return s_dClockSecondsPerTick;
 }
 

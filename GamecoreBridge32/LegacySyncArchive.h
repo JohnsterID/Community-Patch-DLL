@@ -33,7 +33,7 @@ namespace Legacy
 	};
 
 	//! Writes the gamecore's data as the delta above, for the exe's send*SyncCheck.
-	void writeSyncCheck(FMemoryStream& stream, const ConstArray<VpInterface::uint8>& data);
+	void writeSyncCheck(FMemoryStream& stream, const ConstArray<vp_uint8>& data);
 }
 
 #endif

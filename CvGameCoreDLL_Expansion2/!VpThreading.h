@@ -48,7 +48,7 @@ namespace Threading
 	void beginRead();
 	void endRead();
 
-	//! Acquires the read lock and keeps other exclusive readers out. Not part of IGamecore.
+	//! Acquires the read lock and keeps other exclusive readers out. Not part of IGameCore.
 	void beginExclusiveRead();
 	//! The same, but never waits: false, and nothing to end, if it would have to.
 	bool tryBeginExclusiveRead();

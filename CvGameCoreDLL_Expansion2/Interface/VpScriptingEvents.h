@@ -9,7 +9,7 @@
 //     if (!ScriptingEvents.CityCanTrain.TestAll(getOwner(), this, eUnit)) return false;
 //     int iTurns = ScriptingEvents.GetContractDuration.Accumulate(ePlayer, eContract);
 //
-// Every event registers itself in the registry (IGamecore::getScriptEvents) when it is constructed. All events are
+// Every event registers itself in the registry (IGameCore::getScriptEvents) when it is constructed. All events are
 // members of one object (ScriptingEventList), so they are constructed in declaration order: the ids are the same on
 // every machine and in every run.
 //
@@ -44,7 +44,7 @@ namespace ScriptEventSupport
 	template<class T> struct Arg {
 		typedef T param;
 		enum { type = ScriptType::Integer };
-		static ScriptValue make(T value) { return ScriptValue::integer((VpInterface::int64)value); }
+		static ScriptValue make(T value) { return ScriptValue::integer((int64)value); }
 	};
 	template<> struct Arg<bool> {
 		typedef bool param;
@@ -76,7 +76,7 @@ namespace ScriptEventSupport
 	template<class C> struct ObjectArg {
 		typedef const C* param;
 		enum { type = ScriptType::Integer };
-		static ScriptValue make(const C* object) { return ScriptValue::integer(object ? (VpInterface::int64)object->GetID() : -1); }
+		static ScriptValue make(const C* object) { return ScriptValue::integer(object ? (int64)object->GetID() : -1); }
 	};
 	template<> struct Arg<CvCity> : ObjectArg<CvCity> {};
 	template<> struct Arg<CvUnit> : ObjectArg<CvUnit> {};
@@ -88,33 +88,33 @@ namespace ScriptEventSupport
 
 	class EventBase {
 	public:
-		VpInterface::uint32 id() const { return m_id; }
+		uint32 id() const { return m_id; }
 
 	protected:
-		EventBase(const char* name, ScriptEventKind::Kind kind, VpInterface::int32 argCount,
-			const VpInterface::int32* argTypes, const char* argNames);
+		EventBase(const char* name, ScriptEventKind::Kind kind, int32 argCount,
+			const int32* argTypes, const char* argNames);
 		//! Fires the event. Returns whether a listener ran (result is set only then).
-		bool fire(const ScriptValue* args, VpInterface::int32 argCount, ScriptValue* result) const;
+		bool fire(const ScriptValue* args, int32 argCount, ScriptValue* result) const;
 
 	private:
 		EventBase(const EventBase&);
 		EventBase& operator=(const EventBase&);
 
-		VpInterface::uint32 m_id; //!< index into the registry
+		uint32 m_id; //!< index into the registry
 	};
 
 	class HookBase : public EventBase {
 	protected:
-		HookBase(const char* name, VpInterface::int32 argCount, const VpInterface::int32* argTypes, const char* argNames, int /*noListener*/)
+		HookBase(const char* name, int32 argCount, const int32* argTypes, const char* argNames, int /*noListener*/)
 			: EventBase(name, ScriptEventKind::Hook, argCount, argTypes, argNames) {}
-		void call(const ScriptValue* args, VpInterface::int32 argCount) const { fire(args, argCount, NULL); }
+		void call(const ScriptValue* args, int32 argCount) const { fire(args, argCount, NULL); }
 	};
 
 	class TestAllBase : public EventBase {
 	protected:
-		TestAllBase(const char* name, VpInterface::int32 argCount, const VpInterface::int32* argTypes, const char* argNames, bool noListener)
+		TestAllBase(const char* name, int32 argCount, const int32* argTypes, const char* argNames, bool noListener)
 			: EventBase(name, ScriptEventKind::TestAll, argCount, argTypes, argNames), m_noListener(noListener) {}
-		bool call(const ScriptValue* args, VpInterface::int32 argCount) const {
+		bool call(const ScriptValue* args, int32 argCount) const {
 			ScriptValue result = ScriptValue::boolean(m_noListener);
 			return fire(args, argCount, &result) ? result.i != 0 : m_noListener;
 		}
@@ -124,9 +124,9 @@ namespace ScriptEventSupport
 
 	class TestAnyBase : public EventBase {
 	protected:
-		TestAnyBase(const char* name, VpInterface::int32 argCount, const VpInterface::int32* argTypes, const char* argNames, bool noListener)
+		TestAnyBase(const char* name, int32 argCount, const int32* argTypes, const char* argNames, bool noListener)
 			: EventBase(name, ScriptEventKind::TestAny, argCount, argTypes, argNames), m_noListener(noListener) {}
-		bool call(const ScriptValue* args, VpInterface::int32 argCount) const {
+		bool call(const ScriptValue* args, int32 argCount) const {
 			ScriptValue result = ScriptValue::boolean(m_noListener);
 			return fire(args, argCount, &result) ? result.i != 0 : m_noListener;
 		}
@@ -136,9 +136,9 @@ namespace ScriptEventSupport
 
 	class AccumulateBase : public EventBase {
 	protected:
-		AccumulateBase(const char* name, VpInterface::int32 argCount, const VpInterface::int32* argTypes, const char* argNames, int noListener)
+		AccumulateBase(const char* name, int32 argCount, const int32* argTypes, const char* argNames, int noListener)
 			: EventBase(name, ScriptEventKind::Accumulate, argCount, argTypes, argNames), m_noListener(noListener) {}
-		int call(const ScriptValue* args, VpInterface::int32 argCount) const {
+		int call(const ScriptValue* args, int32 argCount) const {
 			ScriptValue result = ScriptValue::integer(0);
 			return fire(args, argCount, &result) ? (int)result.i : m_noListener;
 		}
@@ -146,8 +146,8 @@ namespace ScriptEventSupport
 		int m_noListener;
 	};
 
-	//! The registry (IGamecore::getScriptEvents)
-	const ScriptEventDesc* getRegistry(VpInterface::uint32* count);
+	//! The registry (IGameCore::getScriptEvents)
+	const ScriptEventDesc* getRegistry(uint32* count);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -166,7 +166,7 @@ namespace ScriptEventSupport
 #define VPSE_UNPAREN(...) __VA_ARGS__
 #define VPSE_P(T, n) ScriptEventSupport::Arg<T>::param n
 #define VPSE_V(T, n) ScriptEventSupport::Arg<T>::make(n)
-#define VPSE_T(T) (VpInterface::int32)ScriptEventSupport::Arg<T>::type
+#define VPSE_T(T) (int32)ScriptEventSupport::Arg<T>::type
 
 #define VPSE_RETURN_Hook       void
 #define VPSE_RETURN_TestAll    bool
@@ -176,7 +176,7 @@ namespace ScriptEventSupport
 #define VPSE_DEFINE(KIND, NOLISTENER, MEMBER, NAME, N, PARAMS, VALUES, TYPES, NAMES) \
 	struct MEMBER##_Event : ScriptEventSupport::KIND##Base { \
 		MEMBER##_Event() : ScriptEventSupport::KIND##Base(#NAME, N, argTypes(), NAMES, NOLISTENER) {} \
-		static const VpInterface::int32* argTypes() { static const VpInterface::int32 vpseTypes[] = { VPSE_UNPAREN TYPES }; return vpseTypes; } \
+		static const int32* argTypes() { static const int32 vpseTypes[] = { VPSE_UNPAREN TYPES }; return vpseTypes; } \
 		VPSE_RETURN_##KIND KIND PARAMS const { const ScriptValue vpseArgs[] = { VPSE_UNPAREN VALUES }; return call(vpseArgs, N); } \
 	} MEMBER;
 

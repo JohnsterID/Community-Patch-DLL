@@ -2,7 +2,7 @@
 #ifndef INCLUDED_VP_CORE_IMPLEMENTATIONS
 #define INCLUDED_VP_CORE_IMPLEMENTATIONS
 
-// The gamecore's implementations of the interfaces that exist once. Internal: the engine gets them from IGamecore, and
+// The gamecore's implementations of the interfaces that exist once. Internal: the engine gets them from IGameCore, and
 // the gamecore itself calls its own classes. They hold no state, so they can be had at any time.
 
 #include <string>
@@ -23,7 +23,7 @@ bool isNetworkDealWithAI(PlayerTypes eFromPlayer, PlayerTypes eToPlayer);
 
 //! Fills an interface's text buffer: as much as fits, zero-terminated. Returns the length of the whole text without the
 //! terminator.
-inline VpInterface::uint32 copyText(const std::string& text, const Array<char>& buffer)
+inline uint32 copyText(const std::string& text, const Array<char>& buffer)
 {
 	if (buffer.count > 0)
 	{
@@ -31,10 +31,10 @@ inline VpInterface::uint32 copyText(const std::string& text, const Array<char>& 
 		memcpy(buffer.data, text.data(), length);
 		buffer.data[length] = '\0';
 	}
-	return (VpInterface::uint32)text.size();
+	return (uint32)text.size();
 }
 
 //! IScriptApi::readReplay (VpCoreReplay.cpp)
-VpInterface::int32 readReplay(ScriptCall* call, VpStreamBase* stream);
+int32 readReplay(ScriptCall* call, VPStreamBase* stream);
 
 #endif

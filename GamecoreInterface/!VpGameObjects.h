@@ -23,7 +23,7 @@
 //  - Enums of the game (!VpEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.
 //
 // Using objects
-//  - Reading needs the read lock whenever another thread could change the game (IGamecore::acquireReadLock). The object
+//  - Reading needs the read lock whenever another thread could change the game (IGameCore::acquireReadLock). The object
 //    interfaces do not check this. Exceptions are marked.
 //  - A pointer the engine is given in a call is valid during that call. A pointer it asked for is valid until it
 //    releases its lock or calls something that changes the game. The same goes for texts (UTF-8) that are returned.
@@ -62,8 +62,8 @@ namespace ObjectUID {
 		TagBits   = 8,
 		SerialShift = 32
 	};
-	inline VpInterface::uint32 index(VpInterface::uint64 uid) { return (VpInterface::uint32)(uid & ((1u << IndexBits) - 1)); }
-	inline VpInterface::int32 tag(VpInterface::uint64 uid) { return (VpInterface::int32)((uid >> TagShift) & ((1u << TagBits) - 1)); }
+	inline vp_uint32 index(vp_uint64 uid) { return (vp_uint32)(uid & ((1u << IndexBits) - 1)); }
+	inline vp_int32 tag(vp_uint64 uid) { return (vp_int32)((uid >> TagShift) & ((1u << TagBits) - 1)); }
 }
 
 //! A game object that may die, by UID.
@@ -72,10 +72,10 @@ namespace ObjectUID {
 //! a hidden pointer, unlike a plain uint64, so getters write it to an out parameter instead.
 template<class T>
 struct ObjectHandle {
-	VpInterface::uint64 uid; //!< 0: none
+	vp_uint64 uid; //!< 0: none
 
 	static ObjectHandle none() { ObjectHandle h; h.uid = 0; return h; }
-	static ObjectHandle fromUID(VpInterface::uint64 uid) { ObjectHandle h; h.uid = uid; return h; }
+	static ObjectHandle fromUID(vp_uint64 uid) { ObjectHandle h; h.uid = uid; return h; }
 	bool isNone() const { return uid == 0; }
 };
 

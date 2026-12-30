@@ -4,11 +4,10 @@
 
 // IPlot: every function forwards to its CvPlot, m_object.
 
-using VpInterface::int32;
 using ObjectHandles::interfaceOf;
 
 int32 PlotImplementation::getPlotIndex() const { return m_object->GetPlotIndex(); }
-VpInterface::uint64 PlotImplementation::getUID() const { return ScriptingUID(m_object).raw(); }
+uint64 PlotImplementation::getUID() const { return ScriptingUID(m_object).raw(); }
 int32 PlotImplementation::getX() const { return m_object->getX(); }
 int32 PlotImplementation::getY() const { return m_object->getY(); }
 int32 PlotImplementation::getContinentType() const { return m_object->GetContinentType(); }

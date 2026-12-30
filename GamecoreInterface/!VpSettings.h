@@ -3,7 +3,7 @@
 #define INCLUDED_VP_SETTINGS
 
 // CoreSettings: the plain settings and switches the engine and the gamecore share. The gamecore has one static instance
-// (IGamecore::getSettings); both sides read and write its fields directly, at any time and without a lock.
+// (IGameCore::getSettings); both sides read and write its fields directly, at any time and without a lock.
 //
 // What belongs here: a primitive value that needs no reaction when it changes, is not part of a savegame and is not
 // reset with a game. Anything else keeps its functions (IPregame, IGameUnsafe).
@@ -19,8 +19,8 @@ struct CoreSettings {
 	bool playerAndCityAILogSplit;         //!< separate log files for each player and city
 	bool tutorialLogging;
 	bool tutorialDebugging;
-	bool outOfSyncDebugging;              //!< the gamecore's debug build also sets it when a multiplayer game starts
-	VpInterface::int32 randLogging;       //!< RandLoggingFlags; 0: off
+	bool outOfSyncDebugging;       //!< the gamecore's debug build also sets it when a multiplayer game starts
+	vp_int32 randLogging;          //!< RandLoggingFlags; 0: off
 
 	// Application
 	bool allowRClickMovementWhileScrolling;
@@ -31,7 +31,7 @@ struct CoreSettings {
 	//! map, and back to false before it takes the map down.
 	bool graphicsInitialized;
 	//! The engine may use its binary patches (IEngineBinaryPatches; CustomModOptions BIN_HOOKS). Set by
-	//! IGamecore::cacheGameData; false before.
+	//! IGameCore::cacheGameData; false before.
 	bool binaryPatches;
 };
 VP_ASSERT_SIZE(CoreSettings, 20, 20);

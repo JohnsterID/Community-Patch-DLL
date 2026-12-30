@@ -13,27 +13,27 @@
 //
 // has SYNC_ARCHIVE_MEMBER(CvPlot) in its declaration, and attaches the archive in its constructor
 // (m_syncArchive.attach(this, getSyncTable(*this)), see VpSyncTable.h). A sync var is no object: there is one table per
-// class (VpSyncTable), and each object only keeps a copy of the values it has sent, and only in a network game.
+// class (VPSyncTable), and each object only keeps a copy of the values it has sent, and only in a network game.
 
 template<typename Container>
-struct VpSyncVarList;
+struct VPSyncVarList;
 
-class VpSyncArchive;
-struct VpSyncTable;
+class VPSyncArchive;
+struct VPSyncTable;
 
 //! Takes over the values of a received sync check. Specialize it (declare that next to the class's list of sync vars) if
 //! something outside of the synced members has to follow: see CvUnit.
 template<typename Container>
-void customApply(Container& object, VpSyncArchive& archive, const ConstArray<VpInterface::uint8>& data);
+void customApply(Container& object, VPSyncArchive& archive, const ConstArray<uint8>& data);
 
 // In the container's class declaration: the archive, and access to the private members for its list
 #define SYNC_ARCHIVE_MEMBER(containerType) \
-	friend struct VpSyncVarList<containerType>; \
-	VpSyncArchive m_syncArchive;
+	friend struct VPSyncVarList<containerType>; \
+	VPSyncArchive m_syncArchive;
 
 // Begins a container's list of sync vars
 #define SYNC_ARCHIVE_BEGIN(containerType) \
-template<> struct VpSyncVarList<containerType> { \
+template<> struct VPSyncVarList<containerType> { \
 	enum { FIRST_VAR_ = __COUNTER__ + 1 }; \
 	template<typename Visitor> \
 	static void visit(const containerType& container, Visitor& visitor) {
@@ -61,14 +61,14 @@ template<> struct VpSyncVarList<containerType> { \
 #define SYNC_ARCHIVE_VAR_TYPE(...) __VA_ARGS__
 
 //! The sync archive of one object.
-class VpSyncArchive : public ISyncArchive
+class VPSyncArchive : public ISyncArchive
 {
 public:
-	VpSyncArchive();
-	virtual ~VpSyncArchive();
+	VPSyncArchive();
+	virtual ~VPSyncArchive();
 
 	//! For the object's constructor; table: getSyncTable(*this).
-	void attach(void* pObject, const VpSyncTable& kTable);
+	void attach(void* pObject, const VPSyncTable& kTable);
 
 	//! Starts to track changes: the first check sends what differs from the types' default values...
 	void startFromDefaults();
@@ -80,20 +80,20 @@ public:
 
 	//! Writes the members that have changed since the last call to data, in place of its contents. false: none.
 	//! Does nothing unless the archive is tracking.
-	bool collectChanges(std::vector<VpInterface::uint8>& data);
+	bool collectChanges(std::vector<uint8>& data);
 
-	virtual bool compare(const ConstArray<VpInterface::uint8>& data) const;
-	virtual void apply(const ConstArray<VpInterface::uint8>& data);
+	virtual bool compare(const ConstArray<uint8>& data) const;
+	virtual void apply(const ConstArray<uint8>& data);
 
 	//! Only writes the values into the members, for customApply.
-	void applyValues(const ConstArray<VpInterface::uint8>& data);
+	void applyValues(const ConstArray<uint8>& data);
 
 private:
-	VpSyncArchive(const VpSyncArchive&);
-	VpSyncArchive& operator=(const VpSyncArchive&);
+	VPSyncArchive(const VPSyncArchive&);
+	VPSyncArchive& operator=(const VPSyncArchive&);
 
 	void* m_pObject;
-	const VpSyncTable* m_pTable;
+	const VPSyncTable* m_pTable;
 	char* m_pSentValues; // the values last sent, laid out by the table; NULL: not tracking
 };
 

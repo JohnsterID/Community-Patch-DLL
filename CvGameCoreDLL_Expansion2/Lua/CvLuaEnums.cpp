@@ -22,7 +22,7 @@
 #include "../CvMinorCivAI.h"
 
 // Helpers for the flat list below: EnumStart selects the table that the following RegisterEnum calls write to.
-#define EnumStart(name) { IScriptApiTable* pEnum = coll->addGamecoreUtility(name)
+#define EnumStart(name) { IScriptApiTable* pEnum = coll->addGameCoreUtility(name)
 #define EnumEnd() }((void)0)
 #define RegisterEnum(e) pEnum->addInteger(#e, (int)(e))
 

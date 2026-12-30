@@ -8,7 +8,7 @@
 //
 //  FILE:    CvGameDataLoader.h
 //
-//  PURPOSE: Loads the game data from the game database into the gamecore (IGamecore::cacheGameData)
+//  PURPOSE: Loads the game data from the game database into the gamecore (IGameCore::cacheGameData)
 //
 #pragma once
 

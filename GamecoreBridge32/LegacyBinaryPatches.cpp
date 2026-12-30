@@ -4,13 +4,10 @@
 #include "LegacyCore.h"
 #include "CvExe.h"
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 namespace
 {
 	//! Scripts can call these from any thread (GameEvents hooks run on the gamecore thread), but they are for the UI thread.
-	int32 onUIThread(Exe::Reason (*pfnCall)())
+	vp_int32 onUIThread(Exe::Reason (*pfnCall)())
 	{
 		return Legacy::exe()->IsGameCoreThread() ? Exe::REASON_NOT_UI_THREAD : pfnCall();
 	}
@@ -21,21 +18,21 @@ namespace
 		bool isPresent() { return true; }
 
 		const char* getBuildName() { return Exe::GetBuildName(); }
-		const char* getReasonName(int32 reason) { return Exe::GetReasonName((Exe::Reason)reason); }
+		const char* getReasonName(vp_int32 reason) { return Exe::GetReasonName((Exe::Reason)reason); }
 
 		// Multiplayer
-		int32 canScheduleResync() { return onUIThread(Exe::CanScheduleResync); }
-		int32 tryScheduleResync() { return onUIThread(Exe::TryScheduleResync); }
-		int32 canEnableTunerInMultiplayer() { return onUIThread(Exe::CanEnableTunerInMultiplayer); }
-		int32 tryEnableTunerInMultiplayer() { return onUIThread(Exe::TryEnableTunerInMultiplayer); }
+		vp_int32 canScheduleResync() { return onUIThread(Exe::CanScheduleResync); }
+		vp_int32 tryScheduleResync() { return onUIThread(Exe::TryScheduleResync); }
+		vp_int32 canEnableTunerInMultiplayer() { return onUIThread(Exe::CanEnableTunerInMultiplayer); }
+		vp_int32 tryEnableTunerInMultiplayer() { return onUIThread(Exe::TryEnableTunerInMultiplayer); }
 
 		// User interface
-		int32 canDisableEngineYieldIconManager() { return onUIThread(Exe::CanDisableEngineYieldIconManager); }
-		int32 tryDisableEngineYieldIconManager() { return onUIThread(Exe::TryDisableEngineYieldIconManager); }
-		int32 canGrowUICommandStream() { return onUIThread(Exe::CanGrowUICommandStream); }
-		int32 tryGrowUICommandStream() { return onUIThread(Exe::TryGrowUICommandStream); }
-		int32 canGetUICommandStreamUsage() { return onUIThread(Exe::CanGetUICommandStreamUsage); }
-		int32 tryGetUICommandStreamUsage(uint32* used, uint32* capacity)
+		vp_int32 canDisableEngineYieldIconManager() { return onUIThread(Exe::CanDisableEngineYieldIconManager); }
+		vp_int32 tryDisableEngineYieldIconManager() { return onUIThread(Exe::TryDisableEngineYieldIconManager); }
+		vp_int32 canGrowUICommandStream() { return onUIThread(Exe::CanGrowUICommandStream); }
+		vp_int32 tryGrowUICommandStream() { return onUIThread(Exe::TryGrowUICommandStream); }
+		vp_int32 canGetUICommandStreamUsage() { return onUIThread(Exe::CanGetUICommandStreamUsage); }
+		vp_int32 tryGetUICommandStreamUsage(vp_uint32* used, vp_uint32* capacity)
 		{
 			if (Legacy::exe()->IsGameCoreThread())
 				return Exe::REASON_NOT_UI_THREAD;
@@ -52,7 +49,7 @@ namespace
 		}
 
 		// Graphics
-		int32 tryReadEventStreamStats(EventStreamStats* stats)
+		vp_int32 tryReadEventStreamStats(EventStreamStats* stats)
 		{
 			Exe::LocalMachineEventStreamStats kStats;
 			const Exe::Reason eReason = Exe::TryReadLocalMachineEventStreamStats(kStats);
@@ -66,8 +63,8 @@ namespace
 			}
 			return eReason;
 		}
-		int32 canRepairCityArt() { return Exe::CanRepairCityArt(); }
-		int32 tryRepairCityArt(CityHandle city)
+		vp_int32 canRepairCityArt() { return Exe::CanRepairCityArt(); }
+		vp_int32 tryRepairCityArt(CityHandle city)
 		{
 			const ICity* pCity = Legacy::game()->resolveCity(city);
 			return pCity ? Exe::TryRepairCityArt(*pCity) : Exe::REASON_UNAVAILABLE;

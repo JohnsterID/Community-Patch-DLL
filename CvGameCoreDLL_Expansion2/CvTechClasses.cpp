@@ -2234,11 +2234,11 @@ void CvTeamTechs::Write(FDataStream& kStream) const
 		for(int i = 0; i < iNumTechs; ++i)
 			CvInfosSerializationHelper::WriteHashed(kStream, m_pTechs->GetEntry(i));
 
-		kStream << VpArrayWrapper<bool>(iNumTechs, m_pabHasTech);
-		kStream << VpArrayWrapper<bool>(iNumTechs, m_pabNoTradeTech);
-		kStream << VpArrayWrapper<int>(iNumTechs, m_paiResearchProgressTimes100);
-		kStream << VpArrayWrapper<int>(iNumTechs, m_paiEurekaCounter);
-		kStream << VpArrayWrapper<int>(iNumTechs, m_paiTechCount);
+		kStream << VPArrayWrapper<bool>(iNumTechs, m_pabHasTech);
+		kStream << VPArrayWrapper<bool>(iNumTechs, m_pabNoTradeTech);
+		kStream << VPArrayWrapper<int>(iNumTechs, m_paiResearchProgressTimes100);
+		kStream << VPArrayWrapper<int>(iNumTechs, m_paiEurekaCounter);
+		kStream << VPArrayWrapper<int>(iNumTechs, m_paiTechCount);
 	}
 	else
 	{

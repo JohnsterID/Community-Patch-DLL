@@ -17,7 +17,7 @@
 /// Elements are copied with their copy constructor and assignment. Capacity is kept when nodes are removed or the
 /// list is cleared.
 template<class T>
-class VpArrayList
+class VPArrayList
 {
 public:
 	void clear() { m_vec.clear(); }

@@ -4,9 +4,6 @@
 
 // ITeam: every function forwards to its CvTeam, m_object.
 
-using VpInterface::int32;
-using VpInterface::uint32;
-
 int32 TeamImplementation::getId() const { return m_object->GetID(); }
 int32 TeamImplementation::getLeaderId() const { return m_object->getLeaderID(); }
 bool TeamImplementation::isAlive() const { return m_object->isAlive(); }
@@ -30,8 +27,8 @@ uint32 TeamImplementation::getTechs(const Array<int32>& techs) const
 			techs[count++] = i;
 	return count;
 }
-void TeamImplementation::write(VpStreamBase* stream) const
+void TeamImplementation::write(VPStreamBase* stream) const
 {
-	VpStream saveTo(stream);
+	VPStream saveTo(stream);
 	m_object->Write(saveTo);
 }
