@@ -126,12 +126,6 @@ bool legacyFireScriptEvent(vp_uint32 eventId, const ScriptValue* args, vp_int32 
 		}
 	}
 
-	// Must release the gamecore lock: if the main thread holds the Lua lock and waits for the gamecore lock, we would
-	// freeze
-	const bool bHadLock = Legacy::exe()->HasGameCoreLock();
-	if(bHadLock)
-		Legacy::exe()->ReleaseGameCoreLock();
-
 	bool bRan = false;
 	switch(desc.kind)
 	{
@@ -162,8 +156,6 @@ bool legacyFireScriptEvent(vp_uint32 eventId, const ScriptValue* args, vp_int32 
 	}
 	}
 
-	if(bHadLock)
-		Legacy::exe()->GetGameCoreLock();
 	pkScriptSystem->DestroyArgs(pkArgs);
 	return bRan;
 }

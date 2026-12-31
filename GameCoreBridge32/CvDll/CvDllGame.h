@@ -7,6 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "LegacyCore.h"
 
 class CvDllGame : public ICvGame2
 {
@@ -119,5 +120,6 @@ public:
 private:
 	void DLLCALL Destroy();
 
+	const Legacy::ReadLock m_lock;
 	unsigned int m_uiRefCount;
 };

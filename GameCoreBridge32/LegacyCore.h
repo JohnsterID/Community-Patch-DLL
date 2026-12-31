@@ -33,6 +33,42 @@ namespace Legacy
 	//! IEngine::showErrorBox (LegacyAssert.cpp).
 	vp_int32 showErrorBox(const char* title, const char* message, vp_int32 buttons);
 
+	//! Holds the gamecore's read lock for its lifetime. CvDllGame and CvDllPlayer have one: the exe keeps them for as long
+	//! as it reads the game, and the other wrappers rely on that.
+	class ReadLock
+	{
+	public:
+		ReadLock() { if (getGameCore()) getGameCore()->acquireReadLock(); }
+		~ReadLock() { if (getGameCore()) getGameCore()->releaseReadLock(); }
+
+	private:
+		ReadLock(const ReadLock&);
+		ReadLock& operator=(const ReadLock&);
+	};
+
+	//! Releases every level of the read lock that the calling thread has through its ReadLocks, and takes them again at
+	//! the end. Not for a thread with the write lock.
+	class ReadLockLift
+	{
+	public:
+		ReadLockLift() : m_depth(0)
+		{
+			for (; getGameCore()->hasReadLock(); ++m_depth)
+				getGameCore()->releaseReadLock();
+		}
+		~ReadLockLift()
+		{
+			for (; m_depth > 0; --m_depth)
+				getGameCore()->acquireReadLock();
+		}
+
+	private:
+		ReadLockLift(const ReadLockLift&);
+		ReadLockLift& operator=(const ReadLockLift&);
+
+		int m_depth;
+	};
+
 	inline IPregame* pregame() { return getGameCore()->getPregame(); }
 	inline IWorldBuilderMaps* worldBuilderMaps() { return getGameCore()->getWorldBuilderMaps(); }
 	inline IGameSetup* gameSetup() { return getGameCore()->getGameSetup(); }

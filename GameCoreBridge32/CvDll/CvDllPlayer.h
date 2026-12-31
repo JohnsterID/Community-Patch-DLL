@@ -7,6 +7,7 @@
 	------------------------------------------------------------------------------------------------------- */
 #pragma once
 #include "CvDllInterfaces.h"
+#include "LegacyCore.h"
 #include "VPCorePlayer.h"
 #include "LegacySyncArchive.h"
 
@@ -107,6 +108,7 @@ public:
 private:
 	void DLLCALL Destroy();
 
+	const Legacy::ReadLock m_lock;
 	unsigned int m_uiRefCount;
 	PlayerTypes m_ePlayer; // not m_pPlayer->getId(): that is none between uninit and the next init or read
 	IPlayer* m_pPlayer;

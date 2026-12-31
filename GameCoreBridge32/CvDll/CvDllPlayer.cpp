@@ -17,7 +17,6 @@
 #include "LegacyStream.h"
 #include "LegacySaveReader.h"
 #include "LegacyCore.h"
-#include "LegacyExe.h"
 #include "LegacyObjects.h"
 
 
@@ -26,14 +25,10 @@ CvDllPlayer::CvDllPlayer(PlayerTypes ePlayer)
 	, m_ePlayer(ePlayer)
 	, m_pPlayer(&Legacy::game()->getPlayer(ePlayer))
 {
-	if(Legacy::exe())
-		Legacy::exe()->GetGameCoreLock();
 }
 //------------------------------------------------------------------------------
 CvDllPlayer::~CvDllPlayer()
 {
-	if(Legacy::exe())
-		Legacy::exe()->ReleaseGameCoreLock();
 }
 //------------------------------------------------------------------------------
 void* CvDllPlayer::QueryInterface(GUID guidInterface)

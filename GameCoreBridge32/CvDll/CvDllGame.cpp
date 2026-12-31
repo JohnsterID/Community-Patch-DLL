@@ -16,7 +16,6 @@
 #include "CvExe.h"
 #include "LegacyCore.h"
 #include "LegacyLogging.h"
-#include "LegacyExe.h"
 #include "LegacyObjects.h"
 #include "LegacyStream.h"
 #include "LegacySaveDatabase.h"
@@ -25,14 +24,10 @@
 CvDllGame::CvDllGame()
 	: m_uiRefCount(1)
 {
-	if(Legacy::exe())
-		Legacy::exe()->GetGameCoreLock();
 }
 //------------------------------------------------------------------------------
 CvDllGame::~CvDllGame()
 {
-	if(Legacy::exe())
-		Legacy::exe()->ReleaseGameCoreLock();
 }
 //------------------------------------------------------------------------------
 void* CvDllGame::QueryInterface(GUID guidInterface)
@@ -482,6 +477,7 @@ void CvDllGame::UnitIsMoving()
 void CvDllGame::Update()
 {
 	Exe::AnnounceTunerAfterLoad();
+	const Legacy::ReadLockLift kLift; // the update takes the locks it needs, and is refused while this thread has one
 	Legacy::gameUnsafe()->update();
 }
 //------------------------------------------------------------------------------
