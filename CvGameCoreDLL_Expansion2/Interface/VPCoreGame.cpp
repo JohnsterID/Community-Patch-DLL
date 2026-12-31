@@ -37,8 +37,8 @@ namespace
 		// Objects
 		virtual IMap* getMap() const { return getMapImplementation(); }
 		virtual IGameDeals* getGameDeals() const { return getGameDealsImplementation(); }
-		virtual IPlayer* getPlayer(int32 player) const { return GET_PLAYER((PlayerTypes)player).getInterface(); }
-		virtual ITeam* getTeam(int32 team) const { return GET_TEAM((TeamTypes)team).getInterface(); }
+		virtual IPlayer& getPlayer(int32 player) const { return *GET_PLAYER((PlayerTypes)player).getInterface(); }
+		virtual ITeam& getTeam(int32 team) const { return *GET_TEAM((TeamTypes)team).getInterface(); }
 		virtual IUnit* resolveUnit(UnitHandle unit) const { return interfaceOf(ObjectHandles::unit(unit)); }
 		virtual ICity* resolveCity(CityHandle city) const { return interfaceOf(ObjectHandles::city(city)); }
 		virtual IDeal* resolveDeal(DealHandle deal) const { return interfaceOf(ObjectHandles::deal(deal)); }
@@ -226,7 +226,7 @@ namespace
 		{
 			return interfaceOf(GC.getGame().GetGameDeals().GetHistoricDeal((PlayerTypes)player, index));
 		}
-		virtual IDeal* getTempDeal() const { return interfaceOf(GC.getGame().GetGameDeals().GetTempDeal()); }
+		virtual IDeal& getTempDeal() const { return *GC.getGame().GetGameDeals().GetTempDeal(); }
 		virtual IDeal* getScratchDeal(uint32 id) const { return interfaceOf(GC.getGame().GetGameDeals().GetDeal(id)); }
 	};
 }

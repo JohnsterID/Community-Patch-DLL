@@ -31,7 +31,7 @@ namespace
 		// Dirty bits
 		void setDirty(vp_int32 dirtyBit, bool value) { ui()->setDirty((InterfaceDirtyBits)dirtyBit, value); }
 		void makeInterfaceDirty() { ui()->makeInterfaceDirty(); }
-		void setSpecificCityInfoDirty(CityHandle city, vp_int32 cityUpdateType)
+		void setSpecificCityInfoDirty(ICity& city, vp_int32 cityUpdateType)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->SetSpecificCityInfoDirty(pCity.get(), (CityUpdateTypes)cityUpdateType);
@@ -103,23 +103,23 @@ namespace
 		}
 
 		// Camera and map display
-		void lookAt(vp_int32 plot, vp_int32 lookAtType)
+		void lookAt(IPlot& plot, vp_int32 lookAtType)
 		{
-			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
+			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrap(plot);
 			ui()->lookAt(pPlot.get(), (CameraLookAtTypes)lookAtType);
 		}
 		void lookAtSelectionPlot(bool release) { ui()->lookAtSelectionPlot(release); }
-		void updateCountryBorder(vp_int32 plot)
+		void updateCountryBorder(IPlot& plot)
 		{
-			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
+			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrap(plot);
 			ui()->UpdateCountryBorder(pPlot.get());
 		}
-		void addHexToUIRange(vp_int32 plot)
+		void addHexToUIRange(IPlot& plot)
 		{
-			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrapPlot(plot);
+			CvInterfacePtr<ICvPlot1> pPlot = Legacy::wrap(plot);
 			ui()->AddHexToUIRange(pPlot.get());
 		}
-		void addDeferredWonderCommand(vp_int32 wonderCommandType, CityHandle city, vp_int32 building, vp_int32 state)
+		void addDeferredWonderCommand(vp_int32 wonderCommandType, ICity& city, vp_int32 building, vp_int32 state)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->AddDeferredWonderCommand((WonderCommandType)wonderCommandType, pCity.get(), (BuildingTypes)building, state);
@@ -131,28 +131,28 @@ namespace
 		void minimapNotification(vp_int32 x, vp_int32 y, vp_int32 id) { Legacy::exe()->GameplayMinimapNotification(x, y, id); }
 
 		// Unit selection
-		void selectUnit(UnitHandle unit, bool clear, bool toggle, bool sound)
+		void selectUnit(IUnit& unit, bool clear, bool toggle, bool sound)
 		{
 			CvInterfacePtr<ICvUnit1> pUnit = Legacy::wrap(unit);
 			ui()->selectUnit(pUnit.get(), clear, toggle, sound);
 		}
-		void selectGroup(UnitHandle unit, bool shift, bool ctrl, bool alt)
+		void selectGroup(IUnit& unit, bool shift, bool ctrl, bool alt)
 		{
 			CvInterfacePtr<ICvUnit1> pUnit = Legacy::wrap(unit);
 			ui()->selectGroup(pUnit.get(), shift, ctrl, alt);
 		}
-		void insertIntoSelectionList(UnitHandle unit, bool clear, bool toggle, bool group, bool sound, bool minimalChange)
+		void insertIntoSelectionList(IUnit& unit, bool clear, bool toggle, bool group, bool sound, bool minimalChange)
 		{
 			CvInterfacePtr<ICvUnit1> pUnit = Legacy::wrap(unit);
 			ui()->InsertIntoSelectionList(pUnit.get(), clear, toggle, group, sound, minimalChange);
 		}
-		bool removeFromSelectionList(UnitHandle unit)
+		bool removeFromSelectionList(IUnit& unit)
 		{
 			CvInterfacePtr<ICvUnit1> pUnit = Legacy::wrap(unit);
 			return ui()->RemoveFromSelectionList(pUnit.get());
 		}
 		void clearSelectionList() { ui()->ClearSelectionList(); }
-		void visuallyDeselectUnit(UnitHandle unit)
+		void visuallyDeselectUnit(IUnit& unit)
 		{
 			CvInterfacePtr<ICvUnit1> pUnit = Legacy::wrap(unit);
 			ui()->VisuallyDeselectUnit(pUnit.get());
@@ -169,13 +169,13 @@ namespace
 		void setSelectedUnitRevealingNewPlots(bool value) { ui()->SetSelectedUnitRevealingNewPlots(value); }
 
 		// City selection
-		void selectCity(CityHandle city, bool testProduction)
+		void selectCity(ICity& city, bool testProduction)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->selectCity(pCity.get(), testProduction);
 		}
 		void selectLookAtCity(bool add) { ui()->selectLookAtCity(add); }
-		void addSelectedCity(CityHandle city, bool toggle)
+		void addSelectedCity(ICity& city, bool toggle)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			ui()->addSelectedCity(pCity.get(), toggle);
@@ -244,10 +244,9 @@ namespace
 		// Unit selection
 		void getHeadSelectedUnit(UnitHandle* unit) { unwrapTo(ui()->GetHeadSelectedUnit(), unit); }
 		void getLastSelectedUnit(UnitHandle* unit) { unwrapTo(ui()->getLastSelectedUnit(), unit); }
-		bool isUnitSelected(UnitHandle unit)
+		bool isUnitSelected(IUnit& unit)
 		{
-			const IDInfo id = idInfo(unit);
-			return id.eOwner != NO_PLAYER && ui()->IsUnitSelected(id.eOwner, id.iID);
+			return ui()->IsUnitSelected((PlayerTypes)unit.getOwner(), unit.getId());
 		}
 		vp_int32 getLengthSelectionList() { return ui()->GetLengthSelectionList(); }
 		vp_uint32 getSelectedUnits(const Array<UnitHandle>& units)
@@ -274,7 +273,7 @@ namespace
 
 		// City selection
 		void getHeadSelectedCity(CityHandle* city) { unwrapTo(ui()->getHeadSelectedCity(), city); }
-		bool isCitySelected(CityHandle city)
+		bool isCitySelected(ICity& city)
 		{
 			CvInterfacePtr<ICvCity1> pCity = Legacy::wrap(city);
 			return pCity && ui()->isCitySelected(pCity.get());
@@ -287,7 +286,7 @@ namespace
 			{
 				if (pNode->eOwner < 0 || pNode->eOwner >= MAX_PLAYERS)
 					continue;
-				const ICity* pCity = Legacy::game()->getPlayer(pNode->eOwner)->getCity(pNode->iID);
+				const ICity* pCity = Legacy::game()->getPlayer(pNode->eOwner).getCity(pNode->iID);
 				if (!pCity)
 					continue;
 				if (count < cities.count)

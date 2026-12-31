@@ -78,7 +78,7 @@ struct IEngineBinaryPatches {
 	//! building at the Palace's display position (32): the engine does not check that. REASON_OK: nothing (more) to do.
 	//! REASON_BUSY: the engine is not taking changes now, try again later.
 	virtual vp_int32 canRepairCityArt() = 0;
-	virtual vp_int32 tryRepairCityArt(CityHandle city) = 0;
+	virtual vp_int32 tryRepairCityArt(ICity& city) = 0;
 };
 
 #endif

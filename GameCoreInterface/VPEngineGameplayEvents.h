@@ -99,8 +99,8 @@ struct IEngineGameplayEvents {
 	virtual void YieldMightHaveChanged(IPlot& plot) = 0;
 	virtual void NaturalWonderRevealed(IPlot& plot) = 0;
 	virtual void WallCreated(IPlot& plot) = 0;
-	//! plot: NULL for none.
-	virtual void DoFX(IPlot* plot, vp_int32 fxType = -1) = 0;
+	//! plot: -1 for none.
+	virtual void DoFX(vp_int32 plot, vp_int32 fxType = -1) = 0;
 	virtual void FOWChanged(vp_int32 x, vp_int32 y, vp_int32 fowType, bool setAll) = 0;
 	virtual void WorldAnchor(vp_int32 anchor, bool add, vp_int32 x, vp_int32 y,
 		vp_int32 data1) = 0;

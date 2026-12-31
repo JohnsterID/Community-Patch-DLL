@@ -20,7 +20,7 @@ struct UserInterfaceStandIn : IEngineUserInterface
 	bool isPresent() { return false; }
 	void setDirty(int32 /*dirtyBit*/, bool /*value*/) {}
 	void makeInterfaceDirty() {}
-	void setSpecificCityInfoDirty(CityHandle /*city*/, int32 /*cityUpdateType*/) {}
+	void setSpecificCityInfoDirty(ICity& /*city*/, int32 /*cityUpdateType*/) {}
 	void makeSelectionListDirty() {}
 	void publishEndTurnDirty() {}
 	uint32 addMessage(uint32 /*parentEvent*/, int32 /*player*/, bool /*force*/, int32 /*length*/, const char* /*text*/, const char* /*sound*/, int32 /*messageType*/, const char* /*icon*/, int32 /*flashColor*/, int32 /*flashX*/, int32 /*flashY*/, bool /*showOffScreenArrows*/, bool /*showOnScreenArrows*/) { return 0; }
@@ -34,31 +34,31 @@ struct UserInterfaceStandIn : IEngineUserInterface
 	void addNotification(int32 /*id*/, int32 /*type*/, const char* /*tooltip*/, const char* /*summary*/, int32 /*gameData*/, int32 /*extraGameData*/, int32 /*player*/, int32 /*x*/, int32 /*y*/) {}
 	void removeNotification(int32 /*id*/, int32 /*player*/) {}
 	void activateNotification(int32 /*id*/, int32 /*type*/, const char* /*text*/, int32 /*x*/, int32 /*y*/, int32 /*gameData*/, int32 /*extraGameData*/, int32 /*player*/) {}
-	void lookAt(int32 /*plot*/, int32 /*lookAtType*/) {}
+	void lookAt(IPlot& /*plot*/, int32 /*lookAtType*/) {}
 	void lookAtSelectionPlot(bool /*release*/) {}
-	void updateCountryBorder(int32 /*plot*/) {}
-	void addHexToUIRange(int32 /*plot*/) {}
-	void addDeferredWonderCommand(int32 /*wonderCommandType*/, CityHandle /*city*/, int32 /*building*/, int32 /*state*/) {}
+	void updateCountryBorder(IPlot& /*plot*/) {}
+	void addHexToUIRange(IPlot& /*plot*/) {}
+	void addDeferredWonderCommand(int32 /*wonderCommandType*/, ICity& /*city*/, int32 /*building*/, int32 /*state*/) {}
 	void toggleYieldVisibleMode() {}
 	void toggleResourceVisibleMode() {}
 	void toggleStrategicView() {}
 	void minimapUnitSelect(int32 /*x*/, int32 /*y*/) {}
 	void minimapNotification(int32 /*x*/, int32 /*y*/, int32 /*id*/) {}
-	void selectUnit(UnitHandle /*unit*/, bool /*clear*/, bool /*toggle*/, bool /*sound*/) {}
-	void selectGroup(UnitHandle /*unit*/, bool /*shift*/, bool /*ctrl*/, bool /*alt*/) {}
-	void insertIntoSelectionList(UnitHandle /*unit*/, bool /*clear*/, bool /*toggle*/, bool /*group*/, bool /*sound*/, bool /*minimalChange*/) {}
-	bool removeFromSelectionList(UnitHandle /*unit*/) { return false; }
+	void selectUnit(IUnit& /*unit*/, bool /*clear*/, bool /*toggle*/, bool /*sound*/) {}
+	void selectGroup(IUnit& /*unit*/, bool /*shift*/, bool /*ctrl*/, bool /*alt*/) {}
+	void insertIntoSelectionList(IUnit& /*unit*/, bool /*clear*/, bool /*toggle*/, bool /*group*/, bool /*sound*/, bool /*minimalChange*/) {}
+	bool removeFromSelectionList(IUnit& /*unit*/) { return false; }
 	void clearSelectionList() {}
-	void visuallyDeselectUnit(UnitHandle /*unit*/) {}
+	void visuallyDeselectUnit(IUnit& /*unit*/) {}
 	void setLastSelectedUnit(UnitHandle /*unit*/) {}
 	bool doAutoUnitCycle() { return false; }
 	void setNoSelectionListCycle(bool /*value*/) {}
 	void setCycleSelectionCounter(int32 /*value*/) {}
 	void changeCycleSelectionCounter(int32 /*change*/) {}
 	void setSelectedUnitRevealingNewPlots(bool /*value*/) {}
-	void selectCity(CityHandle /*city*/, bool /*testProduction*/) {}
+	void selectCity(ICity& /*city*/, bool /*testProduction*/) {}
 	void selectLookAtCity(bool /*add*/) {}
-	void addSelectedCity(CityHandle /*city*/, bool /*toggle*/) {}
+	void addSelectedCity(ICity& /*city*/, bool /*toggle*/) {}
 	void clearSelectedCities() {}
 	void publishActivePlayerTurnStart() {}
 	void publishActivePlayerTurnEnd() {}
@@ -96,13 +96,13 @@ struct UserInterfaceStandIn : IEngineUserInterface
 	void setAdvisorCityAttackInterrupt(bool /*value*/) {}
 	void getHeadSelectedUnit(UnitHandle* unit) { *unit = UnitHandle::none(); }
 	void getLastSelectedUnit(UnitHandle* unit) { *unit = UnitHandle::none(); }
-	bool isUnitSelected(UnitHandle /*unit*/) { return false; }
+	bool isUnitSelected(IUnit& /*unit*/) { return false; }
 	int32 getLengthSelectionList() { return 0; }
 	uint32 getSelectedUnits(const Array<UnitHandle>& /*units*/) { return 0; }
 	int32 getSelectionPlot() { return -1; }
 	bool isSelectedUnitRevealingNewPlots() { return false; }
 	void getHeadSelectedCity(CityHandle* city) { *city = CityHandle::none(); }
-	bool isCitySelected(CityHandle /*city*/) { return false; }
+	bool isCitySelected(ICity& /*city*/) { return false; }
 	bool isCitySelection() { return false; }
 	uint32 getSelectedCities(const Array<CityHandle>& /*cities*/) { return 0; }
 	bool isPopupQueued() { return false; }
@@ -172,7 +172,7 @@ struct GameplayEventsStandIn : IEngineGameplayEvents
 	void YieldMightHaveChanged(IPlot& /*plot*/) {}
 	void NaturalWonderRevealed(IPlot& /*plot*/) {}
 	void WallCreated(IPlot& /*plot*/) {}
-	void DoFX(IPlot* /*plot*/, int32 /*fxType*/) {}
+	void DoFX(int32 /*plot*/, int32 /*fxType*/) {}
 	void FOWChanged(int32 /*x*/, int32 /*y*/, int32 /*fowType*/, bool /*setAll*/) {}
 	void WorldAnchor(int32 /*anchor*/, bool /*add*/, int32 /*x*/, int32 /*y*/, int32 /*data1*/) {}
 	void BridgeChanged(bool /*bridge*/, uint8 /*newBridgeStyle*/) {}
@@ -237,7 +237,7 @@ struct BinaryPatchesStandIn : IEngineBinaryPatches
 	int32 tryGetUICommandStreamUsage(uint32* /*used*/, uint32* /*capacity*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
 	int32 tryReadEventStreamStats(EventStreamStats* /*stats*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
 	int32 canRepairCityArt() { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
-	int32 tryRepairCityArt(CityHandle /*city*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
+	int32 tryRepairCityArt(ICity& /*city*/) { return BinaryPatch::REASON_UNSUPPORTED_EXE; }
 };
 
 #endif

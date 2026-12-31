@@ -43,11 +43,11 @@ struct IGame {
 	//==================================================================================================================
 	// Objects
 
-	// Always the same object for the same id, until the dll is unloaded. Never NULL for a valid id.
+	// Always the same object for the same id, until the dll is unloaded. The id must be valid.
 	virtual IMap* getMap() const = 0;
 	virtual IGameDeals* getGameDeals() const = 0;
-	virtual IPlayer* getPlayer(vp_int32 player) const = 0;        //!< 0 <= player < MAX_PLAYERS
-	virtual ITeam* getTeam(vp_int32 team) const = 0;              //!< 0 <= team < MAX_TEAMS
+	virtual IPlayer& getPlayer(vp_int32 player) const = 0;        //!< 0 <= player < MAX_PLAYERS
+	virtual ITeam& getTeam(vp_int32 team) const = 0;              //!< 0 <= team < MAX_TEAMS
 
 	// The object a handle stands for. NULL if it no longer exists.
 	virtual IUnit* resolveUnit(UnitHandle unit) const = 0;

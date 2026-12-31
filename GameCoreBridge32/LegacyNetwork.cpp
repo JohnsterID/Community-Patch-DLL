@@ -196,14 +196,14 @@ namespace
 		void sendChangeWar(vp_int32 rivalTeam, bool war) { Legacy::exe()->sendChangeWar((TeamTypes)rivalTeam, war); }
 		void sendIgnoreWarning(vp_int32 rivalTeam) { Legacy::exe()->sendIgnoreWarning((TeamTypes)rivalTeam); }
 		void sendDiploVote(vp_int32 votePlayer) { Legacy::exe()->SendDiploVote((PlayerTypes)votePlayer); }
-		void sendNetDealAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, DealHandle deal, vp_int32 dealValueToMe,
+		void sendNetDealAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, IDeal& deal, vp_int32 dealValueToMe,
 			vp_int32 valueImOffering, vp_int32 valueTheyreOffering)
 		{
 			CvInterfacePtr<ICvDeal1> pDeal = Legacy::wrap(deal);
 			Legacy::exe()->sendNetDealAccepted((PlayerTypes)fromPlayer, (PlayerTypes)toPlayer, pDeal.get(), dealValueToMe,
 				valueImOffering, valueTheyreOffering);
 		}
-		void sendNetDemandAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, DealHandle deal)
+		void sendNetDemandAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, IDeal& deal)
 		{
 			CvInterfacePtr<ICvDeal1> pDeal = Legacy::wrap(deal);
 			Legacy::exe()->sendNetDemandAccepted((PlayerTypes)fromPlayer, (PlayerTypes)toPlayer, pDeal.get());

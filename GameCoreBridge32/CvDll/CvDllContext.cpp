@@ -1068,7 +1068,7 @@ static void showReachablePlots(ICvUnit1* pUnit, bool bAttack)
 		uiCount = std::min(uiCount, (uint)Legacy::game()->getReachablePlots(unit, bAttack, Array<vp_int32>::make(&aiPlots[0], uiCount)));
 	}
 	for (uint i = 0; i < uiCount; ++i)
-		legacyUserInterface()->addHexToUIRange(aiPlots[i]);
+		legacyUserInterface()->addHexToUIRange(*Legacy::map()->getPlot(aiPlots[i]));
 }
 //------------------------------------------------------------------------------
 void CvDllGameContext::TEMPOnHexUnitChanged(ICvUnit1* pUnit)

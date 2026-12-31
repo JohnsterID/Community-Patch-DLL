@@ -24,7 +24,7 @@
 CvDllPlayer::CvDllPlayer(PlayerTypes ePlayer)
 	: m_uiRefCount(1)
 	, m_ePlayer(ePlayer)
-	, m_pPlayer(Legacy::game()->getPlayer(ePlayer))
+	, m_pPlayer(&Legacy::game()->getPlayer(ePlayer))
 {
 	if(Legacy::exe())
 		Legacy::exe()->GetGameCoreLock();

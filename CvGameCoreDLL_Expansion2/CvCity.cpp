@@ -32814,7 +32814,7 @@ CityTaskResult CvCity::rangeStrike(int iX, int iY)
 		bool isTargetVisibleToActivePlayer = pPlot->isActiveVisible();
 		if (isTargetVisibleToActivePlayer)
 		{
-			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+			gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 		}
 
 		kCombatInfo.setVisualizeCombat(pPlot->isActiveVisible());

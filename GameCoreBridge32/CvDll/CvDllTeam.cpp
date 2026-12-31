@@ -16,7 +16,7 @@
 CvDllTeam::CvDllTeam(TeamTypes eTeam)
 	: m_uiRefCount(1)
 	, m_eTeam(eTeam)
-	, m_pTeam(Legacy::game()->getTeam(eTeam))
+	, m_pTeam(&Legacy::game()->getTeam(eTeam))
 {
 }
 //------------------------------------------------------------------------------

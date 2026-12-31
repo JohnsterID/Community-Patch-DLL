@@ -15857,7 +15857,7 @@ void CvMinorCivAI::DoTileImprovementGiftFromMajor(PlayerTypes eMajor, int iPlotX
 	}
 
 	// VFX
-	gEvents->DoFX(pPlot->getInterface());
+	gEvents->DoFX(pPlot->GetPlotIndex());
 
 	const int iCost = GetGiftTileImprovementCost(eMajor);
 	GET_PLAYER(eMajor).GetTreasury()->LogExpenditure(GetPlayer()->GetMinorCivAI()->GetNamesListAsString( CivsList(1,GetPlayer()->GetID()) ), iCost,5);

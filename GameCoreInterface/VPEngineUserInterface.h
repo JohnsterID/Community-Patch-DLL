@@ -50,7 +50,7 @@ struct IEngineUserInterface {
 	// Dirty bits
 	virtual void setDirty(vp_int32 dirtyBit, bool value) = 0;          //!< InterfaceDirtyBits
 	virtual void makeInterfaceDirty() = 0;
-	virtual void setSpecificCityInfoDirty(CityHandle city, vp_int32 cityUpdateType) = 0;
+	virtual void setSpecificCityInfoDirty(ICity& city, vp_int32 cityUpdateType) = 0;
 	virtual void makeSelectionListDirty() = 0;
 	virtual void publishEndTurnDirty() = 0;
 
@@ -95,11 +95,11 @@ struct IEngineUserInterface {
 		vp_int32 player) = 0;
 
 	// Camera and map display
-	virtual void lookAt(vp_int32 plot, vp_int32 lookAtType) = 0;  //!< CameraLookAtTypes
+	virtual void lookAt(IPlot& plot, vp_int32 lookAtType) = 0;  //!< CameraLookAtTypes
 	virtual void lookAtSelectionPlot(bool release = false) = 0;
-	virtual void updateCountryBorder(vp_int32 plot) = 0;
-	virtual void addHexToUIRange(vp_int32 plot) = 0;
-	virtual void addDeferredWonderCommand(vp_int32 wonderCommandType, CityHandle city,
+	virtual void updateCountryBorder(IPlot& plot) = 0;
+	virtual void addHexToUIRange(IPlot& plot) = 0;
+	virtual void addDeferredWonderCommand(vp_int32 wonderCommandType, ICity& city,
 		vp_int32 building, vp_int32 state) = 0;
 	virtual void toggleYieldVisibleMode() = 0;
 	virtual void toggleResourceVisibleMode() = 0;
@@ -108,13 +108,13 @@ struct IEngineUserInterface {
 	virtual void minimapNotification(vp_int32 x, vp_int32 y, vp_int32 id) = 0;
 
 	// Unit selection
-	virtual void selectUnit(UnitHandle unit, bool clear, bool toggle = false, bool sound = false) = 0;
-	virtual void selectGroup(UnitHandle unit, bool shift, bool ctrl, bool alt) = 0;
-	virtual void insertIntoSelectionList(UnitHandle unit, bool clear, bool toggle, bool group = false,
+	virtual void selectUnit(IUnit& unit, bool clear, bool toggle = false, bool sound = false) = 0;
+	virtual void selectGroup(IUnit& unit, bool shift, bool ctrl, bool alt) = 0;
+	virtual void insertIntoSelectionList(IUnit& unit, bool clear, bool toggle, bool group = false,
 		bool sound = false, bool minimalChange = false) = 0;
-	virtual bool removeFromSelectionList(UnitHandle unit) = 0;
+	virtual bool removeFromSelectionList(IUnit& unit) = 0;
 	virtual void clearSelectionList() = 0;
-	virtual void visuallyDeselectUnit(UnitHandle unit) = 0;
+	virtual void visuallyDeselectUnit(IUnit& unit) = 0;
 	virtual void setLastSelectedUnit(UnitHandle unit) = 0;
 	//! Selects the next unit that needs orders. false: there is none.
 	virtual bool doAutoUnitCycle() = 0;
@@ -124,9 +124,9 @@ struct IEngineUserInterface {
 	virtual void setSelectedUnitRevealingNewPlots(bool value) = 0;
 
 	// City selection
-	virtual void selectCity(CityHandle city, bool testProduction = false) = 0;
+	virtual void selectCity(ICity& city, bool testProduction = false) = 0;
 	virtual void selectLookAtCity(bool add = false) = 0;
-	virtual void addSelectedCity(CityHandle city, bool toggle = false) = 0;
+	virtual void addSelectedCity(ICity& city, bool toggle = false) = 0;
 	virtual void clearSelectedCities() = 0;
 
 	// Turn and end turn
@@ -185,7 +185,7 @@ struct IEngineUserInterface {
 	// Handles come back through an out parameter, never as a return value (!VPGameObjects.h). None: no unit.
 	virtual void getHeadSelectedUnit(UnitHandle* unit) = 0;
 	virtual void getLastSelectedUnit(UnitHandle* unit) = 0;
-	virtual bool isUnitSelected(UnitHandle unit) = 0;
+	virtual bool isUnitSelected(IUnit& unit) = 0;
 	virtual vp_int32 getLengthSelectionList() = 0;
 	//! Fills units with up to units.count selected units; returns how many are selected.
 	virtual vp_uint32 getSelectedUnits(const Array<UnitHandle>& units) = 0;
@@ -195,7 +195,7 @@ struct IEngineUserInterface {
 
 	// City selection
 	virtual void getHeadSelectedCity(CityHandle* city) = 0;
-	virtual bool isCitySelected(CityHandle city) = 0;
+	virtual bool isCitySelected(ICity& city) = 0;
 	virtual bool isCitySelection() = 0;
 	//! Fills cities with up to cities.count selected cities; returns how many are selected.
 	virtual vp_uint32 getSelectedCities(const Array<CityHandle>& cities) = 0;

@@ -113,7 +113,7 @@ namespace
 		void YieldMightHaveChanged(IPlot& plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrap(plot); Legacy::exe()->GameplayYieldMightHaveChanged(p.get()); }
 		void NaturalWonderRevealed(IPlot& plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrap(plot); Legacy::exe()->GameplayNaturalWonderRevealed(p.get()); }
 		void WallCreated(IPlot& plot) { CvInterfacePtr<ICvPlot1> p = Legacy::wrap(plot); Legacy::exe()->GameplayWallCreated(p.get()); }
-		void DoFX(IPlot* plot, vp_int32 fxType) { CvInterfacePtr<ICvPlot1> p(Legacy::newWrapper(plot)); Legacy::exe()->GameplayDoFX(p.get(), fxType); }
+		void DoFX(vp_int32 plot, vp_int32 fxType) { CvInterfacePtr<ICvPlot1> p = Legacy::wrapPlot(plot); Legacy::exe()->GameplayDoFX(p.get(), fxType); }
 		void FOWChanged(vp_int32 x, vp_int32 y, vp_int32 fowType, bool setAll) { Legacy::exe()->GameplayFOWChanged(x, y, fowType, setAll); }
 		void WorldAnchor(vp_int32 anchor, bool add, vp_int32 x, vp_int32 y, vp_int32 data1)
 		{

@@ -174,11 +174,11 @@ struct IEngineNetwork {
 	virtual void sendIgnoreWarning(vp_int32 rivalTeam) = 0;
 	//! [UI] The diplomatic victory vote (no World Congress).
 	virtual void sendDiploVote(vp_int32 votePlayer) = 0;
-	virtual void sendNetDealAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, DealHandle deal,
+	virtual void sendNetDealAccepted(vp_int32 fromPlayer, vp_int32 toPlayer, IDeal& deal,
 		vp_int32 dealValueToMe, vp_int32 valueImOffering,
 		vp_int32 valueTheyreOffering) = 0;
 	virtual void sendNetDemandAccepted(vp_int32 fromPlayer, vp_int32 toPlayer,
-		DealHandle deal) = 0;
+		IDeal& deal) = 0;
 
 	// Sync checks (network multiplayer). The sender's state of one object, sent on the same ordered stream as the
 	// commands. Every other client passes data unchanged to the ISyncArchive of its own copy of the object.

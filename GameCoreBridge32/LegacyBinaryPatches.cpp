@@ -64,11 +64,7 @@ namespace
 			return eReason;
 		}
 		vp_int32 canRepairCityArt() { return Exe::CanRepairCityArt(); }
-		vp_int32 tryRepairCityArt(CityHandle city)
-		{
-			const ICity* pCity = Legacy::game()->resolveCity(city);
-			return pCity ? Exe::TryRepairCityArt(*pCity) : Exe::REASON_UNAVAILABLE;
-		}
+		vp_int32 tryRepairCityArt(ICity& city) { return Exe::TryRepairCityArt(city); }
 	};
 }
 

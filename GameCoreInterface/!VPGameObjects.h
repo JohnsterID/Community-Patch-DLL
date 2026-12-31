@@ -6,20 +6,25 @@
 // IPlayer, ITeam, IUnit, ICity, IDeal and IGameDeals. They only read. IGameUnsafe (VPCoreGameUnsafe.h) and
 // INetworkResponses (VPCoreNetwork.h) change the game; IGameSetup (VPCoreGameSetup.h) creates, loads and ends one.
 //
-// Referring to objects
-//  - Players and teams: their id (PlayerTypes, TeamTypes).
-//  - Plots: the plot index (y * map width + x); -1 for none. The events of IEngineGameplayEvents get the plot itself.
-//    A parameter that is a position rather than a plot (a message's flash position, a minimap click) stays a pair of
-//    coordinates.
-//  - Units, cities and deals, which can die: from the gamecore to the engine as a pointer (return values of the
-//    gamecore's functions, arguments of the engine's functions; a reference where there always is an object), from the
-//    engine to the gamecore as a handle (the other way round). So the gamecore never has to trust a pointer that the
-//    engine kept.
-//    A handle holds the object's UID (layout: ObjectUID); getHandle() gives it, IGame::resolve*()
-//    turns it back into a pointer, or NULL if the object is gone. The engine also uses it to remember an object.
-//    Handles are only good for the running session: saves and network commands name a unit or city by its owner and id.
-//    Structs with several objects (CombatInfo) hold handles in either direction.
-//    TODO: the arguments of IEngineUserInterface and IEngineNetwork are still handles.
+// Referring to objects. The rule, for units, cities, deals and plots:
+//  - From the gamecore to the engine (arguments of the engine's functions, return values of the gamecore's):
+//     - a reference to the interface (IUnit&) if there always is an object,
+//     - a handle (UnitHandle) if there may be none.
+//    One exception: a return value of the gamecore's functions that may be none is a pointer (IUnit*, NULL: none).
+//    With a handle, the caller would have to ask for the object again, and resolve*() has to return it somehow.
+//  - From the engine to the gamecore (arguments of the gamecore's functions, return values of the engine's): always a
+//    handle, never a reference or pointer. So the gamecore never has to trust an object that the engine kept.
+//  - Structs with several objects (CombatInfo) hold handles in either direction.
+//
+// Handles
+//  - Units, cities and deals, which can die: an ObjectHandle. It holds the object's UID (layout: ObjectUID).
+//    getHandle() gives it, IGame::resolve*() turns it back into a pointer, or NULL if the object is gone. The engine also
+//    uses it to remember an object. Handles are only good for the running session: saves and network commands name a
+//    unit or city by its owner and id.
+//  - Plots: the plot index (y * map width + x); -1 for none. Lists of plots hold indices, too. A parameter that is a
+//    position rather than a plot (a message's flash position, a minimap click) stays a pair of coordinates.
+//  - Players and teams: always their id (PlayerTypes, TeamTypes), in both directions. IGame::getPlayer and getTeam give
+//    the object.
 //  - Ids inside network commands stay plain ids (unit id, city id): they are packet contents, resolved by the
 //    receiving client.
 //  - Enums of the game (!VPEnums.h) cross as int32; the comment or the parameter name says which enum. -1: none.

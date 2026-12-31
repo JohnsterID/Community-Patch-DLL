@@ -22,9 +22,9 @@ namespace Legacy
 
 	CvInterfacePtr<ICvUnit1> wrap(IUnit& unit) { return CvInterfacePtr<ICvUnit1>(newWrapper(&unit)); }
 	CvInterfacePtr<ICvCity1> wrap(ICity& city) { return CvInterfacePtr<ICvCity1>(newWrapper(&city)); }
+	CvInterfacePtr<ICvDeal1> wrap(IDeal& deal) { return CvInterfacePtr<ICvDeal1>(newWrapper(&deal)); }
 	CvInterfacePtr<ICvPlot1> wrap(IPlot& plot) { return CvInterfacePtr<ICvPlot1>(newWrapper(&plot)); }
 	CvInterfacePtr<ICvUnit1> wrap(UnitHandle h) { return CvInterfacePtr<ICvUnit1>(newWrapper(game()->resolveUnit(h))); }
-	CvInterfacePtr<ICvCity1> wrap(CityHandle h) { return CvInterfacePtr<ICvCity1>(newWrapper(game()->resolveCity(h))); }
 	CvInterfacePtr<ICvDeal1> wrap(DealHandle h) { return CvInterfacePtr<ICvDeal1>(newWrapper(game()->resolveDeal(h))); }
 	CvInterfacePtr<ICvPlot1> wrapPlot(vp_int32 index) { return CvInterfacePtr<ICvPlot1>(newPlotWrapper(index)); }
 }

@@ -86,7 +86,7 @@ bool CvDllGameDeals::FinalizeDeal(PlayerTypes eFromPlayer, PlayerTypes eToPlayer
 //------------------------------------------------------------------------------
 ICvDeal1* CvDllGameDeals::GetTempDeal()
 {
-	return Legacy::newWrapper(Legacy::gameDeals()->getTempDeal());
+	return Legacy::newWrapper(&Legacy::gameDeals()->getTempDeal());
 }
 //------------------------------------------------------------------------------
 void CvDllGameDeals::SetTempDeal(ICvDeal1* pDeal)

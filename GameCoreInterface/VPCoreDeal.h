@@ -36,8 +36,8 @@ struct IGameDeals {
 	virtual IDeal* getHistoricDeal(vp_int32 player, vp_uint32 index) const = 0; //!< NULL: none
 
 	// Scratch
-	//! The one temporary deal of the game. Never NULL.
-	virtual IDeal* getTempDeal() const = 0;
+	//! The one temporary deal of the game.
+	virtual IDeal& getTempDeal() const = 0;
 	//! A deal made with IGameUnsafe::createScratchDeal, by the id that returned. NULL: none.
 	virtual IDeal* getScratchDeal(vp_uint32 id) const = 0;
 };

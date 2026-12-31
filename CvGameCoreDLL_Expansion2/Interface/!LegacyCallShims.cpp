@@ -338,7 +338,7 @@ void LegacyUserInterfaceShim::SetPolicyNotificationSeen(bool bValue) { ui()->set
 bool LegacyUserInterfaceShim::IsUnitSelected(PlayerTypes playerID, int unitID)
 {
 	CvUnit* pUnit = unitOf(IDInfo(playerID, unitID));
-	return pUnit && ui()->isUnitSelected(ObjectHandles::handle(pUnit));
+	return pUnit && ui()->isUnitSelected(*pUnit);
 }
 int LegacyUserInterfaceShim::GetLengthSelectionList() { return ui()->getLengthSelectionList(); }
 bool LegacyUserInterfaceShim::IsSelectedUnitRevealingNewPlots() { return ui()->isSelectedUnitRevealingNewPlots(); }

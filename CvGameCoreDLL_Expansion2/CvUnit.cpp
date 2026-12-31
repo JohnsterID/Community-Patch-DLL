@@ -10538,7 +10538,7 @@ bool CvUnit::foundCity()
 
 	if(eActivePlayer == getOwner() && !MOD_AI_CONTROL_UNITS)
 	{
-		gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+		gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 	}
 
 	CvPlayerAI& kPlayer = GET_PLAYER(getOwner());

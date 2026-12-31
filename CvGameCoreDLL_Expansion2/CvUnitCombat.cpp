@@ -3612,7 +3612,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::Attack(CvUnit& kAttacker, CvPlot& targ
 				// Center camera here!
 				if(isTargetVisibleToActivePlayer)
 				{
-					gUI->lookAt(ObjectHandles::plotIndex(pDefender->plot()), CAMERALOOKAT_NORMAL);
+					gUI->lookAt(*pDefender->plot(), CAMERALOOKAT_NORMAL);
 				}
 				kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
@@ -3699,7 +3699,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackRanged(CvUnit& kAttacker, int iX
 			bool isTargetVisibleToActivePlayer = pPlot->isActiveVisible();
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
@@ -3732,7 +3732,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackRanged(CvUnit& kAttacker, int iX
 			bool isTargetVisibleToActivePlayer = pPlot->isActiveVisible();
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 			}
 
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
@@ -3827,7 +3827,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAir(CvUnit& kAttacker, CvPlot& t
 			bool isTargetVisibleToActivePlayer = targetPlot.isActiveVisible();
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(&targetPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(targetPlot, CAMERALOOKAT_NORMAL);
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
@@ -3863,7 +3863,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAir(CvUnit& kAttacker, CvPlot& t
 			bool isTargetVisibleToActivePlayer = targetPlot.isActiveVisible();
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(&targetPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(targetPlot, CAMERALOOKAT_NORMAL);
 			}
 
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
@@ -3926,7 +3926,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackAirSweep(CvUnit& kAttacker, CvPl
 			bool isTargetVisibleToActivePlayer = targetPlot.isActiveVisible();
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(&targetPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(targetPlot, CAMERALOOKAT_NORMAL);
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
@@ -4038,7 +4038,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackCity(CvUnit& kAttacker, CvPlot& 
 			// Center camera here!
 			if(isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(&plot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(plot, CAMERALOOKAT_NORMAL);
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
@@ -4162,7 +4162,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::AttackNuclear(CvUnit& kAttacker, int i
 
 			if (isTargetVisibleToActivePlayer)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 			}
 			kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 

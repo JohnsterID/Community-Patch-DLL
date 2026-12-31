@@ -7084,7 +7084,7 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 					{
 						if(CvCity* pkHeadSelectedCity = ObjectHandles::headSelectedCity())
 						{
-							gUI->lookAt(ObjectHandles::plotIndex(pkHeadSelectedCity->plot()), CAMERALOOKAT_CITY_ZOOM_IN);
+							gUI->lookAt(*pkHeadSelectedCity->plot(), CAMERALOOKAT_CITY_ZOOM_IN);
 						}
 					}
 				}
@@ -7138,10 +7138,10 @@ void CvPlot::setOwner(PlayerTypes eNewValue, int iAcquiringCityID, bool bCheckUn
 
 		if(GC.getGame().isDebugMode())
 		{
-			gUI->updateCountryBorder(ObjectHandles::plotIndex(this));
+			gUI->updateCountryBorder(*this);
 		}
 
-		gUI->updateCountryBorder(ObjectHandles::plotIndex(this));
+		gUI->updateCountryBorder(*this);
 		GC.GetEngineUserInterface()->setDirty(NationalBorders_DIRTY_BIT, true);
 		updateSymbols();
 		setOwningCity(eNewValue, iAcquiringCityID);

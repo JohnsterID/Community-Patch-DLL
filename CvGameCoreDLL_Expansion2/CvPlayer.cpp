@@ -34181,7 +34181,7 @@ void CvPlayer::setTurnActive(bool bNewValue, bool bDoTurn) // R: bDoTurn default
 				{
 					if (getCapitalCity())
 					{
-						gUI->lookAt(ObjectHandles::plotIndex(getCapitalCity()->plot()), CAMERALOOKAT_NORMAL);
+						gUI->lookAt(*getCapitalCity()->plot(), CAMERALOOKAT_NORMAL);
 					}
 				}
 			}

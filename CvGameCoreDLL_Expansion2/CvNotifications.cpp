@@ -302,11 +302,11 @@ int CvNotifications::Add(NotificationTypes eNotificationType, const char* strMes
 				CvPlot* pPlot = GC.getMap().plot(iX, iY);
 				if(pPlot != NULL)
 				{
-					gEvents->DoFX(pPlot->getInterface());
+					gEvents->DoFX(pPlot->GetPlotIndex());
 				}
 				else
 				{
-					gEvents->DoFX(NULL);
+					gEvents->DoFX(-1);
 				}
 
 
@@ -736,7 +736,7 @@ void CvNotifications::Activate(Notification& notification)
 		CvCity* pCity = GET_PLAYER(m_ePlayer).getCapitalCity();
 		if(pCity)
 		{
-			gUI->lookAt(ObjectHandles::plotIndex(pCity->plot()), CAMERALOOKAT_NORMAL);
+			gUI->lookAt(*pCity->plot(), CAMERALOOKAT_NORMAL);
 		}
 	}
 	break;
@@ -777,8 +777,8 @@ void CvNotifications::Activate(Notification& notification)
 		CvPlot* pPlot = GC.getMap().plot(notification.m_iX, notification.m_iY);
 		if(pPlot)
 		{
-			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-			gEvents->DoFX(pPlot->getInterface());
+			gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
+			gEvents->DoFX(pPlot->GetPlotIndex());
 		}
 
 		PlayerTypes ePlayer = (PlayerTypes)notification.m_iGameDataIndex;
@@ -847,8 +847,8 @@ void CvNotifications::Activate(Notification& notification)
 			CvPlot* pPlot = GC.getMap().plot(notification.m_iX, notification.m_iY);
 			if (pPlot)
 			{
-				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-				gEvents->DoFX(pPlot->getInterface());
+				gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
+				gEvents->DoFX(pPlot->GetPlotIndex());
 			}
 		}
 	}
@@ -862,9 +862,9 @@ void CvNotifications::Activate(Notification& notification)
 			if(pPlot)
 			{
 
-				gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
+				gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
 				gUI->selectUnit(*pUnit, false);
-				gEvents->DoFX(pPlot->getInterface());
+				gEvents->DoFX(pPlot->GetPlotIndex());
 			}
 		}
 	}
@@ -1123,8 +1123,8 @@ void CvNotifications::Activate(Notification& notification)
 		if(pPlot)
 		{
 
-			gUI->lookAt(ObjectHandles::plotIndex(pPlot), CAMERALOOKAT_NORMAL);
-			gEvents->DoFX(pPlot->getInterface());
+			gUI->lookAt(*pPlot, CAMERALOOKAT_NORMAL);
+			gEvents->DoFX(pPlot->GetPlotIndex());
 		}
 	}
 	break;
