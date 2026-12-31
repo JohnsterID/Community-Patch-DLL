@@ -234,6 +234,13 @@ struct ScriptCall {
 		if(text) newString(v, text, (vp_uint32)strlen(text));
 		return v;
 	}
+	//! Pushes a new string (nil for NULL). Returns its value, to use the same string again in this call without another
+	//! copy, e.g. as a field.
+	ScriptValue pushString(const char* text) {
+		ScriptValue& v = push();
+		if(text) newString(v, text, (vp_uint32)strlen(text));
+		return v;
+	}
 
 	// -----------------------------------------------------------------------------------------------------------------
 	// Builders (inline, not part of the ABI)

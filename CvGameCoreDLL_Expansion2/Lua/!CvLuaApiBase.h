@@ -75,7 +75,7 @@ inline void lua_pushinteger(lua_State* L, lua_Integer n) { L->pushInteger(n); }
 inline void lua_pushboolean(lua_State* L, int b) { L->pushBoolean(b != 0); }
 inline void lua_pushnumber(lua_State* L, lua_Number n) { L->pushNumber(n); }
 inline void lua_pushlstring(lua_State* L, const char* s, size_t len) { L->newString(L->push(), s, (uint32)len); }
-inline void lua_pushstring(lua_State* L, const char* s) { if(s) lua_pushlstring(L, s, strlen(s)); else lua_pushnil(L); }
+inline void lua_pushstring(lua_State* L, const char* s) { L->pushString(s); }
 
 //------------------------------------------------------------------------------
 // Type checks
