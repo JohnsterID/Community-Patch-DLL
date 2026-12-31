@@ -39,10 +39,10 @@ CvTeam* CvTeam::m_aTeams = NULL;
 
 CvTeam& CvTeam::getTeam(TeamTypes eTeam)
 {
-	PRECONDITION(eTeam != NO_TEAM, "eTeam is not assigned a valid value");
+	PRECONDITION(eTeam > NO_TEAM, "eTeam is not assigned a valid value");
 	PRECONDITION(eTeam < MAX_TEAMS, "eTeam is not assigned a valid value");
 
-	if (eTeam == NO_TEAM || eTeam >= MAX_TEAMS)
+	if (eTeam <= NO_TEAM || eTeam >= MAX_TEAMS)
 		eTeam = BARBARIAN_TEAM;
 
 	return m_aTeams[eTeam];
