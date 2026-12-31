@@ -100,11 +100,113 @@ In particular the gamecore defines many "open enums" as placeholders. The actual
 
 ## Lua Interface
 
-Many C++ classes have related "lua classes" which offer a set of static methods to be called from lua on the UI thread. These are defined with the LUAAPIEXTN / Method macros.
+The gamecore does not know Lua. It hands its script functions and events to the bridge through a scripting interface (`GameCoreInterface/!VPScripting.h`), and the bridge connects them to the game's Lua. See the [interface README](../GameCoreInterface/README.md) for the big picture.
 
-There are also hooks in the other directions for the gamecore to call lua methods on the gamecore thread. This is done with the LuaSupport::CallHook() method or the GAMEEVENTINVOKE_HOOK() macro.
+### Script functions
 
-Unfortunately, lua hooks are a source of instability. If there are no active mods which rely on the hooks, they should be disabled with the CORE_DISABLE_LUA_HOOKS define.
+Many C++ classes have a related class in `Lua/` (`CvLuaCity`, `CvLuaPlayer`, ...) whose static methods can be called from Lua. To add one, declare it in the header, register it and write it:
+
+```cpp
+// CvLuaCity.h
+static int lCountWorkedPlots(ScriptCall* call);
+
+// CvLuaCity.cpp, in CvLuaCity::Register
+ReadOnlyMethod(CountWorkedPlots);
+
+// city:CountWorkedPlots([includeWater = true])
+int CvLuaCity::lCountWorkedPlots(ScriptCall* call)
+{
+	CvCity* pkCity = GetInstance(call); // argument 0: the city itself
+	const bool bIncludeWater = call->argCount() > 1 ? call->argBoolean(1) : true;
+
+	int iCount = 0;
+	for (int iI = 0; iI < pkCity->GetNumWorkablePlots(); iI++)
+	{
+		CvPlot* pPlot = pkCity->GetCityCitizens()->GetCityPlotFromIndex(iI);
+		if (pPlot && pkCity->GetCityCitizens()->IsWorkingPlot(pPlot) && (bIncludeWater || !pPlot->isWater()))
+			iCount++;
+	}
+
+	call->pushInteger(iCount);
+	return 1;
+}
+```
+
+* `ReadOnlyMethod` is for functions that never change the state of the game, not even a cache. If in doubt, use `Method`. Nothing uses the difference yet.
+* Arguments are read with `argInteger`, `argNumber`, `argBoolean`, `argString` and `argIsNil`. They count from 0, and in a method argument 0 is the object itself.
+* Results are pushed with `pushInteger`, `pushNumber`, `pushBoolean`, `pushString`, or `push` for nil.
+* Everything you push is a result. You can't pop it or read it back. Return the number of results.
+* Other objects are read with `CvLuaUnit::GetInstance(call, 2)` and pushed with `CvLuaUnit::Push(call, pUnit)`. `GetInstance` counts from 1.
+* `throwError` ends the function and raises an error in the script.
+
+Most existing functions still use `lua_State` and functions such as `lua_tointeger`, `luaL_optbool` or `luaEx_toUnit`. That is not real Lua: `lua_State` is another name for `ScriptCall` there, and `Lua/!CvLuaApiBase.h` and `Lua/!CvLuaApi.h` translate the calls. This stand-in will be removed eventually, so don't use it in new code.
+
+Structured results are built with three helpers:
+
+```cpp
+// A record: { Name = "...", Population = 5 }
+ScriptCall::Record info = call->pushCreateRecord();
+info.setField("Name", pkCity->getNameKey());
+info.setField("Population", pkCity->getPopulation());
+
+// A list: { 3, 7, 12 }
+ScriptCall::List ids = call->pushCreateList();
+ids.add(iID);
+
+// A table: a list of records with the same fields: { { X = 1, Y = 2 }, { X = 3, Y = 4 } }
+enum { colX, colY, colCount };
+static const char* const columns[colCount] = { "X", "Y" };
+ScriptCall::Table<colCount> plots = call->pushCreateTable(columns);
+plots.beginNextRow(); // before every row, also the first one
+plots.set<colX>(pPlot->getX());
+plots.set<colY>(pPlot->getY());
+```
+
+A record, list or table can't contain another one, and the gamecore can't read tables that a script passes in. If the Lua side needs either, register a plain function under another name and add an adapter with the final name in `(1) Community Patch/Gamecore/GamecorePostAdapters.lua`. Its existing adapters show both cases. Functions written entirely in Lua go into `GamecorePostExtras.lua`.
+
+Please also describe new functions in `LuaCATS/`, where editors take their code completion from.
+
+Functions called from the UI must not change any state in the gamecore (see [Game](#game)).
+
+### Script events
+
+In the other direction the gamecore notifies scripts, or asks them, with events (`GameEvents.<Name>` in Lua). All of them are declared in `Interface/VPScriptingEventList.h`:
+
+```cpp
+SCRIPT_HOOK_3(CityStarved, PlayerTypes, playerID, CvCity, cityID, int, lostPopulation)
+SCRIPT_EVENT_2(TestAll, true, CityCanStarve, PlayerTypes, playerID, CvCity, cityID)
+```
+
+The number in the macro is the number of arguments. Each argument is a type and the name that scripts see. After that the event can be fired anywhere in the gamecore:
+
+```cpp
+if (ScriptingEvents.CityCanStarve.TestAll(getOwner(), this))
+	ScriptingEvents.CityStarved.Hook(getOwner(), this, 1);
+```
+
+| Kind | Result |
+|---|---|
+| `Hook` | none, it only notifies |
+| `TestAll` | true if every listener returns true |
+| `TestAny` | true if at least one listener returns true |
+| `Accumulate` | the sum of what the listeners return |
+
+* The second argument of `SCRIPT_EVENT_n` (`true` above) is the result if no script listens.
+* Cities, units, players and teams are declared by class and passed as a pointer. Scripts receive the ID. The compiler checks number and types of the arguments.
+* Don't rename an event or change its arguments: mods listen to it.
+* If the event has a `MOD_EVENTS_*` option, check it where you fire the event.
+* Another thread may run while scripts do. The locks of the gamecore are released during an event, so don't rely on pointers you looked up before it. The rules are at the top of `!VPThreading.h`.
+
+These events replace the `GAMEEVENTINVOKE_*` macros. They also replace the older way with `gDLL->GetScriptSystem()`, `CvLuaArgsHandle` and `LuaSupport::Call*`, which has the same four kinds (`CallHook`, `CallTestAll`, `CallTestAny`, `CallAccumulator`):
+
+| Before | Now |
+|---|---|
+| `GAMEEVENTINVOKE_HOOK(GAMEEVENT_X, a, b)` | `ScriptingEvents.X.Hook(a, b)` |
+| `GAMEEVENTINVOKE_TESTALL(GAMEEVENT_X, a, b) == GAMEEVENTRETURN_FALSE` | `!ScriptingEvents.X.TestAll(a, b)` |
+| `GAMEEVENTINVOKE_TESTANY(GAMEEVENT_X, a, b) == GAMEEVENTRETURN_TRUE` | `ScriptingEvents.X.TestAny(a, b)` |
+| `GAMEEVENTINVOKE_VALUE(iValue, GAMEEVENT_X, a, b)` | `iValue = ScriptingEvents.X.Accumulate(a, b)` |
+
+Unfortunately, lua events are a source of instability. If there are no active mods which rely on them, they can be turned off with the `API_DISABLE_LUA_HOOKS` option in `NewCustomModOptions.xml`.
 
 ## Performance
 
