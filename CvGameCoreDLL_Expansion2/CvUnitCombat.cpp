@@ -3612,7 +3612,7 @@ CvUnitCombat::ATTACK_RESULT CvUnitCombat::Attack(CvUnit& kAttacker, CvPlot& targ
 				// Center camera here!
 				if(isTargetVisibleToActivePlayer)
 				{
-					gUI->lookAt(*pDefender->plot(), CAMERALOOKAT_NORMAL);
+					gUI->lookAt(targetPlot, CAMERALOOKAT_NORMAL);
 				}
 				kCombatInfo.setVisualizeCombat(isTargetVisibleToActivePlayer);
 
