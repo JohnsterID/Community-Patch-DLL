@@ -1,7 +1,5 @@
 # Game data: the shared database schema contract
 
-Status: **draft**.
-
 ## Purpose
 
 Three parties read the same static game data from the game database:
@@ -22,13 +20,12 @@ interface that serves the engine.
 
 ### Why the interface has no info classes
 
-Today the engine reads infos through `ICvGameContext::Get*Info(id)` and the `ICv*Info1` objects those calls
-return. The gamecore implements them as `CvDll*Info` wrappers, each forwarding to a field of a `CvInfos`
-object.
+The game executable reads infos through `ICvGameContext::Get*Info(id)` and the `ICv*Info1` objects those calls
+return. Before the DLL was split, these objects forwarded to the `CvInfos` objects of the gamecore.
 
-The new interface provides **no replacement** for these classes. Whatever serves the engine builds its info
-objects straight from the database: `GameCoreBridge32` for the 32-bit build (`GameCoreBridge32/LegacyInfoData`), the 64-bit layer for
-64-bit. The same goes for the lookups by type name, the defines and the notification types.
+The interface has **no counterpart** for these classes. Whatever serves the engine builds its info objects
+straight from the database: `GameCoreBridge32` for the 32-bit build (`LegacyInfoData.cpp`, `LegacyInfoTypes.h`),
+the 64-bit layer for 64-bit. The same goes for the lookups by type name, the defines and the notification types.
 This loses nothing, because the rest of the system already fixes the shape of the infos:
 
 - **Ids are fixed by the database and the Lua paths.**
@@ -45,8 +42,7 @@ This loses nothing, because the rest of the system already fixes the shape of th
   implementation has to provide exactly those methods. A second, gamecore-side interface would only copy
   them.
 
-**The one thing that changes: derived values.** Some engine-facing values are not raw columns but values the
-gamecore computes while loading:
+**The price: derived values.** Some engine-facing values are not raw columns but are computed while loading:
 - localized text, with the `Text` → `Description` fallback;
 - the resolved civilization buildings;
 - `BarbarianSpawnDelay + BarbSpawnMod`;
@@ -54,9 +50,8 @@ gamecore computes while loading:
 - the player color join;
 - movement rates.
 
-Today the engine sees whatever the gamecore computed. After the change, the implementation computes these
-values itself. They become part of this contract (S4), and they are marked **derived** below, so a change to
-them is visible when it happens.
+The gamecore and the implementation that serves the engine each compute them on their own, so both have to do it the
+same way. That makes them part of this contract (S4). They are marked **derived** below.
 
 ## Rules
 
@@ -66,7 +61,7 @@ them is visible when it happens.
   traffic between them.
 - `GetNum*Infos` is therefore N. A row count and `MAX(ID) + 1` are the same, so it doesn't matter which one
   an implementation uses.
-- Today the DLL enforces this itself. `CvGameDataLoader::DatabaseRemapper` renumbers `ID` for every table
+- The gamecore enforces this itself. `CvGameDataLoader::DatabaseRemapper` renumbers `ID` for every table
   listed in the `Remapper` table. It runs at the start of `IGameCore::cacheGameData`, which the engine calls
   after all mods have been applied. So the engine, `GameInfo` and the gamecore all see the renumbered ids, as
   long as nobody else keeps ids from before that call.
@@ -85,7 +80,9 @@ them is visible when it happens.
   (`GetInfoTypeForHash`) unambiguous.
 
 **S3: Read-only after load.**
-- The database is final once loading and post-processing (remapper, `PostDefines`, …) are done.
+- The database is final once `IGameCore::cacheGameData` returns. It does the post-processing: the remapper,
+  `PostDefines`, some constants in `Defines`, `ResourceUsage` of `Resources`. So an implementation reads the
+  database only after that call.
 - No party edits a primary table or a mandatory column at runtime, and no cached copy is modified.
 - Verified for the gamecore: every write to an info field listed here happens inside a `CacheResults`
   function.
@@ -115,7 +112,7 @@ Column types:
 Derivations:
 - **Localized(col)** is the text of the column's key in the current language, or the key itself if it has no text.
 - **TypeId(T, col)** is the `ID` of the row in `T` whose `Type` equals the column's value, or `-1` if there is
-  no such row.
+  no such row. Because of S2 an implementation may look in all tables at once.
 - **AudioTag(col)** is the engine's `GetAudioTagIndex(value, AUDIOTAG_SOUNDSCAPE)`, or `-1` if the column is
   NULL.
 - **Exists(link table, …)** is a boolean array indexed by the target table's `ID`. An entry is true if a row
@@ -302,10 +299,14 @@ All three colors are resolved by a single inner join. If any of the three is mis
 | column | type | engine method | value |
 |---|---|---|---|
 | `ResourceClassType` | ref(`ResourceClasses`) | `GetResourceClassType` | TypeId |
-| `ResourceUsage` | int | `GetResourceUsage` | raw (`ResourceUsageTypes`) |
+| `ResourceUsage` | int | `GetResourceUsage` | raw (`ResourceUsageTypes`), but `cacheGameData` rewrites the column, see below |
 | `IconString` | text | `GetIconString` | raw |
 | `ArtDefineTag`, `ArtDefineTagHeavy` | text | `GetArtDefineTag`, `GetArtDefineTagHeavy` | raw |
 | `AltArtDefineTag`, `AltArtDefineTagHeavy` | text | `GetAltArtDefineTag`, `GetAltArtDefineTagHeavy` | raw |
+
+`cacheGameData` sets `ResourceUsage` to 1 (strategic) for resources that a unit or building requires
+(`Unit_ResourceQuantityRequirements`, `Building_ResourceQuantityRequirements`), then to 2 (luxury) for those with
+`Happiness > 0`.
 
 Related tables:
 - `Resource_TerrainBooleans` (`ResourceType`, `TerrainType`) → `IsTerrain(i)`: Exists over `Terrains`.
@@ -376,7 +377,8 @@ The table `Defines` (`Name`: text, `Value`) holds named numbers. The engine asks
 - `GetDefineSTRING(name)` gives any row of the table as text.
 - The gamecore writes to this table in `IGameCore::cacheGameData`: the ids, which it resolves from `PostDefines`, and some
   of its own constants. So it may only be read after that.
-- Before that, and for a name without a row, the engine gets the default the gamecore is compiled with.
+- Before that, and for a name without a row, the engine gets a default. The defaults must be the same as those in the
+  gamecore's `CvGlobals.cpp`; the bridge has its copy in `LegacyInfoData.h`.
 - `GetNUM_CITY_PLOTS` is not a define: it is the number of plots the selected city can work, or 37 without one.
 
 ## Other data the engine asks for
@@ -402,12 +404,12 @@ These engine interfaces carry data, but not database rows:
 - **For mods:** the mandatory columns may not be dropped, renamed or retyped, and primary tables must keep a
   dense `ID` (S1). Mods can't skip the remapper, because the DLL runs it. Its exclusion list must not grow to
   include a primary table.
-- **For the gamecore:** columns that exist only to feed the engine could stop being cached once the
-  implementation reads them itself. Check that neither the gamecore nor its Lua API uses a column before
-  removing it. Candidates:
+- **For the gamecore:** it still caches columns that only the engine needs, although it no longer passes them on.
+  They can be removed. Check first that neither the gamecore nor its Lua API uses a column (`GetUnitFlagIconOffset`,
+  for example, is a script function). Candidates:
   - art define tags and art variation flags;
   - audio keys and soundscape ids;
-  - effect tags, the flag icon offset, the soundtrack key;
+  - effect tags, the soundtrack key;
   - Dawn of Man audio, era VOs, movement rates.
 - **For everyone:** editing primary tables at runtime is not allowed (S3). If that is ever needed, it has to
   go into the interface.

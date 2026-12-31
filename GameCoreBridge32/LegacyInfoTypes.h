@@ -4,7 +4,7 @@
 
 // What the exe can ask for about a row of the static game data. One struct per table; the CvDll*Info classes derive from
 // them and from the exe's interfaces. Which columns, and how the values that are not plain columns come about, is in
-// Interface/GameDataInfoContract.md. LegacyInfoData.h has the tables.
+// GameCoreInterface/GameDataInfoContract.md. LegacyInfoData.h has the tables.
 
 #include <string>
 #include <vector>

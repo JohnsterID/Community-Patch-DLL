@@ -3,7 +3,7 @@
 #define INCLUDED_LEGACY_INFO_DATA
 
 // The static game data the exe asks for, straight from the game database: the info objects, the lookups by type name and
-// the defines. See Interface/GameDataInfoContract.md.
+// the defines. See GameCoreInterface/GameDataInfoContract.md.
 
 #include "CvDllBuildInfo.h"
 #include "CvDllBuildingInfo.h"
